@@ -1,0 +1,13 @@
+const mongoose = require("mongoose");
+
+const payrollSchema = new mongoose.Schema({
+  name: String,
+  project: String,
+  month: String,
+  seatNo: String,
+  lastWorkingDay: String,
+  leaveWithoutPay: Number,
+  exitDate: String
+});
+
+module.exports = mongoose.model("Payroll", payrollSchema);
