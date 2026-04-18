@@ -22,7 +22,7 @@ function createApp() {
   // ✅ CORS (allow domain + local testing)
   app.use(cors({
 	origin: [
-"http://43.231.249.169:8080"
+"http://43.231.249.169:8080",
   "https://saral.nisg.org",
   "http://saral.nisg.org",
   "https://www.saral.nisg.org"

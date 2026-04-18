@@ -48,6 +48,7 @@ const UserSchema = new mongoose.Schema(
         "Employee",
 	"System Admin",
       ],
+	  trim: true,
       default: "HR",
       required: true,
     },
@@ -66,7 +67,8 @@ const UserSchema = new mongoose.Schema(
           "IT Admin",
           "Employee",
 	"System Admin",
-        ]
+        ],
+	trim = true
       }],
       default: [],
     },
