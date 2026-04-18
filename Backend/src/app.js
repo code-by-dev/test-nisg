@@ -2,6 +2,7 @@ const express = require("express");
 const path = require("path");
 const cors = require("cors");
 
+// Routes
 const onboardingRoutes = require("./routes/onboardingRoutes");
 const projectRoutes = require("./routes/projectRoutes");
 const offerRoutes = require("./routes/offerRoutes");
@@ -18,75 +19,63 @@ const emailAccountRoutes = require("./routes/emailAccountRoutes");
 function createApp() {
   const app = express();
 
-  // ✅ CORS (important for frontend)
+  // ✅ CORS (allow domain + local testing)
   app.use(cors({
-    origin: ["https://saral.nisg.org"],
+	origin: [
+"http://43.231.249.169:8080"
+  "https://saral.nisg.org",
+  "http://saral.nisg.org",
+  "https://www.saral.nisg.org"
+]
     credentials: true
   }));
 
+  // ✅ Body parsers (CRITICAL)
   app.use(express.json({ limit: "2mb" }));
   app.use(express.urlencoded({ extended: true }));
 
   // ✅ Static uploads
   app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
 
-  // ✅ HEALTH CHECK ROUTES (VERY IMPORTANT)
+  // =========================
+  // ✅ HEALTH CHECK
+  // =========================
   app.get("/", (_req, res) => {
-    res.status(200).send("Backend working");
+    res.send("Backend working");
   });
 
   app.get("/api", (_req, res) => {
-    res.status(200).json({
+    res.json({
       success: true,
       message: "API is working"
     });
   });
 
   // =========================
-  // 🔐 AUTH & PROFILE
+  // 🔐 AUTH ROUTES
   // =========================
   app.use("/api/auth", authRoutes);
-  app.use("/api/profile", profileRoutes);
 
   // =========================
-  // 📦 MAIN API ROUTES
+  // 📦 MAIN ROUTES
   // =========================
+  app.use("/api/profile", profileRoutes);
   app.use("/api/onboarding", onboardingRoutes);
   app.use("/api/projects", projectRoutes);
   app.use("/api/offers", offerRoutes);
   app.use("/api/interviews", interviewRoutes);
 
-  // Payroll & Email
   app.use("/api/payroll", payrollRoutes);
   app.use("/api/email", emailRoutes);
-
-  // Email accounts (OAuth)
   app.use("/api/email-accounts", emailAccountRoutes);
 
-  // Project codes
   app.use("/api/project-code-requests", projectCodeRequestRoutes);
   app.use("/api/project-codes", projectCodeRoutes);
 
-  // Dashboard
   app.use("/api/dashboard", dashboardRoutes);
 
-  // ❌ REMOVE THIS (IMPORTANT)
-  // app.use("/", onboardingRoutes);
-
   // =========================
-  // ❗ 404 HANDLER (CRITICAL)
-  // =========================
-  app.use((req, res) => {
-    res.status(404).json({
-      success: false,
-      message: "Route not found"
-    });
-  });
-
-  // =========================
-  // ❗ ERROR HANDLER
-  // =========================
-  // ❗ 404 HANDLER (CRITICAL)
+  // ❗ 404 HANDLER
   // =========================
   app.use((req, res) => {
     res.status(404).json({
