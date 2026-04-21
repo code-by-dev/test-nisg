@@ -753,7 +753,7 @@
 
   <script>
 
-    const API_BASE = "http://43.231.249.169:5000/api";
+    const API_BASE = "https://saral.nisg.org/api";
 
     // Authentication check with backend verification
     async function checkAuth() {

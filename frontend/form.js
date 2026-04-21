@@ -1,7 +1,7 @@
 // Main initialization logic
 // Navigation and Modal Functions
 
-window.NISG_API_ORIGIN = "http://43.231.249.169:9461";
+window.NISG_API_ORIGIN = "https://saral.nisg.org";
 
 const API_BASE = `${window.NISG_API_ORIGIN}/api`;
 
@@ -70,7 +70,7 @@ function applySidebarVisibility(role) {
 function toggleRoleDropdown() {
   const dropdown = document.getElementById("roleSwitchDropdown");
   if (dropdown) {
-    dropdown.classList.toggle("open");
+    dropdown.classList.toggle("show");
   }
 }
 
@@ -82,7 +82,7 @@ function switchRole(newRole) {
 
   // Close dropdown
   const dropdown = document.getElementById("roleSwitchDropdown");
-  if (dropdown) dropdown.classList.remove("open");
+  if (dropdown) dropdown.classList.remove("show");
 
   // Update UI manually or redirect
   setupRoleSwitcher();
@@ -138,7 +138,7 @@ document.addEventListener("click", function (event) {
   const switcher = document.getElementById("roleSwitcherSidebar");
   const dropdown = document.getElementById("roleSwitchDropdown");
   if (switcher && !switcher.contains(event.target)) {
-    if (dropdown) dropdown.classList.remove("open");
+    if (dropdown) dropdown.classList.remove("show");
   }
 });
 
