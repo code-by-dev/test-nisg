@@ -776,6 +776,7 @@
       try {
         const response = await fetch(`${API_BASE}/profile`, {
           method: "GET",
+          cache: "no-store",
           headers: {
             "Content-Type": "application/json",
             "Authorization": `Bearer ${token}`
@@ -808,6 +809,7 @@
         window.location.href = "index.html";
         return false;
       }
+    }
       // Inherits API from form.js
       function normalizePhone(v) {
         return String(v || "").replace(/[^\d]/g, "");

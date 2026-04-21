@@ -270,7 +270,7 @@ HR Team, NISG
 `;
 
       try {
-        const res = await fetch(`${API_BASE}/send-email`, {
+        const res = await fetch(`${API_BASE}/email/send-email`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

@@ -1688,6 +1688,39 @@
       }
       checkDashEmailStatus();
     </script>
+
+<script>
+function toggleRoleSwitcher() {
+  const dropdown = document.getElementById("roleDropdown");
+  if (dropdown) dropdown.classList.toggle("show");
+}
+document.addEventListener("click", function(event) {
+  const switcher = document.getElementById("roleSwitcher");
+  const dropdown = document.getElementById("roleDropdown");
+  if (switcher && !switcher.contains(event.target)) {
+    if (dropdown) dropdown.classList.remove("show");
+  }
+});
+function initDashboardRoleSwitcher() {
+  const currentRole = localStorage.getItem("employeeType");
+  const label = document.getElementById("currentRoleLabel");
+  if (label) label.textContent = currentRole || "Current Role";
+  let roles = [];
+  try { roles = JSON.parse(localStorage.getItem("userRoles") || "[]"); } catch(e) { roles = [currentRole]; }
+  const dropdown = document.getElementById("roleDropdown");
+  if (!dropdown) return;
+  if (roles.length <= 1) {
+    const switcher = document.getElementById("roleSwitcher");
+    if (switcher) switcher.style.display = "none";
+    return;
+  }
+  dropdown.innerHTML = roles.map(role =>
+    '<div class="role-dropdown-item ' + (role === currentRole ? 'active' : '') + '" onclick="switchRole(\'' + role + '\')">' +
+    '<span>' + role + '</span></div>'
+  ).join('');
+}
+document.addEventListener("DOMContentLoaded", initDashboardRoleSwitcher);
+</script>
 </body>
 
 </html>

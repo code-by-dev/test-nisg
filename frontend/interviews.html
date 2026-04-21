@@ -412,7 +412,7 @@ Mob: ${data.mobileNumber || "N/A"}
       }
 
       try {
-        const res = await fetch(`${API_BASE}/send-email`, {
+        const res = await fetch(`${API_BASE}/email/send-email`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
