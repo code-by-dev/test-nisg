@@ -96,7 +96,7 @@ const registerUser = async (req, res) => {
 
     // Send credential email to the new user
     try {
-      const frontendUrl = process.env.FRONTEND_URL || "http://43.231.249.169:80";
+      const frontendUrl = process.env.FRONTEND_URL || "http://43.231.249.169:9461";
       const loginLink = `${frontendUrl}/login.html`;
 
       const subject = "Welcome to NISG HR - Your Account Credentials";
