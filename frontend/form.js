@@ -272,7 +272,7 @@ let hrUsersList = [];
 
 async function loadHrUsers() {
   try {
-    const res = await fetch(`${API_BASE}/auth/hr-users`, {
+    const res = await fetch(`${API_BASE}/auth/hr-emails`, {
       headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
     });
     const data = await res.json();

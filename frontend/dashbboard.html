@@ -957,53 +957,48 @@
       // Inherits API from form.js
 
       // Authentication check with backend verification
-      async function checkAuth() {
-        console.log("checkAuth called, token:", localStorage.getItem("token"), "API_BASE:", typeof API_BASE !== "undefined" ? API_BASE : "UNDEFINED");
-        const token = localStorage.getItem("token");
-        const isSuperUser = localStorage.getItem("isSuperUser") === "true";
+async function checkAuth() {
+  const token = localStorage.getItem("token");
+  const isSuperUser = localStorage.getItem("isSuperUser") === "true";
+  console.log("checkAuth: token=", token ? "EXISTS" : "NULL");
+  if (!token) {
+    console.log("checkAuth: no token, redirecting");
+    window.location.href = "index.html";
+    return false;
+  }
+  try {
+const response = await fetch(`${API_BASE}/profile`, {
+  method: "GET",
+  cache: "no-store",
+  headers: {
+    "Content-Type": "application/json",
+    "Authorization": `Bearer ${token}`
+  }
+});
 
-        if (!token) {
-          window.location.href = "index.html";
-          return false;
-        }
+    const data = await response.json();
+    console.log("checkAuth: profile response=", JSON.stringify(data));
+    if (!data.success) {
+      console.log("checkAuth: data.success false, redirecting");
+      localStorage.clear();
+      window.location.href = "index.html";
+      return false;
+    }
+    const nameEl = document.getElementById("employeeName");
+    if (nameEl) nameEl.textContent = data.name || "User";
+    if (isSuperUser) {
+      window.location.href = "admin-dashboard.html";
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error("checkAuth catch:", error.message, error.stack);
+    // window.location.href = "index.html";
+    return false;
+  }
+}
 
-        try {
-          const response = await fetch(`${API_BASE}/profile`, {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": `Bearer ${token}`
-            }
-          });
 
-          const data = await response.json();
-
-          console.log("data.success:", data.success, "full data:", JSON.stringify(data));
-          if (!data.success) {
-            localStorage.clear();
-            window.location.href = "index.html";
-            return false;
-          }
-
-          // Optional: Display employee name if element exists
-          const nameEl = document.getElementById("employeeName");
-          if (nameEl) {
-            nameEl.textContent = data.name || "User";
-          }
-
-          // Redirect admin if needed
-          if (isSuperUser) {
-            window.location.href = "admin-dashboard.html";
-            return false;
-          }
-
-          return true;
-        } catch (error) {
-          console.error("Authentication error:", error);
-          window.location.href = "index.html";
-          return false;
-        }
-      }
 
       function setActiveMenu(section) {
         document.querySelectorAll(".sidebar-menu a").forEach((link) => {
@@ -1688,6 +1683,39 @@
       }
       checkDashEmailStatus();
     </script>
+
+<script>
+function toggleRoleSwitcher() {
+  const dropdown = document.getElementById("roleDropdown");
+  if (dropdown) dropdown.classList.toggle("show");
+}
+document.addEventListener("click", function(event) {
+  const switcher = document.getElementById("roleSwitcher");
+  const dropdown = document.getElementById("roleDropdown");
+  if (switcher && !switcher.contains(event.target)) {
+    if (dropdown) dropdown.classList.remove("show");
+  }
+});
+function initDashboardRoleSwitcher() {
+  const currentRole = localStorage.getItem("employeeType");
+  const label = document.getElementById("currentRoleLabel");
+  if (label) label.textContent = currentRole || "Current Role";
+  let roles = [];
+  try { roles = JSON.parse(localStorage.getItem("userRoles") || "[]"); } catch(e) { roles = [currentRole]; }
+  const dropdown = document.getElementById("roleDropdown");
+  if (!dropdown) return;
+  if (roles.length <= 1) {
+    const switcher = document.getElementById("roleSwitcher");
+    if (switcher) switcher.style.display = "none";
+    return;
+  }
+  dropdown.innerHTML = roles.map(role =>
+    '<div class="role-dropdown-item ' + (role === currentRole ? 'active' : '') + '" onclick="switchRole(\'' + role + '\')">' +
+    '<span>' + role + '</span></div>'
+  ).join('');
+}
+document.addEventListener("DOMContentLoaded", initDashboardRoleSwitcher);
+</script>
 </body>
 
 </html>

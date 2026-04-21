@@ -909,6 +909,7 @@
       try {
         const response = await fetch(`${API_BASE}/profile`, {
           method: "GET",
+          cache: "no-store",
           headers: {
             "Content-Type": "application/json",
             "Authorization": `Bearer ${token}`
