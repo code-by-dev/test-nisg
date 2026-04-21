@@ -1,7 +1,7 @@
 // Main initialization logic
 // Navigation and Modal Functions
 
-window.NISG_API_ORIGIN = "http://43.231.249.169:8080";
+window.NISG_API_ORIGIN = "http://43.231.249.169:9461";
 
 const API_BASE = `${window.NISG_API_ORIGIN}/api`;
 
@@ -21,12 +21,12 @@ function setupRoleSwitcher() {
   const employeeName = localStorage.getItem("employeeName") || "User";
   const email = localStorage.getItem("email") || "";
   const employeeType = localStorage.getItem("employeeType") || "";
-  
+
   const adminNameEl = document.querySelector(".admin-name");
   const adminEmailEl = document.querySelector(".admin-email");
   const displayNameEl = document.getElementById("displayName");
   const displayEmailEl = document.getElementById("displayEmail");
-  
+
   if (adminNameEl) adminNameEl.textContent = employeeName;
   if (adminEmailEl) adminEmailEl.textContent = email || employeeType;
   if (displayNameEl) displayNameEl.textContent = employeeName;
@@ -39,19 +39,19 @@ function setupRoleSwitcher() {
 function applySidebarVisibility(role) {
   const menuItems = document.querySelectorAll('.sidebar-menu li');
   if (!menuItems.length) return;
-  
+
   const actor = localStorage.getItem("nisg_actor");
   const isEmployee = (role === 'Employee' || actor === 'employee');
 
   const roleVisibility = {
-    'HR Admin':      [true, true, true, true, true, true],
-    'HR User':       [true, true, true, true, false, true],
-    'HR':            [true, true, true, true, false, true],
-    'Office Admin':  [true, true, false, false, false, true],
-    'IT Admin':      [true, true, false, false, false, true],
-    'Employee':      [true, false, true, false, false, true],
-    'Office User':   [true, true, false, false, false, true],
-    'Vertical Admin':[true, true, true, true, false, true],
+    'HR Admin': [true, true, true, true, true, true],
+    'HR User': [true, true, true, true, false, true],
+    'HR': [true, true, true, true, false, true],
+    'Office Admin': [true, true, false, false, false, true],
+    'IT Admin': [true, true, false, false, false, true],
+    'Employee': [true, false, true, false, false, true],
+    'Office User': [true, true, false, false, false, true],
+    'Vertical Admin': [true, true, true, true, false, true],
     'Vertical Head': [true, true, true, true, false, true]
   };
 
@@ -79,14 +79,14 @@ function toggleRoleDropdown() {
  */
 function switchRole(newRole) {
   localStorage.setItem("employeeType", newRole);
-  
+
   // Close dropdown
   const dropdown = document.getElementById("roleSwitchDropdown");
   if (dropdown) dropdown.classList.remove("open");
-  
+
   // Update UI manually or redirect
   setupRoleSwitcher();
-  
+
   // Redirect based on the new role
   if (newRole === "Vertical Admin" || newRole === "Vertical Head") {
     window.location.href = "vertical-admin.html";
@@ -108,23 +108,23 @@ function populateRoleSwitcher() {
   const dropdown = document.getElementById("roleSwitchDropdown");
   const currentRoleText = document.getElementById("currentRoleText");
   if (!dropdown) return;
-  
+
   const currentRole = localStorage.getItem("employeeType");
   if (currentRoleText) currentRoleText.textContent = currentRole;
-  
+
   let roles = [];
   try {
     roles = JSON.parse(localStorage.getItem("userRoles") || "[]");
   } catch (e) {
     roles = [currentRole];
   }
-  
+
   if (roles.length <= 1) {
     const switcher = document.getElementById("roleSwitcherSidebar");
     if (switcher) switcher.style.display = "none";
     return;
   }
-  
+
   dropdown.innerHTML = roles.map(role => `
     <div class="role-switch-item ${role === currentRole ? 'active' : ''}" onclick="switchRole('${role}')">
       <span class="dot"></span>
@@ -134,7 +134,7 @@ function populateRoleSwitcher() {
 }
 
 // Close role dropdown when clicking outside
-document.addEventListener("click", function(event) {
+document.addEventListener("click", function (event) {
   const switcher = document.getElementById("roleSwitcherSidebar");
   const dropdown = document.getElementById("roleSwitchDropdown");
   if (switcher && !switcher.contains(event.target)) {

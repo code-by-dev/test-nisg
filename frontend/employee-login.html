@@ -312,7 +312,7 @@
     </div>
 
     <script>
-        window.NISG_API_ORIGIN = "http://43.231.249.169:8080";
+        window.NISG_API_ORIGIN = "http://43.231.249.169:9461";
 
         const API_BASE = `${window.NISG_API_ORIGIN}/api`;
 
@@ -393,12 +393,12 @@
 
                 let data = await response.json();
 
-                 // If onboarding fails, try regular auth
-                 if (!data.success) {
-                     endpoint = `${API_BASE}/login`;
-                     payload = { email: loginId, password };
- 
-                     response = await fetch(endpoint, {
+                // If onboarding fails, try regular auth
+                if (!data.success) {
+                    endpoint = `${API_BASE}/login`;
+                    payload = { email: loginId, password };
+
+                    response = await fetch(endpoint, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify(payload)
