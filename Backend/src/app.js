@@ -26,7 +26,7 @@ function createApp() {
       "https://saral.nisg.org",
       "http://saral.nisg.org",
       "https://www.saral.nisg.org"
-    ]
+    ],
     credentials: true
   }));
 

@@ -7,6 +7,7 @@
   <title>Dashboard</title>
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
+  <script src="form.js"></script>
   <script>
     (function () {
       const role = localStorage.getItem("employeeType");
@@ -957,6 +958,7 @@
 
       // Authentication check with backend verification
       async function checkAuth() {
+        console.log("checkAuth called, token:", localStorage.getItem("token"), "API_BASE:", typeof API_BASE !== "undefined" ? API_BASE : "UNDEFINED");
         const token = localStorage.getItem("token");
         const isSuperUser = localStorage.getItem("isSuperUser") === "true";
 
@@ -976,6 +978,7 @@
 
           const data = await response.json();
 
+          console.log("data.success:", data.success, "full data:", JSON.stringify(data));
           if (!data.success) {
             localStorage.clear();
             window.location.href = "index.html";

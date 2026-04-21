@@ -684,7 +684,7 @@
 
             try {
                 // First try regular auth login
-                let endpoint = `${API_BASE}/login`;
+                let endpoint = `${API_BASE}/auth/login`;
                 let payload = { email: loginId, password };
 
                 // If it's explicitly from an onboarding link or looks like an email-based employee login
@@ -710,7 +710,7 @@
                         endpoint = `${API_BASE}/onboarding/employee-login`;
                         payload = { loginId, password };
                     } else {
-                        endpoint = `${API_BASE}/login`;
+                        endpoint = `${API_BASE}/auth/login`;
                         payload = { email: loginId, password };
                     }
 
