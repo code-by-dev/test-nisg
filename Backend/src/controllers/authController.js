@@ -96,8 +96,7 @@ const registerUser = async (req, res) => {
 
     // Send credential email to the new user
     try {
-      const frontendUrl = process.env.FRONTEND_URL || "http://43.231.249.169:9461";
-      const loginLink = `${frontendUrl}/login.html`;
+      const loginLink = "https://saral.nisg.org";
 
       const subject = "Welcome to NISG HR - Your Account Credentials";
       const text = `Hello ${employeeName},\n\nYour NISG HR account has been created.\n\nLogin ID: ${email}\nPassword: ${password}\n\nYou can login here: ${loginLink}\n\nBest regards,\nNISG HR Team`;
@@ -395,14 +394,10 @@ const changePassword = async (req, res) => {
 
 const requestForgotPasswordOtp = async (req, res) => {
   try {
-    const { email: emailRaw, phone } = req.body;
+    const { email: emailRaw } = req.body;
     const email = otpStore.normalizeEmail(emailRaw);
     if (!email) {
       return res.status(400).json({ success: false, message: "Email is required" });
-    }
-
-    if (!phone) {
-      return res.status(400).json({ success: false, message: "Mobile number is required" });
     }
 
     const user = await User.findOne({ email });
@@ -410,14 +405,6 @@ const requestForgotPasswordOtp = async (req, res) => {
       return res.status(404).json({
         success: false,
         message: "No account registered with this email.",
-      });
-    }
-
-    // Verify phone number (if provided in the user record)
-    if (user.phone && user.phone.replace(/\D/g, "") !== phone.replace(/\D/g, "")) {
-      return res.status(400).json({
-        success: false,
-        message: "Mobile number does not match registered account.",
       });
     }
 

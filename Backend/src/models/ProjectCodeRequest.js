@@ -21,6 +21,7 @@ const ProjectCodeRequestSchema = new mongoose.Schema(
     submittedBy:       { type: String, trim: true },   // employee name from localStorage
     submittedByEmail:  { type: String, trim: true },
     rejectionReason:   { type: String, trim: true, default: "" },
+    workOrderPath:     { type: String },
   },
   { timestamps: true }
 );

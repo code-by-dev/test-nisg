@@ -18,6 +18,7 @@ const ProjectCodeSchema = new mongoose.Schema(
 
     submittedBy:       { type: String, trim: true }, 
     submittedByEmail:  { type: String, trim: true },
+    workOrderPath:     { type: String },
   },
   { timestamps: true, strict: false }
 );

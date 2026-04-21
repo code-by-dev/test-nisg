@@ -695,7 +695,12 @@
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                 </div>
 
-
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Work
+                    Order (PDF) *</label>
+                  <input type="file" id="req_workOrder" accept=".pdf" required
+                    style="width:100%;padding:7px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
 
               </div><!-- /grid -->
 
@@ -808,462 +813,477 @@
         window.location.href = "index.html";
         return false;
       }
-      // Inherits API from form.js
-      function normalizePhone(v) {
-        return String(v || "").replace(/[^\d]/g, "");
+    }
+
+    // Inherits API from form.js
+    function normalizePhone(v) {
+      return String(v || "").replace(/[^\d]/g, "");
+    }
+
+    function showMessage(text, type) {
+      const el = document.getElementById("message");
+      if (!el) return;
+      el.style.display = "block";
+      el.textContent = text;
+      el.style.padding = "10px 12px";
+      el.style.borderRadius = "8px";
+      el.style.fontWeight = "700";
+      if (type === "error") {
+        el.style.background = "#f8d7da";
+        el.style.border = "1px solid #f5c6cb";
+        el.style.color = "#721c24";
+      } else {
+        el.style.background = "#d4edda";
+        el.style.border = "1px solid #c3e6cb";
+        el.style.color = "#155724";
+      }
+    }
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "index.html";
+    }
+
+    function goToProfile() {
+      // Vertical Admin currently only has create-user functionality.
+      // Keeping the click inert avoids accidental navigation.
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        window.location.href = "index.html";
+        return;
       }
 
-      function showMessage(text, type) {
-        const el = document.getElementById("message");
-        if (!el) return;
-        el.style.display = "block";
-        el.textContent = text;
-        el.style.padding = "10px 12px";
-        el.style.borderRadius = "8px";
-        el.style.fontWeight = "700";
-        if (type === "error") {
-          el.style.background = "#f8d7da";
-          el.style.border = "1px solid #f5c6cb";
-          el.style.color = "#721c24";
-        } else {
-          el.style.background = "#d4edda";
-          el.style.border = "1px solid #c3e6cb";
-          el.style.color = "#155724";
+      // Update profile name
+      const employeeName = localStorage.getItem("employeeName") || "Admin";
+      const adminNameEl = document.querySelector(".admin-name");
+      if (adminNameEl) adminNameEl.textContent = employeeName;
+
+      // Setup role switcher
+      setupRoleSwitcher();
+      populateRoleSwitcher();
+      applySidebarVisibility(localStorage.getItem("employeeType"));
+
+      const form = document.getElementById("verticalUserForm");
+      if (!form) return;
+
+      // Populate year dropdown in the Request popup
+      const yearSel = document.getElementById('req_startYear');
+      if (yearSel) {
+        const cur = new Date().getFullYear();
+        for (let y = 2005; y <= cur; y++) {
+          const opt = document.createElement('option');
+          opt.value = y; opt.textContent = y;
+          yearSel.appendChild(opt);
         }
       }
 
-      function logout() {
-        localStorage.clear();
-        window.location.href = "index.html";
-      }
+      // Populate datalists for auto-suggest from existing project codes
+      fetchAndPopulateSuggestions();
 
-      function goToProfile() {
-        // Vertical Admin currently only has create-user functionality.
-        // Keeping the click inert avoids accidental navigation.
-      }
+      // Show Create section by default
+      showSection('create');
+      switchWsTab('request'); // Set initial inner tab state
 
-      document.addEventListener("DOMContentLoaded", async () => {
-        const token = localStorage.getItem("token");
-        if (!token) {
-          window.location.href = "index.html";
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const name = document.getElementById("vName").value.trim();
+        const email = document.getElementById("vEmail").value.trim();
+        const password = document.getElementById("vPassword").value;
+        const phone = normalizePhone(document.getElementById("vPhone").value);
+        const employeeCode = document.getElementById("vEmployeeCode").value.trim();
+        const designation = document.getElementById("vDesignation").value.trim();
+
+        if (!phone || phone.length < 8) {
+          showMessage("Please enter a valid phone number.", "error");
           return;
         }
 
-        // Update profile name
-        const employeeName = localStorage.getItem("employeeName") || "Admin";
-        const adminNameEl = document.querySelector(".admin-name");
-        if (adminNameEl) adminNameEl.textContent = employeeName;
+        const payload = {
+          employeeName: name,
+          employeeCode: employeeCode,
+          employeeDesignation: designation,
+          email: email,
+          loginId: phone,
+          mobileNumber: phone,
+          password: password,
+          status: "draft",
+        };
 
-        // Setup role switcher
-        setupRoleSwitcher();
-        populateRoleSwitcher();
-        applySidebarVisibility(localStorage.getItem("employeeType"));
+        try {
+          const res = await fetch(`${API_BASE}/onboarding`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
 
-        const form = document.getElementById("verticalUserForm");
-        if (!form) return;
-
-        // Populate year dropdown in the Request popup
-        const yearSel = document.getElementById('req_startYear');
-        if (yearSel) {
-          const cur = new Date().getFullYear();
-          for (let y = 2005; y <= cur; y++) {
-            const opt = document.createElement('option');
-            opt.value = y; opt.textContent = y;
-            yearSel.appendChild(opt);
-          }
-        }
-
-        // Populate datalists for auto-suggest from existing project codes
-        fetchAndPopulateSuggestions();
-
-        // Show Create section by default
-        showSection('create');
-        switchWsTab('request'); // Set initial inner tab state
-
-        form.addEventListener("submit", async (e) => {
-          e.preventDefault();
-
-          const name = document.getElementById("vName").value.trim();
-          const email = document.getElementById("vEmail").value.trim();
-          const password = document.getElementById("vPassword").value;
-          const phone = normalizePhone(document.getElementById("vPhone").value);
-          const employeeCode = document.getElementById("vEmployeeCode").value.trim();
-          const designation = document.getElementById("vDesignation").value.trim();
-
-          if (!phone || phone.length < 8) {
-            showMessage("Please enter a valid phone number.", "error");
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.success) {
+            showMessage(data.message || data.error || "Failed to create vertical user.", "error");
             return;
           }
 
-          const payload = {
-            employeeName: name,
-            employeeCode: employeeCode,
-            employeeDesignation: designation,
-            email: email,
-            loginId: phone,
-            mobileNumber: phone,
-            password: password,
-            status: "draft",
-          };
-
-          try {
-            const res = await fetch(`${API_BASE}/onboarding`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload),
-            });
-
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok || !data.success) {
-              showMessage(data.message || data.error || "Failed to create vertical user.", "error");
-              return;
-            }
-
-            showMessage("Vertical user created successfully!", "success");
-            form.reset();
-          } catch (err) {
-            console.error(err);
-            showMessage("Connection error while creating user.", "error");
-          }
-        });
+          showMessage("Vertical user created successfully!", "success");
+          form.reset();
+        } catch (err) {
+          console.error(err);
+          showMessage("Connection error while creating user.", "error");
+        }
       });
+    });
 
-      function getAuthHeaders() {
-        return {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${localStorage.getItem("token")}`
-        };
+    function getAuthHeaders() {
+      return {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${localStorage.getItem("token")}`
+      };
+    }
+
+    function updateEmployeeOptions() {
+      const type = document.getElementById("EmployeeType").value;
+      const categoryDropdown = document.getElementById("subemployeeCategory");
+
+      // Clear previous options
+      categoryDropdown.innerHTML = '<option value="">Select Category</option>';
+
+      let options = [];
+
+      if (type === "core") {
+        options = [
+          "Core Regular Employee",
+          "Core Invoiced Consultant"
+        ];
+      } else if (type === "non-core") {
+        options = [
+          "BHR Regular Employee",
+          "BHR Invoiced Consultant"
+        ];
       }
 
-      function updateEmployeeOptions() {
-        const type = document.getElementById("EmployeeType").value;
-        const categoryDropdown = document.getElementById("subemployeeCategory");
+      // Add new options
+      options.forEach(opt => {
+        const option = document.createElement("option");
+        option.value = opt.toLowerCase().replace(/\s+/g, "-");
+        option.textContent = opt;
+        categoryDropdown.appendChild(option);
+      });
+    }
 
-        // Clear previous options
-        categoryDropdown.innerHTML = '<option value="">Select Category</option>';
+    async function fetchAndPopulateSuggestions() {
+      try {
+        const [resReq, resApp] = await Promise.all([
+          fetch(`${API_BASE}/project-code-requests`, { headers: getAuthHeaders() }),
+          fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() })
+        ]);
 
-        let options = [];
+        const dataReq = await resReq.json().catch(() => ({}));
+        const dataApp = await resApp.json().catch(() => ({}));
 
-        if (type === "core") {
-          options = [
-            "Core Regular Employee",
-            "Core Invoiced Consultant"
-          ];
-        } else if (type === "non-core") {
-          options = [
-            "BHR Regular Employee",
-            "BHR Invoiced Consultant"
-          ];
-        }
+        const requests = dataReq.success && Array.isArray(dataReq.requests) ? dataReq.requests : [];
+        const approved = dataApp.success && Array.isArray(dataApp.requests) ? dataApp.requests : [];
 
-        // Add new options
-        options.forEach(opt => {
-          const option = document.createElement("option");
-          option.value = opt.toLowerCase().replace(/\s+/g, "-");
-          option.textContent = opt;
-          categoryDropdown.appendChild(option);
+        const allItems = [...requests, ...approved];
+
+        const ministries = new Set();
+        const clients = new Set();
+        const projects = new Set();
+
+        allItems.forEach(item => {
+          if (item.ministryState) ministries.add(item.ministryState.trim());
+          if (item.client) clients.add(item.client.trim());
+          if (item.projectName) projects.add(item.projectName.trim());
         });
-      }
 
-      async function fetchAndPopulateSuggestions() {
-        try {
-          const [resReq, resApp] = await Promise.all([
-            fetch(`${API_BASE}/project-code-requests`, { headers: getAuthHeaders() }),
-            fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() })
-          ]);
-
-          const dataReq = await resReq.json().catch(() => ({}));
-          const dataApp = await resApp.json().catch(() => ({}));
-
-          const requests = dataReq.success && Array.isArray(dataReq.requests) ? dataReq.requests : [];
-          const approved = dataApp.success && Array.isArray(dataApp.requests) ? dataApp.requests : [];
-
-          const allItems = [...requests, ...approved];
-
-          const ministries = new Set();
-          const clients = new Set();
-          const projects = new Set();
-
-          allItems.forEach(item => {
-            if (item.ministryState) ministries.add(item.ministryState.trim());
-            if (item.client) clients.add(item.client.trim());
-            if (item.projectName) projects.add(item.projectName.trim());
-          });
-
-          const populateDatalist = (id, set) => {
-            const datalist = document.getElementById(id);
-            if (datalist) {
-              datalist.innerHTML = '';
-              set.forEach(val => {
-                if (val) {
-                  const opt = document.createElement('option');
-                  opt.value = val;
-                  datalist.appendChild(opt);
-                }
-              });
-            }
-          };
-
-          populateDatalist('list_req_ministryState', ministries);
-          populateDatalist('list_req_client', clients);
-          populateDatalist('list_req_projectName', projects);
-
-        } catch (err) {
-          console.error("Error fetching suggestions:", err);
-        }
-      }
-
-      // ── Role Switcher inherited from form.js ──────────────────────────────────────────────
-
-
-      // ── Section switcher ────────────────────────────────────────────────
-      function showSection(name) {
-        document.getElementById('sectionCreate').style.display = (name === 'create') ? '' : 'none';
-        document.getElementById('sectionWorkspace').style.display = (name === 'workspace') ? '' : 'none';
-        document.getElementById('sidebarCreateUser').classList.toggle('active', name === 'create');
-        document.getElementById('sidebarWorkspace').classList.toggle('active', name === 'workspace');
-      }
-
-      // ── Request popup ────────────────────────────────────────────────
-      function openRequestPopup() {
-        const el = document.getElementById('reqMessage');
-        el.className = ''; el.style.display = 'none'; el.textContent = '';
-        document.getElementById('projectCodeRequestPopup').classList.add('open');
-      }
-
-      function closeRequestPopup() {
-        document.getElementById('projectCodeRequestPopup').classList.remove('open');
-      }
-
-      function handleModalBgClick(e) {
-        if (e.target.id === 'reqDetailModal') closeDetailModal();
-      }
-
-      function editRejectedRequest(id) {
-        const r = _allCodes.find(x => x._id === id);
-        if (!r) return;
-
-        _editingRequestId = id;
-        switchWsTab('request');
-
-        // Populate form
-        document.getElementById('req_ministryState').value = r.ministryState || '';
-        document.getElementById('req_client').value = r.client || '';
-        document.getElementById('req_projectName').value = r.projectName || '';
-        document.getElementById('req_projectShortForm').value = r.projectShortForm || '';
-        document.getElementById('req_baseLocation').value = r.baseLocation || '';
-        document.getElementById('req_country').value = r.country || '';
-        document.getElementById('req_billingState').value = r.billingState || '';
-        document.getElementById('req_startYear').value = r.startYear || '';
-        document.getElementById('req_buCode').value = r.buCode || '';
-        document.getElementById('req_accountManager').value = r.accountManager || '';
-        document.getElementById('req_reportingManager').value = r.reportingManager || '';
-
-        document.getElementById('reqSubmitBtn').textContent = 'Update & Resubmit';
-
-        // Scroll to top of form
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-
-      async function deleteRejectedRequest(id) {
-        if (!confirm("Are you sure you want to completely remove this rejected request?")) return;
-
-        try {
-          const res = await fetch(`${API_BASE}/project-code-requests/${id}`, {
-            method: 'DELETE',
-            headers: getAuthHeaders()
-          });
-          const data = await res.json();
-          if (data.success) {
-            alert("✅ Request deleted successfully.");
-            loadApprovedCodes();
-          } else {
-            alert("❌ Failed to delete: " + (data.message || "Unknown error"));
+        const populateDatalist = (id, set) => {
+          const datalist = document.getElementById(id);
+          if (datalist) {
+            datalist.innerHTML = '';
+            set.forEach(val => {
+              if (val) {
+                const opt = document.createElement('option');
+                opt.value = val;
+                datalist.appendChild(opt);
+              }
+            });
           }
-        } catch (err) {
-          console.error("Delete error:", err);
-          alert("❌ Connection error. Please try again.");
-        }
-      }
-
-      function showReqMessage(text, type) {
-        const el = document.getElementById('reqMessage');
-        el.textContent = text;
-        el.className = type;
-        el.style.display = 'block';
-      }
-
-      async function submitProjectCodeRequest() {
-        const g = (id) => document.getElementById(id)?.value?.trim() || '';
-        const payload = {
-          ministryState: g('req_ministryState'),
-          client: g('req_client'),
-          projectName: g('req_projectName'),
-          projectShortForm: g('req_projectShortForm'),
-          baseLocation: g('req_baseLocation'),
-          country: g('req_country'),
-          billingState: g('req_billingState'),
-          startYear: g('req_startYear'),
-          buCode: g('req_buCode'),
-          accountManager: g('req_accountManager'),
-          reportingManager: g('req_reportingManager'),
-          submittedBy: localStorage.getItem('employeeName') || '',
-          submittedByEmail: localStorage.getItem('email') || '',
         };
 
-        const required = ['ministryState', 'client', 'projectName', 'baseLocation', 'country',
-          'billingState', 'startYear', 'buCode', 'accountManager', 'reportingManager'];
-        for (const k of required) {
-          if (!payload[k]) { showReqMessage('Please fill all required (*) fields.', 'error'); return; }
+        populateDatalist('list_req_ministryState', ministries);
+        populateDatalist('list_req_client', clients);
+        populateDatalist('list_req_projectName', projects);
+
+      } catch (err) {
+        console.error("Error fetching suggestions:", err);
+      }
+    }
+
+    // ── Role Switcher inherited from form.js ──────────────────────────────────────────────
+
+
+    // ── Section switcher ────────────────────────────────────────────────
+    function showSection(name) {
+      document.getElementById('sectionCreate').style.display = (name === 'create') ? '' : 'none';
+      document.getElementById('sectionWorkspace').style.display = (name === 'workspace') ? '' : 'none';
+      document.getElementById('sidebarCreateUser').classList.toggle('active', name === 'create');
+      document.getElementById('sidebarWorkspace').classList.toggle('active', name === 'workspace');
+    }
+
+    // ── Request popup ────────────────────────────────────────────────
+    function openRequestPopup() {
+      const el = document.getElementById('reqMessage');
+      el.className = ''; el.style.display = 'none'; el.textContent = '';
+      document.getElementById('projectCodeRequestPopup').classList.add('open');
+    }
+
+    function closeRequestPopup() {
+      document.getElementById('projectCodeRequestPopup').classList.remove('open');
+    }
+
+    function handleModalBgClick(e) {
+      if (e.target.id === 'reqDetailModal') closeDetailModal();
+    }
+
+    function editRejectedRequest(id) {
+      const r = _allCodes.find(x => x._id === id);
+      if (!r) return;
+
+      _editingRequestId = id;
+      switchWsTab('request');
+
+      // Populate form
+      document.getElementById('req_ministryState').value = r.ministryState || '';
+      document.getElementById('req_client').value = r.client || '';
+      document.getElementById('req_projectName').value = r.projectName || '';
+      document.getElementById('req_projectShortForm').value = r.projectShortForm || '';
+      document.getElementById('req_baseLocation').value = r.baseLocation || '';
+      document.getElementById('req_country').value = r.country || '';
+      document.getElementById('req_billingState').value = r.billingState || '';
+      document.getElementById('req_startYear').value = r.startYear || '';
+      document.getElementById('req_buCode').value = r.buCode || '';
+      document.getElementById('req_accountManager').value = r.accountManager || '';
+      document.getElementById('req_reportingManager').value = r.reportingManager || '';
+
+      document.getElementById('reqSubmitBtn').textContent = 'Update & Resubmit';
+
+      // Scroll to top of form
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function deleteRejectedRequest(id) {
+      if (!confirm("Are you sure you want to completely remove this rejected request?")) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/project-code-requests/${id}`, {
+          method: 'DELETE',
+          headers: getAuthHeaders()
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert("✅ Request deleted successfully.");
+          loadApprovedCodes();
+        } else {
+          alert("❌ Failed to delete: " + (data.message || "Unknown error"));
         }
+      } catch (err) {
+        console.error("Delete error:", err);
+        alert("❌ Connection error. Please try again.");
+      }
+    }
 
-        const btn = document.getElementById('reqSubmitBtn');
-        const originalText = _editingRequestId ? 'Update & Resubmit' : 'Send Request';
-        btn.disabled = true; btn.textContent = 'Sending…';
+    function showReqMessage(text, type) {
+      const el = document.getElementById('reqMessage');
+      el.textContent = text;
+      el.className = type;
+      el.style.display = 'block';
+    }
 
-        try {
-          const url = _editingRequestId ? `${API_BASE}/project-code-requests/${_editingRequestId}` : `${API_BASE}/project-code-requests`;
-          const method = _editingRequestId ? 'PATCH' : 'POST';
+    async function submitProjectCodeRequest() {
+      const g = (id) => document.getElementById(id)?.value?.trim() || '';
 
-          const res = await fetch(url, {
-            method: method,
-            headers: getAuthHeaders(),
-            body: JSON.stringify(payload),
-          });
-          const data = await res.json().catch(() => ({}));
-          if (res.ok && data.success) {
-            showReqMessage(`✅ Request ${_editingRequestId ? 'updated' : 'sent'}! HR Admin will review and approve it.`, 'success');
-            document.getElementById('projectCodeRequestForm').reset();
-            if (_editingRequestId) {
-              _editingRequestId = null;
-              btn.textContent = 'Send Request';
-            }
-          } else {
-            const errMsg = data.message || data.error || `Error ${res.status}: Failed to save request.`;
-            showReqMessage(errMsg, 'error');
-            btn.textContent = originalText;
-            btn.disabled = false;
+      // Validation first
+      const required = ['req_ministryState', 'req_client', 'req_projectName', 'req_baseLocation', 'req_country',
+        'req_billingState', 'req_startYear', 'req_buCode', 'req_accountManager', 'req_reportingManager'];
+      for (const id of required) {
+        if (!g(id)) { showReqMessage('Please fill all required (*) fields.', 'error'); return; }
+      }
+
+      const fileInput = document.getElementById('req_workOrder');
+      if (!_editingRequestId && (!fileInput || !fileInput.files[0])) {
+        showReqMessage('Please upload the Work Order PDF.', 'error');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('ministryState', g('req_ministryState'));
+      formData.append('client', g('req_client'));
+      formData.append('projectName', g('req_projectName'));
+      formData.append('projectShortForm', g('req_projectShortForm'));
+      formData.append('baseLocation', g('req_baseLocation'));
+      formData.append('country', g('req_country'));
+      formData.append('billingState', g('req_billingState'));
+      formData.append('startYear', g('req_startYear'));
+      formData.append('buCode', g('req_buCode'));
+      formData.append('accountManager', g('req_accountManager'));
+      formData.append('reportingManager', g('req_reportingManager'));
+      formData.append('submittedBy', localStorage.getItem('employeeName') || '');
+      formData.append('submittedByEmail', localStorage.getItem('email') || '');
+
+      if (fileInput && fileInput.files[0]) {
+        formData.append('workOrder', fileInput.files[0]);
+      }
+
+      const btn = document.getElementById('reqSubmitBtn');
+      const originalText = _editingRequestId ? 'Update & Resubmit' : 'Send Request';
+      btn.disabled = true; btn.textContent = 'Sending…';
+
+      try {
+        const url = _editingRequestId ? `${API_BASE}/project-code-requests/${_editingRequestId}` : `${API_BASE}/project-code-requests`;
+        const method = _editingRequestId ? 'PATCH' : 'POST';
+
+        const res = await fetch(url, {
+          method: method,
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          },
+          body: formData,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          showReqMessage(`✅ Request ${_editingRequestId ? 'updated' : 'sent'}! HR Admin will review and approve it.`, 'success');
+          document.getElementById('projectCodeRequestForm').reset();
+          if (_editingRequestId) {
+            _editingRequestId = null;
+            btn.textContent = 'Send Request';
           }
-        } catch (_) {
-          showReqMessage('Connection error. Please try again.', 'error');
+        } else {
+          const errMsg = data.message || data.error || `Error ${res.status}: Failed to save request.`;
+          showReqMessage(errMsg, 'error');
           btn.textContent = originalText;
           btn.disabled = false;
         }
+      } catch (_) {
+        showReqMessage('Connection error. Please try again.', 'error');
+        btn.textContent = originalText;
+        btn.disabled = false;
       }
+    }
 
-      // ── Workspace inner-tab switcher ─────────────────────────────────────
-      let _allCodes = [];
-      let _currentVaTab = 'all';
-      let _editingRequestId = null; // Track if we are editing a rejected request
+    // ── Workspace inner-tab switcher ─────────────────────────────────────
+    let _allCodes = [];
+    let _currentVaTab = 'all';
+    let _editingRequestId = null; // Track if we are editing a rejected request
 
-      function switchWsTab(tab) {
-        const isRequest = tab === 'request';
-        document.getElementById('wsPanelRequest').style.display = isRequest ? '' : 'none';
-        document.getElementById('wsPanelList').style.display = isRequest ? 'none' : '';
+    function switchWsTab(tab) {
+      const isRequest = tab === 'request';
+      document.getElementById('wsPanelRequest').style.display = isRequest ? '' : 'none';
+      document.getElementById('wsPanelList').style.display = isRequest ? 'none' : '';
 
-        const rBtn = document.getElementById('wsTabRequest');
-        const lBtn = document.getElementById('wsTabList');
+      const rBtn = document.getElementById('wsTabRequest');
+      const lBtn = document.getElementById('wsTabList');
 
-        if (isRequest) {
-          rBtn.style.color = '#006db7';
-          rBtn.style.borderBottom = '3px solid #006db7';
-          rBtn.style.background = '#eef4fb';
-          lBtn.style.color = '#666';
-          lBtn.style.borderBottom = '3px solid transparent';
-          lBtn.style.background = 'none';
-        } else {
-          lBtn.style.color = '#006db7';
-          lBtn.style.borderBottom = '3px solid #006db7';
-          lBtn.style.background = '#eef4fb';
-          rBtn.style.color = '#666';
-          rBtn.style.borderBottom = '3px solid transparent';
-          rBtn.style.background = 'none';
+      if (isRequest) {
+        rBtn.style.color = '#006db7';
+        rBtn.style.borderBottom = '3px solid #006db7';
+        rBtn.style.background = '#eef4fb';
+        lBtn.style.color = '#666';
+        lBtn.style.borderBottom = '3px solid transparent';
+        lBtn.style.background = 'none';
+      } else {
+        lBtn.style.color = '#006db7';
+        lBtn.style.borderBottom = '3px solid #006db7';
+        lBtn.style.background = '#eef4fb';
+        rBtn.style.color = '#666';
+        rBtn.style.borderBottom = '3px solid transparent';
+        rBtn.style.background = 'none';
 
-          // Clear edit state when moving to list tabs
-          _editingRequestId = null;
-          document.getElementById('reqSubmitBtn').textContent = 'Send Request';
-          document.getElementById('projectCodeRequestForm').reset();
+        // Clear edit state when moving to list tabs
+        _editingRequestId = null;
+        document.getElementById('reqSubmitBtn').textContent = 'Send Request';
+        document.getElementById('projectCodeRequestForm').reset();
 
-          loadApprovedCodes();
-        }
+        loadApprovedCodes();
       }
+    }
 
-      async function loadApprovedCodes() {
-        try {
-          const [resReq, resApp] = await Promise.all([
-            fetch(`${API_BASE}/project-code-requests`, { headers: getAuthHeaders() }),
-            fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() })
-          ]);
+    async function loadApprovedCodes() {
+      try {
+        const [resReq, resApp] = await Promise.all([
+          fetch(`${API_BASE}/project-code-requests`, { headers: getAuthHeaders() }),
+          fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() })
+        ]);
 
-          const dataReq = await resReq.json();
-          const dataApp = await resApp.json();
+        const dataReq = await resReq.json();
+        const dataApp = await resApp.json();
 
-          const requests = dataReq.success && Array.isArray(dataReq.requests) ? dataReq.requests : [];
-          const approved = dataApp.success && Array.isArray(dataApp.requests)
-            ? dataApp.requests.map(r => ({ ...r, status: 'approved' }))
-            : [];
+        const requests = dataReq.success && Array.isArray(dataReq.requests) ? dataReq.requests : [];
+        const approved = dataApp.success && Array.isArray(dataApp.requests)
+          ? dataApp.requests.map(r => ({ ...r, status: 'approved' }))
+          : [];
 
-          _allCodes = [...requests, ...approved];
-          renderApprovedCodesTable();
-        } catch (err) {
-          console.error("Error loading project codes:", err);
-        }
-      }
-
-      function switchVaTab(tab) {
-        _currentVaTab = tab;
-
-        const btnAll = document.getElementById('vaTabAll');
-        const btnRej = document.getElementById('vaTabRejected');
-
-        if (tab === 'all') {
-          btnAll.style.borderBottom = '3px solid #006db7';
-          btnAll.style.color = '#006db7';
-          btnAll.style.background = '#eef4fb';
-          btnRej.style.borderBottom = '3px solid transparent';
-          btnRej.style.color = '#666';
-          btnRej.style.background = 'none';
-        } else {
-          btnRej.style.borderBottom = '3px solid #006db7';
-          btnRej.style.color = '#006db7';
-          btnRej.style.background = '#eef4fb';
-          btnAll.style.borderBottom = '3px solid transparent';
-          btnAll.style.color = '#666';
-          btnAll.style.background = 'none';
-        }
-
+        _allCodes = [...requests, ...approved];
         renderApprovedCodesTable();
+      } catch (err) {
+        console.error("Error loading project codes:", err);
+      }
+    }
+
+    function switchVaTab(tab) {
+      _currentVaTab = tab;
+
+      const btnAll = document.getElementById('vaTabAll');
+      const btnRej = document.getElementById('vaTabRejected');
+
+      if (tab === 'all') {
+        btnAll.style.borderBottom = '3px solid #006db7';
+        btnAll.style.color = '#006db7';
+        btnAll.style.background = '#eef4fb';
+        btnRej.style.borderBottom = '3px solid transparent';
+        btnRej.style.color = '#666';
+        btnRej.style.background = 'none';
+      } else {
+        btnRej.style.borderBottom = '3px solid #006db7';
+        btnRej.style.color = '#006db7';
+        btnRej.style.background = '#eef4fb';
+        btnAll.style.borderBottom = '3px solid transparent';
+        btnAll.style.color = '#666';
+        btnAll.style.background = 'none';
       }
 
-      function renderApprovedCodesTable() {
-        const tbody = document.getElementById('approvedCodesBody');
-        if (!tbody) return;
+      renderApprovedCodesTable();
+    }
 
-        const term = (document.getElementById('wsSearchCode')?.value || '').toLowerCase();
+    function renderApprovedCodesTable() {
+      const tbody = document.getElementById('approvedCodesBody');
+      if (!tbody) return;
 
-        const list = _allCodes.filter(r => {
-          if (_currentVaTab === 'rejected' && r.status !== 'rejected') return false;
-          if (_currentVaTab === 'all' && r.status !== 'approved') return false;
+      const term = (document.getElementById('wsSearchCode')?.value || '').toLowerCase();
 
-          if (!term) return true;
-          return (r.projectName || '').toLowerCase().includes(term) ||
-            (r.generatedCode || '').toLowerCase().includes(term);
-        });
+      const list = _allCodes.filter(r => {
+        if (_currentVaTab === 'rejected' && r.status !== 'rejected') return false;
+        if (_currentVaTab === 'all' && r.status !== 'approved') return false;
 
-        if (!list || list.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:#777;">No projects found here.</td></tr>`;
-          return;
-        }
+        if (!term) return true;
+        return (r.projectName || '').toLowerCase().includes(term) ||
+          (r.generatedCode || '').toLowerCase().includes(term);
+      });
 
-        const e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      if (!list || list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:#777;">No projects found here.</td></tr>`;
+        return;
+      }
 
-        let html = '';
-        list.forEach(r => {
-          const status = (r.status || 'pending').toLowerCase();
-          const pillClass = status === 'approved' ? 'pill-approved' : (status === 'rejected' ? 'pill-rejected' : 'pill-pending');
-          const pillText = status.charAt(0).toUpperCase() + status.slice(1);
+      const e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-          html += `
+      let html = '';
+      list.forEach(r => {
+        const status = (r.status || 'pending').toLowerCase();
+        const pillClass = status === 'approved' ? 'pill-approved' : (status === 'rejected' ? 'pill-rejected' : 'pill-pending');
+        const pillText = status.charAt(0).toUpperCase() + status.slice(1);
+
+        html += `
         <tr>
           <td>${e(r.ministryState)}</td>
           <td>${e(r.projectName)}</td>
@@ -1271,58 +1291,60 @@
           <td>${e(r.client)}</td>
           <td>
             <button class="act-btn act-view" onclick="viewRequest('${r._id}', '${r.generatedCode || ''}')">👁 View</button>
+            ${r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/${r.workOrderPath}" target="_blank" class="act-btn" style="background:#28a745; color:#fff; margin-left:4px; text-decoration:none; display:inline-block; padding:4px 8px; border-radius:4px; font-size:12px;">📄 Order</a>` : ''}
             ${_currentVaTab === 'rejected' ? `
               <button class="act-btn" style="background:#ffc107; color:#111; margin-left:4px;" onclick="editRejectedRequest('${r._id}')">✏ Update</button>
               <button class="act-btn" style="background:#ff4d4d; color:#fff; margin-left:4px;" onclick="deleteRejectedRequest('${r._id}')">🗑 Delete</button>
             ` : ''}
           </td>
         </tr>`;
-        });
-        tbody.innerHTML = html;
+      });
+      tbody.innerHTML = html;
+    }
+
+    window.viewRequest = function (id, fallbackCode) {
+      let r = _allCodes.find(x => x._id === id);
+      if (!r && fallbackCode) {
+        r = _allCodes.find(x => x.generatedCode === fallbackCode);
       }
+      if (!r) return;
 
-      window.viewRequest = function (id, fallbackCode) {
-        let r = _allCodes.find(x => x._id === id);
-        if (!r && fallbackCode) {
-          r = _allCodes.find(x => x.generatedCode === fallbackCode);
-        }
-        if (!r) return;
+      const e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const rows = [
+        ['Project Name', r.projectName],
+        ['Project Short Form', r.projectShortForm || '—'],
+        ['Ministry / State', r.ministryState],
+        ['Client', r.client],
+        ['Base Location', r.baseLocation],
+        ['Country', r.country],
+        ['Billing State', r.billingState],
+        ['Start Year', r.startYear],
+        ['BU Code', r.buCode],
+        ['Submitted By', r.submittedBy || '—'],
+        ['Email', r.submittedByEmail || '—'],
+        ['Status', r.status],
+        ['Generated Code', r.generatedCode || '(not yet generated)'],
+        ['Rejection Reason', r.rejectionReason || '—'],
+        ['Work Order', r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/${r.workOrderPath}" target="_blank" style="color:#006db7; font-weight:bold;">View PDF</a>` : '—'],
+      ];
 
-        const e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const rows = [
-          ['Project Name', r.projectName],
-          ['Project Short Form', r.projectShortForm || '—'],
-          ['Ministry / State', r.ministryState],
-          ['Client', r.client],
-          ['Base Location', r.baseLocation],
-          ['Country', r.country],
-          ['Billing State', r.billingState],
-          ['Start Year', r.startYear],
-          ['BU Code', r.buCode],
-          ['Submitted By', r.submittedBy || '—'],
-          ['Email', r.submittedByEmail || '—'],
-          ['Status', r.status],
-          ['Generated Code', r.generatedCode || '(not yet generated)'],
-          ['Rejection Reason', r.rejectionReason || '—'],
-        ];
-
-        document.getElementById('reqDetailContent').innerHTML = rows.map(([label, val]) => `
+      document.getElementById('reqDetailContent').innerHTML = rows.map(([label, val]) => `
         <div class="detail-row">
           <div class="detail-label">${e(label)}</div>
-          <div class="detail-value">${e(String(val ?? '—'))}</div>
+          <div class="detail-value">${label === 'Work Order' ? val : e(String(val ?? '—'))}</div>
         </div>
       `).join('');
 
-        document.getElementById('reqDetailModal').classList.add('open');
-      }
+      document.getElementById('reqDetailModal').classList.add('open');
+    }
 
-      function closeDetailModal() {
-        document.getElementById('reqDetailModal').classList.remove('open');
-      }
+    function closeDetailModal() {
+      document.getElementById('reqDetailModal').classList.remove('open');
+    }
 
-      function handleModalBgClick(e) {
-        if (e.target.id === 'reqDetailModal') closeDetailModal();
-      }
+    function handleModalBgClick(e) {
+      if (e.target.id === 'reqDetailModal') closeDetailModal();
+    }
 
   </script>
 </body>

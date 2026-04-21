@@ -147,14 +147,19 @@
         <div style="margin-top:10px;">
           <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
             <label style="margin:0;">HR SPOC</label>
-            <button type="button" style="background:#006db7;color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:16px;cursor:pointer;line-height:1;" onclick="addHRSpocRow()">+</button>
+            <button type="button"
+              style="background:#006db7;color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:16px;cursor:pointer;line-height:1;"
+              onclick="addHRSpocRow()">+</button>
           </div>
           <div id="hrSpocContainer">
             <div class="hrSpoc-row" style="display:flex; gap:8px; margin-bottom:6px; align-items:center;">
-              <select name="hrSpoc[]" class="hrSpocSelect" style="flex:1; padding:8px; border-radius:6px; border:1px solid #ccc;">
+              <select name="hrSpoc[]" class="hrSpocSelect"
+                style="flex:1; padding:8px; border-radius:6px; border:1px solid #ccc;">
                 <option value="">Select HR SPOC</option>
               </select>
-              <button type="button" style="background:#dc3545;color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:16px;cursor:pointer;line-height:1;" onclick="removeHRSpocRow(this)">−</button>
+              <button type="button"
+                style="background:#dc3545;color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:16px;cursor:pointer;line-height:1;"
+                onclick="removeHRSpocRow(this)">−</button>
             </div>
           </div>
         </div>
@@ -175,13 +180,17 @@
         <div style="margin-top:10px;">
           <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
             <label style="margin:0;">Designation & Job Responsibilities for Project Resources</label>
-            <button type="button" style="background:#006db7;color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:16px;cursor:pointer;line-height:1;" onclick="addDesignationRow()">+</button>
+            <button type="button"
+              style="background:#006db7;color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:16px;cursor:pointer;line-height:1;"
+              onclick="addDesignationRow()">+</button>
           </div>
           <div id="designationContainer">
             <div class="designation-row" style="display:flex; gap:8px; margin-bottom:6px; align-items:center;">
               <input type="text" name="designation[]" placeholder="Designation" style="flex:1;">
               <input type="text" name="jobResponsibilities[]" placeholder="Job Responsibilities" style="flex:1;">
-              <button type="button" style="background:#dc3545;color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:16px;cursor:pointer;line-height:1; display:none;" onclick="removeDesignationRow(this)">−</button>
+              <button type="button"
+                style="background:#dc3545;color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:16px;cursor:pointer;line-height:1; display:none;"
+                onclick="removeDesignationRow(this)">−</button>
             </div>
           </div>
         </div>
@@ -251,7 +260,7 @@
     /* ================= HR SPOC helpers ================= */
     async function loadHrUsersForPopup() {
       try {
-        const res = await fetch(`${API_BASE}/auth/hr-users`, {
+        const res = await fetch(`${API_BASE}/auth/hr-emails`, {
           headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
         });
         const data = await res.json();
@@ -261,14 +270,14 @@
       populateAllHrSpocSelects();
     }
 
-    function populateAllHrSpocSelects(selectedValues) {
+    function populateAllHrSpocSelects() {
       const selects = document.querySelectorAll('#hrSpocContainer .hrSpocSelect');
-      selects.forEach((sel, i) => {
-        const currentVal = selectedValues ? (selectedValues[i] || '') : sel.value;
+      selects.forEach((sel) => {
+        const currentVal = sel.value;
         sel.innerHTML = '<option value="">Select HR SPOC</option>';
         popupHrUsers.forEach(u => {
           const opt = document.createElement('option');
-          opt.value = u.name;
+          opt.value = u.email;
           opt.textContent = `${u.name} (${u.email})`;
           sel.appendChild(opt);
         });
@@ -476,13 +485,15 @@
           }
         }
 
-        // HR SPOC - check both 'hrSpoc' and 'hrSpoc[]' keys; may be comma-separated or single
+        // HR SPOC
         const hrSpocRaw = data.hrSpoc || data['hrSpoc[]'] || "";
         if (hrSpocRaw) {
-          const spocs = hrSpocRaw.split(',').map(s => s.trim()).filter(Boolean);
+          const spocs = Array.isArray(hrSpocRaw) ? hrSpocRaw : String(hrSpocRaw).split(',').map(s => s.trim()).filter(Boolean);
           if (spocs.length > 0) {
             // Set first row
-            populateAllHrSpocSelects([spocs[0]]);
+            const firstSelect = document.querySelector('#hrSpocContainer .hrSpocSelect');
+            if (firstSelect) firstSelect.value = spocs[0];
+
             // Add additional rows
             for (let i = 1; i < spocs.length; i++) {
               addHRSpocRow();
@@ -492,12 +503,13 @@
           }
         }
 
-        // Designation & Job Responsibilities - check both 'designation' and 'designation[]' keys
+        // Designation & Job Responsibilities
         const desigRaw = data.designation || data['designation[]'] || "";
         const jobRespRaw = data.jobResponsibilities || data['jobResponsibilities[]'] || "";
         if (desigRaw) {
-          const designations = desigRaw.split(',').map(s => s.trim()).filter(Boolean);
-          const jobResps = jobRespRaw.split(',').map(s => s.trim());
+          const designations = Array.isArray(desigRaw) ? desigRaw : String(desigRaw).split(',').map(s => s.trim()).filter(Boolean);
+          const jobResps = Array.isArray(jobRespRaw) ? jobRespRaw : String(jobRespRaw).split(',').map(s => s.trim());
+
           // Fill first row
           const firstRow = desigContainer.querySelector('.designation-row');
           if (firstRow) {
@@ -572,7 +584,8 @@
         jobResponsibilities: jobResps.join(', '),
         employeeContractLastDate: document.getElementById("employeeContractLastDate").value,
         probationPeriod: document.getElementById("probationPeriod").value,
-        leaveType: document.getElementById("leaveType").value
+        leaveType: document.getElementById("leaveType").value,
+        adminId: localStorage.getItem("userId")
       };
 
       try {
@@ -589,7 +602,10 @@
 
         const res = await fetch(url, {
           method: method,
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + localStorage.getItem("token")
+          },
           body: JSON.stringify(payload)
         });
 

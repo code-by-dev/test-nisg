@@ -453,8 +453,6 @@
             <div id="forgotModalMsg" class="modal-msg"></div>
             <label for="fpEmail" style="font-size:13px;display:block;margin-bottom:4px;">Email</label>
             <input type="email" id="fpEmail" placeholder="Registered email" autocomplete="email">
-            <label for="fpPhone" style="font-size:13px;display:block;margin:12px 0 4px;">Mobile Number</label>
-            <input type="tel" id="fpPhone" placeholder="10-digit registered number" autocomplete="tel">
             <div class="modal-actions">
                 <button type="button" class="btn-secondary" id="fpSendOtp">Send OTP</button>
             </div>
@@ -511,13 +509,8 @@
 
         document.getElementById("fpSendOtp").addEventListener("click", async () => {
             const email = document.getElementById("fpEmail").value.trim();
-            const phone = document.getElementById("fpPhone").value.trim();
             if (!email) {
                 showForgotMsg("Enter your registered email.", false);
-                return;
-            }
-            if (!phone) {
-                showForgotMsg("Enter your registered mobile number.", false);
                 return;
             }
             showForgotMsg("Sending OTP…", true);
@@ -525,7 +518,7 @@
                 const res = await fetch(`${API_BASE}/auth/forgot-password`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ email, phone }),
+                    body: JSON.stringify({ email }),
                 });
                 const data = await res.json();
                 showForgotMsg(data.message || (data.success ? "OTP sent." : "Failed."), data.success);

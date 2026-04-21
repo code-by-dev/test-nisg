@@ -344,6 +344,7 @@ if (projectForm) {
         payload[cleanKey] = value;
       }
     }
+    payload.adminId = localStorage.getItem("userId");
 
     // For multi-value fields, collect all values from the form
     const hrSpocSelects = projectForm.querySelectorAll('[name="hrSpoc[]"]');
@@ -383,7 +384,12 @@ if (projectForm) {
           loadProjectsFromBackend();
         }
       } else {
-        alert("Error saving project. Saving locally...");
+        let errorMsg = "Unknown error";
+        try {
+          const errorData = await response.json();
+          errorMsg = errorData.message || errorMsg;
+        } catch (e) {}
+        alert("Error saving project. Server says: " + errorMsg + ". Saving locally...");
         saveProjectLocal(payload);
       }
     } catch (error) {
@@ -3706,7 +3712,8 @@ async function renderProjectCodeTable(filterTerm = "") {
         buCode: r.buCode || "",
         accountManager: r.accountManager || "",
         reportingManager: r.reportingManager || "",
-        workOrderUrl: r.workOrderUrl || r.workOrder || ""
+        workOrderUrl: r.workOrderUrl || r.workOrder || "",
+        workOrderPath: r.workOrderPath || ""
       }))));
     }
   } catch (_) {
@@ -3747,8 +3754,8 @@ async function renderProjectCodeTable(filterTerm = "") {
     const am = p.accountManager || p["Account Manager"] || "";
     const rm = p.reportingManager || p["Reporting Manager"] || "";
 
-    const workOrderHtml = (p.workOrderUrl || p.workOrder)
-      ? `<a href="${p.workOrderUrl || p.workOrder}" target="_blank" style="color:#006db7;text-decoration:underline;">📂 View Document</a>`
+    const workOrderHtml = (p.workOrderPath || p.workOrderUrl || p.workOrder)
+      ? `<a href="${p.workOrderPath ? (window.NISG_API_ORIGIN + '/' + p.workOrderPath) : (p.workOrderUrl || p.workOrder)}" target="_blank" style="color:#006db7;text-decoration:underline;">📂 View Document</a>`
       : `<span style="color:#999;">—</span>`;
 
     const row = document.createElement("tr");

@@ -419,7 +419,10 @@
               <td>${esc(r.startYear)}</td>
               <td>${esc(r.submittedBy || '—')}</td>
               <td>${statusPill}</td>
-              <td>${actions}</td>
+              <td>
+                ${r.workOrderPath ? `<a href="${API_BASE.replace('/api', '')}/${r.workOrderPath}" target="_blank" class="act-btn" style="background:#28a745; color:#fff; text-decoration:none; display:inline-block; padding:4px 8px; border-radius:4px; font-size:12px;">📄 Order</a>` : ''}
+                ${actions}
+              </td>
             `;
             tbody.appendChild(tr);
           });
@@ -532,7 +535,7 @@
             ['Reporting Manager', r.reportingManager || r["Reporting Manager"] || '—'],
             ['Status', r.status || 'approved'],
             ['Generated Code', r.generatedCode || r["Project Code"] || '(not yet generated)'],
-            ['Work Order', (r.workOrderUrl || r.workOrder) ? `<a href="${r.workOrderUrl || r.workOrder}" target="_blank" style="color:#006db7;font-weight:700;">📂 Download Work Order</a>` : '—'],
+            ['Work Order', (r.workOrderPath || r.workOrderUrl || r.workOrder) ? `<a href="${r.workOrderPath ? (API_BASE.replace('/api', '') + '/' + r.workOrderPath) : (r.workOrderUrl || r.workOrder)}" target="_blank" style="color:#006db7;font-weight:700;">📂 Download Work Order</a>` : '—'],
           ];
 
           document.getElementById('reqDetailContent').innerHTML = rows.map(([label, val]) => `

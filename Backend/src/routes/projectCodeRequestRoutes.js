@@ -2,6 +2,21 @@ const express = require("express");
 const router  = express.Router();
 const ProjectCodeRequest = require("../models/ProjectCodeRequest");
 const ProjectCode = require("../models/ProjectCode");
+const multer = require("multer");
+const path = require("path");
+const fs = require("fs");
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const dir = "uploads/work_orders";
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    cb(null, dir);
+  },
+  filename: (req, file, cb) => {
+    cb(null, `work_order_${Date.now()}${path.extname(file.originalname)}`);
+  }
+});
+const upload = multer({ storage });
 
 // ── Helper: get the next sequential 4-digit suffix (starts at 0101) ──
 async function getNextRunningNumber() {
@@ -33,9 +48,13 @@ function getBaseAbbr(baseLocation) {
 }
 
 // ── POST /api/project-code-requests  (vertical admin submits a request)
-router.post("/", async (req, res) => {
+router.post("/", upload.single("workOrder"), async (req, res) => {
   try {
     const data = req.body || {};
+
+    if (req.file) {
+      data.workOrderPath = req.file.path.replace(/\\/g, "/");
+    }
 
     // Generate project code on creation if not provided by frontend
     if (!data.generatedCode) {
@@ -116,7 +135,8 @@ router.patch("/:id/approve", async (req, res) => {
       reportingManager: doc.reportingManager,
       generatedCode: doc.generatedCode,
       submittedBy: doc.submittedBy,
-      submittedByEmail: doc.submittedByEmail
+      submittedByEmail: doc.submittedByEmail,
+      workOrderPath: doc.workOrderPath
     });
 
     // Remove from the requests table since it's now approved
@@ -145,9 +165,14 @@ router.patch("/:id/reject", async (req, res) => {
 });
  
 // ── PATCH /api/project-code-requests/:id  (update and resubmit)
-router.patch("/:id", async (req, res) => {
+router.patch("/:id", upload.single("workOrder"), async (req, res) => {
   try {
     const { _id, ...updateData } = req.body;
+    
+    if (req.file) {
+      updateData.workOrderPath = req.file.path.replace(/\\/g, "/");
+    }
+
     const doc = await ProjectCodeRequest.findByIdAndUpdate(
       req.params.id,
       { ...updateData, status: "pending" },
