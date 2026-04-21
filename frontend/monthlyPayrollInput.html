@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monthly Payroll Input</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script>
+    (function () {
+      const role = localStorage.getItem("employeeType");
+      const actor = localStorage.getItem("nisg_actor");
+      const isEmployee = (role === 'Employee' || actor === 'employee');
+
+      if (isEmployee) {
+        const style = document.createElement('style');
+        style.innerHTML = `.hr-only { display: none !important; }`;
+        document.head.appendChild(style);
+      }
+    })();
+  </script>
+
+
+  <style>
+    /* Page background only (leave sidebar as-is) */
+    body {
+      background: #f7f9fc;
+    }
+
+    .dashboard {
+      background: #f7f9fc;
+    }
+
+    .main {
+      background: #f7f9fc;
+    }
+
+    /* PROJECT SELECTION STYLES */
+    .project-selection-container {
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .project-search-wrapper {
+      margin-bottom: 30px;
+      text-align: center;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      position: relative;
+    }
+
+    .project-search-input {
+      width: 100%;
+      padding: 14px 20px;
+      padding-left: 45px;
+      border-radius: 30px;
+      border: 1px solid rgba(0, 109, 183, 0.2);
+      background: white;
+      font-size: 16px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    .project-search-input:focus {
+      border-color: #006db7;
+      box-shadow: 0 4px 20px rgba(0, 109, 183, 0.15);
+      outline: none;
+    }
+
+    .search-icon-fixed {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 18px;
+      color: #95a5a6;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .project-card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(0, 109, 183, 0.1);
+      border-radius: 16px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .project-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: #006db7;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .project-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 109, 183, 0.12);
+      border-color: rgba(0, 109, 183, 0.3);
+    }
+
+    .project-card:hover::before {
+      opacity: 1;
+    }
+
+    .project-card h3 {
+      margin: 0;
+      font-size: 17px;
+      color: #003a8f;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .project-card .p-code {
+      font-size: 13px;
+      font-weight: 600;
+      color: #7f8c8d;
+      background: #f0f3f6;
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: inline-block;
+      width: fit-content;
+    }
+
+    .project-card .p-meta {
+      font-size: 12px;
+      color: #95a5a6;
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .back-to-projects {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #006db7;
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 20px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .back-to-projects:hover {
+      transform: translateX(-4px);
+    }
+
+    /* SELECTION TABLE STYLES */
+    .selection-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 8px;
+      margin-top: 15px;
+    }
+
+    .selection-table th {
+      background: #f8fbff;
+      color: #003a8f;
+      padding: 12px;
+      text-align: left;
+      font-weight: 700;
+      border-bottom: 2px solid #eef2f7;
+    }
+
+    .selection-table tr {
+      background: white;
+      transition: all 0.2s;
+    }
+
+    .selection-table td {
+      padding: 14px 12px;
+      border-top: 1px solid #f0f3f6;
+      border-bottom: 1px solid #f0f3f6;
+      color: #2c3e50;
+      font-size: 14px;
+    }
+
+    .selection-table tr:hover {
+      background: #fcfdfe;
+      transform: scale(1.002);
+    }
+
+    .selection-table td:first-child {
+      border-left: 1px solid #f0f3f6;
+      border-top-left-radius: 10px;
+      border-bottom-left-radius: 10px;
+    }
+
+    .selection-table td:last-child {
+      border-right: 1px solid #f0f3f6;
+      border-top-right-radius: 10px;
+      border-bottom-right-radius: 10px;
+    }
+
+    .selection-checkbox {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: #006db7;
+    }
+
+    .proceed-btn {
+      background: #006db7;
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 15px rgba(0, 109, 183, 0.2);
+      transition: all 0.3s;
+      margin-top: 25px;
+    }
+
+    .proceed-btn:hover {
+      background: #005a96;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 109, 183, 0.3);
+    }
+
+    body {
+      background: #f7f9fc;
+    }
+
+    .dashboard {
+      background: #f7f9fc;
+    }
+
+    .main {
+      background: #f7f9fc;
+    }
+
+    /* ===== TAB STYLES (ADDED) ===== */
+    .tab-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 10px 16px;
+      border-radius: 20px;
+      background: #005a96;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .tab:hover {
+      transform: translateY(-5px);
+      box-shadow:
+        -12px 0 18px rgba(173, 216, 230, 1),
+        12px 0 18px rgba(255, 182, 193, 1),
+        0 14px 24px rgba(0, 0, 0, 0.10);
+    }
+
+    .tab.active {
+      background: #005a96;
+      font-weight: bold;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* ============================== */
+  </style>
+
+</head>
+
+<body>
+
+  <div class="dashboard">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="admin-profile" onclick="goToProfile()">
+        <img src="image.png" alt="Admin" class="admin-img">
+        <p class="admin-name">Admin Name</p>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li>
+          <a href="dashbboard.html">
+            <span class="icon">🏠</span> Dashboard
+          </a>
+        </li>
+
+        <li class="hr-only">
+          <a href="offerletter.html">
+            <span class="icon">🔒</span> My Work Space
+          </a>
+        </li>
+
+        <li>
+          <a href="onboardingform.html">
+            <span class="icon">➕</span> Employee Information Form
+          </a>
+        </li>
+
+        <li class="hr-only">
+          <a href="monthlyPayrollInput.html">
+            <span class="icon">📅</span> Monthly Payroll Input
+          </a>
+        </li>
+
+        <li id="createHrUserMenu" class="hr-only" style="display: none;">
+          <a href="dashbboard.html?section=createHrUser">
+            <span class="icon">➕</span> Create HR User
+          </a>
+        </li>
+
+        <li>
+          <a href="profile.html">
+            <span class="icon">👤</span> Profile
+          </a>
+        </li>
+      </ul>
+
+      <button class="logout-btn" onclick="logout()">Logout</button>
+
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+
+      <!-- PROJECT SELECTION VIEW -->
+      <div id="projectSelectionView" class="project-selection-container">
+        <h1 style="text-align: left; border: none; margin-bottom: 5px;">Project Selection</h1>
+        <p style="color: #7f8c8d; margin-bottom: 25px;">Select a project to enter monthly payroll data.</p>
+
+        <div class="project-search-wrapper">
+          <span class="search-icon-fixed">🔍</span>
+          <input type="text" id="projectSearch" class="project-search-input"
+            placeholder="Search by Project Name or Code..." onkeyup="filterProjects()">
+        </div>
+
+        <div id="projectsGrid" class="projects-grid">
+          <!-- Projects will be loaded here -->
+          <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #7f8c8d;">
+            Loading projects...
+          </div>
+        </div>
+      </div>
+
+      <!-- EMPLOYEE SELECTION VIEW -->
+      <div id="employeeSelectionView" class="project-selection-container" style="display: none;">
+        <div class="back-to-projects" onclick="showProjectSelection()">
+          <span>←</span> Back to Project Selection
+        </div>
+        <h1 style="text-align: left !important; border: none; margin-bottom: 5px; color: #003a8f;">Select Employees</h1>
+        <p style="color: #7f8c8d; margin-bottom: 25px;">Choose employees for <span id="selectionProjectName"
+            style="color: #006db7; font-weight: 700;">Project</span> payout processing.</p>
+
+        <div
+          style="background: white; padding: 15px; border-radius: 12px; border: 1px solid rgba(0, 109, 183, 0.1); display: inline-flex; align-items: center; gap: 12px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
+          <input type="checkbox" id="selectAllCheckbox" class="selection-checkbox" onchange="toggleSelectAll(this)">
+          <label for="selectAllCheckbox"
+            style="margin: 0; cursor: pointer; color: #003a8f; font-weight: 700; font-size: 15px;">
+            Select All Employees
+          </label>
+        </div>
+
+        <div class="admin-table-wrapper" style="background: transparent; padding: 0; box-shadow: none;">
+          <table id="selectionTable" class="selection-table">
+            <thead>
+              <tr>
+                <th style="width: 60px; text-align: center;">Select</th>
+                <th>Employee Name</th>
+                <th>Mobile Number</th>
+                <th>Employee Code</th>
+                <th>Employee Email</th>
+              </tr>
+            </thead>
+            <tbody id="selectionTableBody">
+              <!-- Loaded dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; margin-top: 30px;">
+          <button onclick="proceedToPayroll()" class="proceed-btn">
+            Proceed to Payout Table <span style="font-size: 18px;">→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- PAYROLL INPUT VIEW -->
+      <div id="payrollInputView" style="display: none;">
+        <div class="back-to-projects" onclick="showEmployeeSelection()">
+          <span>←</span> Back to Employee Selection
+        </div>
+
+        <h1 id="selectedProjectTitle" style="text-align: left !important;">Monthly Payroll Input</h1>
+        <div
+          style="background: white; padding: 15px; border-radius: 10px; border-left: 4px solid #006db7; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+          <h3 id="displayProjectName" style="margin: 0; color: #2c3e50;">Project Name</h3>
+          <p id="displayProjectCode" style="margin: 5px 0 0; color: #7f8c8d; font-size: 14px;">Code: </p>
+        </div>
+
+
+
+        <div style="display: flex; gap: 10px; margin-bottom: 20px; align-items: center;">
+          <select id="monthFilter"
+            style="padding: 10px; border-radius: 5px; border: 1px solid #ccc; flex: 1; min-width: 150px;">
+            <option value="all">All Months</option>
+            <option value="January">January</option>
+            <option value="February">February</option>
+            <option value="March">March</option>
+            <option value="April">April</option>
+            <option value="May">May</option>
+            <option value="June">June</option>
+            <option value="July">July</option>
+            <option value="August">August</option>
+            <option value="September">September</option>
+            <option value="October">October</option>
+            <option value="November">November</option>
+            <option value="December">December</option>
+          </select>
+
+          <button onclick="loadEmployees()"
+            style="padding: 10px 20px; background: #006db7; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Load
+            Input Data</button>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab active" onclick="openTab('tab1', this)">ATTENDANCE</button>
+          <button class="tab" onclick="openTab('tab2', this)">NEW JOINER PAY MASTER</button>
+          <button class="tab" onclick="openTab('tab3', this)">SALARY REVISION</button>
+          <button class="tab" onclick="openTab('tab4', this)">HRD MASTER CHANGE</button>
+          <button class="tab" onclick="openTab('tab5', this)">ONE TIME PAYMENT</button>
+          <button class="tab" onclick="openTab('tab6', this)">RESIGNED DETAILS</button>
+          <button class="tab" onclick="openTab('tab7', this)">NEW JOINER HRD MASTER</button>
+          <button class="tab" onclick="openTab('tab8', this)">MEDICAL</button>
+        </div>
+
+        <input type="hidden" id="projectFilter">
+
+        <!-- TABLE -->
+        <!-- TAB 1 -->
+        <div id="tab1" class="tab-content">
+          <h3>Attendance</h3>
+          <table class="selection-table">
+            <thead>
+              <tr>
+                <th>Employee Name</th>
+                <th>Project</th>
+                <th>Employee Code</th>
+                <th>Month</th>
+                <th>Pay Day</th>
+                <th>Last Working Day</th>
+                <th>Number of Leaves w/o Pay</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="tab1Body">
+              <tr>
+                <td colspan="8">Data will load here</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 2 -->
+        <div id="tab2" class="tab-content">
+          <h3>New Joiner Pay Master</h3>
+          <table class="selection-table">
+            <thead>
+              <tr>
+                <th>Employee Name</th>
+                <th>Employee Code</th>
+                <th>Basic</th>
+                <th>Date of Joining</th>
+                <th>DA Allowances</th>
+                <th>CCA</th>
+                <th>Child Hostel Allowances</th>
+                <th>HRA</th>
+                <th>Special Allowance</th>
+                <th>Book & Magazine Allowance</th>
+                <th>EDUALL</th>
+                <th>Uniform Allowance</th>
+                <th>Communication Allowance</th>
+                <th>DRVALL</th>
+                <th>FULALL</th>
+                <th>SODEXO</th>
+                <th>GIFT</th>
+                <th>LTARIM</th>
+                <th>EMPLOYER ESI</th>
+                <th>EMPLOYER PF_GPF</th>
+                <th>GRATUITY</th>
+                <th>VARIABLE PAY</th>
+                <th>CTC</th>
+                <th>AVPAY</th>
+                <th>MVPAY</th>
+              </tr>
+            </thead>
+            <tbody id="tab2Body">
+              <tr>
+                <td colspan="25">Data will load here</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 3 -->
+        <div id="tab3" class="tab-content">
+          <h3>Salary Revision</h3>
+          <table class="selection-table">
+            <thead>
+              <tr>
+                <th>Employee Name</th>
+                <th>Employee Code</th>
+                <th>WEF</th>
+                <th>Old CTC</th>
+                <th>New CTC</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="tab3Body">
+              <tr>
+                <td colspan="6">Data will load here</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 4 -->
+        <div id="tab4" class="tab-content">
+          <h3>HRD Master Change</h3>
+          <table class="selection-table">
+            <thead>
+              <tr>
+                <th>Employee Name</th>
+                <th>Employee Code</th>
+                <th>Date of Joining</th>
+                <th>DOL</th>
+                <th>Date of Birth</th>
+                <th>Gender</th>
+                <th>Region</th>
+                <th>LOC_NAME</th>
+                <th>STATE</th>
+                <th>PAYROLL GROUP</th>
+                <th>VERTICAL</th>
+                <th>DSG_NAME</th>
+                <th>GRD_NAME</th>
+                <th>BUSINESS UNIT</th>
+                <th>FUNCTION</th>
+                <th>COST_NAME</th>
+                <th>PANNO</th>
+                <th>PFNO</th>
+                <th>ESI NO</th>
+                <th>UAN NO</th>
+                <th>AADHAAR NO</th>
+                <th>MARITAL STATUS</th>
+                <th>FATHER / HUSBAND NAME</th>
+                <th>BANK NAME</th>
+                <th>BANKACNO</th>
+                <th>IFSC CODE</th>
+                <th>EMAIL-ID</th>
+              </tr>
+            </thead>
+            <tbody id="tab4Body">
+              <tr>
+                <td colspan="27">Data will load here</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 5 -->
+        <div id="tab5" class="tab-content">
+          <h3>One Time Payment & Deduction</h3>
+          <table class="selection-table">
+
+            <thead>
+              <!-- Section Header -->
+              <tr>
+                <th colspan="2"></th>
+                <th colspan="16">Payment Details</th>
+                <th colspan="13">Deduction Details</th>
+              </tr>
+
+              <!-- Column Headers -->
+              <tr>
+                <th>Employee Name</th>
+                <th>Employee Code</th>
+                <th>BONUS</th>
+                <th>VARPAY</th>
+                <th>AWDALL</th>
+                <th>GIFT</th>
+                <th>OTHERN</th>
+                <th>MATBEN</th>
+                <th>LVNCAS</th>
+                <th>NOTPAY</th>
+                <th>GRATUITY</th>
+                <th>REFBON</th>
+                <th>INCENT</th>
+                <th>RELALL</th>
+                <th>VARIABLE PAY</th>
+                <th>VP(PRV YR)</th>
+                <th>VP(CUR YR)</th>
+                <th>PROJECT ALLOWANCE</th>
+                <th>VPF</th>
+                <th>GPFDED</th>
+                <th>HBADED</th>
+                <th>APGLI</th>
+                <th>CUGDED</th>
+                <th>GSIDED</th>
+                <th>OTHDED</th>
+                <th>LON_SALADV</th>
+                <th>LON_OTHER</th>
+                <th>INSDED</th>
+                <th>LUNDED</th>
+                <th>NOTDED</th>
+                <th>DONATE</th>
+              </tr>
+            </thead>
+
+            <tbody id="tab5Body">
+              <tr>
+                <td colspan="31">Data will load here</td>
+              </tr>
+            </tbody>
+
+          </table>
+        </div>
+
+        <!-- TAB 6 -->
+        <div id="tab6" class="tab-content">
+          <h3>Resigned Details</h3>
+          <table class="selection-table">
+            <thead>
+              <tr>
+                <th>Employee Name</th>
+                <th>Employee Code</th>
+                <th>Date of Joining</th>
+                <th>Date of Resign</th>
+                <th>Date of Leaving</th>
+                <td>
+                  <select name="bankHold">
+                    <option value="">Select</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </td>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="tab6Body">
+              <tr>
+                <td colspan="7">Data will load here</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 7 -->
+        <div id="tab7" class="tab-content">
+          <h3>New Joiner HRD Master</h3>
+          <table class="selection-table">
+            <thead>
+              <tr>
+                <th>Employee Name</th>
+                <th>Employee Code</th>
+                <th>Date of Joining</th>
+                <th>DOL</th>
+                <th>Date of Birth</th>
+                <th>Gender</th>
+                <th>Region</th>
+                <th>LOC_NAME</th>
+                <th>STATE</th>
+                <th>PAYROLL GROUP</th>
+                <th>VERTICAL</th>
+                <th>DSG_NAME</th>
+                <th>GRD_NAME</th>
+                <th>BUSINESS UNIT</th>
+                <th>FUNCTION</th>
+                <th>COST_NAME</th>
+                <th>PANNO</th>
+                <th>PFNO</th>
+                <th>ESI NO</th>
+                <th>UAN NO</th>
+                <th>AADHAAR NO</th>
+                <th>MARITAL STATUS</th>
+                <th>FATHER / HUSBAND NAME</th>
+                <th>BANK NAME</th>
+                <th>BANKACNO</th>
+                <th>IFSC CODE</th>
+                <th>EMAIL-ID</th>
+                <th>MOBILE NO</th>
+                <th>HR Spoc</th>
+              </tr>
+            </thead>
+            <tbody id="tab7Body">
+              <tr>
+                <td colspan="29">Data will load here</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 8 -->
+        <div id="tab8" class="tab-content">
+          <h3>Medical Deduction</h3>
+          <table class="selection-table">
+            <thead>
+              <tr>
+                <th>Employee Name</th>
+                <th>Employee Code</th>
+                <th>Medical deduction self</th>
+                <th>Medical deduction Parents</th>
+                <th>Medical deduction Parents senior citizen</th>
+                <th>Handicapped Child Deduction</th>
+                <th>Father / Mother / Father-in law / Mother-in law</th>
+                <th>HR SPOC</th>
+              </tr>
+            </thead>
+            <tbody id="tab8Body">
+              <tr>
+                <td colspan="8">Data will load here</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top: 20px;">
+          <button onclick="downloadExcel()" style="
+            background: linear-gradient(135deg, #28a745, #218838);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+          " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 10px rgba(0,0,0,0.2)'"
+            onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+            ⬇ Download Excel
+          </button>
+        </div>
+      </div>
+    </div>
+    <script src="form.js"></script>
+    <script>
+      function updateUserProfile() {
+        const employeeName = localStorage.getItem("employeeName") || "Staff";
+        const email = localStorage.getItem("email") || "";
+        const profilePic = localStorage.getItem("profilePic") || "image.png";
+
+        // Sidebar
+        const adminNameEl = document.querySelector(".admin-name");
+        const adminImgEl = document.querySelector(".admin-img");
+
+        if (adminNameEl) adminNameEl.textContent = employeeName;
+        if (adminImgEl) adminImgEl.src = profilePic;
+      }
+
+      function goToProfile() {
+        window.location.href = "profile.html";
+      }
+
+      function logout() {
+        localStorage.clear();
+        window.location.href = "index.html";
+      }
+
+      function getDaysInMonth(monthName) {
+        const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const monthIndex = months.indexOf(monthName);
+        const year = new Date().getFullYear();
+        return new Date(year, monthIndex + 1, 0).getDate();
+      }
+
+      function handleMonthChange(select) {
+        const row = select.closest("tr");
+        const payDaysInput = row.querySelector('input[name="payDays"]');
+        if (payDaysInput) {
+          payDaysInput.value = getDaysInMonth(select.value);
+        }
+      }
+
+      // Sidebar Visibility Based on Role
+      function applySidebarVisibility(role) {
+        const menuItems = document.querySelectorAll('.sidebar-menu li');
+        const actor = localStorage.getItem("nisg_actor");
+        const isEmployee = (role === 'Employee' || actor === 'employee');
+
+        const roleVisibility = {
+          'HR Admin': [true, true, true, true, true, true],
+          'HR User': [true, true, true, true, false, true],
+          'HR': [true, true, true, true, false, true],
+          'Office Admin': [true, true, false, false, false, true],
+          'IT Admin': [true, true, false, false, false, true],
+          'Employee': [true, false, true, false, false, true],
+          'Office User': [true, true, false, false, false, true],
+        };
+
+        const visibility = roleVisibility[role] || (isEmployee ? roleVisibility['Employee'] : [true, true, true, true, false, true]);
+
+        menuItems.forEach((item, index) => {
+          if (index < visibility.length) {
+            item.style.display = visibility[index] ? 'block' : 'none';
+          }
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        updateUserProfile();
+        const employeeType = localStorage.getItem("employeeType");
+        applySidebarVisibility(employeeType);
+
+        // Project selection flow
+        loadProjects();
+
+        // Load payroll entries sent from Onboarding View
+        loadPayrollEntries();
+      });
+
+      let allProjects = [];
+
+      async function loadProjects() {
+        const grid = document.getElementById("projectsGrid");
+        try {
+          const res = await fetch(`${API_BASE}/projects`);
+          const data = await res.json();
+          if (data.success) {
+            allProjects = data.items || [];
+            displayProjects(allProjects);
+          } else {
+            grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #e74c3c;">Failed to load projects.</div>';
+          }
+        } catch (err) {
+          console.error(err);
+          grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #e74c3c;">Error connecting to server.</div>';
+        }
+      }
+
+      function displayProjects(projects) {
+        const grid = document.getElementById("projectsGrid");
+        if (projects.length === 0) {
+          grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #7f8c8d;">No projects found.</div>';
+          return;
+        }
+
+        grid.innerHTML = projects.map(p => `
+          <div class="project-card" onclick="selectProject('${p.projectCode}', '${p.projectName}')">
+            <h3>${p.projectName}</h3>
+            <span class="p-code">${p.projectCode}</span>
+            <div class="p-meta">
+              <span>NISG Project</span>
+              <span>View Table →</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function filterProjects() {
+        const q = document.getElementById("projectSearch").value.toLowerCase();
+        const filtered = allProjects.filter(p =>
+          p.projectName.toLowerCase().includes(q) ||
+          p.projectCode.toLowerCase().includes(q)
+        );
+        displayProjects(filtered);
+      }
+
+      function selectProject(code, name) {
+        document.getElementById("projectSelectionView").style.display = "none";
+        document.getElementById("employeeSelectionView").style.display = "block";
+        document.getElementById("payrollInputView").style.display = "none";
+
+        document.getElementById("selectionProjectName").textContent = name;
+        document.getElementById("displayProjectName").textContent = name;
+        document.getElementById("displayProjectCode").textContent = "Code: " + code;
+        document.getElementById("projectFilter").value = name;
+
+        loadEmployeesForSelection(name);
+      }
+
+      let projectEmployees = [];
+
+      async function loadEmployeesForSelection(projectName) {
+        const tbody = document.getElementById("selectionTableBody");
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 60px; color: #7f8c8d; background: white; border-radius: 12px;">Loading employees in project...</td></tr>';
+
+        try {
+          const res = await fetch(`${API_BASE}/onboarding?project=${encodeURIComponent(projectName)}`);
+          const data = await res.json();
+          projectEmployees = data.items || data || [];
+          displayEmployeeSelection(projectEmployees);
+        } catch (err) {
+          console.error(err);
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 60px; color: #e74c3c; background: white; border-radius: 12px;">Error loading employees.</td></tr>';
+        }
+      }
+
+      function displayEmployeeSelection(employees) {
+        const tbody = document.getElementById("selectionTableBody");
+        document.getElementById("selectAllCheckbox").checked = false;
+
+        if (!employees || employees.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 60px; color: #7f8c8d; background: white; border-radius: 12px;">No employees found in this project.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = employees.map((emp, idx) => `
+          <tr>
+            <td style="text-align: center;"><input type="checkbox" class="selection-checkbox row-checkbox" data-index="${idx}"></td>
+            <td style="font-weight: 700; color: #003a8f;">${emp.employeeName || ''}</td>
+            <td>${emp.mobileNumber || ''}</td>
+            <td><span class="p-code">${emp.employeeCode || ''}</span></td>
+            <td>${emp.email || ''}</td>
+          </tr>
+        `).join('');
+      }
+
+      function toggleSelectAll(master) {
+        const checkboxes = document.querySelectorAll(".row-checkbox");
+        checkboxes.forEach(cb => cb.checked = master.checked);
+      }
+
+      function proceedToPayroll() {
+        const selectedIndices = Array.from(document.querySelectorAll(".row-checkbox:checked"))
+          .map(cb => parseInt(cb.dataset.index));
+
+        if (selectedIndices.length === 0) {
+          alert("Please select at least one employee to proceed.");
+          return;
+        }
+
+        const selectedEmployees = selectedIndices.map(idx => projectEmployees[idx]);
+
+        document.getElementById("employeeSelectionView").style.display = "none";
+        document.getElementById("payrollInputView").style.display = "block";
+
+        renderSelectedPayrollTable(selectedEmployees);
+      }
+
+      function renderSelectedPayrollTable(employees) {
+        const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const currentMonthName = new Date().toLocaleString("en-US", { month: "long" });
+
+        // Clear all tab bodies
+        for (let i = 1; i <= 8; i++) {
+          const tbody = document.getElementById(`tab${i}Body`);
+          if (tbody) tbody.innerHTML = "";
+        }
+
+        employees.forEach(emp => {
+          // --- TAB 1: Attendance ---
+          const row1 = document.createElement("tr");
+          row1.innerHTML = `
+            <td>${emp.employeeName || ''}</td>
+            <td>${emp.projectName || emp.projectCode || ''}</td>
+            <td>${emp.employeeCode || ''}</td>
+            <td>
+              <select name="month" onchange="handleMonthChange(this)" style="padding: 6px; border-radius: 4px; border: 1px solid #ddd;">
+                ${months.map(m => `<option value="${m}" ${m === currentMonthName ? "selected" : ""}>${m}</option>`).join("")}
+              </select>
+            </td>
+            <td><input type="number" name="payDays" value="${getDaysInMonth(currentMonthName)}" placeholder="0" style="padding: 6px; width: 80px;" /></td>
+            <td><input type="date" name="lastWorkingDay" class="lastWorkingDay" style="padding: 6px;" /></td>
+            <td><input type="number" name="noofLeaveswopay" class="noofLeaveswopay" style="padding: 6px;" /></td>
+            <td><button onclick="savePayrollRow(this)" style="background:#006db7;color:white;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:600;">Save</button></td>
+          `;
+          document.getElementById("tab1Body").appendChild(row1);
+
+          // --- TAB 2: New Joiner Pay Master ---
+          const row2 = document.createElement("tr");
+          row2.innerHTML = `
+            <td>${emp.employeeName || ''}</td>
+            <td>${emp.employeeCode || ''}</td>
+            <td><input type="text" value="${emp.basic || ''}" style="width:70px;"></td>
+            <td><input type="date" value="${emp.dateOfJoining || ''}"></td>
+            <td><input type="text" value="${emp.daAllowance || ''}" style="width:60px;"></td>
+            <td><input type="text" value="${emp.cca || ''}" style="width:60px;"></td>
+            <td><input type="text" value="${emp.childHostel || ''}" style="width:60px;"></td>
+            <td><input type="text" value="${emp.hra || ''}" style="width:60px;"></td>
+            <td><input type="text" value="${emp.specialAllowance || ''}" style="width:60px;"></td>
+            <td><input type="text" value="${emp.booksAndMagazineAllowance || ''}" style="width:60px;"></td>
+            <td><input type="text" value="${emp.eduall || ''}" style="width:60px;"></td>
+            <td><input type="text" value="${emp.uniformAllowance || ''}" style="width:60px;"></td>
+            <td><input type="text" value="${emp.communicationAllowance || ''}" style="width:60px;"></td>
+            <td><input type="text" value="${emp.drvall || ''}" style="width:60px;"></td>
+            <td><input type="text" value="${emp.fulall || ''}" style="width:60px;"></td>
+            <td><input type="text" value="${emp.sodexo || ''}" style="width:60px;"></td>
+            <td><input type="text" value="${emp.gift || ''}" style="width:60px;"></td>
+            <td><input type="text" value="${emp.ltarim || ''}" style="width:60px;"></td>
+            <td><input type="text" value="" style="width:60px;"></td>
+            <td><input type="text" value="" style="width:60px;"></td>
+            <td><input type="text" value="" style="width:60px;"></td>
+            <td><input type="text" value="" style="width:60px;"></td>
+            <td><input type="text" value="" style="width:60px;"></td>
+            <td><input type="text" value="" style="width:60px;"></td>
+            <td><input type="text" value="" style="width:60px;"></td>
+          `;
+          document.getElementById("tab2Body").appendChild(row2);
+
+          // --- TAB 3: Salary Revision ---
+          const row3 = document.createElement("tr");
+          row3.innerHTML = `
+            <td>${emp.employeeName || ''}</td>
+            <td>${emp.employeeCode || ''}</td>
+            <td><input type="date"></td>
+            <td><input type="text" style="width:80px;"></td>
+            <td><input type="text" style="width:80px;"></td>
+            <td><input type="text" style="width:120px;"></td>
+          `;
+          document.getElementById("tab3Body").appendChild(row3);
+
+          // --- TAB 4: HRD Master Change ---
+          const row4 = document.createElement("tr");
+          row4.innerHTML = `
+            <td>${emp.employeeName || ''}</td>
+            <td>${emp.employeeCode || ''}</td>
+            <td><input type="date" value="${emp.dateOfJoining || ''}"></td>
+            <td><input type="date"></td>
+            <td><input type="date" value="${emp.dateOfBirth || ''}"></td>
+            <td><input type="text" value="${emp.gender || ''}" style="width:70px;"></td>
+            <td><input type="text" style="width:70px;"></td>
+            <td><input type="text" style="width:80px;"></td>
+            <td><input type="text" value="${emp.state || ''}" style="width:80px;"></td>
+            <td><input type="text" style="width:80px;"></td>
+            <td><input type="text" style="width:80px;"></td>
+            <td><input type="text" value="${emp.employeeDesignation || ''}" style="width:100px;"></td>
+            <td><input type="text" style="width:70px;"></td>
+            <td><input type="text" style="width:100px;"></td>
+            <td><input type="text" style="width:100px;"></td>
+            <td><input type="text" style="width:100px;"></td>
+            <td><input type="text" value="${emp.panNumber || ''}" style="width:90px;"></td>
+            <td><input type="text" style="width:90px;"></td>
+            <td><input type="text" style="width:90px;"></td>
+            <td><input type="text" value="${emp.uanNumber || ''}" style="width:90px;"></td>
+            <td><input type="text" value="${emp.aadhaarNumber || ''}" style="width:90px;"></td>
+            <td><input type="text" value="${emp.maritalStatus || ''}" style="width:80px;"></td>
+            <td><input type="text" value="${emp.fatherName || ''}" style="width:100px;"></td>
+            <td><input type="text" value="${emp.bankName || ''}" style="width:100px;"></td>
+            <td><input type="text" value="${emp.bankAccountNumber || ''}" style="width:100px;"></td>
+            <td><input type="text" value="${emp.ifscCode || ''}" style="width:90px;"></td>
+            <td><input type="text" value="${emp.email || ''}" style="width:120px;"></td>
+          `;
+          document.getElementById("tab4Body").appendChild(row4);
+
+          // --- TAB 5: One Time Payment ---
+          const row5 = document.createElement("tr");
+          row5.innerHTML = `
+            <td>${emp.employeeName || ''}</td>
+            <td>${emp.employeeCode || ''}</td>
+            ${Array(29).fill('<td><input type="text" style="width:50px;"></td>').join('')}
+          `;
+          document.getElementById("tab5Body").appendChild(row5);
+
+          // --- TAB 6: Resigned Details ---
+          const row6 = document.createElement("tr");
+          row6.innerHTML = `
+            <td>${emp.employeeName || ''}</td>
+            <td>${emp.employeeCode || ''}</td>
+            <td><input type="date" value="${emp.dateOfJoining || ''}"></td>
+            <td><input type="date"></td>
+            <td><input type="date"></td>
+            <td><input type="text" style="width:70px;"></td>
+            <td><input type="text" style="width:120px;"></td>
+          `;
+          document.getElementById("tab6Body").appendChild(row6);
+
+          // --- TAB 7: New Joiner HRD Master ---
+          const row7 = document.createElement("tr");
+          row7.innerHTML = `
+            <td>${emp.employeeName || ''}</td>
+            <td>${emp.employeeCode || ''}</td>
+            <td><input type="date" value="${emp.dateOfJoining || ''}"></td>
+            <td><input type="date"></td>
+            <td><input type="date" value="${emp.dateOfBirth || ''}"></td>
+            <td><input type="text" value="${emp.gender || ''}" style="width:70px;"></td>
+            <td><input type="text" style="width:70px;"></td>
+            <td><input type="text" style="width:80px;"></td>
+            <td><input type="text" value="${emp.state || ''}" style="width:80px;"></td>
+            <td><input type="text" style="width:80px;"></td>
+            <td><input type="text" style="width:80px;"></td>
+            <td><input type="text" value="${emp.employeeDesignation || ''}" style="width:100px;"></td>
+            <td><input type="text" style="width:70px;"></td>
+            <td><input type="text" style="width:100px;"></td>
+            <td><input type="text" style="width:100px;"></td>
+            <td><input type="text" style="width:100px;"></td>
+            <td><input type="text" value="${emp.panNumber || ''}" style="width:90px;"></td>
+            <td><input type="text" style="width:90px;"></td>
+            <td><input type="text" style="width:90px;"></td>
+            <td><input type="text" value="${emp.uanNumber || ''}" style="width:90px;"></td>
+            <td><input type="text" value="${emp.aadhaarNumber || ''}" style="width:90px;"></td>
+            <td><input type="text" value="${emp.maritalStatus || ''}" style="width:80px;"></td>
+            <td><input type="text" value="${emp.fatherName || ''}" style="width:100px;"></td>
+            <td><input type="text" value="${emp.bankName || ''}" style="width:100px;"></td>
+            <td><input type="text" value="${emp.bankAccountNumber || ''}" style="width:100px;"></td>
+            <td><input type="text" value="${emp.ifscCode || ''}" style="width:90px;"></td>
+            <td><input type="text" value="${emp.email || ''}" style="width:120px;"></td>
+            <td><input type="text" value="${emp.mobileNumber || ''}" style="width:100px;"></td>
+            <td><input type="text" value="${emp.hrSpoc || ''}" style="width:100px;"></td>
+          `;
+          document.getElementById("tab7Body").appendChild(row7);
+
+          // --- TAB 8: Medical Deduction ---
+          const row8 = document.createElement("tr");
+          row8.innerHTML = `
+            <td>${emp.employeeName || ''}</td>
+            <td>${emp.employeeCode || ''}</td>
+            <td><input type="text" style="width:80px;"></td>
+            <td><input type="text" style="width:80px;"></td>
+            <td><input type="text" style="width:80px;"></td>
+            <td><input type="text" style="width:80px;"></td>
+            <td><input type="text" style="width:150px;"></td>
+            <td><input type="text" value="${emp.hrSpoc || ''}" style="width:100px;"></td>
+          `;
+          document.getElementById("tab8Body").appendChild(row8);
+        });
+      }
+
+      function showProjectSelection() {
+        document.getElementById("projectSelectionView").style.display = "block";
+        document.getElementById("employeeSelectionView").style.display = "none";
+        document.getElementById("payrollInputView").style.display = "none";
+      }
+
+      function showEmployeeSelection() {
+        document.getElementById("employeeSelectionView").style.display = "block";
+        document.getElementById("payrollInputView").style.display = "none";
+        document.getElementById("projectSelectionView").style.display = "none";
+      }
+
+      function loadPayrollEntries() {
+        const entries = JSON.parse(localStorage.getItem('payrollEntries') || '[]');
+        if (entries.length === 0) return;
+
+        const tbody = document.querySelector("#payrollTable tbody");
+        if (!tbody) return;
+
+        // Only add entries that aren't already in the table
+        entries.forEach((entry, index) => {
+          const row = document.createElement("tr");
+          row.setAttribute("data-payroll-entry-index", index);
+          row.innerHTML = `
+            <td>${entry.employeeName || ''}</td>
+            <td>${entry.project || ''}</td>
+            <td>${entry.employeeCode || ''}</td>
+            <td><input type="text" name="month" value="${entry.month || ''}" placeholder="Enter Month" style="width:100%;padding:6px;border:1px solid #ccc;border-radius:4px;"></td>
+            <td><input type="text" name="payDay" value="${entry.payDay || ''}" placeholder="Enter Pay Day" style="width:100%;padding:6px;border:1px solid #ccc;border-radius:4px;"></td>
+            <td><input type="date" name="lastWorkingDay" value="${entry.lastWorkingDay || ''}" style="width:100%;padding:6px;border:1px solid #ccc;border-radius:4px;"></td>
+            <td><input type="number" name="leavesWithoutPay" value="${entry.leavesWithoutPay || ''}" placeholder="0" style="width:100%;padding:6px;border:1px solid #ccc;border-radius:4px;"></td>
+            <td><button onclick="savePayrollRow(this)" style="background:#006db7;color:white;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:600;transition:all 0.3s;">Save</button></td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+
+      // Save individual payroll row to backend
+      async function savePayrollRow(btn) {
+        const row = btn.closest('tr');
+        const name = row.children[0]?.innerText?.trim() || '';
+        const project = row.children[1]?.innerText?.trim() || '';
+        const employeeCode = row.children[2]?.innerText?.trim() || '';
+        const month = row.querySelector('input[name="month"]')?.value || row.querySelector('select[name="month"]')?.value || '';
+        const payDay = row.querySelector('input[name="payDay"]')?.value || row.querySelector('input[name="payDays"]')?.value || '';
+        const lwp = row.querySelector('input[name="leavesWithoutPay"]')?.value || row.querySelector('input[name="lwp"]')?.value || '0';
+        const lastWorkingDay = row.querySelector('input[name="lastWorkingDay"]')?.value || '';
+
+        if (!name) {
+          alert('Employee name is missing.');
+          return;
+        }
+
+        btn.textContent = 'Saving...';
+        btn.disabled = true;
+        btn.style.opacity = '0.7';
+
+        try {
+          const payrollData = [{
+            name: name,
+            project: project,
+            employeeCode: employeeCode,
+            month: month,
+            seatNo: payDay,
+            leaveWithoutPay: Number(lwp),
+            lastWorkingDay: lastWorkingDay,
+            exitDate: lastWorkingDay
+          }];
+
+          const res = await fetch(`${API_BASE}/payroll`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payrollData)
+          });
+
+          if (!res.ok) throw new Error('Save failed');
+
+          btn.textContent = 'Saved';
+          btn.style.background = '#28a745';
+          btn.style.cursor = 'not-allowed';
+          btn.style.opacity = '1';
+          btn.disabled = true;
+        } catch (err) {
+          console.error(err);
+          btn.textContent = 'Save';
+          btn.style.opacity = '1';
+          btn.disabled = false;
+          alert('Error saving payroll data. Please try again.');
+        }
+      }
+
+      function openTab(tabId, el) {
+        document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+
+        document.getElementById(tabId).classList.add("active");
+        el.classList.add("active");
+      }
+
+      function downloadExcel() {
+        // Find the active tab
+        const activeTab = document.querySelector(".tab-content.active");
+        if (!activeTab) {
+          alert("No active tab found to export.");
+          return;
+        }
+
+        const tabTitle = activeTab.querySelector("h3")?.innerText || "PayrollExport";
+        const table = activeTab.querySelector("table");
+        if (!table) {
+          alert("No table found in the active tab.");
+          return;
+        }
+
+        // Extract data including input and select values
+        const rows = Array.from(table.rows);
+        if (rows.length <= 1) {
+          alert("The current tab has no data to export.");
+          return;
+        }
+
+        // Headers
+        const headers = Array.from(rows[0].cells).map(cell => cell.innerText.trim());
+        // Remove 'Action' header if present (usually at the end of some tables)
+        const actionIdx = headers.indexOf('Action');
+        const finalHeaders = actionIdx > -1 ? headers.slice(0, actionIdx) : headers;
+
+        const data = [];
+        for (let i = 1; i < rows.length; i++) {
+          const row = rows[i];
+          const rowData = {};
+
+          // Skip placeholder rows
+          if (row.cells.length === 1 && row.cells[0].colSpan > 1) continue;
+
+          for (let j = 0; j < finalHeaders.length; j++) {
+            const cell = row.cells[j];
+            if (!cell) continue;
+
+            const input = cell.querySelector('input');
+            const select = cell.querySelector('select');
+
+            let value = '';
+            if (input) value = input.value;
+            else if (select) value = select.value;
+            else value = cell.innerText.trim();
+
+            rowData[finalHeaders[j]] = value;
+          }
+          data.push(rowData);
+        }
+
+        if (data.length === 0) {
+          alert("No data rows found to export.");
+          return;
+        }
+
+        // Create workbook and worksheet
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, tabTitle.slice(0, 31)); // Sheet name max length 31
+
+        // Trigger download
+        const filename = `${tabTitle.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+        XLSX.writeFile(wb, filename);
+      }
+
+    </script>
+  </div>
+</body>
+
+</html>

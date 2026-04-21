@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NISG Saral Portal</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-blue: #5151ff;
+            --blob-yellow: #FFB81C;
+            --blush-orange: #FF7701;
+            --panel-bg: #FFFFFF;
+            --btn-blue: #007BFF;
+            --tree-dark: #00366D;
+            --tree-light: #004D9D;
+            --ground-line: rgba(255, 255, 255, 0.6);
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: var(--bg-blue);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 1200px;
+            /* Increased width to accommodate left shift */
+            position: relative;
+        }
+
+        /* --- THE FLOOR LINE --- */
+        .ground-line {
+            position: absolute;
+            bottom: 84px;
+            right: 350px;
+            left: -100vw;
+            height: 3px;
+            background: var(--ground-line);
+            z-index: 1;
+        }
+
+        /* --- SCENE SIDE (Shifted left) --- */
+        .scene-side {
+            flex: 1;
+            display: flex;
+            justify-content: flex-start;
+            /* Move group further left */
+            align-items: flex-end;
+            height: 600px;
+            position: relative;
+            margin-bottom: 84px;
+            padding-left: 50px;
+            /* Left-side padding adjustment */
+        }
+
+        /* Fixed Trees Container (Does NOT rotate) */
+        .trees-container {
+            display: flex;
+            align-items: flex-end;
+            gap: 40px;
+            position: absolute;
+            bottom: 0;
+            left: 20px;
+            z-index: 2;
+        }
+
+        .tree {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .leaf-top {
+            background: var(--tree-light);
+            border: 4px solid var(--tree-dark);
+            box-shadow: inset -5px -5px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .trunk {
+            width: 16px;
+            background: var(--tree-dark);
+            border-radius: 4px;
+        }
+
+        /* ALL TREES MADE TALLER */
+        .tree-1 .leaf-top {
+            width: 70px;
+            height: 100px;
+            border-radius: 35px;
+        }
+
+        .tree-1 .trunk {
+            height: 220px;
+        }
+
+        .tree-2 .leaf-top {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+        }
+
+        .tree-2 .trunk {
+            height: 150px;
+        }
+
+        .tree-3 .leaf-top {
+            width: 90px;
+            height: 60px;
+            border-radius: 45px 45px 0 0;
+        }
+
+        .tree-3 .trunk {
+            height: 180px;
+        }
+
+        /* --- CHARACTER (Rotates independently) --- */
+        #character-gaze-body {
+            position: absolute;
+            left: 450px;
+            /* Positioned to the right of the trees */
+            bottom: 0;
+            z-index: 10;
+            transition: transform 0.1s ease-out;
+            transform-origin: bottom center;
+        }
+
+        .character-blob {
+            width: 300px;
+            height: 280px;
+            background: var(--blob-yellow);
+            border-radius: 150px 150px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .eyes-row {
+            display: flex;
+            gap: 15px;
+            margin-top: 75px;
+            position: relative;
+        }
+
+        .eye {
+            width: 70px;
+            height: 70px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pupil {
+            width: 38px;
+            height: 38px;
+            background: #111;
+            border-radius: 50%;
+            position: absolute;
+            top: 20%;
+            left: 20%;
+        }
+
+        .eye::after {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--blob-yellow);
+            transition: top 0.3s;
+            z-index: 3;
+        }
+
+        .eyes-closed .eye::after {
+            top: 0;
+        }
+
+        .wink-eye .eye:first-child::after {
+            top: 0;
+        }
+
+        .blush-row {
+            position: absolute;
+            top: 160px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 30px;
+            box-sizing: border-box;
+        }
+
+        .blush {
+            width: 60px;
+            height: 60px;
+            background: var(--blush-orange);
+            border-radius: 50%;
+        }
+
+        .mouth {
+            width: 85px;
+            height: 25px;
+            border-bottom: 5px solid #111;
+            border-radius: 0 0 50px 50px;
+            margin-top: 25px;
+        }
+
+        /* --- LOGIN PANEL --- */
+        .login-panel {
+            background-color: var(--panel-bg);
+            padding: 50px 40px;
+            width: 350px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            z-index: 10;
+        }
+
+        .login-panel h2 {
+            margin: 0 0 10px 0;
+            font-size: 26px;
+        }
+
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #666;
+            font-size: 18px;
+            user-select: none;
+            z-index: 5;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            box-sizing: border-box;
+            padding-right: 45px;
+            /* Space for the toggle icon */
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--btn-blue);
+            color: white;
+            border: none;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .message {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .forgot-link {
+            margin-top: 14px;
+            font-size: 14px;
+        }
+
+        .forgot-link a {
+            color: var(--btn-blue);
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .forgot-link a:hover {
+            text-decoration: underline;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #fff;
+            border-radius: 16px;
+            padding: 28px 24px;
+            max-width: 380px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            text-align: left;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-box h3 {
+            margin: 0 0 8px 0;
+            font-size: 20px;
+        }
+
+        .modal-box p.hint {
+            font-size: 13px;
+            color: #555;
+            margin: 0 0 14px 0;
+        }
+
+        .modal-close {
+            float: right;
+            border: none;
+            background: #eee;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        .modal-msg {
+            font-size: 13px;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .modal-msg.show {
+            display: block;
+        }
+
+        .modal-msg.ok {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .modal-msg.err {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .btn-secondary {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            background: #f5f5f5;
+            cursor: pointer;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="main-container">
+        <div class="ground-line"></div>
+
+        <div class="scene-side">
+            <div class="trees-container">
+                <div class="tree tree-1">
+                    <div class="leaf-top"></div>
+                    <div class="trunk"></div>
+                </div>
+                <div class="tree tree-2">
+                    <div class="leaf-top"></div>
+                    <div class="trunk"></div>
+                </div>
+                <div class="tree tree-3">
+                    <div class="leaf-top"></div>
+                    <div class="trunk"></div>
+                </div>
+            </div>
+
+            <div id="character-gaze-body">
+                <div class="character-blob" id="blob-body">
+                    <div class="eyes-row">
+                        <div class="eye">
+                            <div class="pupil"></div>
+                        </div>
+                        <div class="eye">
+                            <div class="pupil"></div>
+                        </div>
+                    </div>
+                    <div class="blush-row">
+                        <div class="blush"></div>
+                        <div class="blush"></div>
+                    </div>
+                    <div class="mouth"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-panel">
+            <h2>NISG Saral Portal</h2>
+            <h3>Login</h3>
+            <div id="message" class="message"></div>
+            <form id="loginForm">
+                <input type="text" id="email" placeholder="Login ID (Email)" required>
+                <div class="password-wrapper">
+                    <input type="password" id="password" placeholder="Enter Password" required>
+                    <i class="fa-solid fa-eye-slash password-toggle" id="togglePassword"></i>
+                </div>
+                <button type="submit" class="login-btn">Login</button>
+            </form>
+            <div class="forgot-link">
+                <a id="openForgotModal" role="button">Forgot password?</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="forgotModal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-box">
+            <button type="button" class="modal-close" id="closeForgotModal" title="Close">×</button>
+            <h3>Reset password</h3>
+            <div id="forgotModalMsg" class="modal-msg"></div>
+            <label for="fpEmail" style="font-size:13px;display:block;margin-bottom:4px;">Email</label>
+            <input type="email" id="fpEmail" placeholder="Registered email" autocomplete="email">
+            <label for="fpPhone" style="font-size:13px;display:block;margin:12px 0 4px;">Mobile Number</label>
+            <input type="tel" id="fpPhone" placeholder="10-digit registered number" autocomplete="tel">
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" id="fpSendOtp">Send OTP</button>
+            </div>
+            <label for="fpOtp" style="font-size:13px;display:block;margin:12px 0 4px;">OTP</label>
+            <input type="text" id="fpOtp" placeholder="6-digit code" inputmode="numeric" maxlength="8"
+                autocomplete="one-time-code">
+            <label for="fpNew" style="font-size:13px;display:block;margin:12px 0 4px;">New password</label>
+            <input type="password" id="fpNew" placeholder="At least 6 characters" minlength="6"
+                autocomplete="new-password">
+            <label for="fpConfirm" style="font-size:13px;display:block;margin:12px 0 4px;">Confirm password</label>
+            <input type="password" id="fpConfirm" placeholder="Repeat password" minlength="6"
+                autocomplete="new-password">
+            <button type="button" class="login-btn" id="fpSubmit" style="margin-top:14px;">Set new password</button>
+        </div>
+    </div>
+
+    <script>
+        window.NISG_API_ORIGIN = "http://43.231.249.169:8080";
+
+        const API_BASE = `${window.NISG_API_ORIGIN}/api`;
+
+        const forgotModal = document.getElementById("forgotModal");
+        const openForgot = document.getElementById("openForgotModal");
+        const closeForgot = document.getElementById("closeForgotModal");
+
+        function showForgotMsg(text, ok) {
+            const el = document.getElementById("forgotModalMsg");
+            if (!el) return;
+            el.textContent = text || "";
+            el.className = "modal-msg show " + (ok ? "ok" : "err");
+            if (!text) el.className = "modal-msg";
+        }
+
+        openForgot.addEventListener("click", (e) => {
+            e.preventDefault();
+            const em = document.getElementById("email").value.trim();
+            document.getElementById("fpEmail").value = em;
+            showForgotMsg("", true);
+            forgotModal.classList.add("open");
+            forgotModal.setAttribute("aria-hidden", "false");
+        });
+
+        closeForgot.addEventListener("click", () => {
+            forgotModal.classList.remove("open");
+            forgotModal.setAttribute("aria-hidden", "true");
+        });
+
+        forgotModal.addEventListener("click", (e) => {
+            if (e.target === forgotModal) {
+                forgotModal.classList.remove("open");
+                forgotModal.setAttribute("aria-hidden", "true");
+            }
+        });
+
+        document.getElementById("fpSendOtp").addEventListener("click", async () => {
+            const email = document.getElementById("fpEmail").value.trim();
+            const phone = document.getElementById("fpPhone").value.trim();
+            if (!email) {
+                showForgotMsg("Enter your registered email.", false);
+                return;
+            }
+            if (!phone) {
+                showForgotMsg("Enter your registered mobile number.", false);
+                return;
+            }
+            showForgotMsg("Sending OTP…", true);
+            try {
+                const res = await fetch(`${API_BASE}/auth/forgot-password`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, phone }),
+                });
+                const data = await res.json();
+                showForgotMsg(data.message || (data.success ? "OTP sent." : "Failed."), data.success);
+            } catch {
+                showForgotMsg("Server connection error.", false);
+            }
+        });
+
+        document.getElementById("fpSubmit").addEventListener("click", async () => {
+            const email = document.getElementById("fpEmail").value.trim();
+            const otp = document.getElementById("fpOtp").value.trim();
+            const newPassword = document.getElementById("fpNew").value;
+            const confirm = document.getElementById("fpConfirm").value;
+            if (!email || !otp || !newPassword) {
+                showForgotMsg("Fill email, OTP, and new password.", false);
+                return;
+            }
+            if (newPassword !== confirm) {
+                showForgotMsg("Passwords do not match.", false);
+                return;
+            }
+            if (newPassword.length < 6) {
+                showForgotMsg("Password must be at least 6 characters.", false);
+                return;
+            }
+            showForgotMsg("Updating…", true);
+            try {
+                const res = await fetch(`${API_BASE}/auth/reset-password`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, otp, newPassword }),
+                });
+                const data = await res.json();
+                showForgotMsg(data.message || (data.success ? "Done." : "Failed."), data.success);
+                if (data.success) {
+                    document.getElementById("fpOtp").value = "";
+                    document.getElementById("fpNew").value = "";
+                    document.getElementById("fpConfirm").value = "";
+                }
+            } catch {
+                showForgotMsg("Server connection error.", false);
+            }
+        });
+
+        const pupils = document.querySelectorAll('.pupil');
+        const gazeBody = document.getElementById('character-gaze-body');
+        const blobBody = document.getElementById('blob-body');
+        const passwordInput = document.getElementById('password');
+        const emailInput = document.getElementById('email');
+        const togglePassword = document.getElementById('togglePassword');
+
+        let isFieldFocused = false;
+
+        function updateGaze(targetX, targetY) {
+            pupils.forEach(pupil => {
+                const rect = pupil.parentElement.getBoundingClientRect();
+                const eyeX = rect.left + rect.width / 2;
+                const eyeY = rect.top + rect.height / 2;
+                const angle = Math.atan2(targetY - eyeY, targetX - eyeX);
+                const dist = 18;
+                pupil.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist}px)`;
+            });
+
+            const charRect = blobBody.getBoundingClientRect();
+            const charCenterX = charRect.left + charRect.width / 2;
+            const tilt = (targetX - charCenterX) / 70;
+            gazeBody.style.transform = `rotate(${tilt}deg)`;
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            if (isFieldFocused) return;
+            updateGaze(e.clientX, e.clientY);
+        });
+
+        // Show/Hide Password
+        togglePassword.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+
+            // Toggle icons (matching the requested image)
+            togglePassword.classList.toggle('fa-eye');
+            togglePassword.classList.toggle('fa-eye-slash');
+
+            // Update character animation if password field is focused
+            if (document.activeElement === passwordInput) {
+                handleInputActive(passwordInput);
+            }
+        });
+
+        function handleInputActive(el) {
+            isFieldFocused = true;
+
+            // Clear current eye states
+            blobBody.classList.remove('eyes-closed');
+            blobBody.classList.remove('wink-eye');
+
+            if (el.id === 'password') {
+                if (el.getAttribute('type') === 'password') {
+                    // Hidden Password -> Both eyes closed
+                    blobBody.classList.add('eyes-closed');
+                } else {
+                    // Shown Password -> One eye open (wink)
+                    blobBody.classList.add('wink-eye');
+                }
+            } else {
+                // Other inputs (Email) -> Both eyes open
+                // (No class needed since eyes are open by default)
+            }
+
+            const rect = el.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            updateGaze(centerX, centerY);
+        }
+
+        function handleInputBlur() {
+            isFieldFocused = false;
+            blobBody.classList.remove('eyes-closed');
+            blobBody.classList.remove('wink-eye');
+        }
+
+        [emailInput, passwordInput].forEach(input => {
+            input.addEventListener('focus', () => handleInputActive(input));
+            input.addEventListener('input', () => handleInputActive(input));
+            input.addEventListener('blur', handleInputBlur);
+        });
+
+        // --- Unified Login & Onboarding Logic ---
+        document.addEventListener("DOMContentLoaded", () => {
+            const params = new URLSearchParams(window.location.search);
+            const loginIdFromUrl = params.get("loginId");
+            const passwordFromUrl = params.get("password");
+
+            if (loginIdFromUrl && passwordFromUrl) {
+                document.getElementById("email").value = loginIdFromUrl;
+                document.getElementById("password").value = passwordFromUrl;
+                // Auto-submit for onboarding link
+                performLogin(loginIdFromUrl, passwordFromUrl, true);
+            }
+        });
+
+        document.getElementById("loginForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const loginId = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+            performLogin(loginId, password, false);
+        });
+
+        async function performLogin(loginId, password, isSpecialOnboarding) {
+            const messageDiv = document.getElementById("message");
+
+            messageDiv.style.display = "block";
+            messageDiv.style.backgroundColor = "#e7f3ff";
+            messageDiv.style.color = "#004085";
+            messageDiv.textContent = "Processing...";
+
+            try {
+                // First try regular auth login
+                let endpoint = `${API_BASE}/login`;
+                let payload = { email: loginId, password };
+
+                // If it's explicitly from an onboarding link or looks like an email-based employee login
+                // try the onboarding endpoint first
+                if (isSpecialOnboarding) {
+                    endpoint = `${API_BASE}/onboarding/employee-login`;
+                    payload = { loginId, password };
+                }
+
+                let response = await fetch(endpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                let data = await response.json();
+
+                // Fallback strategy:
+                // 1. If we tried regular login and failed, try onboarding login
+                // 2. If we tried onboarding login and failed, try regular login
+                if (!data.success) {
+                    if (endpoint.includes("/login") && !endpoint.includes("onboarding")) {
+                        endpoint = `${API_BASE}/onboarding/employee-login`;
+                        payload = { loginId, password };
+                    } else {
+                        endpoint = `${API_BASE}/login`;
+                        payload = { email: loginId, password };
+                    }
+
+                    response = await fetch(endpoint, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    data = await response.json();
+                }
+
+                if (data.success) {
+                    // Save user session data
+                    if (data.onboarding) {
+                        const onb = data.onboarding;
+                        const loginNorm = String(loginId).trim().toLowerCase();
+                        const mobDigits = String(onb.mobileNumber || "").replace(/\D/g, "");
+                        localStorage.setItem("nisg_actor", "employee");
+                        localStorage.setItem("nisg_employee_login", loginNorm);
+                        localStorage.setItem("nisg_employee_mobile", mobDigits);
+                        localStorage.setItem("employeeName", onb.employeeName || "Employee");
+                        if (onb._id) localStorage.setItem("nisg_onboarding_submission_id", String(onb._id));
+                        try {
+                            const id = onb._id ? String(onb._id) : `ob_${Date.now()}`;
+                            const rec = {
+                                id,
+                                mongoId: onb._id ? String(onb._id) : undefined,
+                                employeeName: onb.employeeName || "",
+                                mobileNumber: mobDigits,
+                                loginId: String(onb.loginId || onb.email || loginNorm).toLowerCase(),
+                                password,
+                                email: String(onb.email || "").toLowerCase(),
+                                status: onb.status || "draft",
+                                updatedAt: new Date().toISOString(),
+                            };
+                            let list = [];
+                            try {
+                                list = JSON.parse(localStorage.getItem("nisg_onboardings") || "[]");
+                                if (!Array.isArray(list)) list = [];
+                            } catch (_) {
+                                list = [];
+                            }
+                            const match = (x) => {
+                                if (!x) return false;
+                                const m = String(x.mobileNumber || "").replace(/\D/g, "");
+                                const lid = String(x.loginId || "").toLowerCase();
+                                const em = String(x.email || "").toLowerCase();
+                                if (mobDigits && m === mobDigits) return true;
+                                if (loginNorm && (lid === loginNorm || em === loginNorm)) return true;
+                                return false;
+                            };
+                            const idx = list.findIndex(match);
+                            if (idx >= 0) list[idx] = { ...list[idx], ...rec };
+                            else list.unshift(rec);
+                            localStorage.setItem("nisg_onboardings", JSON.stringify(list));
+                        } catch (_) { }
+
+                        messageDiv.style.backgroundColor = "#d4edda";
+                        messageDiv.style.color = "#155724";
+                        messageDiv.textContent = "Login successful! Opening your profile...";
+
+                        setTimeout(() => {
+                            window.location.href = "employeeProfile.html";
+                        }, 1000);
+                    } else if (data.user) {
+                        // Regular user login
+                        localStorage.setItem("token", data.token);
+                        localStorage.setItem("userId", data.user.id);
+                        localStorage.setItem("email", data.user.email);
+                        localStorage.setItem("employeeName", data.user.employeeName);
+                        localStorage.setItem("employeeType", data.user.employeeType);
+                        localStorage.setItem("userRoles", JSON.stringify(data.user.roles || [data.user.employeeType]));
+                        localStorage.setItem("isSuperUser", data.user.isSuperUser);
+
+                        messageDiv.style.backgroundColor = "#d4edda";
+                        messageDiv.style.color = "#155724";
+                        messageDiv.textContent = "Login successful! Redirecting...";
+
+                        setTimeout(async () => {
+                            // Fetch full profile info before redirecting
+                            try {
+                                const profRes = await fetch(`${API_BASE}/profile`, {
+                                    headers: { "Authorization": `Bearer ${data.token}` }
+                                });
+                                const profData = await profRes.json();
+                                if (profData.success) {
+                                    if (profData.name) localStorage.setItem("employeeName", profData.name);
+                                    if (profData.email) localStorage.setItem("email", profData.email);
+                                    if (profData.profilePic) localStorage.setItem("profilePic", profData.profilePic);
+                                }
+                            } catch (err) {
+                                console.error("Error fetching profile on login:", err);
+                            }
+
+                            if (data.user.isSuperUser) {
+                                window.location.href = "admin-dashboard.html";
+                            } else if (data.user.employeeType === "Vertical Admin" || data.user.employeeType === "Vertical Head") {
+                                window.location.href = "vertical-admin.html";
+                            } else if (data.user.employeeType === "Office Admin") {
+                                window.location.href = "office-admin.html";
+                            } else if (data.user.employeeType === "IT Admin") {
+                                window.location.href = "it-admin.html";
+                            } else {
+                                window.location.href = "dashbboard.html";
+                            }
+                        }, 1000);
+                    }
+                } else {
+                    messageDiv.style.backgroundColor = "#f8d7da";
+                    messageDiv.style.color = "#721c24";
+                    messageDiv.textContent = data.message || "Login failed";
+                }
+            } catch (err) {
+                console.error("Error:", err);
+                messageDiv.style.backgroundColor = "#f8d7da";
+                messageDiv.style.color = "#721c24";
+                messageDiv.textContent = "Server connection error.";
+            }
+        }
+
+
+
+
+
+    </script>
+
+</body>
+
+</html>

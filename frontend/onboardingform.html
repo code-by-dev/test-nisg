@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Onboarding Form</title>
+  <link rel="icon" type="image/png" href="logo.png">
+
+  <link rel="stylesheet" href="style.css">
+  <script src="form.js"></script>
+  <script>
+    (function () {
+      const role = localStorage.getItem("employeeType");
+      const actor = localStorage.getItem("nisg_actor");
+      const isEmployee = (role === 'Employee' || actor === 'employee');
+
+      if (isEmployee) {
+        const style = document.createElement('style');
+        style.innerHTML = `
+          .hr-only, .onboarding-management, .close-form-btn { display: none !important; }
+          #onboardingFormContainer { display: flex; }
+        `;
+        document.head.appendChild(style);
+      }
+    })();
+  </script>
+  <style>
+    /* Page background only (leave sidebar as-is) */
+    body {
+      background: #f7f9fc;
+    }
+
+    .dashboard {
+      background: #f7f9fc;
+    }
+
+    .main {
+      background: #f7f9fc;
+    }
+  </style>
+
+</head>
+
+<body data-default-section="onboarding">
+
+  <div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+      <div class="admin-profile" onclick="goToProfile()">
+        <img src="image.png" alt="Admin" class="admin-img">
+        <p class="admin-name">Vinay/Dev</p>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li>
+          <a href="dashbboard.html">
+            <span class="icon">🏠</span> Dashboard
+          </a>
+        </li>
+
+        <li class="hr-only">
+          <a href="offerletter.html">
+            <span class="icon">🔒</span> My Work Space
+          </a>
+        </li>
+
+        <li>
+          <a href="onboardingform.html">
+            <span class="icon">➕</span> Employee Information Form
+          </a>
+        </li>
+
+        <li class="hr-only">
+          <a href="monthlyPayrollInput.html">
+            <span class="icon">📅</span> Monthly Payroll Input
+          </a>
+        </li>
+
+        <li id="createHrUserMenu" class="hr-only" style="display: none;">
+          <a href="dashbboard.html?section=createHrUser">
+            <span class="icon">➕</span> Create HR User
+          </a>
+        </li>
+
+        <li>
+          <a href="profile.html">
+            <span class="icon">👤</span> Profile
+          </a>
+        </li>
+      </ul>
+
+      <button class="logout-btn" onclick="logout()">Logout</button>
+
+    </div>
+
+    <div class="main">
+
+      <div id="onboardingSection" data-section="onboarding" class="onboarding-management">
+
+        <h1>Employee Information Form</h1>
+
+        <!-- TOP ACTION BAR -->
+
+        <div class="onboarding-controls">
+
+          <button type="button" class="create-form-btn" onclick="toggleForm('create')">
+            + Create New Onboarding Form
+          </button>
+
+          <div class="filters">
+
+            <input type="text" id="searchProject" placeholder="Search Project Name/Code"
+              style="height: 35px; box-sizing: border-box;">
+
+            <input type="text" id="searchEmployee" placeholder="Search Employee Name"
+              style="height: 35px; box-sizing: border-box;">
+
+            <select id="statusFilter" style="height: 38px; box-sizing: border-box;">
+              <option value="all">All Status</option>
+              <option value="sent">Form Sent</option>
+              <option value="waiting">Waiting for Response</option>
+              <option value="submitted">Submitted</option>
+              <option value="review">Under Review</option>
+              <option value="department">Sent to Department</option>
+              <option value="completed">Completed</option>
+            </select>
+
+          </div>
+
+        </div>
+
+        <!-- ONBOARDING STATUS TABLE -->
+
+        <div class="onboarding-table">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>Employee Name</th>
+                <th>Project Name (Code)</th>
+                <th>Email</th>
+                <th>Date Sent</th>
+                <th>Status</th>
+                <th>Action</th>
+                <th>View</th>
+              </tr>
+            </thead>
+
+            <tbody id="onboardingTableBody">
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+      <!-- MAIN CONTENT -->
+
+
+      <div id="auth-area"></div>
+      <div id="onboardingFormContainer" style="display:none;">
+        <div class="book">
+
+          <!-- HEADER -->
+          <div class="form-header">
+            <img src="logo.png" alt="nisg Logo" class="nisg-logo">
+            <div class="form-title">
+              <h1>Onboarding Form</h1>
+            </div>
+            <button type="button" class="close-form-btn" onclick="toggleForm()" aria-label="Close form">✕</button>
+          </div>
+
+          <!-- FORM START -->
+          <form id="onboardingForm" method="POST" action="/submit-form" enctype="multipart/form-data">
+
+            <!-- ================= General ================= -->
+
+            <section class="accordion-section">
+              <div class="accordion-header">
+                <span>A. Employee Information</span>
+                <span class="arrow">&#9662;</span>
+              </div>
+              <div class="accordion-content">
+
+                <div class="grid-2">
+                  <div>
+                    <label>Project Name </label>
+                    <div class="autocomplete">
+                      <input type="text" id="onboardingProjectName" name="projectName" autocomplete="off">
+                      <div id="onboardingProjectSuggestions" class="suggestions-list"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <label>Project Code</label>
+                    <div class="autocomplete">
+                      <input type="text" id="onboardingProjectCode" name="projectCode" autocomplete="off">
+                      <div id="onboardingProjectCodeSuggestions" class="suggestions-list"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Auto-filled Project Details -->
+                <div class="grid-2">
+                  <div>
+                    <label>Client</label>
+                    <input type="text" id="obClient" name="client" readonly style="background: #e9ecef;">
+                  </div>
+                  <div>
+                    <label>Ministry/State</label>
+                    <input type="text" id="obMinistryState" name="ministryState" readonly style="background: #e9ecef;">
+                  </div>
+                  <div>
+                    <label>Base Location</label>
+                    <input type="text" id="obBaseLocation" name="baseLocation" readonly style="background: #e9ecef;">
+                  </div>
+                  <div>
+                    <label>Billing State</label>
+                    <input type="text" id="obBillingState" name="billingState" readonly style="background: #e9ecef;">
+                  </div>
+                  <div>
+                    <label>BU Code</label>
+                    <input type="text" id="obBuCode" name="buCode" readonly style="background: #e9ecef;">
+                  </div>
+                  <div>
+                    <label>Account Manager</label>
+                    <input type="text" id="obAccountManager" name="accountManager" readonly
+                      style="background: #e9ecef;">
+                  </div>
+                  <div>
+                    <label>Reporting Manager</label>
+                    <input type="text" id="obReportingManager" name="reportingManager" readonly
+                      style="background: #e9ecef;">
+                  </div>
+                  <div>
+                    <label>Start Year</label>
+                    <input type="text" id="obStartYear" name="startYear" readonly style="background: #e9ecef;">
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div>
+                    <label>Employee Designation </label>
+                    <select id="employeeDesignation" name="employeeDesignation">
+                      <option value="">Select Designation</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Employee Code</label>
+                    <input type="text" name="employeeCode">
+                  </div>
+                </div>
+
+                <div>
+                  <label>Employee Type</label>
+                  <select id="EmployeeType" required onchange="updateEmployeeOptions()">
+                    <option value="">Select Type</option>
+                    <option value="core">Core</option>
+                    <option value="non-core">Non-Core</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label>Sub-Employee Type</label>
+                  <select id="subemployeeCategory" required>
+                    <option value="">Select Category</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label>Vertical User</label>
+                  <select id="employeeType" required>
+                    <option value="">Select Type</option>
+                    <option value="HR Admin">Consulting - Ajay Agarwal</option>
+                    <option value="HR Admin">Consulting - Shreenath</option>
+                    <option value="HR Admin">Consulting - Veer Raju</option>
+                    <option value="HR Admin">Consulting - Murali</option>
+                    <option value="HR Admin">Consulting - Manish</option>
+                    <option value="HR Admin">Consulting - BHR - Delhi(Vinay)</option>
+                    <option value="HR Admin">Consulting - BHR - Hyderabad</option>
+                  </select>
+                </div>
+
+		<label>HR Spoc</label>
+		<div class="autocomplete">
+  		<input type="text" id="hrSpocInput" name="hrSpoc" autocomplete="off" 
+         		placeholder="Type to search HR..." oninput="searchHrSpoc(this.value)">
+ 		 <div id="hrSpocSuggestions" class="suggestions-list" style="display:none"></div>
+		</div>
+                <label>Employee Name </label>
+                <input type="employeeName" name="employeeName">
+
+                <label>Mobile Number<span class="required">*</span></label>
+                <input type="text" name="mobileNumber">
+
+                <div class="grid-2">
+                  <div>
+                    <label>Email </label>
+                    <input type="text" name="email">
+                  </div>
+                  <div>
+                    <label>Official Email</label>
+                    <input type="text" name="officialEmail">
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div>
+                    <label>Date of Birth </label>
+                    <input type="date" name="dateOfBirth">
+                  </div>
+                  <div>
+                    <label>Date of Joining </label>
+                    <input type="date" name="dateOfJoining">
+                  </div>
+
+                  <div class="form-field">
+                    <label>Gender <span class="required">*</span></label>
+                    <select name="gender" required>
+                      <option value="">Select</option>
+                      <option>Male</option>
+                      <option>Female</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>State </label>
+                    <input type="text" name="state">
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div>
+                    <label>City/District </label>
+                    <input type="text" name="cityDistrict">
+                  </div>
+                  <div>
+                    <label>Pan Number </label>
+                    <input type="number" name="panNumber">
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div>
+                    <label>Aadhaar Number </label>
+                    <input type="number" name="aadhaarNumber">
+                  </div>
+                  <div>
+                    <label>UAN Number </label>
+                    <input type="number" name="uanNumber">
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div>
+                    <div class="form-field">
+                      <label>Marital Status <span class="required">*</span></label>
+                      <select name="maritalStatus" required>
+                        <option value="">Select</option>
+                        <option>Unmarried</option>
+                        <option>Married</option>
+                        <option>Divorced</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label>Spouse Name</label>
+                    <input type="text" name="fatherName">
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div>
+                    <label>Father's Name </label>
+                    <input type="text" name="fatherName">
+                  </div>
+                  <div>
+                    <label>Mother's Name </label>
+                    <input type="text" name="motherName">
+                  </div>
+                </div>
+
+            </section>
+
+
+            <!-- ================= Payroll ================= -->
+
+            <section class="accordion-section">
+
+              <div class="accordion-header">
+                <span>B. Payroll Information</span>
+                <span class="arrow">&#9662;</span>
+              </div>
+
+              <div class="accordion-content">
+
+                <label>Bank Name </label>
+                <input type="text" name="bankName">
+
+                <label>Bank Account Number </label>
+                <input type="text" name="bankAccountNumber">
+
+                <label>IFSC Code </label>
+                <input type="text" name="ifscCode">
+
+                <div class="grid-2">
+                  <div>
+                    <label>Basic Pay </label>
+                    <input type="text" name="basic">
+                  </div>
+                  <div>
+                    <label>DA Allowance </label>
+                    <input type="text" name="daAllowance">
+                  </div>
+                  <div>
+                    <label>CCA </label>
+                    <input type="text" name="cca">
+                  </div>
+                  <div>
+                    <label>Child Hostel Allowance </label>
+                    <input type="text" name="childHostel">
+                  </div>
+                  <div>
+                    <label>HRA </label>
+                    <input type="text" name="hra">
+                  </div>
+                  <div>
+                    <label>Special Allowance </label>
+                    <input type="text" name="specialAllowance">
+                  </div>
+                  <div>
+                    <label>Books and Magzine Allowance </label>
+                    <input type="text" name="booksAndMagazineAllowance">
+                  </div>
+                  <div>
+                    <label>EDUALL </label>
+                    <input type="text" name="eduall">
+                  </div>
+                  <div>
+                    <label>Uniform Allowance </label>
+                    <input type="text" name="uniformAllowance">
+                  </div>
+                  <div>
+                    <label>Communication Allowance </label>
+                    <input type="text" name="communicationAllowance">
+                  </div>
+                  <div>
+                    <label>DRVALL </label>
+                    <input type="text" name="drvall">
+                  </div>
+                  <div>
+                    <label>FULALL </label>
+                    <input type="text" name="fulall">
+                  </div>
+                  <div>
+                    <label>SODEXO </label>
+                    <input type="text" name="sodexo">
+                  </div>
+                  <div>
+                    <label>GIFT </label>
+                    <input type="text" name="gift">
+                  </div>
+                  <div>
+                    <label>LTARIM </label>
+                    <input type="text" name="ltarim">
+                  </div>
+                </div>
+              </div>
+
+            </section>
+
+            <!-- ================= PF ================= -->
+
+            <section class="accordion-section">
+
+              <div class="accordion-header">
+                <span>C. PF Information</span>
+                <span class="arrow">&#9662;</span>
+              </div>
+
+              <div class="accordion-content">
+                <label>UAN Number </label>
+                <input type="number" name="uanNumber">
+
+                <div id="nomineeContainer">
+                  <!-- Row 1 (Default) -->
+                  <div class="nominee-row grid-2" style="position: relative; margin-bottom: 15px; padding-right: 45px;">
+                    <div>
+                      <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <label style="margin: 0;">Nominee Name </label>
+                        <button type="button" class="add-btn" onclick="addNomineeRow()" title="Add Nominee"
+                          style="padding: 2px 8px; font-size: 14px;">+</button>
+                      </div>
+                      <input type="text" name="nominees[0][nomineeName]">
+                    </div>
+                    <button type="button" class="remove-btn" onclick="removeNomineeRow(this)"
+                      style="position: absolute; right: 0; bottom: 8px; display: none;">−</button>
+                    <div>
+                      <label>Relationship with Employee </label>
+                      <input type="text" name="relationshipWithEmployee">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div>
+                    <label>EPS Membership <span class="required">*</span></label>
+                    <select name="epsMembership" required>
+                      <option value="">Select</option>
+                      <option>Yes</option>
+                      <option>No</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Date of Leaving Previous Employment</label>
+                    <input type="date" name="dateOfLeavingPreviousEmployment">
+                  </div>
+                </div>
+            </section>
+
+            <!-- ================= Medical ================= -->
+
+            <section class="accordion-section">
+
+              <div class="accordion-header">
+                <span>D. Insurance Information</span>
+                <span class="arrow">&#9662;</span>
+              </div>
+              <div class="accordion-content">
+
+                <h3>Medical Insurance</h3>
+
+                <table class="insurance-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Relation</th>
+                      <th>Gender</th>
+                      <th>DOB</th>
+                      <th>Age</th>
+                      <th>Remove</th>
+                    </tr>
+                  </thead>
+
+                  <tbody id="insuranceTableBody">
+                  </tbody>
+
+                </table>
+
+                <button class="add-btn" onclick="addMember()">+ Add Member</button>
+
+              </div>
+
+            </section>
+
+            <!-- ================= BUTTONS ================= -->
+
+            <div class="action-buttons">
+
+              <button type="button" id="cancelBtn" class="btn cancel-btn">
+                Clear
+              </button>
+
+              <button type="button" id="draftBtn" class="btn draft-btn">
+                Save as Draft
+              </button>
+
+              <button type="submit" class="btn submit-btn-final">
+                SUBMIT APPLICATION
+              </button>
+
+            </div>
+
+          </form>
+
+          <div id="profileSection" data-section="profile" style="display:none;">
+            <div class="profile-panel">
+              <div class="profile-header">
+                <div class="profile-pic-wrapper">
+                  <img id="displayProfilePic" src="image.png" alt="Profile" class="profile-pic">
+                  <label for="profilePicInput" class="pic-upload-label" title="Change profile picture">📷</label>
+                  <input type="file" id="profilePicInput" accept="image/*" style="display:none;">
+                </div>
+                <div>
+                  <div id="displayName" class="profile-name">Your Name</div>
+                  <div id="displayEmail" class="profile-email">you@example.com</div>
+                </div>
+              </div>
+
+              <div class="profile-panel-section">
+                <h2>Update Name</h2>
+                <div id="nameMessage"></div>
+                <form id="nameForm">
+                  <div class="form-group">
+                    <label for="newName">New Name</label>
+                    <input type="text" id="newName" name="newName" placeholder="Enter your new name" required>
+                  </div>
+                  <div class="button-group">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="reset" class="btn btn-cancel">Cancel</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="profile-panel-section">
+                <h2>Change Password</h2>
+                <div id="passwordMessage"></div>
+                <form id="passwordForm">
+                  <div class="form-group">
+                    <label for="currentPassword">Current Password</label>
+                    <input type="password" id="currentPassword" name="currentPassword"
+                      placeholder="Enter your current password" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <input type="password" id="newPassword" name="newPassword" placeholder="Enter your new password"
+                      required>
+                  </div>
+                  <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword"
+                      placeholder="Confirm your new password" required>
+                  </div>
+                  <div class="button-group">
+                    <button type="submit" class="btn btn-primary">Change</button>
+                    <button type="reset" class="btn btn-cancel">Cancel</button>
+                  </div>
+                </form>
+              </div>
+
+              <button class="btn btn-logout" onclick="logout()">Logout</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- READONLY VIEW MODAL (outside onboardingFormContainer so it can show independently) -->
+      <div id="viewOnboardingModal"
+        style="display:none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
+        <div
+          style="background: white; width: 800px; max-height: 80vh; overflow-y: auto; padding: 30px; border-radius: 10px; position: relative;">
+          <button onclick="document.getElementById('viewOnboardingModal').style.display='none'"
+            style="position: absolute; top: 15px; right: 20px; font-size: 32px; color: #000; font-weight: bold; line-height: 1; background: none; border: none; cursor: pointer;">&times;</button>
+          <h2 style="color: #006db7; margin-top: 0;">Employee Onboarding Details</h2>
+          <div id="viewModalContent"
+            style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+            <!-- Content populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <script>
+        async function openViewModal(employeeName) {
+          const modal = document.getElementById('viewOnboardingModal');
+          const content = document.getElementById('viewModalContent');
+
+          // Helper: render a key-value row (show even if empty)
+          const kvRow = (label, value) => {
+            const v = (value === undefined || value === null) ? '' : String(value).trim();
+            return `
+                  <div style="display:flex;gap:14px;margin:6px 0;">
+                    <div style="min-width:200px;font-weight:700;color:#006db7;">${label}</div>
+                    <div style="color:#222;flex:1;word-break:break-word;">${v || '<span style="color:#aaa;">—</span>'}</div>
+                  </div>`;
+          };
+
+          let emp = null;
+
+          // Try fetching from backend
+          try {
+            const res = await fetch(`${API_BASE}/onboarding?employeeName=${encodeURIComponent(employeeName)}`);
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) {
+              emp = data.find(e => (e.employeeName || '').toLowerCase() === employeeName.toLowerCase()) || data[0];
+            }
+          } catch (err) {
+            console.warn('Backend fetch failed, checking localStorage:', err);
+          }
+
+          // Fallback to localStorage onboarding records
+          if (!emp) {
+            try {
+              const localRecords = JSON.parse(localStorage.getItem('nisg_onboardings') || '[]');
+              emp = localRecords.find(r => (r.employeeName || '').toLowerCase() === employeeName.toLowerCase());
+              if (emp && emp.submittedData) {
+                // Merge submittedData into emp for display
+                Object.assign(emp, emp.submittedData);
+              }
+            } catch (e) { }
+          }
+
+          // If still no data, show a basic fallback
+          if (!emp) emp = { employeeName: employeeName };
+
+          const n = emp;
+
+          const sectionA = `
+                <div style="margin-top:12px;">
+                  <div style="font-weight:900;color:#006db7;margin:10px 0 8px;font-size:15px;border-bottom:2px solid #006db7;padding-bottom:4px;">A. Employee Information</div>
+                  ${kvRow('Project Name', n.projectName)}
+                  ${kvRow('Project Code', n.projectCode)}
+                  ${kvRow('Employee Name', n.employeeName)}
+                  ${kvRow('Employee Designation', n.employeeDesignation)}
+                  ${kvRow('Employee Code', n.employeeCode)}
+                  ${kvRow('HR Spoc', n.hrSpoc)}
+                  ${kvRow('Mobile Number', n.mobileNumber)}
+                  ${kvRow('Email', n.email)}
+                  ${kvRow('Official Email', n.officialEmail)}
+                  ${kvRow('Date of Birth', n.dateOfBirth)}
+                  ${kvRow('Date of Joining', n.dateOfJoining)}
+                  ${kvRow('Gender', n.gender)}
+                  ${kvRow('State', n.state)}
+                  ${kvRow('City/District', n.cityDistrict)}
+                  ${kvRow('PAN Number', n.panNumber)}
+                  ${kvRow('Aadhaar Number', n.aadhaarNumber)}
+                  ${kvRow('UAN Number', n.uanNumber)}
+                  ${kvRow('Marital Status', n.maritalStatus)}
+                  ${kvRow('Spouse Name', n.spouseName)}
+                  ${kvRow("Father's Name", n.fatherName)}
+                  ${kvRow("Mother's Name", n.motherName)}
+                </div>`;
+
+          const sectionB = `
+                <div style="margin-top:12px;">
+                  <div style="font-weight:900;color:#006db7;margin:10px 0 8px;font-size:15px;border-bottom:2px solid #006db7;padding-bottom:4px;">B. Payroll Information</div>
+                  ${kvRow('Bank Name', n.bankName)}
+                  ${kvRow('Bank Account Number', n.bankAccountNumber)}
+                  ${kvRow('IFSC Code', n.ifscCode)}
+                  ${kvRow('Basic Pay', n.basic)}
+                  ${kvRow('DA Allowance', n.daAllowance)}
+                  ${kvRow('CCA', n.cca)}
+                  ${kvRow('Child Hostel Allowance', n.childHostel)}
+                  ${kvRow('HRA', n.hra)}
+                  ${kvRow('Special Allowance', n.specialAllowance)}
+                  ${kvRow('Books & Magazine Allowance', n.booksAndMagazineAllowance)}
+                  ${kvRow('EDUALL', n.eduall)}
+                  ${kvRow('Uniform Allowance', n.uniformAllowance)}
+                  ${kvRow('Communication Allowance', n.communicationAllowance)}
+                  ${kvRow('DRVALL', n.drvall)}
+                  ${kvRow('FULALL', n.fulall)}
+                  ${kvRow('SODEXO', n.sodexo)}
+                  ${kvRow('GIFT', n.gift)}
+                  ${kvRow('LTARIM', n.ltarim)}
+                </div>`;
+
+          const sectionC = `
+                <div style="margin-top:12px;">
+                  <div style="font-weight:900;color:#006db7;margin:10px 0 8px;font-size:15px;border-bottom:2px solid #006db7;padding-bottom:4px;">C. PF Information</div>
+                  ${kvRow('UAN Number', n.uanNumber)}
+                  ${n.nominees && Array.isArray(n.nominees) && n.nominees.length > 0
+              ? n.nominees.map((nom, i) => `
+                        <div style="border:1px solid #eaeaea;border-radius:10px;padding:10px 12px;margin:8px 0;background:#f9f9f9;">
+                          <div style="font-weight:800;color:#006db7;margin-bottom:4px;">Nominee ${i + 1}: ${nom.nomineeName || ''}</div>
+                          ${kvRow('Relation', nom.relationshipWithEmployee)}
+                        </div>`).join('')
+              : (n.nomineeName ? `
+                        <div style="border:1px solid #eaeaea;border-radius:10px;padding:10px 12px;margin:8px 0;background:#f9f9f9;">
+                          ${kvRow('Nominee Name', n.nomineeName)}
+                          ${kvRow('Relationship', n.relationshipWithEmployee)}
+                        </div>` : '<div style="color:#aaa;margin:8px 0;">No nominee found.</div>')
+            }
+                  ${kvRow('EPS Membership', n.epsMembership)}
+                  ${kvRow('Date of Leaving Previous Employment', n.dateOfLeavingPreviousEmployment)}
+                </div>`;
+
+          const sectionD = `
+                <div style="margin-top:12px;">
+                  <div style="font-weight:900;color:#006db7;margin:10px 0 8px;font-size:15px;border-bottom:2px solid #006db7;padding-bottom:4px;">D. Insurance Information</div>
+                  ${n.insuranceMembers && Array.isArray(n.insuranceMembers) && n.insuranceMembers.length > 0
+              ? n.insuranceMembers.map((m, i) => `
+                      <div style="border:1px solid #eaeaea;border-radius:10px;padding:10px 12px;margin:8px 0;background:#f9f9f9;">
+                        <div style="font-weight:800;color:#006db7;margin-bottom:4px;">Member ${i + 1}: ${m.name || ''}</div>
+                        ${kvRow('Relation', m.relation)}
+                        ${kvRow('Gender', m.gender)}
+                        ${kvRow('DOB', m.dob)}
+                        ${kvRow('Age', m.age)}
+                      </div>`).join('')
+              : '<div style="color:#aaa;margin:8px 0;">No insurance members found.</div>'
+            }
+                </div>`;
+
+          // Sent to Payroll button
+          const payrollBtn = `
+                <div style="text-align:center;margin-top:24px;border-top:2px solid #eee;padding-top:16px;">
+                  <button onclick="sentToPayroll('${(n.employeeName || '').replace(/'/g, "\\'")}', '${(n.projectName || '').replace(/'/g, "\\'")}', '${(n.employeeCode || '').replace(/'/g, "\\'")}')"
+                    style="background:linear-gradient(135deg, #006db7, #004a8c); color:white; border:none; padding:12px 28px; font-size:15px; font-weight:700; border-radius:8px; cursor:pointer; transition:all 0.3s;"
+                    onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,109,183,0.4)'"
+                    onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                    📤 Sent to Payroll
+                  </button>
+                </div>`;
+
+          content.innerHTML = sectionA + sectionB + sectionC + sectionD + payrollBtn;
+          // Change to single column layout for better readability
+          content.style.gridTemplateColumns = '1fr';
+          modal.style.display = 'flex';
+        }
+
+        // Sent to Payroll - pushes employee data to localStorage for Monthly Payroll Input page
+        function sentToPayroll(employeeName, project, employeeCode) {
+          const entries = JSON.parse(localStorage.getItem('payrollEntries') || '[]');
+
+          // Check if already added
+          const exists = entries.find(e =>
+            e.employeeName === employeeName && e.project === project && e.employeeCode === employeeCode
+          );
+          if (exists) {
+            alert('This employee is already added to the Payroll Input table.');
+            return;
+          }
+
+          entries.push({
+            employeeName: employeeName,
+            project: project,
+            employeeCode: employeeCode,
+            payDay: '',
+            leavesWithoutPay: '',
+            lastWorkingDay: ''
+          });
+
+          localStorage.setItem('payrollEntries', JSON.stringify(entries));
+          alert('✅ Employee sent to Monthly Payroll Input successfully!');
+        }
+
+        function updateUserProfile() {
+          const employeeName = localStorage.getItem("employeeName") || "Staff";
+          const email = localStorage.getItem("email") || "";
+          const profilePic = localStorage.getItem("profilePic") || "image.png";
+
+          // Sidebar
+          const adminNameEl = document.querySelector(".admin-name");
+          const adminImgEl = document.querySelector(".admin-img");
+
+          if (adminNameEl) adminNameEl.textContent = employeeName;
+          if (adminImgEl) adminImgEl.src = profilePic;
+
+          // Profile Panel (if open)
+          const dispName = document.getElementById("displayName");
+          const dispEmail = document.getElementById("displayEmail");
+          const dispPic = document.getElementById("displayProfilePic");
+
+          if (dispName) dispName.textContent = employeeName;
+          if (dispEmail) dispEmail.textContent = email;
+          if (dispPic) dispPic.src = profilePic;
+        }
+
+        // Filter Table Logic
+        document.addEventListener('DOMContentLoaded', () => {
+          updateUserProfile();
+          const searchProjectInput = document.getElementById('searchProject');
+          const searchInput = document.getElementById('searchEmployee');
+          const statusFilter = document.getElementById('statusFilter');
+          const tableBody = document.getElementById('onboardingTableBody');
+
+          function applyFilters() {
+            const projectTerm = searchProjectInput.value.toLowerCase();
+            const searchTerm = searchInput.value.toLowerCase();
+            const statusValue = statusFilter.value;
+            const rows = tableBody.querySelectorAll('tr');
+
+            rows.forEach(row => {
+              const name = row.cells[0].textContent.toLowerCase();
+              const pName = (row.dataset.projectName || '').toLowerCase();
+              const pCode = (row.dataset.projectCode || '').toLowerCase();
+              const textVal = row.cells[4].textContent.trim();
+
+              let mappedVal = '';
+              if (textVal === 'Waiting for Response') mappedVal = 'waiting';
+              else if (textVal === 'Submitted') mappedVal = 'submitted';
+              else if (textVal === 'Sent to Respective Department') mappedVal = 'department';
+              else if (textVal === 'Form Sent') mappedVal = 'sent';
+              else if (textVal === 'Under Review') mappedVal = 'review';
+              else if (textVal === 'Completed') mappedVal = 'completed';
+
+              const matchesProject = !projectTerm || pName.includes(projectTerm) || pCode.includes(projectTerm);
+              const matchesSearch = name.includes(searchTerm);
+              const matchesStatus = (statusValue === 'all' || mappedVal === statusValue);
+
+              if (matchesProject && matchesSearch && matchesStatus) {
+                row.style.display = '';
+              } else {
+                row.style.display = 'none';
+              }
+            });
+          }
+
+          searchProjectInput.addEventListener('keyup', applyFilters);
+          searchInput.addEventListener('keyup', applyFilters);
+          statusFilter.addEventListener('change', applyFilters);
+        });
+
+        // Function to send onboarding email
+        function sendOnboardingEmail(btn) {
+          btn.textContent = "Sending...";
+          btn.disabled = true;
+          btn.style.opacity = "0.7";
+          btn.style.cursor = "wait";
+
+          // Simulate real network delay for sending email
+          setTimeout(() => {
+            btn.textContent = "Email Sent";
+            btn.style.opacity = "1";
+            btn.style.background = "#28a745";
+            btn.style.cursor = "not-allowed";
+
+            const row = btn.closest('tr');
+            // Set Date Sent
+            const dateOpts = { day: 'numeric', month: 'short', year: 'numeric' };
+            row.cells[3].textContent = new Date().toLocaleDateString('en-GB', dateOpts);
+
+            // Upgrade Status to 'Waiting for Response'
+            row.cells[4].className = 'status waiting';
+            row.cells[4].textContent = 'Form Sent';
+          }, 800);
+        }
+      </script>
+
+    </div>
+
+  </div>
+
+  <script src="form.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const employeeType = localStorage.getItem("employeeType");
+      const hrMenu = document.getElementById("createHrUserMenu");
+      if (hrMenu) {
+        if (employeeType === "HR Admin") {
+          hrMenu.style.display = "block";
+        } else {
+          hrMenu.style.display = "none";
+        }
+      }
+    });
+
+    function updateEmployeeOptions() {
+      const type = document.getElementById("EmployeeType").value;
+      const categoryDropdown = document.getElementById("subemployeeCategory");
+
+      // Clear previous options
+      categoryDropdown.innerHTML = '<option value="">Select Category</option>';
+
+      let options = [];
+
+      if (type === "core") {
+        options = [
+          "Core Regular Employee",
+          "Core Invoiced Consultant"
+        ];
+      } else if (type === "non-core") {
+        options = [
+          "BHR Regular Employee",
+          "BHR Invoiced Consultant"
+        ];
+      }
+
+      // Add new options
+      options.forEach(opt => {
+        const option = document.createElement("option");
+        option.value = opt.toLowerCase().replace(/\s+/g, "-");
+        option.textContent = opt;
+        categoryDropdown.appendChild(option);
+      });
+    }
+
+    function addNomineeRow() {
+      const container = document.getElementById("nomineeContainer");
+      if (!container) return;
+      const rowCount = container.querySelectorAll(".nominee-row").length;
+
+      const div = document.createElement("div");
+      div.className = "nominee-row grid-2";
+      div.style.cssText = "position: relative; margin-bottom: 15px; padding-right: 45px;";
+
+      div.innerHTML = `
+        <div>
+          <label>Nominee Name </label>
+          <input type="text" name="nominees[${rowCount}][nomineeName]">
+        </div>
+        <button type="button" class="remove-btn" onclick="removeNomineeRow(this)"
+          style="position: absolute; right: 0; bottom: 8px; display: block;">−</button>
+      `;
+      container.appendChild(div);
+
+      const activeContent = div.closest(".accordion-content");
+      if (activeContent) {
+        activeContent.style.maxHeight = "none";
+        activeContent.style.maxHeight = activeContent.scrollHeight + "px";
+      }
+    }
+
+    function removeNomineeRow(btn) {
+      const row = btn.closest(".nominee-row");
+      const container = document.getElementById("nomineeContainer");
+      if (!row || !container) return;
+
+      const allRows = container.querySelectorAll(".nominee-row");
+      if (allRows.length > 1) {
+        row.remove();
+
+        // If only one row left, hide its remove button
+        const remainingRows = container.querySelectorAll(".nominee-row");
+        if (remainingRows.length === 1) {
+          remainingRows[0].querySelector(".remove-btn").style.display = "none";
+        }
+
+        // Re-index inputs
+        container.querySelectorAll(".nominee-row").forEach((r, i) => {
+          const nameInput = r.querySelector('input[name*="[nomineeName]"]');
+          const relInput = r.querySelector('input[name*="[relationshipWithEmployee]"]');
+          if (nameInput) nameInput.name = `nominees[${i}][nomineeName]`;
+          if (relInput) relInput.name = `nominees[${i}][relationshipWithEmployee]`;
+        });
+
+        // Adjust height of accordion
+        const activeContent = container.closest(".accordion-content");
+        if (activeContent) {
+          activeContent.style.maxHeight = "none";
+          activeContent.style.maxHeight = activeContent.scrollHeight + "px";
+        }
+      } else {
+        alert("At least one nominee is required.");
+      }
+    }
+  </script>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       Project Code Autocomplete — fetches approved codes from backend
+  ══════════════════════════════════════════════════════════════════ -->
+  <style>
+    /* Autocomplete dropdown styles */
+    .autocomplete {
+      position: relative;
+    }
+
+    .suggestions-list {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1.5px solid #006db7;
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 9999;
+      box-shadow: 0 6px 20px rgba(0, 109, 183, 0.15);
+    }
+
+    .suggestions-list .suggestion-item {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #222;
+      border-bottom: 1px solid #eef2f8;
+      transition: background 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .suggestions-list .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestions-list .suggestion-item:hover,
+    .suggestions-list .suggestion-item.active {
+      background: #eef4fb;
+      color: #006db7;
+    }
+
+    .suggestions-list .suggestion-item .suggestion-code {
+      font-size: 11px;
+      color: #006db7;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .suggestions-list .suggestion-item .suggestion-name {
+      font-weight: 600;
+    }
+
+    .suggestion-empty {
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #888;
+      font-style: italic;
+    }
+
+    /* Highlight the input border when suggestions are showing */
+    #onboardingProjectName:focus,
+    #onboardingProjectCode:focus {
+      border-color: #006db7 !important;
+      box-shadow: 0 0 0 2px rgba(0, 109, 183, 0.12);
+    }
+  </style>
+
+  <script>
+    (function () {
+      // API is inherited from form.js
+
+      function getAuthHeaders() {
+        const token = localStorage.getItem("token");
+        return {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        };
+      }
+      let _approvedProjects = []; // cache: { projectName, generatedCode, client, baseLocation, ... }
+
+      /* ── 1. Fetch approved project codes from backend (+ localStorage fallback) ── */
+      async function loadApprovedProjectCodes() {
+        try {
+          const res = await fetch(`${API_BASE}/project-codes`, {
+            headers: getAuthHeaders()
+          });
+
+          const data = await res.json();
+
+          if (data.success && Array.isArray(data.requests)) {
+            _approvedProjects = data.requests.map(r => ({
+              projectName: r.projectName || '',
+              generatedCode: r.generatedCode || '',
+              client: r.client || '',
+              baseLocation: r.baseLocation || '',
+              ministryState: r.ministryState || '',
+              accountManager: r.accountManager || '',
+              reportingManager: r.reportingManager || '',
+              billingState: r.billingState || '',
+              buCode: r.buCode || '',
+              startYear: r.startYear || ''
+            }));
+
+            localStorage.setItem('projectCodes', JSON.stringify(_approvedProjects));
+            return;
+          }
+        } catch (error) {
+          console.warn("Backend unavailable, using localStorage fallback.");
+        }
+
+        // Fallback to localStorage
+        try {
+          const local = JSON.parse(localStorage.getItem('projectCodes') || '[]');
+          _approvedProjects = local.filter(p => p.projectName || p.generatedCode);
+        } catch {
+          _approvedProjects = [];
+        }
+      }
+
+      /* ── 2. Generic suggestion renderer ── */
+      function showSuggestions(listEl, items) {
+        listEl.innerHTML = '';
+        if (items.length === 0) {
+          listEl.innerHTML = '<div class="suggestion-empty">No matching project codes found</div>';
+          listEl.style.display = 'block';
+          return;
+        }
+        items.forEach((p, idx) => {
+          const div = document.createElement('div');
+          div.className = 'suggestion-item';
+          div.dataset.idx = idx;
+          div.innerHTML = `
+          <span class="suggestion-name">${escHtml(p.projectName)}</span>
+          <span class="suggestion-code">${escHtml(p.generatedCode)}</span>
+        `;
+          div.addEventListener('mousedown', (e) => {
+            e.preventDefault(); // prevent blur before click
+            selectProject(p);
+          });
+          listEl.appendChild(div);
+        });
+        listEl.style.display = 'block';
+      }
+
+      function hideSuggestions(listEl) {
+        listEl.style.display = 'none';
+      }
+
+      /* ── 3. Fill both fields when a project is selected ── */
+      function selectProject(p) {
+        const nameInput = document.getElementById('onboardingProjectName');
+        const codeInput = document.getElementById('onboardingProjectCode');
+        const nameSug = document.getElementById('onboardingProjectSuggestions');
+        const codeSug = document.getElementById('onboardingProjectCodeSuggestions');
+
+        if (nameInput) nameInput.value = p.projectName;
+        if (codeInput) codeInput.value = p.generatedCode;
+
+        // Auto-fill the new project detail fields
+        const fClient = document.getElementById('obClient');
+        const fMinistry = document.getElementById('obMinistryState');
+        const fBaseLoc = document.getElementById('obBaseLocation');
+        const fBillState = document.getElementById('obBillingState');
+        const fBuCode = document.getElementById('obBuCode');
+        const fAccMgr = document.getElementById('obAccountManager');
+        const fRepMgr = document.getElementById('obReportingManager');
+        const fYear = document.getElementById('obStartYear');
+
+        if (fClient) fClient.value = p.client || p['Client'] || p['Client Name'] || '';
+        if (fMinistry) fMinistry.value = p.ministryState || p['Ministry/State'] || p['Ministry / State'] || '';
+        if (fBaseLoc) fBaseLoc.value = p.baseLocation || p['Base Location'] || '';
+        if (fBillState) fBillState.value = p.billingState || p['Billing State'] || '';
+        if (fBuCode) fBuCode.value = p.buCode || p['BU Code'] || '';
+        if (fAccMgr) fAccMgr.value = p.accountManager || p['Account Manager'] || '';
+        if (fRepMgr) fRepMgr.value = p.reportingManager || p['Reporting Manager'] || '';
+        if (fYear) fYear.value = p.startYear || p['Start Year'] || '';
+
+        hideSuggestions(nameSug);
+        hideSuggestions(codeSug);
+
+        // Flash a brief green border to confirm auto-fill
+        [nameInput, codeInput, fClient, fMinistry, fBaseLoc, fBillState, fBuCode, fAccMgr, fRepMgr, fYear].forEach(el => {
+          if (!el) return;
+          el.style.borderColor = '#28a745';
+          el.style.transition = 'border-color 0.4s';
+          setTimeout(() => { el.style.borderColor = ''; }, 1500);
+        });
+      }
+
+      /* ── 4. Wire up the Project Name input ── */
+      function initProjectNameAutocomplete() {
+        const input = document.getElementById('onboardingProjectName');
+        const listEl = document.getElementById('onboardingProjectSuggestions');
+        if (!input || !listEl) return;
+
+        input.addEventListener('input', () => {
+          const term = input.value.trim().toLowerCase();
+          if (!term) { hideSuggestions(listEl); return; }
+          const matches = _approvedProjects.filter(p =>
+            String(p.projectName || '').toLowerCase().includes(term) ||
+            String(p.generatedCode || '').toLowerCase().includes(term)
+          );
+          showSuggestions(listEl, matches);
+        });
+
+        input.addEventListener('focus', () => {
+          // Show all on focus if already has value
+          if (input.value.trim()) input.dispatchEvent(new Event('input'));
+        });
+
+        input.addEventListener('blur', () => {
+          setTimeout(() => hideSuggestions(listEl), 200);
+        });
+
+        // Keyboard navigation
+        input.addEventListener('keydown', (e) => handleKeyNav(e, listEl, input));
+      }
+
+      /* ── 5. Wire up the Project Code input ── */
+      function initProjectCodeAutocomplete() {
+        const input = document.getElementById('onboardingProjectCode');
+        const listEl = document.getElementById('onboardingProjectCodeSuggestions');
+        if (!input || !listEl) return;
+
+        input.addEventListener('input', () => {
+          const term = input.value.trim().toLowerCase();
+          if (!term) { hideSuggestions(listEl); return; }
+          const matches = _approvedProjects.filter(p =>
+            String(p.generatedCode || '').toLowerCase().includes(term) ||
+            String(p.projectName || '').toLowerCase().includes(term)
+          );
+          showSuggestions(listEl, matches);
+        });
+
+        input.addEventListener('focus', () => {
+          if (input.value.trim()) input.dispatchEvent(new Event('input'));
+        });
+
+        input.addEventListener('blur', () => {
+          setTimeout(() => hideSuggestions(listEl), 200);
+        });
+
+        input.addEventListener('keydown', (e) => handleKeyNav(e, listEl, input));
+      }
+
+      /* ── 6. Keyboard navigation helper (↑ ↓ Enter Esc) ── */
+      function handleKeyNav(e, listEl, input) {
+        const items = listEl.querySelectorAll('.suggestion-item');
+        if (!items.length) return;
+        const active = listEl.querySelector('.suggestion-item.active');
+        let idx = active ? parseInt(active.dataset.idx) : -1;
+
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          idx = Math.min(idx + 1, items.length - 1);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          idx = Math.max(idx - 1, 0);
+        } else if (e.key === 'Enter' && active) {
+          e.preventDefault();
+          const p = _approvedProjects[parseInt(active.dataset.idx)];
+          if (p) selectProject(p);
+          return;
+        } else if (e.key === 'Escape') {
+          hideSuggestions(listEl);
+          return;
+        } else {
+          return;
+        }
+
+        items.forEach(it => it.classList.remove('active'));
+        if (items[idx]) {
+          items[idx].classList.add('active');
+          items[idx].scrollIntoView({ block: 'nearest' });
+        }
+      }
+
+      function escHtml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      // Sidebar Visibility Based on Role
+      function applySidebarVisibility(role) {
+        const menuItems = document.querySelectorAll('.sidebar-menu li');
+        const actor = localStorage.getItem("nisg_actor");
+        const isEmployee = (role === 'Employee' || actor === 'employee');
+        const visibility = roleVisibility[role] || (isEmployee ? roleVisibility['Employee'] : [true, true, true, true, false, true]);
+
+        menuItems.forEach((item, index) => {
+          if (index < visibility.length) {
+            item.style.display = visibility[index] ? 'block' : 'none';
+          }
+        });
+      }
+
+      /* ── 7. Bootstrap on DOMContentLoaded ── */
+      document.addEventListener('DOMContentLoaded', async () => {
+        await loadApprovedProjectCodes();
+        initProjectNameAutocomplete();
+        initProjectCodeAutocomplete();
+
+        const role = localStorage.getItem("employeeType");
+        const actor = localStorage.getItem("nisg_actor");
+        const isEmployee = (role === 'Employee' || actor === 'employee');
+
+        applySidebarVisibility(role);
+      });
+
+    })();
+
+    async function loadOnboardingTable() {
+      const tableBody = document.getElementById("onboardingTableBody");
+      if (!tableBody) return;
+
+      tableBody.innerHTML = "";
+
+      let records = [];
+
+      try {
+        // Backend se data fetch karne ki koshish
+        const res = await fetch(`${API_BASE}/onboarding`);
+        if (res.ok) {
+          records = await res.json();
+        }
+      } catch (error) {
+        console.warn("Backend unavailable, using localStorage:", error);
+      }
+
+      // Fallback: LocalStorage
+      if (!Array.isArray(records) || records.length === 0) {
+        records = JSON.parse(localStorage.getItem("nisg_onboardings") || "[]");
+      }
+
+      if (!records.length) {
+        tableBody.innerHTML = `
+      <tr>
+        <td colspan="7" style="text-align:center;color:#888;">
+          No onboarding records found
+        </td>
+      </tr>`;
+        return;
+      }
+
+      records.forEach(record => {
+        const row = document.createElement("tr");
+
+        row.dataset.projectName = record.projectName || "";
+        row.dataset.projectCode = record.projectCode || "";
+
+        row.innerHTML = `
+      <td>${record.employeeName || ""}</td>
+      <td>${record.projectName || ""} (${record.projectCode || ""})</td>
+      <td>${record.email || ""}</td>
+      <td>${record.dateSent || "-"}</td>
+      <td class="status submitted">${record.status || "Submitted"}</td>
+      <td>
+        <button class="btn btn-primary"
+          onclick="sendOnboardingEmail(this)">Send Email</button>
+      </td>
+      <td>
+        <button class="btn btn-secondary"
+          onclick="openViewModal('${(record.employeeName || "").replace(/'/g, "\\'")}')">
+          View
+        </button>
+      </td>
+    `;
+
+        tableBody.appendChild(row);
+      });
+    }
+
+  </script>
+
+</body>
+
+</html>

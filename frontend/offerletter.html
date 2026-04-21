@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Offer Letter</title>
+  <link rel="icon" type="image/png" href="logo.png">
+
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      const role = localStorage.getItem("employeeType");
+      const actor = localStorage.getItem("nisg_actor");
+      const isEmployee = (role === 'Employee' || actor === 'employee');
+
+      if (isEmployee) {
+        const style = document.createElement('style');
+        style.innerHTML = `.hr-only { display: none !important; }`;
+        document.head.appendChild(style);
+      }
+    })();
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    /* Offer page cards: soft neumorphic style like reference */
+    body.offer-page {
+      background: #f7f9fc;
+    }
+
+    body.offer-page .dashboard {
+      background: #f7f9fc;
+    }
+
+    body.offer-page .main {
+      background: #f7f9fc;
+    }
+
+    #offerSection h1 {
+      color: #003a8f;
+      margin-bottom: 50px;
+    }
+
+    .offer-cards-grid {
+      display: grid;
+      margin-top: 18px;
+      gap: 20px;
+      grid-template-columns: repeat(4, 1fr);
+      width: 100%;
+    }
+
+    .offer-card {
+      position: relative;
+      min-height: 130px;
+      border-radius: 16px;
+      padding: 26px 20px 20px;
+      background: radial-gradient(circle at 50% -20%,
+          #e0e2e8 10%,
+          #8fa7ff 60%,
+          #5174f3 100%);
+      border: 1px solid #e3dacb;
+      box-shadow: none;
+      color: #2f2a24;
+      text-align: left;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .offer-card:hover {
+      transform: translateY(-5px);
+      box-shadow:
+        -12px 0 18px rgba(173, 216, 230, 1),
+        12px 0 18px rgba(255, 182, 193, 1),
+        0 14px 24px rgba(0, 0, 0, 0.10);
+    }
+
+    .offer-card .offer-icon {
+      height: 44px;
+      width: 44px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 10px;
+      background: #006db7;
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    .offer-card h3 {
+      color: #2f2a24;
+      margin: 2px 0 6px;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.22;
+    }
+
+    .offer-card p {
+      margin: 0;
+      color: #5b5248;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 980px) {
+      .offer-cards-grid {
+        grid-template-columns: repeat(2, minmax(200px, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .offer-cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* HR SPOC Select Dropdown Styling */
+    .hrSpocSelect {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #ccc;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #333;
+      background: #fff;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .hrSpocSelect:focus {
+      border-color: #006db7;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0, 109, 183, 0.12);
+    }
+  </style>
+</head>
+
+<body class="offer-page" data-default-section="offer">
+
+  <!-- OFFER LETTER PREVIEW -->
+  <div id="letterPreview" class="letter">
+
+    <!-- PAGE 1 -->
+    <div class="page">
+      <div class="letter-header">
+        <img src="header.png" alt="Company Header">
+      </div>
+      <p>No: NISG/HR/CBC/2026/29</p>
+
+      <p>Date: <span id="todayDate"></span></p>
+
+      <p>To,<br>
+        <b id="p_name"></b><br>
+        <span id="p_address"></span><br>
+        Email: <span id="p_email"></span><br>
+        Mobile: <span id="p_mobile"></span>
+      </p>
+
+      <h3 style="text-align: center;">Letter of Contract</h3>
+
+      <p>Dear <span id="p_salutation"></span> <b id="p_name2"></b>,</p>
+
+      <p>
+        It is our pleasure to inform you that it has been decided to offer you the
+        position of <b id="p_position"></b> in National Institute for Smart Government (NISG),
+        on a contract basis till <span id="p_endDate">13th January 2027</span> for the project of <span
+          id="p_project">Capacity Building Commission</span>. Your joining date is
+        <b id="p_joining"></b>.
+      </p>
+
+      <p>
+        Your contract with NISG will be governed by the terms and conditions
+        specified in this letter.
+      </p>
+
+      <h4>1. Location</h4>
+      <p>Your place of work is <span id="p_location">New Delhi</span>. However you may be transferred anywhere in India.
+      </p>
+
+      <h4>2. Work Hours</h4>
+      <p>The engagement is full-time, and you will be under the direction of <span id="p_project">Capacity Building
+          Commission</span> regarding the working hours. You must mark your attendance on Aadhar
+        Enabled Biometric Attendance System (AEBAS) at the place of posting. The monthly
+        remuneration will be linked with your attendance marked on AEBAS.</p>
+
+      <h4>3. Probation</h4>
+      <p>You will be on probation for a period of <span id="p_probation"></span> from the date of joining, which may be
+        extended based on your performance which will be judged in consultation with <span id="p_project">Capacity
+          Building Commission</span>.</p>
+
+
+      <div class="letter-footer">
+        <img src="footer.png" alt="Footer">
+      </div>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div class="page">
+
+      <h4>4. Exclusivity of Contract</h4>
+      <p>
+        Your acceptance of this contract carries with it your agreement not to enter into any third-
+        party contract or undertake any type of employment with any organisation engaged in any
+        form of business activity. You are expected to devote your full time, attention, and abilities to
+        the role and responsibilities assigned to you from time to time.
+      </p>
+
+      <h4>5. Job Description</h4>
+      <p>The job description will be as per Annexure A.</p>
+
+      <h4>6. Compensation</h4>
+      <div id="p_compensation">
+        <p>Your Cost to Company (CTC) will be as per Annexure B.</p>
+      </div>
+
+      <h4>7. Performance Management</h4>
+      <p>Your performance shall be reviewed as per feedback of <span id="p_project">Capacity Building
+          Commission</span>.</p>
+
+      <h4>8. Leaves</h4>
+      <p>You shall be entitled to leave at the rate of 1.5 days of each completed month on pro-rata
+        basis. Such leave will get lapsed at the end of the tenure/ end of the year.</p>
+
+      <h4>9.Entilement for TA / DA</h4>
+
+      <p>
+        In case you are directed to visit places outside Delhi for work related to the <span id="p_project">Capacity
+          Building Commission</span>:
+
+        i. The visit will be on reimbursement basis.
+        ii. You shall be eligible for reimbursement of hotel accommodation, ONLY if no
+        accommodation is provided by the concerned Govt/Institutions.
+      </p>
+
+    </div>
+
+    <!-- PAGE 3 -->
+    <div class="page">
+
+      <h4>10. Taxation</h4>
+      <p>Any amount payable to you towards the commercial value of your Contract shall be subject
+        to deduction of prevailing taxes under the applicable law. All other requirements under the
+        Indian Tax laws, including compliances, filing of tax returns assessments etc., of your
+        personal income will be fulfilled by you.</p>
+
+      <h4>11. Disclosure of Salary</h4>
+      <p>The salary offered to you must not be discussed/disclosed to others in the Company and/ or at
+        workplace.</p>
+
+      <h4>12. Change of Address</h4>
+      <p>You are required to intimate in writing to NISG HR of any change in address within a week
+        from change of the same, failing which any communication sent on the last recorded address
+        or email address shall be deemed to have been served.</p>
+
+      <h4>13. Document Submission</h4>
+      <p>
+        You are required to produce original certificates relating to educational qualifications and
+        work experience for verification, and submit self-certified photocopies of the same, as
+        mentioned in your biodata. You are also requested to submit a relieving letter from your
+        previous employers at the time of joining/ verification by NISG.
+      </p>
+
+      <h4>14. Background Verification</h4>
+      <p>
+        The Contract is valid subject to your clearing the background verification process. At any
+        point of time if the information provided by you is found to be incorrect, the Contract may be
+        terminated with immediate effect.
+
+      <h4>15.Adherence to Code of Conduct</h4>
+      <p>
+        You will be expected to familiarize yourself with the terms and conditions of your contract.
+        You shall also be governed by the administrative instructions, rules and regulations of the
+        Company and <span id="p_project">Capacity Building Commission</span>. Your acceptance of this contract
+        carries with it
+        your consent to adhere with the above. Any instance of non-compliance/ breach will entail
+        appropriate action including the termination without any notice.
+      </p>
+
+      <h4>16. Contract Conclusion, Non-Renewal and Notice Period</h4>
+      <p>
+        Either party can terminate the contract by giving <span id="p_notice_period">one month</span> notice or basic
+        salary in lieu
+        thereof, in case it decides to conclude or terminate the contract prior to the expiry of the
+        contract. On expiry of the contract period, no notice period shall be required for conclusion or
+        termination of the contract by either side. If renewal is not agreed between the parties, the
+        Contract shall be considered as concluded on Contract expiry/ completion date.
+      </p>
+
+    </div>
+
+    <!-- PAGE 4 -->
+    <div class="page">
+      <h4>17. Termination Without Notice</h4>
+      <p>The Company may terminate this contract with immediate effect and without any prior notice
+        without any financial liability towards notice period or otherwise if:</p>
+      <ul>
+        <li>a) You, by any of your act/s of omission or commission/ negligence violate the terms of
+          this contract or company policies.</li>
+        <li>b) The Background Verification Report is not satisfactory.</li>
+        <li>c) Any documents/ declaration given, or information furnished by you is found to be false or if you have
+          willfully suppressed or concealed any material information related to your appointment.</li>
+        <li>d) You are convicted/ accused of any criminal/ civil offence.
+          e) Your involvement in any other unethical and/ or fraudulent practices.</li>
+        <li>f) Your unauthorized absence from duty.</li>
+        <li>g) Violation of the terms and conditions of the contract.</li>
+      </ul>
+
+      <h4>18. Exit Formalities</h4>
+      <p>
+        All documents and property belonging to the company must be returned
+        upon separation.
+      </p>
+
+      <h4>19. Confidentiality</h4>
+      <p>
+        You will not disclose any confidential information available to you, to any third
+        party without the prior written consent of the Company/ <span id="p_project">Capacity Building
+          Commission</span>. You will use the confidential information only for the purpose of
+        rendering services under this contract.
+      </p>
+
+      <h4>20. Conduct</h4>
+
+      <ul>
+        <li>No discrimination or harassment</li>
+        <li>No participation in strikes</li>
+        <li>No public criticism of company policies</li>
+      </ul>
+
+      <h4>21. Other Terms & Conditions</h4>
+
+      <p>
+        All intellectual property produced during engagement will belong to NISG.
+      </p>
+      <p id="p_extra_terms" style="display:none; margin-top: 10px;"></p>
+    </div>
+    <!-- PAGE 5 -->
+    <div class="page">
+
+      <h4>22. Acceptance of Contract and Onboarding</h4>
+
+      <p>You must submit the following documents:</p>
+
+      <ul>
+        <li>Educational Certificates</li>
+        <li>ID Proof (Aadhar / PAN / Passport)</li>
+        <li>Address Proof</li>
+        <li>SBI Salary Account</li>
+        <li>EPF Details</li>
+        <li>Passport Size Photos</li>
+      </ul>
+
+      <p>
+        We welcome you to be part of the NISG team.
+      </p>
+
+      <br><br>
+
+      <div style="text-align: right; margin-top: 40px;">
+        <p>Yours sincerely</p>
+        <p><b>General Manager / Head - HR</b></p>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+      <div class="admin-profile" onclick="goToProfile()">
+        <img src="image.png" alt="Admin" class="admin-img">
+        <p class="admin-name">Admin Name</p>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li>
+          <a href="dashbboard.html">
+            <span class="icon">🏠</span> Dashboard
+          </a>
+        </li>
+
+        <li class="hr-only">
+          <a href="offerletter.html">
+            <span class="icon">🔒</span> My Work Space
+          </a>
+        </li>
+
+        <li>
+          <a href="onboardingform.html">
+            <span class="icon">➕</span> Employee Information Form
+          </a>
+        </li>
+
+        <li class="hr-only">
+          <a href="monthlyPayrollInput.html">
+            <span class="icon">📅</span> Monthly Payroll Input
+          </a>
+        </li>
+
+        <li id="createHrUserMenu" class="hr-only" style="display: none;">
+          <a href="dashbboard.html?section=createHrUser">
+            <span class="icon">➕</span> Create HR User
+          </a>
+        </li>
+
+        <li>
+          <a href="profile.html">
+            <span class="icon">👤</span> Profile
+          </a>
+        </li>
+      </ul>
+
+      <button class="logout-btn" onclick="logout()">Logout</button>
+
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+
+      <div id="offerSection" data-section="offer">
+        <h1>My Work Space</h1>
+
+        <div class="offer-cards-grid">
+          <div class="offer-card offer-card-wide hr-admin-only" id="offerCardProjectCodeGeneration"
+            onclick="openProjectCodePopup()" style="display:none;">
+            <span class="offer-icon">🔎</span>
+            <h3>Create Project Code</h3>
+            <p>Create a code for the project.</p>
+          </div>
+
+          <div class="offer-card" id="offerCardListProjectCodes" onclick="goToProjectCodes()">
+            <span class="offer-icon">🧾</span>
+            <h3>List of Project Codes</h3>
+            <p>List of all the project codes generated.</p>
+          </div>
+
+          <div class="offer-card" onclick="openProjectForm()">
+            <span class="offer-icon">📁</span>
+            <h3>Project Onboarding</h3>
+            <p>Create a project before generating an offer letter.</p>
+          </div>
+
+          <div class="offer-card" onclick="goToProjects()">
+            <span class="offer-icon">📌</span>
+            <h3>List of Onboarded Projects</h3>
+            <p>View and manage all existing projects.</p>
+          </div>
+
+          <div class="offer-card" onclick="openInterviewForm()">
+            <span class="offer-icon">💬</span>
+            <h3>Interview Invite</h3>
+            <p>Create and send interview invitations.</p>
+          </div>
+
+          <div class="offer-card" onclick="goToInterviews()">
+            <span class="offer-icon">📝</span>
+            <h3>List of Interview Invites </h3>
+            <p>View all interview communications.</p>
+          </div>
+
+          <div class="offer-card" onclick="openOfferForm()">
+            <span class="offer-icon">✉️</span>
+            <h3>Generate Offer Letter</h3>
+            <p>Fill employee details and generate an offer letter.</p>
+          </div>
+
+
+          <div class="offer-card" onclick="goToOffers()">
+            <span class="offer-icon">✅</span>
+            <h3>Offer Letters Sent</h3>
+            <p>View and manage all sent offer letters.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="profileSection" data-section="profile" style="display:none;">
+        <div class="profile-panel">
+          <div class="profile-header">
+            <div class="profile-pic-wrapper">
+              <img id="displayProfilePic" src="image.png" alt="Profile" class="profile-pic">
+              <label for="profilePicInput" class="pic-upload-label" title="Change profile picture">📷</label>
+              <input type="file" id="profilePicInput" accept="image/*" style="display:none;">
+            </div>
+            <div>
+              <div id="displayName" class="profile-name">Your Name</div>
+              <div id="displayEmail" class="profile-email">you@example.com</div>
+            </div>
+          </div>
+
+          <div class="profile-panel-section">
+            <h2>Update Name</h2>
+            <div id="nameMessage"></div>
+            <form id="nameForm">
+              <div class="form-group">
+                <label for="newName">New Name</label>
+                <input type="text" id="newName" name="newName" placeholder="Enter your new name" required>
+              </div>
+              <div class="button-group">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="reset" class="btn btn-cancel">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="profile-panel-section">
+            <h2>Change Password</h2>
+            <div id="passwordMessage"></div>
+            <form id="passwordForm">
+              <div class="form-group">
+                <label for="currentPassword">Current Password</label>
+                <input type="password" id="currentPassword" name="currentPassword"
+                  placeholder="Enter your current password" required>
+              </div>
+              <div class="form-group">
+                <label for="newPassword">New Password</label>
+                <input type="password" id="newPassword" name="newPassword" placeholder="Enter your new password"
+                  required>
+              </div>
+              <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" name="confirmPassword"
+                  placeholder="Confirm your new password" required>
+              </div>
+              <div class="button-group">
+                <button type="submit" class="btn btn-primary">Change</button>
+                <button type="reset" class="btn btn-cancel">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <button class="btn btn-logout" onclick="logout()">Logout</button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- PROJECT CODE GENERATION POPUP -->
+  <div id="projectCodePopup" class="popup-container">
+    <div class="popup-form">
+      <h2>Create Project Code</h2>
+      <button class="close-btn" onclick="closePopup('projectCodePopup')">&times;</button>
+
+      <form id="projectCodeForm" onsubmit="return false;">
+        <label>Ministry/State<span class="required">*</span></label>
+        <div class="autocomplete">
+          <input type="text" id="pcMinistryState" name="ministryState" placeholder="e.g., Delhi" autocomplete="off">
+          <div id="pcMinistryStateSuggestions" class="suggestions-list"></div>
+        </div>
+
+        <label>Client Name<span class="required">*</span></label>
+        <div class="autocomplete">
+          <input type="text" id="pcClient" name="client" placeholder="e.g., Election Commission of India"
+            autocomplete="off">
+          <div id="pcClientSuggestions" class="suggestions-list"></div>
+        </div>
+
+        <label>Short Name of Client (if any)</label>
+        <div class="autocomplete">
+          <input type="text" id="pcProjectShortForm" name="projectShortForm" placeholder="e.g., ECI" autocomplete="off">
+          <div id="pcProjectShortFormSuggestions" class="suggestions-list"></div>
+        </div>
+
+        <label>Project Name<span class="required">*</span></label>
+        <div class="autocomplete">
+          <input type="text" id="pcProjectName" name="projectName" placeholder="e.g., Capacity Building Commission"
+            autocomplete="off">
+          <div id="pcProjectNameSuggestions" class="suggestions-list"></div>
+        </div>
+
+        <div class="form-field">
+          <label>Base Location<span class="required">*</span></label>
+          <select id="pcBaseLocation" name="baselocation">
+            <option value="">Select</option>
+            <option>Delhi</option>
+            <option>Hyderabad</option>
+          </select>
+        </div>
+
+        <label>Country<span class="required">*</span></label>
+        <input type="text" id="pcCountry" name="country" placeholder="e.g., India">
+
+        <label>Billing State<span class="required">*</span></label>
+        <select id="pcBillingState" name="billingState">
+          <option value="">Select State</option>
+          <option value="AN">Andaman and Nicobar Islands</option>
+          <option value="AP">Andhra Pradesh</option>
+          <option value="AR">Arunachal Pradesh</option>
+          <option value="AS">Assam</option>
+          <option value="BR">Bihar</option>
+          <option value="CH">Chandigarh</option>
+          <option value="CT">Chhattisgarh</option>
+          <option value="DN">Dadra and Nagar Haveli and Daman and Diu</option>
+          <option value="DL">Delhi</option>
+          <option value="GA">Goa</option>
+          <option value="GJ">Gujarat</option>
+          <option value="HR">Haryana</option>
+          <option value="HP">Himachal Pradesh</option>
+          <option value="JK">Jammu and Kashmir</option>
+          <option value="JH">Jharkhand</option>
+          <option value="KA">Karnataka</option>
+          <option value="KL">Kerala</option>
+          <option value="LA">Ladakh</option>
+          <option value="LD">Lakshadweep</option>
+          <option value="MP">Madhya Pradesh</option>
+          <option value="MH">Maharashtra</option>
+          <option value="MN">Manipur</option>
+          <option value="ML">Meghalaya</option>
+          <option value="MZ">Mizoram</option>
+          <option value="NL">Nagaland</option>
+          <option value="OR">Odisha</option>
+          <option value="PY">Puducherry</option>
+          <option value="PB">Punjab</option>
+          <option value="RJ">Rajasthan</option>
+          <option value="SK">Sikkim</option>
+          <option value="TN">Tamil Nadu</option>
+          <option value="TG">Telangana</option>
+          <option value="TR">Tripura</option>
+          <option value="UP">Uttar Pradesh</option>
+          <option value="UT">Uttarakhand</option>
+          <option value="WB">West Bengal</option>
+        </select>
+
+        <label>Start year<span class="required">*</span></label>
+        <select id="startYear" name="startYear">
+          <option value="">Select Year</option>
+        </select>
+
+        <script>
+          const startYearDropdown = document.getElementById("startYear");
+          const currentYear = new Date().getFullYear();
+
+          for (let year = 2005; year <= currentYear; year++) {
+            const option = document.createElement("option");
+            option.value = year;
+            option.textContent = year;
+            startYearDropdown.appendChild(option);
+          }
+        </script>
+
+        <div class="form-field">
+          <label>BU Code<span class="required">*</span></label>
+          <select id="pcBUCode" name="buCode">
+            <option value="">Select</option>
+            <option>Consulting</option>
+            <option>CBKM</option>
+            <option>BHRB</option>
+          </select>
+        </div>
+
+        <label>Account Manager<span class="required">*</span></label>
+        <input type="text" id="pcAccountManager" name="accountManager" placeholder="e.g., A. Kumar">
+
+        <label>Reporting Manager<span class="required">*</span></label>
+        <input type="text" id="pcReportingManager" name="reportingManager" placeholder="e.g., R. Sharma">
+
+        <label>Copy of Work Order/Contract (Upload PDF)<span class="required">*</span></label>
+        <input type="file" id="pcWorkOrder" name="workOrder" accept=".pdf">
+
+        <label>Generated Project Code</label>
+        <input type="text" id="pcGeneratedCode" name="generatedCode">
+
+        <div class="form-actions" style="margin-top: 18px; display:flex; gap:12px;">
+          <button type="button" onclick="saveProjectCode()" class="btn-primary">
+            Save Project Code
+          </button>
+          <button type="button" onclick="closePopup('projectCodePopup')" class="btn-secondary"
+            style="border-radius:6px;">
+            Close
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <style>
+    .autocomplete {
+      position: relative;
+    }
+
+    .suggestions-list {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1.5px solid #006db7;
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 9999;
+      box-shadow: 0 6px 20px rgba(0, 109, 183, 0.15);
+    }
+
+    .suggestions-list .suggestion-item {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #222;
+      border-bottom: 1px solid #eef2f8;
+      transition: background 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .suggestions-list .suggestion-item:hover,
+    .suggestions-list .suggestion-item.active {
+      background: #eef4fb;
+      color: #006db7;
+    }
+
+    .suggestions-list .suggestion-item .suggestion-code {
+      font-size: 11px;
+      color: #006db7;
+      font-weight: 700;
+    }
+
+    .suggestions-list .suggestion-item .suggestion-name {
+      font-weight: 600;
+    }
+
+    .suggestion-empty {
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #888;
+      font-style: italic;
+    }
+  </style>
+
+  <!-- PROJECT FORM POPUP -->
+  <div id="projectFormPopup" class="popup-container">
+    <div class="popup-form">
+      <h2>Project Onboarding</h2>
+      <button class="close-btn" onclick="closePopup('projectFormPopup')">&times;</button>
+      <form>
+        <label>Project Code</label>
+        <div class="autocomplete">
+          <input type="text" name="projectCode" id="poProjectCode" autocomplete="off">
+          <div id="poProjectCodeSuggestions" class="suggestions-list"></div>
+        </div>
+
+        <label>Project Name</label>
+        <div class="autocomplete">
+          <input type="text" name="projectName" id="poProjectName" autocomplete="off">
+          <div id="poProjectNameSuggestions" class="suggestions-list"></div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Client Location</label>
+            <input type="text" name="location" id="poLocation">
+          </div>
+          <div>
+            <label>Client Name</label>
+            <input type="text" name="departmentName" id="poClientName">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Account Manager</label>
+            <input type="text" name="accountManager" id="poAccountManager" readonly>
+          </div>
+        </div>
+
+        <div class="hrspoc-wrapper">
+
+          <!-- HEADER -->
+          <div class="hrspoc-header">
+            <label>HR SPOC</label>
+            <button type="button" class="add-btn" onclick="addHRSpoc()">+</button>
+          </div>
+
+          <!-- INPUT CONTAINER -->
+          <div id="hrSpocContainer">
+
+            <!-- ROW -->
+            <div class="hrSpoc-row">
+              <select name="hrSpoc[]" class="hrSpocSelect">
+                <option value="">Select HR SPOC</option>
+              </select>
+              <button type="button" class="remove-btn" onclick="removeHRSpoc(this)">−</button>
+            </div>
+
+          </div>
+
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Project Duration(Months)</label>
+            <input type="number" name="duration">
+          </div>
+
+          <div>
+            <label>Project Completion Date</label>
+            <input type="date" name="projectCompletionDate">
+          </div>
+
+        </div>
+        <div class="designation-wrapper">
+
+          <div class="designation-header">
+            <label>Designation & Job Responsibilities for Project Resources</label>
+            <button type="button" class="add-btn" onclick="addRow()">+</button>
+          </div>
+
+          <div id="designationContainer">
+
+            <!-- ROW -->
+            <div class="designation-row">
+              <input type="text" name="designation[]" placeholder="Designation">
+              <input type="text" name="jobResponsibilities[]" placeholder="Job Responsibilities">
+              <button type="button" class="remove-btn" style="display:none;" onclick="removeRow(this)">−</button>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Last Date of Employment Contract of Project Resources</label>
+            <input type="date" name="employeeContractLastDate">
+          </div>
+
+          <div>
+            <label>Probation Period for Project Resources</label>
+            <select name="probationPeriod">
+              <option value="">Select</option>
+              <option>Not Applicable</option>
+              <option>1 Month</option>
+              <option>2 Months</option>
+              <option>3 Months</option>
+              <option>6 Months</option>
+            </select>
+          </div>
+
+        </div>
+
+
+        <label>Leaves Type</label>
+        <select name="leaveType">
+          <option value="">Select</option>
+          <option>As per Client Policy</option>
+          <option>As per NISG Policy</option>
+        </select>
+        <button type="submit">Save Project</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- OFFER LETTER FORM POPUP -->
+  <div id="offerFormPopup" class="popup-container">
+    <div class="popup-form">
+      <h2>Generate Offer Letter</h2>
+      <button class="close-btn" onclick="closePopup('offerFormPopup')">&times;</button>
+      <form>
+        <label>Select Project Name</label>
+        <div class="autocomplete">
+          <input type="text" id="offerProject" name="projectName" autocomplete="off">
+          <div id="projectSuggestions" class="suggestions-list"></div>
+        </div>
+
+        <label>Candidate Name</label>
+        <input type="text" name="employeeName">
+
+        <div class="grid-2">
+          <div>
+            <label>Personal Email Address</label>
+            <input type="text" name="personalEmail">
+          </div>
+
+          <div>
+            <label>Mobile Number</label>
+            <input type="text" name="employeePhone">
+          </div>
+        </div>
+
+        <label>Candidate Address</label>
+        <input type="text" name="employeeAddress">
+
+        <div class="grid-2">
+          <div>
+            <label>Probation Period</label>
+            <input type="text" name="probationPeriod">
+          </div>
+
+          <div>
+            <label>Job Designation</label>
+            <select name="workType" id="EmployeeType" onchange="updateEmployeeOptions()"></select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Annual CTC</label>
+            <input type="number" name="ctc">
+          </div>
+
+          <div>
+            <label>Date of Offer Letter</label>
+            <input type="date" name="dateOfLetter">
+          </div>
+
+          <div>
+            <label>Date of Joining</label>
+            <input type="date" name="dateOfJoining">
+          </div>
+
+          <div>
+            <label>Notice Period</label>
+            <select name="noticePeriod">
+              <option value="">Select</option>
+              <option>1 Month</option>
+              <option>2 Months</option>
+              <option>3 Months</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Insurance Cost to be Borne by</label>
+            <select name="insuranceBorneBy">
+              <option value="">Select</option>
+              <option>NISG</option>
+              <option>Department</option>
+              <option>Partly by Department</option>
+              <option>By Candidate</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Gender</label>
+            <select name="gender">
+              <option value="">Select</option>
+              <option>Male</option>
+              <option>Female</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Date of Birth</label>
+            <input type="date" name="dateOfBirth">
+          </div>
+
+          <div>
+            <label>Work Location</label>
+            <select name="workLocation">
+              <option value="">Select</option>
+              <option>Delhi NCR</option>
+              <option>Hyderabad</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Candidate Type</label>
+        <select id="candidateType" required onchange="updateEmployeeOptions()">
+          <option value="">Select</option>
+          <option value="core">Core</option>
+          <option value="non-core">Non-Core</option>
+        </select>
+
+        <label>Candidate-Sub Type</label>
+        <select id="subemployeeType" required>
+          <option value="">Select Category</option>
+        </select>
+
+        <label>Terms and Conditions</label>
+        <input type="text" name="termsAndConditions">
+
+        <button type="button" onclick="generateOfferLetter()">Save & Preview Offer Letter</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- INTERVIEW FORM MODAL -->
+  <div id="interviewModal" class="modal">
+
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeInterviewForm()">&times;</span>
+
+      <h2>Interview Invites</h2>
+
+      <!-- FORM -->
+      <form id="interviewForm">
+
+
+        <!-- Project -->
+        <label>Project Name</label>
+        <div class="autocomplete">
+          <input type="text" id="projectName" autocomplete="off" required>
+          <input type="hidden" id="interviewProjectCode">
+          <div id="interviewProjectSuggestions" class="suggestions-list"></div>
+        </div>
+
+        <!-- Department -->
+        <label>Client Name</label>
+        <input type="text" id="clientName" required>
+
+        <!-- Venue -->
+        <label>Interview Venue</label>
+        <textarea id="venue" required></textarea>
+
+        <label>Interview Link(if any)</label>
+        <input type="text" id="interviewLink" required>
+
+        <!-- Date -->
+        <label>Date of Interview</label>
+        <input type="date" id="interviewDate" required>
+
+        <label>Mobile Number of Recruiter</label>
+        <input type="number" id="mobileNumber" required>
+
+        <hr>
+
+        <div class="candidate-header-row">
+          <h3 style="margin: 0; color: #003a8f; border: none; background: none; padding: 0;">Candidate Details</h3>
+          <label for="bulkInterviewExcel" class="pill-upload-btn">
+            <span class="icon">+</span> Upload Candidates Excel
+          </label>
+          <input type="file" id="bulkInterviewExcel" accept=".xlsx, .xls" onchange="handleBulkInterviewUpload(event)"
+            style="display: none;">
+        </div>
+
+        <div id="candidateContainer"></div>
+
+        <button type="button" onclick="addCandidate()">+ Add Candidate</button>
+
+        <br><br>
+
+        <button type="submit">Submit</button>
+
+      </form>
+
+    </div>
+  </div>
+
+  <script>
+    function updateUserProfile() {
+      const employeeName = localStorage.getItem("employeeName") || "Staff";
+      const email = localStorage.getItem("email") || "";
+      const profilePic = localStorage.getItem("profilePic") || "image.png";
+
+      // Sidebar
+      const adminNameEl = document.querySelector(".admin-name");
+      const adminImgEl = document.querySelector(".admin-img");
+
+      if (adminNameEl) adminNameEl.textContent = employeeName;
+      if (adminImgEl) adminImgEl.src = profilePic;
+
+      // Profile Panel (if open)
+      const dispName = document.getElementById("displayName");
+      const dispEmail = document.getElementById("displayEmail");
+      const dispPic = document.getElementById("displayProfilePic");
+
+      if (dispName) dispName.textContent = employeeName;
+      if (dispEmail) dispEmail.textContent = email;
+      if (dispPic) dispPic.src = profilePic;
+    }
+
+    // Sidebar Visibility Based on Role
+    function applySidebarVisibility(role) {
+      const menuItems = document.querySelectorAll('.sidebar-menu li');
+      const actor = localStorage.getItem("nisg_actor");
+      const isEmployee = (role === 'Employee' || actor === 'employee');
+
+      const roleVisibility = {
+        'HR Admin': [true, true, true, true, true, true],
+        'HR User': [true, true, true, true, false, true],
+        'HR': [true, true, true, true, false, true],
+        'Office Admin': [true, true, false, false, false, true],
+        'IT Admin': [true, true, false, false, false, true],
+        'Employee': [true, false, true, false, false, true],
+        'Office User': [true, true, false, false, false, true],
+      };
+
+      const visibility = roleVisibility[role] || (isEmployee ? roleVisibility['Employee'] : [true, true, true, true, false, true]);
+
+      menuItems.forEach((item, index) => {
+        if (index < visibility.length) {
+          item.style.display = visibility[index] ? 'block' : 'none';
+        }
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      updateUserProfile();
+      const employeeType = localStorage.getItem("employeeType") || "";
+      applySidebarVisibility(employeeType);
+
+      // Show Create Project Code card ONLY for HR Admin / Admin
+      const isSuperUser = localStorage.getItem("isSuperUser") === "true";
+      const isHrAdmin = (employeeType === "HR Admin");
+      if (isSuperUser || isHrAdmin) {
+        const createCard = document.getElementById("offerCardProjectCodeGeneration");
+        if (createCard) createCard.style.display = "";
+      }
+
+      // Load projects for Project Onboarding autocomplete
+      loadApprovedProjectCodesForOfferLetter();
+
+      // Load HR user emails for SPOC dropdown
+      loadHrUserEmailsForSpoc();
+    });
+
+    // ── Fetch HR user emails from backend and populate SPOC dropdowns ──
+    let _hrUserEmails = [];
+
+    async function loadHrUserEmailsForSpoc() {
+      try {
+        const token = localStorage.getItem("token");
+        const res = await fetch(`${API_BASE}/auth/hr-emails`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.success && Array.isArray(data.users)) {
+          _hrUserEmails = data.users;
+        }
+      } catch (e) {
+        console.error("Failed to load HR user emails", e);
+      }
+      // Populate all existing SPOC dropdowns on page
+      populateAllSpocDropdowns();
+    }
+
+    function populateAllSpocDropdowns() {
+      document.querySelectorAll(".hrSpocSelect").forEach(sel => {
+        const currentVal = sel.value;
+        sel.innerHTML = '<option value="">Select HR SPOC</option>';
+        _hrUserEmails.forEach(u => {
+          const opt = document.createElement("option");
+          opt.value = u.email;
+          opt.textContent = `${u.name} (${u.email})`;
+          sel.appendChild(opt);
+        });
+        // Restore previously selected value if any
+        if (currentVal) sel.value = currentVal;
+      });
+    }
+
+    let _offerLetterProjects = [];
+
+    async function loadApprovedProjectCodesForOfferLetter() {
+      try {
+        const res = await fetch(`${API_BASE}/project-codes`);
+        const data = await res.json();
+        if (data.success && Array.isArray(data.requests)) {
+          _offerLetterProjects = data.requests;
+        }
+      } catch (e) {
+        console.error("Failed to load project codes", e);
+      }
+      initOfferLetterAutocomplete();
+    }
+
+    function initOfferLetterAutocomplete() {
+      const codeInput = document.getElementById("poProjectCode");
+      const nameInput = document.getElementById("poProjectName");
+      const codeSug = document.getElementById("poProjectCodeSuggestions");
+      const nameSug = document.getElementById("poProjectNameSuggestions");
+
+      // New fields for Project Code Creation
+      const pcMinistry = document.getElementById("pcMinistryState");
+      const pcClient = document.getElementById("pcClient");
+      const pcShort = document.getElementById("pcProjectShortForm");
+      const pcName = document.getElementById("pcProjectName");
+
+      const pcMinistrySug = document.getElementById("pcMinistryStateSuggestions");
+      const pcClientSug = document.getElementById("pcClientSuggestions");
+      const pcShortSug = document.getElementById("pcProjectShortFormSuggestions");
+      const pcNameSug = document.getElementById("pcProjectNameSuggestions");
+
+      function showSuggestions(listEl, items, onSelectCallback) {
+        listEl.innerHTML = "";
+        if (items.length === 0) {
+          listEl.innerHTML = '<div class="suggestion-empty">No matching project codes found</div>';
+          listEl.style.display = "block";
+          return;
+        }
+        items.forEach(p => {
+          const div = document.createElement("div");
+          div.className = "suggestion-item";
+          div.innerHTML = `
+            <span class="suggestion-name">${escHtml(p.projectName || p["Project Name"] || p.client || "")}</span>
+            <span class="suggestion-code">${escHtml(p.generatedCode || p["Project Code"] || p.ministryState || "")}</span>
+          `;
+          div.onmousedown = (e) => {
+            e.preventDefault();
+            onSelectCallback(p);
+          };
+          listEl.appendChild(div);
+        });
+        listEl.style.display = "block";
+      }
+
+      function escHtml(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      // Autofill logic for Project Onboarding
+      function selectOfferLetterProject(p) {
+        if (codeInput) codeInput.value = p.generatedCode || p["Project Code"] || "";
+        if (nameInput) nameInput.value = p.projectName || p["Project Name"] || "";
+
+        const loc = document.getElementById("poLocation");
+        const cli = document.getElementById("poClientName");
+        const acc = document.getElementById("poAccountManager");
+
+        if (loc) loc.value = p.baseLocation || p["Base Location"] || "";
+        if (cli) cli.value = p.client || p["Client"] || p["Client Name"] || "";
+        if (acc) acc.value = p.accountManager || p["Account Manager"] || "";
+
+        [codeSug, nameSug].forEach(el => el && (el.style.display = "none"));
+
+        [codeInput, nameInput, loc, cli].forEach(el => {
+          if (!el) return;
+          el.style.borderColor = "#28a745";
+          setTimeout(() => el.style.borderColor = "", 1500);
+        });
+      }
+
+      function setupSpecificField(input, list, fieldAliases) {
+        if (!input || !list) return;
+
+        input.addEventListener("input", () => {
+          const term = input.value.trim().toLowerCase();
+          if (!term) { list.style.display = "none"; return; }
+
+          // Collect all unique matching values for this specific field
+          const uniqueMatches = new Set();
+
+          _offerLetterProjects.forEach(p => {
+            let val = "";
+            for (const alias of fieldAliases) {
+              if (p[alias]) { val = String(p[alias]).trim(); break; }
+            }
+            if (val && val.toLowerCase().includes(term)) {
+              uniqueMatches.add(val);
+            }
+          });
+
+          const matches = Array.from(uniqueMatches);
+
+          list.innerHTML = "";
+          if (matches.length === 0) {
+            list.innerHTML = '<div class="suggestion-empty">No matching data found</div>';
+            list.style.display = "block";
+            return;
+          }
+
+          matches.forEach(val => {
+            const div = document.createElement("div");
+            div.className = "suggestion-item";
+            div.innerHTML = `<span class="suggestion-name">${escHtml(val)}</span>`;
+            div.onmousedown = (e) => {
+              e.preventDefault();
+              input.value = val;
+              list.style.display = "none";
+              input.style.borderColor = "#28a745";
+              setTimeout(() => input.style.borderColor = "", 1500);
+              input.dispatchEvent(new Event("input")); // trigger code generation
+            };
+            list.appendChild(div);
+          });
+
+          list.style.display = "block";
+        });
+
+        input.addEventListener("focus", () => {
+          if (input.value.trim()) input.dispatchEvent(new Event("input"));
+        });
+
+        input.addEventListener("blur", () => {
+          setTimeout(() => list.style.display = "none", 200);
+        });
+      }
+
+      function setup(input, list, onSelect) {
+        if (!input || !list) return;
+
+        input.addEventListener("input", () => {
+          const term = input.value.trim().toLowerCase();
+          if (!term) { list.style.display = "none"; return; }
+          const filtered = _offerLetterProjects.filter(p => {
+            const name = String(p.projectName || p["Project Name"] || "").toLowerCase();
+            const code = String(p.generatedCode || p["Project Code"] || "").toLowerCase();
+            const client = String(p.client || p["Client Name"] || p["Client"] || "").toLowerCase();
+            return name.includes(term) || code.includes(term) || client.includes(term);
+          });
+          showSuggestions(list, filtered, onSelect);
+        });
+
+        input.addEventListener("focus", () => {
+          if (input.value.trim()) input.dispatchEvent(new Event("input"));
+        });
+
+        input.addEventListener("blur", () => {
+          setTimeout(() => list.style.display = "none", 200);
+        });
+      }
+
+      setup(codeInput, codeSug, selectOfferLetterProject);
+      setup(nameInput, nameSug, selectOfferLetterProject);
+
+      setupSpecificField(pcMinistry, pcMinistrySug, ["ministryState", "Ministry/State", "Ministry / State"]);
+      setupSpecificField(pcClient, pcClientSug, ["client", "Client Name", "Client"]);
+      setupSpecificField(pcShort, pcShortSug, ["projectShortForm"]);
+      setupSpecificField(pcName, pcNameSug, ["projectName", "Project Name"]);
+    }
+
+    function updateEmployeeOptions() {
+      const type = document.getElementById("candidateType").value;
+      const categoryDropdown = document.getElementById("subemployeeType");
+
+      // Clear previous options
+      categoryDropdown.innerHTML = '<option value="">Select Category</option>';
+
+      let options = [];
+
+      if (type === "core") {
+        options = [
+          "Core Regular Employee",
+          "Core Invoiced Consultant"
+        ];
+      } else if (type === "non-core") {
+        options = [
+          "BHR Regular Employee",
+          "BHR Invoiced Consultant"
+        ];
+      }
+
+      options.forEach(opt => {
+        const div = document.createElement("option");
+        div.value = opt;
+        div.textContent = opt;
+        categoryDropdown.appendChild(div);
+      });
+    }
+  </script>
+  <script src="form.js"></script>
+</body>
+<!--bg-->
+
+</html>

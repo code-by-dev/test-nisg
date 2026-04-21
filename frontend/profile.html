@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - NISG HR Dashboard</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      const role = localStorage.getItem("employeeType");
+      const actor = localStorage.getItem("nisg_actor");
+      const isEmployee = (role === 'Employee' || actor === 'employee');
+
+      if (isEmployee) {
+        const style = document.createElement('style');
+        style.innerHTML = `.hr-only { display: none !important; }`;
+        document.head.appendChild(style);
+      }
+    })();
+  </script>
+  <style>
+    body {
+      background: #f7f9fc;
+      color: #102a43;
+    }
+
+    .admin-name {
+      color: #eef2ff;
+      margin: 4px 0 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .admin-email {
+      color: #90a0d3;
+      font-size: 11px;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 180px;
+    }
+
+    .header-user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-left: auto;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 12px;
+      transition: background 0.2s;
+    }
+
+    .header-user-info:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .header-user-text {
+      text-align: right;
+    }
+
+    .header-user-name {
+      display: block;
+      font-weight: 700;
+      font-size: 14px;
+      color: #102a43;
+    }
+
+    .header-user-email {
+      display: block;
+      font-size: 11px;
+      color: #334e68;
+    }
+
+    .header-user-pic {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .header {
+      background: linear-gradient(165deg, rgba(194, 203, 243, 0.9), rgba(130, 154, 250, 0.92));
+      border: 1px solid rgba(130, 155, 255, 0.16);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .header input {
+      background: #ffffff;
+      border: 1px solid rgba(126, 150, 255, 0.25);
+      color: #333;
+      border-radius: 12px;
+      padding: 8px 12px;
+      width: 250px;
+    }
+
+    .dashboard {
+      background: #f7f9fc;
+    }
+
+    .main {
+      background: #f7f9fc;
+    }
+
+    .profile-container {
+      margin-left: 250px;
+      padding: 30px;
+      max-width: 900px;
+      background: rgba(138, 117, 255, 0.3);
+      min-height: 100vh;
+    }
+
+    .profile-header {
+      background: rgba(138, 117, 255, 0.3);
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .profile-pic-section {
+      margin-bottom: 30px;
+    }
+
+    .profile-pic-wrapper {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      margin: 0 auto 20px;
+    }
+
+    .profile-pic {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid rgba(39, 58, 138, 0.35);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .pic-upload-label {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(39, 58, 138, 0.35);
+      color: white;
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 20px;
+      transition: background 0.3s;
+    }
+
+    .pic-upload-label:hover {
+      background: rgba(39, 58, 138, 0.35);
+    }
+
+    #profilePicInput {
+      display: none;
+    }
+
+    .profile-name {
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+      margin: 10px 0;
+    }
+
+    .profile-email {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    .profile-section {
+      background: rgba(138, 117, 255, 0.3);
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      margin-bottom: 25px;
+    }
+
+    .profile-section h2 {
+      color: rgba(39, 58, 138, 0.35);
+      margin-bottom: 20px;
+      font-size: 18px;
+      border-bottom: 2px solid rgba(138, 117, 255, 0.3);
+      padding-bottom: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      font-family: Arial, sans-serif;
+      box-sizing: border-box;
+      transition: border-color 0.3s;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="password"]:focus {
+      outline: none;
+      border-color: rgba(39, 58, 138, 0.35);
+      box-shadow: 0 0 5px rgba(76, 175, 80, 0.2);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background: #006db7;
+      color: white;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      background: #111112;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-cancel {
+      background: #f0f0f0;
+      color: #333;
+      flex: 1;
+    }
+
+    .btn-cancel:hover {
+      background: #e0e0e0;
+    }
+
+    .btn-logout {
+      width: 100%;
+      background: #dc3545;
+      color: white;
+      margin-top: 30px;
+    }
+
+    .btn-logout:hover {
+      background: #c82333;
+    }
+
+    .forgot-pw-row {
+      text-align: right;
+      margin-top: 6px;
+      margin-bottom: 4px;
+    }
+
+    .forgot-pw-link {
+      color: #006db7;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+    }
+
+    .forgot-pw-link:hover {
+      text-decoration: underline;
+    }
+
+    .forgot-password-panel {
+      display: none;
+      margin-bottom: 20px;
+      padding: 16px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      background: #fafafa;
+    }
+
+    .forgot-password-panel.is-open {
+      display: block;
+    }
+
+    .alert {
+      padding: 12px 15px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    .alert-success {
+      background: #d4edda;
+      color: #006db7;
+      border: 1px solid #c3e6cb;
+    }
+
+    .alert-error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .alert-info {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+
+    .loading {
+      display: inline-block;
+      margin-left: 10px;
+      color: #006db7;
+    }
+
+    /* Email Connection Card */
+    .email-connection-card {
+      border: 2px solid #e8edff;
+      border-radius: 12px;
+      padding: 20px;
+      background: linear-gradient(135deg, #f8f9ff 0%, #eef2ff 100%);
+      margin-bottom: 20px;
+    }
+
+    .email-connection-card h3 {
+      margin: 0 0 12px;
+      color: #1a3f9e;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .email-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .email-status.connected {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .email-status.disconnected {
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffc107;
+    }
+
+    .email-status .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .email-status.connected .status-dot {
+      background: #28a745;
+      box-shadow: 0 0 6px rgba(40, 167, 69, 0.5);
+    }
+
+    .email-status.disconnected .status-dot {
+      background: #ffc107;
+      box-shadow: 0 0 6px rgba(255, 193, 7, 0.5);
+    }
+
+    .email-connect-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-connect {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+
+    .btn-connect.outlook {
+      background: linear-gradient(135deg, #0078d4, #005a9e);
+      color: white;
+    }
+
+    .btn-connect.outlook:hover {
+      box-shadow: 0 4px 12px rgba(0, 120, 212, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .btn-disconnect {
+      padding: 8px 16px;
+      border: 2px solid #dc3545;
+      background: transparent;
+      color: #dc3545;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .btn-disconnect:hover {
+      background: #dc3545;
+      color: white;
+    }
+
+    @media (max-width: 768px) {
+      .profile-container {
+        margin-left: 0;
+        padding: 15px;
+      }
+
+      .button-group {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="dashboard">
+
+    <!-- Sidebar -->
+    <!-- Sidebar -->
+    <!-- Sidebar -->
+    <div class="sidebar">
+
+      <div class="admin-profile" onclick="goToProfile()">
+        <img src="image.png" alt="Admin" class="admin-img">
+        <div class="admin-text">
+          <p class="admin-name">Loading...</p>
+          <p class="admin-email">...</p>
+        </div>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li>
+          <a href="dashbboard.html">
+            <span class="icon">🏠</span> Dashboard
+          </a>
+        </li>
+
+        <li class="hr-only">
+          <a href="offerletter.html">
+            <span class="icon">🔒</span> My Work Space
+          </a>
+        </li>
+
+        <li>
+          <a href="onboardingform.html">
+            <span class="icon">➕</span> Employee Information Form
+          </a>
+        </li>
+
+        <li class="hr-only">
+          <a href="monthlyPayrollInput.html">
+            <span class="icon">📅</span> Monthly Payroll Input
+          </a>
+        </li>
+
+        <li id="createHrUserMenu" class="hr-only" style="display: none;">
+          <a href="#" onclick="showSection('createHrUser')">
+            <span class="icon">➕</span> Create HR User
+          </a>
+        </li>
+
+        <li>
+          <a href="profile.html">
+            <span class="icon">👤</span> Profile
+          </a>
+        </li>
+      </ul>
+
+      <!-- Email Status Badge -->
+      <div id="dashEmailBadge"
+        style="margin:8px 12px;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:600;display:none;cursor:pointer;"
+        onclick="window.location.href='profile.html'" title="Click to manage email connection">
+        <span id="dashEmailIcon"></span>
+        <span id="dashEmailLabel"></span>
+      </div>
+
+      <button class="logout-btn" onclick="logout()">Logout</button>
+
+    </div>
+
+    <div class="main">
+
+
+      <div id="homeSection" style="display: none;">
+        <!-- Info Cards -->
+        <div class="cards">
+
+          <div class="card">
+            <h3>Number of Employees</h3>
+            <p>1,500</p>
+          </div>
+
+          <div class="card">
+            <h3>Active Job Postings</h3>
+            <p>3</p>
+          </div>
+
+          <div class="card">
+            <h3>Messages</h3>
+            <p>85</p>
+          </div>
+
+          <div class="card">
+            <h3>Tasks</h3>
+            <p>42</p>
+          </div>
+
+        </div>
+
+
+        <!-- Table Section -->
+        <div class="table-section">
+
+          <h3>Need to Act</h3>
+
+          <table>
+            <tr>
+              <th>Name</th>
+              <th>Position</th>
+              <th>Status</th>
+            </tr>
+
+            <tr>
+              <td>Rahul Sharma</td>
+              <td>Software Engineer</td>
+              <td>Pending</td>
+            </tr>
+
+            <tr>
+              <td>Anita Singh</td>
+              <td>UI Designer</td>
+              <td>Approved</td>
+            </tr>
+
+            <tr>
+              <td>Mohit Kumar</td>
+              <td>Data Analyst</td>
+              <td>Pending</td>
+            </tr>
+
+          </table>
+
+        </div>
+
+      </div>
+
+      <div id="profileSection" style="display: block;">
+        <div class="profile-panel">
+          <div class="profile-header">
+            <div class="profile-pic-wrapper">
+              <img id="displayProfilePic" src="image.png" alt="Profile" class="profile-pic">
+              <label for="profilePicInput" class="pic-upload-label" title="Change profile picture">📷</label>
+              <input type="file" id="profilePicInput" accept="image/*" style="display:none;">
+            </div>
+            <div>
+              <div id="displayName" class="profile-name">Your Name</div>
+              <div id="displayEmail" class="profile-email">you@example.com</div>
+            </div>
+          </div>
+
+          <div class="profile-panel-section">
+            <h2>Update Name</h2>
+            <div id="nameMessage"></div>
+            <form id="nameForm">
+              <div class="form-group">
+
+                <input type="text" id="newName" name="newName" placeholder="Enter your new name" required>
+              </div>
+              <div class="button-group">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="reset" class="btn btn-cancel">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="profile-panel-section">
+            <h2>Change Password</h2>
+            <div id="passwordMessage"></div>
+            <form id="passwordForm">
+              <div class="form-group">
+                <label for="currentPassword">Current Password</label>
+                <input type="password" id="currentPassword" name="currentPassword"
+                  placeholder="Enter your current password" required>
+                <div class="forgot-pw-row">
+                  <button type="button" class="forgot-pw-link" id="toggleForgotPanel" aria-expanded="false"
+                    aria-controls="forgotPasswordPanel">Forgot password?</button>
+                </div>
+                <div id="forgotPasswordPanel" class="forgot-password-panel" aria-hidden="true">
+                  <p style="font-size:13px;color:#666;margin:0 0 12px;">OTP is sent only to emails already registered in
+                    the system.</p>
+                  <div id="forgotMessage"></div>
+                  <div id="forgotPasswordFields">
+                    <div class="form-group">
+                      <label for="forgotEmail">Registered email</label>
+                      <input type="email" id="forgotEmail" autocomplete="email" placeholder="Your login email">
+                    </div>
+                    <div class="button-group">
+                      <button type="button" class="btn btn-cancel" id="forgotSendOtpBtn">Send OTP</button>
+                    </div>
+                    <div class="form-group">
+                      <label for="forgotOtp">OTP from email</label>
+                      <input type="text" id="forgotOtp" inputmode="numeric" maxlength="8" placeholder="6-digit OTP"
+                        autocomplete="one-time-code">
+                    </div>
+                    <div class="form-group">
+                      <label for="forgotNewPw">New password</label>
+                      <input type="password" id="forgotNewPw" minlength="6" placeholder="At least 6 characters"
+                        autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                      <label for="forgotConfirmPw">Confirm new password</label>
+                      <input type="password" id="forgotConfirmPw" minlength="6" placeholder="Repeat new password"
+                        autocomplete="new-password">
+                    </div>
+                    <div class="button-group">
+                      <button type="button" class="btn btn-primary" id="forgotSubmitBtn">Set new password</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="newPassword">New Password</label>
+                <input type="password" id="newPassword" name="newPassword" placeholder="Enter your new password"
+                  required>
+              </div>
+              <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" name="confirmPassword"
+                  placeholder="Confirm your new password" required>
+              </div>
+              <div class="button-group">
+                <button type="submit" class="btn btn-primary">Change</button>
+                <button type="reset" class="btn btn-cancel">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Email Account Connection -->
+          <div class="profile-panel-section">
+            <h2>Email Account</h2>
+            <div class="email-connection-card">
+              <h3>📧 Email Connection for Sending</h3>
+              <p style="font-size:13px;color:#555;margin:0 0 14px;">Connect your Outlook to send emails
+                (interview letters, credentials) directly from your own email address.</p>
+
+              <div id="emailConnectionStatus" class="email-status disconnected">
+                <span class="status-dot"></span>
+                <span id="emailStatusText">Checking connection...</span>
+              </div>
+
+              <div id="emailConnectActions" class="email-connect-buttons">
+                <button class="btn-connect outlook" onclick="connectEmail('microsoft')" id="btnConnectOutlook">
+                  <span>📬</span> Connect Outlook
+                </button>
+              </div>
+
+              <div id="emailDisconnectActions" style="display:none;">
+                <button class="btn-disconnect" onclick="disconnectEmail()">🔌 Disconnect Email</button>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-logout" onclick="logout()">Logout</button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    window.NISG_API_ORIGIN = "http://43.231.249.169:8080";
+
+    const API_BASE = `${window.NISG_API_ORIGIN}/api`;
+
+    // Authentication check
+    function checkAuth() {
+      const token = localStorage.getItem("token");
+      const isSuperUser = localStorage.getItem("isSuperUser") === "true";
+
+      if (!token) {
+        window.location.href = "index.html";
+        return false;
+      }
+
+      return true;
+    }
+
+    function setActiveMenu(section) {
+      document.querySelectorAll(".sidebar-menu a").forEach((link) => {
+        link.classList.toggle("active", link.getAttribute("onclick") === `showSection('${section}')`);
+      });
+    }
+
+    function showSection(section) {
+      const home = document.getElementById("homeSection");
+      const profile = document.getElementById("profileSection");
+
+      if (home) home.style.display = section === "home" ? "block" : "none";
+      if (profile) profile.style.display = section === "profile" ? "block" : "none";
+
+      setActiveMenu(section);
+    }
+
+    function goToProfile() {
+      window.location.href = "profile.html";
+    }
+
+    function logout() {
+      localStorage.removeItem("token");
+      localStorage.removeItem("isSuperUser");
+      window.location.href = "index.html";
+    }
+
+    function updateUserProfile() {
+      const employeeName = localStorage.getItem("employeeName") || "Staff";
+      const email = localStorage.getItem("email") || "";
+      const profilePic = localStorage.getItem("profilePic") || "image.png";
+
+      // Sidebar elements
+      const adminNameElement = document.querySelector(".admin-name");
+      const adminEmailElement = document.querySelector(".admin-email");
+      const adminImgElement = document.querySelector(".admin-img");
+
+      // Header elements
+      const headerNameEl = document.getElementById("headerUserName");
+      const headerEmailEl = document.getElementById("headerUserEmail");
+      const headerPicEl = document.getElementById("headerUserPic");
+
+      if (adminNameElement) adminNameElement.textContent = employeeName;
+      if (adminEmailElement) adminEmailElement.textContent = email;
+      if (adminImgElement) adminImgElement.src = profilePic;
+
+      if (headerNameEl) headerNameEl.textContent = employeeName;
+      if (headerEmailEl) headerEmailEl.textContent = email;
+      if (headerPicEl) headerPicEl.src = profilePic;
+
+      // Sync with profile section elements
+      const profilePicEl = document.getElementById("displayProfilePic");
+      const profileNameEl = document.getElementById("displayName");
+      const profileEmailEl = document.getElementById("displayEmail");
+      if (profilePicEl) profilePicEl.src = profilePic;
+      if (profileNameEl) profileNameEl.textContent = employeeName;
+      if (profileEmailEl) profileEmailEl.textContent = email;
+    }
+
+    // Load profile data
+    function loadProfileSection() {
+      const token = localStorage.getItem("token");
+      if (!token) return;
+
+      fetch(`${API_BASE}/profile`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.name) {
+            localStorage.setItem("employeeName", data.name);
+          }
+          if (data.email) {
+            localStorage.setItem("email", data.email);
+            const fe = document.getElementById("forgotEmail");
+            if (fe) fe.value = data.email;
+          }
+          if (data.profilePic) {
+            localStorage.setItem("profilePic", data.profilePic);
+          }
+          updateUserProfile();
+        })
+        .catch((error) => console.error("Error loading profile:", error));
+    }
+
+    // Handle name update
+    document.getElementById("nameForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const newName = document.getElementById("newName").value;
+      const token = localStorage.getItem("token");
+
+      fetch(`${API_BASE}/profile/name`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ name: newName }),
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          document.getElementById("nameMessage").textContent = data.message;
+          if (data.success) {
+            localStorage.setItem("employeeName", newName);
+            updateUserProfile();
+            document.getElementById("nameForm").reset();
+          }
+        })
+        .catch((error) => {
+          document.getElementById("nameMessage").textContent = "Error updating name.";
+          console.error("Error:", error);
+        });
+    });
+
+    // Handle password change
+    document.getElementById("passwordForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const currentPassword = document.getElementById("currentPassword").value;
+      const newPassword = document.getElementById("newPassword").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+      const token = localStorage.getItem("token");
+
+      if (newPassword !== confirmPassword) {
+        document.getElementById("passwordMessage").textContent = "Passwords do not match.";
+        return;
+      }
+
+      fetch(`${API_BASE}/profile/password`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          document.getElementById("passwordMessage").textContent = data.message;
+          if (data.success) {
+            document.getElementById("passwordForm").reset();
+          }
+        })
+        .catch((error) => {
+          document.getElementById("passwordMessage").textContent = "Error changing password.";
+          console.error("Error:", error);
+        });
+    });
+
+    // Handle profile picture upload
+    document.getElementById("profilePicInput").addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const formData = new FormData();
+      formData.append("profilePic", file);
+      const token = localStorage.getItem("token");
+
+      fetch(`${API_BASE}/profile/picture`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.success && data.profilePic) {
+            localStorage.setItem("profilePic", data.profilePic);
+            updateUserProfile();
+            alert("Profile picture updated successfully!");
+          } else {
+            alert(data.message || "Failed to upload profile picture.");
+          }
+        })
+        .catch((error) => {
+          console.error("Error uploading picture:", error);
+          alert("Connection error while uploading profile picture.");
+        });
+    });
+
+    function setForgotMessage(text, isError) {
+      const el = document.getElementById("forgotMessage");
+      if (!el) return;
+      el.textContent = text || "";
+      el.style.display = text ? "block" : "none";
+      el.style.background = isError ? "#f8d7da" : "#d4edda";
+      el.style.color = isError ? "#721c24" : "#155724";
+      el.style.padding = "10px";
+      el.style.borderRadius = "6px";
+      el.style.fontSize = "14px";
+    }
+
+    document.getElementById("forgotSendOtpBtn").addEventListener("click", async function () {
+      const email = document.getElementById("forgotEmail").value.trim();
+      if (!email) {
+        setForgotMessage("Enter your registered email.", true);
+        return;
+      }
+      setForgotMessage("Sending OTP…", false);
+      try {
+        const res = await fetch(`${API_BASE}/auth/forgot-password`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          setForgotMessage(data.message || "OTP sent.", false);
+        } else {
+          setForgotMessage(data.message || "Could not send OTP.", true);
+        }
+      } catch (e) {
+        setForgotMessage("Server error. Try again later.", true);
+      }
+    });
+
+    document.getElementById("toggleForgotPanel").addEventListener("click", function () {
+      const panel = document.getElementById("forgotPasswordPanel");
+      const btn = document.getElementById("toggleForgotPanel");
+      const open = panel.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      panel.setAttribute("aria-hidden", open ? "false" : "true");
+    });
+
+    document.getElementById("forgotSubmitBtn").addEventListener("click", async function () {
+      const email = document.getElementById("forgotEmail").value.trim();
+      const otp = document.getElementById("forgotOtp").value.trim();
+      const newPassword = document.getElementById("forgotNewPw").value;
+      const confirm = document.getElementById("forgotConfirmPw").value;
+      if (!otp || !newPassword) {
+        setForgotMessage("Enter OTP and new password.", true);
+        return;
+      }
+      if (newPassword !== confirm) {
+        setForgotMessage("New passwords do not match.", true);
+        return;
+      }
+      if (newPassword.length < 6) {
+        setForgotMessage("Password must be at least 6 characters.", true);
+        return;
+      }
+      setForgotMessage("Updating password…", false);
+      try {
+        const res = await fetch(`${API_BASE}/auth/reset-password`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, otp, newPassword }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          setForgotMessage(data.message || "Password updated. You can use it on next login.", false);
+          ["forgotOtp", "forgotNewPw", "forgotConfirmPw"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.value = "";
+          });
+          const fe = document.getElementById("forgotEmail");
+          if (fe && localStorage.getItem("email")) fe.value = localStorage.getItem("email");
+        } else {
+          setForgotMessage(data.message || "Reset failed.", true);
+        }
+      } catch (err) {
+        setForgotMessage("Server error.", true);
+      }
+    });
+
+    // ─── Email Connection Management ───────────────────────────────────────
+    async function checkEmailStatus() {
+      const token = localStorage.getItem("token");
+      if (!token) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/email-accounts/status`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await res.json();
+        const statusEl = document.getElementById("emailConnectionStatus");
+        const statusText = document.getElementById("emailStatusText");
+        const connectDiv = document.getElementById("emailConnectActions");
+        const disconnectDiv = document.getElementById("emailDisconnectActions");
+
+        if (data.success && data.connected) {
+          const providerLabel = "Outlook";
+          statusEl.className = "email-status connected";
+          statusText.textContent = `✅ Connected as ${data.emailAddress} (${providerLabel})`;
+          connectDiv.style.display = "none";
+          disconnectDiv.style.display = "block";
+        } else {
+          statusEl.className = "email-status disconnected";
+          statusText.textContent = "⚠️ No email connected — you cannot send emails until you connect one.";
+          connectDiv.style.display = "flex";
+          disconnectDiv.style.display = "none";
+        }
+      } catch (err) {
+        console.error("Error checking email status:", err);
+        const statusText = document.getElementById("emailStatusText");
+        if (statusText) statusText.textContent = "Could not check email status.";
+      }
+    }
+
+    function connectEmail(provider) {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        alert("Please log in first.");
+        return;
+      }
+      const url = `${API_BASE}/email-accounts/oauth/${provider}/start?token=${encodeURIComponent(token)}`;
+      const popup = window.open(url, "oauth_popup", "width=600,height=700,scrollbars=yes");
+
+      // Listen for postMessage from the popup
+      const handler = (event) => {
+        if (event.data && event.data.type === "OAUTH_EMAIL_CONNECTED") {
+          window.removeEventListener("message", handler);
+          checkEmailStatus();
+        }
+        if (event.data && event.data.type === "OAUTH_EMAIL_ERROR") {
+          window.removeEventListener("message", handler);
+          alert("Failed to connect email: " + (event.data.error || "Unknown error"));
+        }
+      };
+      window.addEventListener("message", handler);
+
+      // Fallback: poll for popup close
+      const pollTimer = setInterval(() => {
+        if (popup && popup.closed) {
+          clearInterval(pollTimer);
+          window.removeEventListener("message", handler);
+          setTimeout(() => checkEmailStatus(), 1000);
+        }
+      }, 1000);
+    }
+
+    async function disconnectEmail() {
+      if (!confirm("Are you sure you want to disconnect your email account? You won't be able to send emails until you reconnect.")) return;
+      const token = localStorage.getItem("token");
+      try {
+        const res = await fetch(`${API_BASE}/email-accounts/disconnect`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert("Email account disconnected.");
+          checkEmailStatus();
+        } else {
+          alert(data.message || "Failed to disconnect.");
+        }
+      } catch (err) {
+        alert("Error disconnecting email.");
+      }
+    }
+
+    // Sidebar Visibility Based on Role
+    function applySidebarVisibility(role) {
+      const menuItems = document.querySelectorAll('.sidebar-menu li');
+      const actor = localStorage.getItem("nisg_actor");
+      const isEmployee = (role === 'Employee' || actor === 'employee');
+
+      const roleVisibility = {
+        'HR Admin': [true, true, true, true, true, true],
+        'HR User': [true, true, true, true, false, true],
+        'HR': [true, true, true, true, false, true],
+        'Office Admin': [true, true, false, false, false, true],
+        'IT Admin': [true, true, false, false, false, true],
+        'Employee': [true, false, true, false, false, true],
+        'Office User': [true, true, false, false, false, true],
+      };
+
+      const visibility = roleVisibility[role] || (isEmployee ? roleVisibility['Employee'] : [true, true, true, true, false, true]);
+
+      menuItems.forEach((item, index) => {
+        if (index < visibility.length) {
+          item.style.display = visibility[index] ? 'block' : 'none';
+        }
+      });
+    }
+
+    // Initialize
+    if (checkAuth()) {
+      const employeeType = localStorage.getItem("employeeType");
+      loadProfileSection();
+      checkEmailStatus();
+      const hrMenu = document.getElementById("createHrUserMenu");
+      const isSuperUser = localStorage.getItem("isSuperUser") === "true";
+      const dashboardLink = document.getElementById("dashboardLink");
+      if (dashboardLink && isSuperUser) {
+        dashboardLink.href = "admin-dashboard.html";
+      }
+
+      if (hrMenu) {
+        if (employeeType === "HR Admin" || isSuperUser) {
+          hrMenu.style.display = "block";
+        } else {
+          hrMenu.style.display = "none";
+        }
+      }
+    }
+  </script>
+
+</body>
+
+</html>

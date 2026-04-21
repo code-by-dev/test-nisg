@@ -1,0 +1,310 @@
+body {
+  margin: 0;
+  padding: 0;
+  background-image: url("bg.jpg");
+  /* apni image ka path */
+  background-size: cover;
+  /* full screen cover kare */
+  background-position: center;
+  /* center se show ho */
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  /* scroll pe fixed rahe */
+}
+
+
+.book {
+  width: 900px;
+  margin: 40px auto;
+  padding: 50px;
+
+  background: rgba(255, 255, 255, 0.75);
+  /* halka transparent white */
+  backdrop-filter: blur(8px);
+  /* blur effect */
+  -webkit-backdrop-filter: blur(8px);
+  /* safari support */
+
+  border: 1px solid #006db7;
+  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+}
+
+/* ===== HEADING ===== */
+h1 {
+  text-align: right;
+  color: #003a8f;
+  border-bottom: 3px solid #006db7;
+  padding-bottom: 12px;
+  margin-bottom: 30px;
+  letter-spacing: 1px;
+}
+
+/* ===== SECTION HEADINGS ===== */
+h2 {
+  margin-top: 40px;
+  margin-bottom: 10px;
+  color: #006db7;
+  border-left: 6px solid #ffffff;
+  padding: 8px 12px;
+  background: #f7f9fc;
+  font-size: 18px;
+}
+
+/* ===== LABELS ===== */
+label {
+  display: block;
+  margin-top: 16px;
+  font-weight: 600;
+  color: #006db7;
+}
+
+/* ===== INPUTS ===== */
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 9px;
+  margin-top: 6px;
+  font-size: 14px;
+  background: #ffffff;
+  border: 1px solid #b5b5b5;
+  box-sizing: border-box;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* ===== FOCUS EFFECT ===== */
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #006db7;
+  box-shadow: 0 0 4px rgba(0, 58, 143, 0.4);
+}
+
+/* ===== GRID LAYOUT ===== */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* ===== RADIO / CHECKBOX INLINE ===== */
+.inline {
+  margin-top: 8px;
+}
+
+.inline input {
+  width: auto;
+  margin-right: 6px;
+}
+
+/* ===== ACTION BUTTONS (PDF STYLE) ===== */
+.action-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 50px;
+  gap: 20px;
+}
+
+.btn {
+  flex: 1;
+  padding: 14px 0;
+  font-size: 15px;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+}
+
+/* CANCEL */
+.cancel-btn {
+  background: #c4161c;
+  color: #ffffff;
+}
+
+.cancel-btn:hover {
+  background: #a31217;
+}
+
+/* SAVE AS DRAFT */
+.draft-btn {
+  background: #6b6b6b;
+  color: #ffffff;
+}
+
+.draft-btn:hover {
+  background: #565656;
+}
+
+/* SUBMIT */
+.submit-btn-final {
+  background: #006db7;
+  color: #ffffff;
+}
+
+.submit-btn-final:hover {
+  background: #002f73;
+}
+
+/* ===== FILE INPUT ===== */
+input[type="file"] {
+  padding: 6px;
+  background: #f7f9fc;
+  border: 1px dashed #b5b5b5;
+}
+
+/* ===== RESPONSIVE (OPTIONAL) ===== */
+@media (max-width: 960px) {
+  .book {
+    width: 95%;
+    padding: 30px;
+  }
+
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== FINAL HARD FIX FOR TABLE ===== */
+
+.accordion-section {
+  border: 1px solid #ddd;
+  margin-bottom: 15px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.accordion-header {
+  background: #006db7;
+  color: white;
+  padding: 14px 18px;
+  font-weight: bold;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.accordion-header:hover {
+  background: #0055aa;
+}
+
+.accordion-content {
+  position: relative;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.5s ease;
+  padding: 0 18px;
+  background: transparent;
+  /* white remove */
+}
+
+/* Background image + blur */
+.accordion-content::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)),
+    url("formbg.jpg");
+  /* agar same folder me hai */
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  filter: blur(2px);
+  transform: scale(1.05);
+  z-index: -1;
+}
+
+.accordion-section.active .accordion-content {
+  padding: 18px;
+}
+
+.arrow {
+  transition: transform 0.3s ease;
+}
+
+.accordion-section.active .arrow {
+  transform: rotate(180deg);
+}
+
+.admin-table-wrapper {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 20px;
+  border-radius: 10px;
+}
+
+table {
+  background: transparent;
+  width: 100%;
+}
+
+table th,
+table td {
+  background: transparent;
+  padding: 12px;
+}
+
+table th {
+  color: #003a8f;
+  font-weight: 600;
+}
+
+.hidden-section {
+  display: none;
+  margin-top: 10px;
+}
+
+#viewModal>div {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.undertaking-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.check-row {
+  display: flex;
+  justify-content: space-between;
+  /* 🔥 This pushes checkbox to right */
+  align-items: center;
+  width: 100%;
+  font-size: 15px;
+  font-weight: 500;
+  color: #003366;
+}
+
+.check-row span {
+  flex: 1;
+}
+
+.check-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #003366;
+}

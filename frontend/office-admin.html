@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Office Admin</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      background: #f7f9fc;
+    }
+
+    .dashboard {
+      background: #f7f9fc;
+    }
+
+    .main {
+      background: #f7f9fc;
+    }
+
+    .blank-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60vh;
+      text-align: center;
+    }
+
+    .blank-icon {
+      font-size: 72px;
+      margin-bottom: 20px;
+      opacity: 0.6;
+    }
+
+    .blank-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1a3f9e;
+      margin-bottom: 8px;
+    }
+
+    .blank-subtitle {
+      font-size: 15px;
+      color: #7f8c8d;
+      max-width: 400px;
+      line-height: 1.6;
+    }
+
+    /* Role Switcher */
+    .role-switcher-sidebar {
+      position: relative;
+      margin: 14px 0;
+      z-index: 10;
+    }
+
+    .role-switch-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(96, 124, 255, 0.34), rgba(129, 109, 255, 0.24));
+      border: 1px solid rgba(151, 172, 255, 0.44);
+      color: #f7f9ff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .role-switch-btn:hover {
+      background: linear-gradient(90deg, rgba(96, 124, 255, 0.5), rgba(129, 109, 255, 0.4));
+    }
+
+    .role-switch-btn .arrow {
+      font-size: 10px;
+      transition: transform 0.2s;
+    }
+
+    .role-switch-btn.open .arrow {
+      transform: rotate(180deg);
+    }
+
+    .role-switch-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+      z-index: 999;
+    }
+
+    .role-switch-dropdown.show {
+      display: block;
+    }
+
+    .role-switch-item {
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #2c3e50;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .role-switch-item:last-child {
+      border-bottom: none;
+    }
+
+    .role-switch-item:hover {
+      background: #eef2ff;
+    }
+
+    .role-switch-item.active {
+      background: #e8edff;
+      color: #1a3f9e;
+    }
+
+    .role-switch-item .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #bdc3c7;
+    }
+
+    .role-switch-item.active .dot {
+      background: #3498db;
+      box-shadow: 0 0 6px rgba(52, 152, 219, 0.5);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard">
+    <div class="sidebar">
+      <div class="admin-profile">
+        <img src="image.png" alt="Admin" class="admin-img" />
+        <p class="admin-name">Admin</p>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li>
+          <a href="#" class="active">
+            <span class="icon">🏠</span> Dashboard
+          </a>
+        </li>
+      </ul>
+
+      <!-- Role Switcher -->
+      <div class="role-switcher-sidebar" id="roleSwitcherSidebar">
+        <button class="role-switch-btn" id="roleSwitchBtn" onclick="toggleRoleDropdown()">
+          <span>🔄 <span id="currentRoleText">Office Admin</span></span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="role-switch-dropdown" id="roleSwitchDropdown"></div>
+      </div>
+
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="main">
+      <div class="blank-page">
+        <div class="blank-icon">🏢</div>
+        <div class="blank-title">Office Admin Dashboard</div>
+        <div class="blank-subtitle">This section is under development. Office Admin features and forms will be added
+          here soon.</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="form.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const token = localStorage.getItem("token");
+      if (!token) { window.location.href = "index.html"; return; }
+
+      const name = localStorage.getItem("employeeName") || "Admin";
+      const el = document.querySelector(".admin-name");
+      if (el) el.textContent = name;
+
+      setupRoleSwitcher();
+    });
+
+    function logout() { localStorage.clear(); window.location.href = "index.html"; }
+
+    // setupRoleSwitcher, switchRole etc. are inherited from form.js
+
+  </script>
+</body>
+
+</html>

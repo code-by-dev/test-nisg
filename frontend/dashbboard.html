@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      const role = localStorage.getItem("employeeType");
+      const actor = localStorage.getItem("nisg_actor");
+      const isEmployee = (role === 'Employee' || actor === 'employee');
+
+      if (isEmployee) {
+        const style = document.createElement('style');
+        style.innerHTML = `
+          .hr-only, .stats-cards, .dashboard-grid, .table-section { display: none !important; }
+        `;
+        document.head.appendChild(style);
+      }
+    })();
+  </script>
+  <style>
+    body {
+      background: #f7f9fc;
+      color: #102a43;
+    }
+
+    .dashboard {
+      background: #f7f9fc;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: linear-gradient(180deg, #121b45 0%, #0e1436 55%, #0a102a 100%);
+      border-right: 1px solid rgba(124, 149, 255, 0.16);
+      box-shadow: 12px 0 32px rgba(4, 8, 23, 0.35);
+    }
+
+    .admin-name {
+      color: #eef2ff;
+      margin: 4px 0 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .admin-email {
+      color: #90a0d3;
+      font-size: 11px;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 180px;
+    }
+
+    .header-user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-left: auto;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 12px;
+      transition: background 0.2s;
+    }
+
+    .header-user-info:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .header-user-text {
+      text-align: right;
+    }
+
+    .header-user-name {
+      display: block;
+      font-weight: 700;
+      font-size: 14px;
+      color: #102a43;
+    }
+
+    .header-user-email {
+      display: block;
+      font-size: 11px;
+      color: #334e68;
+    }
+
+    .header-user-pic {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar-menu li {
+      margin-bottom: 8px;
+    }
+
+    .sidebar-menu a {
+      background: rgba(117, 142, 248, 0.06);
+      border: 1px solid rgba(134, 158, 255, 0.15);
+      color: #d5defe;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar-menu a .icon {
+      opacity: 0.95;
+    }
+
+    .sidebar-menu a:hover,
+    .sidebar-menu a:focus-visible,
+    .sidebar-menu a.active {
+      background: linear-gradient(90deg, rgba(96, 124, 255, 0.34), rgba(129, 109, 255, 0.24));
+      border-color: rgba(151, 172, 255, 0.44);
+      color: #f7f9ff;
+      box-shadow: 0 10px 20px rgba(27, 42, 100, 0.28);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .logout-btn {
+      background: linear-gradient(90deg, #4e68ff, #6f56ff);
+      border: 1px solid rgba(145, 165, 255, 0.38);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(39, 58, 138, 0.35);
+    }
+
+    .logout-btn:hover {
+      background: linear-gradient(90deg, #5a73ff, #7d63ff);
+    }
+
+    .main {
+      background: #f7f9fc;
+      padding: 18px 22px;
+    }
+
+    .header {
+      background: linear-gradient(165deg, rgba(194, 203, 243, 0.9), rgba(130, 154, 250, 0.92));
+      border: 1px solid rgba(130, 155, 255, 0.16);
+      border-radius: 16px;
+      padding: 14px 16px;
+      backdrop-filter: blur(8px);
+    }
+
+    .header input {
+      background: #ffffff;
+      border: 1px solid rgba(126, 150, 255, 0.25);
+      color: #eef2ff;
+      border-radius: 12px;
+    }
+
+    .header input::placeholder {
+      color: #000000;
+    }
+
+    .home-hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .home-hero h2 {
+      margin: 0;
+      font-size: 28px;
+      color: #98a6d6;
+    }
+
+    .home-hero p {
+      margin: 4px 0 0;
+      color: #000000;
+      font-size: 14px;
+    }
+
+    .quick-pill {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: linear-gradient(165deg, rgba(96, 124, 250, 0.9), rgba(26, 52, 156, 0.92));
+      border: 1px solid rgba(120, 146, 255, 0.35);
+      color: #d7dfff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .stats-cards {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: radial-gradient(circle at 50% -20%,
+          #7290fd 60%,
+          #5174f3 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 16px 15px;
+      box-shadow: none;
+      transition: box-shadow 0.2s ease;
+    }
+
+
+    .stats-cards .card:hover {
+      transform: translateY(-5px);
+      box-shadow:
+        -12px 0 18px rgba(173, 216, 230, 1),
+        12px 0 18px rgba(255, 182, 193, 1),
+        0 14px 24px rgba(0, 0, 0, 0.10);
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.95);
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .card h2 {
+      margin: 10px 0 2px;
+      font-size: 33px;
+      color: #f5f7ff;
+      letter-spacing: 0.4px;
+    }
+
+    .card .trend {
+      font-size: 12px;
+      color: #88e4b6;
+    }
+
+    .dashboard-grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 14px;
+    }
+
+    .panel {
+      background: linear-gradient(165deg, rgba(96, 124, 250, 0.9), rgba(26, 52, 156, 0.92));
+      border: 1px solid rgba(124, 149, 255, 0.18);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 10px 24px rgba(4, 8, 23, 0.3);
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .panel-head h3 {
+      margin: 0;
+      color: #f2f5ff;
+      font-size: 18px;
+    }
+
+    .panel-head small {
+      color: #90a0d3;
+    }
+
+    .view-link {
+      color: #9eb1ff;
+      font-size: 13px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .attendance-box {
+      height: 240px;
+      border-radius: 12px;
+      background:
+        linear-gradient(to top, rgba(127, 156, 255, 0.08), rgba(127, 156, 255, 0) 52%),
+        repeating-linear-gradient(to right, rgba(144, 165, 255, 0.11) 0, rgba(144, 165, 255, 0.11) 1px, transparent 1px, transparent 54px),
+        repeating-linear-gradient(to top, rgba(144, 165, 255, 0.09) 0, rgba(144, 165, 255, 0.09) 1px, transparent 1px, transparent 44px),
+        rgba(7, 13, 34, 0.5);
+      border: 1px solid rgba(135, 158, 255, 0.16);
+      position: relative;
+      overflow: hidden;
+      padding: 10px;
+    }
+
+    .attendance-wave {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 75%;
+      background: linear-gradient(180deg, rgba(138, 117, 255, 0.3), rgba(103, 216, 255, 0.12));
+      clip-path: polygon(0% 68%, 10% 61%, 20% 63%, 30% 58%, 40% 61%, 50% 54%, 60% 58%, 70% 50%, 80% 55%, 90% 48%, 100% 56%, 100% 100%, 0 100%);
+      border-top: 2px solid rgba(175, 190, 255, 0.65);
+    }
+
+    .table-section {
+      background: linear-gradient(165deg, rgba(96, 124, 250, 0.9), rgba(26, 52, 156, 0.92));
+      border: 1px solid rgba(124, 149, 255, 0.18);
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 14px;
+      box-shadow: 0 10px 24px rgba(4, 8, 23, 0.3);
+    }
+
+    .table-section h3 {
+      margin: 0 0 10px;
+      color: #f2f5ff;
+    }
+
+    .table-section table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 12px;
+      background: rgba(66, 92, 195, 0.6);
+      border: 1px solid rgba(137, 156, 238, 0.16);
+    }
+
+    .table-section th {
+      text-align: left;
+      font-weight: 600;
+      font-size: 13px;
+      color: #c8d2ff;
+      border-bottom: 1px solid rgba(137, 156, 238, 0.18);
+      padding: 10px 8px;
+      background: rgba(15, 24, 61, 0.55);
+    }
+
+    .table-section td {
+      color: #e9edff;
+      border-bottom: 1px solid rgba(137, 156, 238, 0.12);
+      padding: 10px 8px;
+      font-size: 13px;
+      background: rgba(14, 22, 56, 0.42);
+    }
+
+    .table-section tr:hover td {
+      background: rgba(42, 54, 107, 0.1);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .tag.pending {
+      color: #ffdca0;
+      background: rgba(255, 183, 77, 0.18);
+      border: 1px solid rgba(255, 185, 96, 0.28);
+    }
+
+    .tag.approved {
+      color: #a6f2c5;
+      background: rgba(73, 205, 131, 0.18);
+      border: 1px solid rgba(82, 224, 145, 0.26);
+    }
+
+    .tag.rejected {
+      color: #ffc2c2;
+      background: rgba(244, 94, 94, 0.18);
+      border: 1px solid rgba(244, 98, 98, 0.25);
+    }
+
+    .employee-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 8px;
+      border-bottom: 1px solid rgba(137, 156, 238, 0.12);
+    }
+
+    .employee-item:last-child {
+      border-bottom: 0;
+    }
+
+    .emp-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .emp-avatar {
+      height: 30px;
+      width: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6c86ff, #8e6bff);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .emp-name {
+      font-size: 13px;
+      color: #f1f4ff;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 180px;
+    }
+
+    .emp-role {
+      font-size: 11px;
+      color: #8fa2d8;
+      margin-top: 1px;
+    }
+
+    .emp-status {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: #9df2be;
+      border: 1px solid rgba(104, 227, 151, 0.3);
+      background: rgba(79, 191, 126, 0.17);
+    }
+
+    @media (max-width: 1080px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Role Switcher */
+    .role-switcher {
+      position: relative;
+      display: inline-block;
+    }
+
+    .role-switcher-btn {
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: linear-gradient(165deg, rgba(96, 124, 250, 0.9), rgba(26, 52, 156, 0.92));
+      border: 1px solid rgba(120, 146, 255, 0.35);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 14px rgba(27, 42, 100, 0.3);
+    }
+
+    .role-switcher-btn:hover {
+      box-shadow: 0 6px 20px rgba(27, 42, 100, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .role-switcher-btn .arrow {
+      font-size: 10px;
+      transition: transform 0.2s;
+    }
+
+    .role-switcher-btn.open .arrow {
+      transform: rotate(180deg);
+    }
+
+    .role-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 200px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+      z-index: 999;
+      border: 1px solid rgba(120, 146, 255, 0.2);
+    }
+
+    .role-dropdown.show {
+      display: block;
+      animation: fadeIn 0.15s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .role-dropdown-item {
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #2c3e50;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .role-dropdown-item:last-child {
+      border-bottom: none;
+    }
+
+    .role-dropdown-item:hover {
+      background: #eef2ff;
+    }
+
+    .role-dropdown-item.active {
+      background: linear-gradient(90deg, #eef2ff, #e8edff);
+      color: #1a3f9e;
+    }
+
+    .role-dropdown-item .role-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #bdc3c7;
+      flex-shrink: 0;
+    }
+
+    .role-dropdown-item.active .role-dot {
+      background: #3498db;
+      box-shadow: 0 0 6px rgba(52, 152, 219, 0.5);
+    }
+
+    .forgot-pw-row {
+      text-align: right;
+      margin-top: 6px;
+      margin-bottom: 4px;
+    }
+
+    .forgot-pw-link {
+      color: #4e68ff;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+    }
+
+    .forgot-pw-link:hover {
+      text-decoration: underline;
+    }
+
+    .forgot-password-panel {
+      display: none;
+      margin-bottom: 20px;
+      padding: 16px;
+      border: 1px solid rgba(130, 155, 255, 0.25);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .forgot-password-panel.is-open {
+      display: block;
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <div class="dashboard">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+
+      <div class="admin-profile" onclick="goToProfile()">
+        <img src="image.png" alt="Admin" class="admin-img">
+        <div class="admin-text">
+          <p class="admin-name">Loading...</p>
+          <p class="admin-email">...</p>
+        </div>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li>
+          <a href="#" class="active" onclick="showSection('home')">
+            <span class="icon">🏠</span> Dashboard
+          </a>
+        </li>
+
+        <li class="hr-only">
+          <a href="offerletter.html">
+            <span class="icon">🔒</span> My Work Space
+          </a>
+        </li>
+
+        <li>
+          <a href="onboardingform.html">
+            <span class="icon">➕</span> Employee Information Form
+          </a>
+        </li>
+
+        <li class="hr-only">
+          <a href="monthlyPayrollInput.html">
+            <span class="icon">📅</span> Monthly Payroll Input
+          </a>
+        </li>
+
+        <li id="createHrUserMenu" class="hr-only" style="display: none;">
+          <a href="#" onclick="showSection('createHrUser')">
+            <span class="icon">➕</span> Create HR User
+          </a>
+        </li>
+
+        <li>
+          <a href="profile.html">
+            <span class="icon">👤</span> Profile
+          </a>
+        </li>
+      </ul>
+
+      <!-- Email Status Badge -->
+      <div id="dashEmailBadge"
+        style="margin:8px 12px;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:600;display:none;cursor:pointer;"
+        onclick="window.location.href='profile.html'" title="Click to manage email connection">
+        <span id="dashEmailIcon"></span>
+        <span id="dashEmailLabel"></span>
+      </div>
+
+      <button class="logout-btn" onclick="logout()">Logout</button>
+
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+
+      <!-- Top Header -->
+
+      <div id="homeSection">
+        <div class="home-hero">
+          <div>
+            <h1>Dashboard</h1>
+            <p>Welcome back, <span id="heroUserName">Admin</span></p>
+          </div>
+          <div class="role-switcher" id="roleSwitcher">
+            <button class="role-switcher-btn" id="roleSwitcherBtn" onclick="toggleRoleSwitcher()">
+              <span>🔄</span>
+              <span id="currentRoleLabel">Current Role</span>
+              <span class="arrow">▼</span>
+            </button>
+            <div class="role-dropdown" id="roleDropdown">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-cards">
+          <div class="card">
+            <h3>Number of User IDs Created</h3>
+            <h2 id="statUsers">—</h2>
+            <div class="trend"></div>
+          </div>
+
+          <div class="card" id="cardProjects" onclick="window.location.href='ProjectCodes.html'"
+            style="cursor:pointer;">
+            <h3>Number of Project Codes</h3>
+            <h2 id="statProjects">—</h2>
+            <div class="trend">Click to view all projects</div>
+          </div>
+
+          <div class="card" id="cardOnboarding" onclick="window.location.href='onboardingform.html'"
+            style="cursor:pointer;">
+            <h3>-</h3>
+            <div class="trend">-</div>
+          </div>
+
+          <div class="card" id="cardOffers" onclick="window.location.href='offers.html'" style="cursor:pointer;">
+            <h3>-</h3>
+            <div class="trend">-</div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Attendance Overview</h3>
+                <small>Weekly attendance stats</small>
+              </div>
+              <a href="#" class="view-link">This Week</a>
+            </div>
+            <div class="attendance-box">
+              <div class="attendance-wave"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Recent Employees</h3>
+                <small>Status: Sent to Respective Department</small>
+              </div>
+              <a href="onboardingform.html" class="view-link">View All</a>
+            </div>
+            <div id="recentEmployeesContainer">
+              <div style="color:#8fa2d8;font-size:13px;padding:10px 8px;">Loading...</div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- Table Section -->
+        <div class="table-section">
+          <h3>Need to Act</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Designation</th>
+                <th>Project</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="needToActBody">
+              <tr>
+                <td colspan="4" style="text-align:center;color:#8fa2d8;">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- Employee Welcome Card -->
+        <div id="employeeWelcomeCard"
+          style="display: none; padding: 30px; background: white; border-radius: 16px; box-shadow: 0 10px 24px rgba(4, 8, 23, 0.1); margin-top: 20px; text-align: center;">
+          <h2 style="color: #121b45; font-size: 24px; margin-bottom: 12px;">Welcome to NISG!</h2>
+          <p style="color: #617d98; font-size: 16px; margin-bottom: 24px;">Please complete your onboarding information
+            to get started with your journey at NISG.</p>
+          <a href="onboardingform.html"
+            style="display: inline-block; padding: 12px 24px; background: linear-gradient(90deg, #4e68ff, #6f56ff); color: white; text-decoration: none; border-radius: 12px; font-weight: 700; transition: transform 0.2s;">
+            Complete Onboarding Form
+          </a>
+        </div>
+      </div> <!-- End of homeSection -->
+
+      <!-- Create HR User Section -->
+      <div id="createHrUserSection" style="display: none;">
+        <div class="profile-panel">
+          <h2 style="color: #006db7; margin-bottom: 20px; text-align: left; padding: 0; background: transparent;">
+            Create HR User</h2>
+          <div id="hrUserMessage"
+            style="display:none; margin-bottom: 14px; padding: 10px; border-radius: 8px; font-weight: 600;"></div>
+
+          <form id="hrUserForm" style="display: flex; flex-direction: column; gap: 15px;">
+
+            <div class="form-group">
+              <label for="hrName">Name</label>
+              <input type="text" id="hrName" required placeholder="Enter name">
+            </div>
+
+            <div class="form-group">
+              <label>Reporting Manager</label>
+              <input type="text" id="reportingManager" required>
+            </div>
+
+            <div class="form-group">
+              <label for="hrEmployeeType">Employee Type</label>
+              <input type="text" id="hrEmployeeType" required value="HR" readonly
+                style="background: #e9ecef; cursor: not-allowed; color: #495057;">
+            </div>
+
+            <div class="form-group">
+              <label for="hrEmail">Email *</label>
+              <input type="email" id="hrEmail" required placeholder="Enter email address">
+            </div>
+
+            <div class="form-group">
+              <label for="hrPassword">Password *</label>
+              <input type="password" id="hrPassword" required placeholder="Enter password">
+            </div>
+
+            <div class="form-group">
+              <label for="hrPhone">Phone Number *</label>
+              <input type="text" id="hrPhone" required placeholder="e.g., 9876543210">
+            </div>
+
+            <div class="form-group">
+              <label for="hrEmployeeCode">Employee Code *</label>
+              <input type="text" id="hrEmployeeCode" required placeholder="Enter employee code">
+            </div>
+
+            <div class="form-group">
+              <label>Sub-Employee Type</label>
+              <select id="subEmployeeType" required onchange="updateEmployeeOptions()">
+                <option value="">Select Type</option>
+                <option value="core">Core</option>
+                <option value="non-core">Non-Core</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Employee Category</label>
+              <select id="employeeCategory" required>
+                <option value="">Select Category</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Vertical User</label>
+              <select id="employeeType" required>
+                <option value="">Select Type</option>
+                <option value="HR Admin">Accounts & Finance - Ajay Agarwal</option>
+                <option value="HR Admin">Admin - Delhi</option>
+                <option value="HR Admin">Admin - Hyderabad</option>
+                <option value="HR Admin">Consulting - Ajay Agarwal</option>
+                <option value="HR Admin">Consulting - BHR - Delhi(Bipin)</option>
+                <option value="HR Admin">Consulting - BHR - Hyderabad</option>
+                <option value="HR Admin">Consulting - Manish</option>
+                <option value="HR Admin">Consulting - Murali</option>
+                <option value="HR Admin">Consulting - Shrinath</option>
+                <option value="HR Admin">Consulting - Veerraju</option>
+                <option value="HR Admin">HR - Shrawan</option>
+                <option value="HR Admin">IT - Delhi</option>
+                <option value="HR Admin">IT - Hyderabad</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="hrDesignation">Designation *</label>
+              <input type="text" id="hrDesignation" required placeholder="Enter designation">
+            </div>
+
+            <div class="button-group" style="margin-top: 10px;">
+              <button type="submit" class="btn btn-primary">Create HR User</button>
+              <button type="button" class="btn btn-cancel"
+                onclick="document.getElementById('hrUserForm').reset()">Reset</button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+      <!-- Profile Section (shown when Profile is selected) -->
+      <div id="profileSection" style="display: none;">
+        <div class="profile-panel">
+          <div class="profile-header">
+            <div class="profile-pic-wrapper">
+              <img id="displayProfilePic" src="image.png" alt="Profile" class="profile-pic">
+              <label for="profilePicInput" class="pic-upload-label" title="Change profile picture">📷</label>
+              <input type="file" id="profilePicInput" accept="image/*" style="display:none;">
+            </div>
+            <div>
+              <div id="displayName" class="profile-name">Your Name</div>
+              <div id="displayEmail" class="profile-email">you@example.com</div>
+            </div>
+          </div>
+
+          <div class="profile-panel-section">
+            <h2>Update Name</h2>
+            <div id="nameMessage"></div>
+            <form id="nameForm">
+              <div class="form-group">
+                <label for="newName">New Name</label>
+                <input type="text" id="newName" name="newName" placeholder="Enter your new name" required>
+              </div>
+              <div class="button-group">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="reset" class="btn btn-cancel">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="profile-panel-section">
+            <h2>Change Password</h2>
+            <div id="passwordMessage"></div>
+            <form id="passwordForm">
+              <div class="form-group">
+                <label for="currentPassword">Current Password</label>
+                <input type="password" id="currentPassword" name="currentPassword"
+                  placeholder="Enter your current password" required>
+                <div class="forgot-pw-row">
+                  <button type="button" class="forgot-pw-link" id="toggleForgotPanel" aria-expanded="false"
+                    aria-controls="forgotPasswordPanel">Forgot password?</button>
+                </div>
+                <div id="forgotPasswordPanel" class="forgot-password-panel" aria-hidden="true">
+                  <p style="font-size:13px;color:#8fa2d8;margin:0 0 12px;">OTP is sent only to emails already registered
+                    in the system.</p>
+                  <div id="forgotMessage"></div>
+                  <div id="forgotPasswordFields">
+                    <div class="form-group">
+                      <label for="forgotEmail">Registered email</label>
+                      <input type="email" id="forgotEmail" autocomplete="email" placeholder="Your login email">
+                    </div>
+                    <div class="button-group">
+                      <button type="button" class="btn btn-cancel" id="forgotSendOtpBtn">Send OTP</button>
+                    </div>
+                    <div class="form-group">
+                      <label for="forgotOtp">OTP from email</label>
+                      <input type="text" id="forgotOtp" inputmode="numeric" maxlength="8" placeholder="6-digit OTP"
+                        autocomplete="one-time-code">
+                    </div>
+                    <div class="form-group">
+                      <label for="forgotNewPw">New password</label>
+                      <input type="password" id="forgotNewPw" minlength="6" placeholder="At least 6 characters"
+                        autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                      <label for="forgotConfirmPw">Confirm new password</label>
+                      <input type="password" id="forgotConfirmPw" minlength="6" placeholder="Repeat new password"
+                        autocomplete="new-password">
+                    </div>
+                    <div class="button-group">
+                      <button type="button" class="btn btn-primary" id="forgotSubmitBtn">Set new password</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="newPassword">New Password</label>
+                <input type="password" id="newPassword" name="newPassword" placeholder="Enter your new password"
+                  required>
+              </div>
+              <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" name="confirmPassword"
+                  placeholder="Confirm your new password" required>
+              </div>
+              <div class="button-group">
+                <button type="submit" class="btn btn-primary">Change</button>
+                <button type="reset" class="btn btn-cancel">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <button class="btn btn-logout" onclick="logout()">Logout</button>
+        </div>
+      </div>
+
+    </div>
+
+    <script>
+      // Inherits API from form.js
+
+      // Authentication check with backend verification
+      async function checkAuth() {
+        const token = localStorage.getItem("token");
+        const isSuperUser = localStorage.getItem("isSuperUser") === "true";
+
+        if (!token) {
+          window.location.href = "index.html";
+          return false;
+        }
+
+        try {
+          const response = await fetch(`${API_BASE}/profile`, {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            }
+          });
+
+          const data = await response.json();
+
+          if (!data.success) {
+            localStorage.clear();
+            window.location.href = "index.html";
+            return false;
+          }
+
+          // Optional: Display employee name if element exists
+          const nameEl = document.getElementById("employeeName");
+          if (nameEl) {
+            nameEl.textContent = data.name || "User";
+          }
+
+          // Redirect admin if needed
+          if (isSuperUser) {
+            window.location.href = "admin-dashboard.html";
+            return false;
+          }
+
+          return true;
+        } catch (error) {
+          console.error("Authentication error:", error);
+          window.location.href = "index.html";
+          return false;
+        }
+      }
+
+      function setActiveMenu(section) {
+        document.querySelectorAll(".sidebar-menu a").forEach((link) => {
+          link.classList.toggle("active", link.getAttribute("onclick") === `showSection('${section}')`);
+        });
+      }
+
+      function showSection(section) {
+        const home = document.getElementById("homeSection");
+        const profile = document.getElementById("profileSection");
+        const createHr = document.getElementById("createHrUserSection");
+
+        if (home) home.style.display = section === "home" ? "block" : "none";
+        if (profile) profile.style.display = section === "profile" ? "block" : "none";
+        if (createHr) createHr.style.display = section === "createHrUser" ? "block" : "none";
+
+        if (section === "profile") {
+          loadProfileSection();
+        }
+
+        setActiveMenu(section);
+      }
+
+      // Update user profile with logged-in user info
+      function updateUserProfile() {
+        const employeeName = localStorage.getItem("employeeName") || "Staff";
+        const email = localStorage.getItem("email") || "";
+        const profilePic = localStorage.getItem("profilePic") || "image.png";
+
+        // Sidebar elements
+        const adminNameElement = document.querySelector(".admin-name");
+        const adminEmailElement = document.querySelector(".admin-email");
+        const adminImgElement = document.querySelector(".admin-img");
+
+        // Header elements
+        const headerNameEl = document.getElementById("headerUserName");
+        const headerEmailEl = document.getElementById("headerUserEmail");
+        const headerPicEl = document.getElementById("headerUserPic");
+
+        // Hero/Dashboard elements
+        const heroUserName = document.getElementById("heroUserName");
+
+        if (adminNameElement) adminNameElement.textContent = employeeName;
+        if (adminEmailElement) adminEmailElement.textContent = email;
+        if (adminImgElement) adminImgElement.src = profilePic;
+
+        if (headerNameEl) headerNameEl.textContent = employeeName;
+        if (headerEmailEl) headerEmailEl.textContent = email;
+        if (headerPicEl) headerPicEl.src = profilePic;
+
+        if (heroUserName) heroUserName.textContent = employeeName;
+
+        // Sync with profile section elements if they exist
+        const profilePicEl = document.getElementById("displayProfilePic");
+        const profileNameEl = document.getElementById("displayName");
+        const profileEmailEl = document.getElementById("displayEmail");
+        if (profilePicEl) profilePicEl.src = profilePic;
+        if (profileNameEl) profileNameEl.textContent = employeeName;
+        if (profileEmailEl) profileEmailEl.textContent = email;
+      }
+
+      async function loadProfileSection() {
+        const token = localStorage.getItem("token");
+        const profileNameEl = document.getElementById("displayName");
+        const profileEmailEl = document.getElementById("displayEmail");
+        const profileImgEl = document.getElementById("displayProfilePic");
+        const newNameInput = document.getElementById("newName");
+        const forgotEmailInput = document.getElementById("forgotEmail");
+
+        const fallbackName = localStorage.getItem("employeeName") || "HR Staff";
+        const fallbackEmail = localStorage.getItem("email") || "you@example.com";
+        const fallbackPic = localStorage.getItem("profilePic");
+
+        if (profileNameEl) profileNameEl.textContent = fallbackName;
+        if (profileEmailEl) profileEmailEl.textContent = fallbackEmail;
+        if (profileImgEl && fallbackPic) profileImgEl.src = fallbackPic;
+        if (newNameInput) newNameInput.value = fallbackName;
+        if (forgotEmailInput) forgotEmailInput.value = fallbackEmail;
+
+        if (!token) return;
+
+        try {
+          const res = await fetch(`${API_BASE}/profile`, {
+            headers: { "Authorization": `Bearer ${token}` },
+          });
+          const data = await res.json();
+          if (!data || data.success === false) return;
+          if (data.name && profileNameEl) {
+            profileNameEl.textContent = data.name;
+            localStorage.setItem("employeeName", data.name);
+            if (newNameInput) newNameInput.value = data.name;
+          }
+          if (data.email && profileEmailEl) {
+            profileEmailEl.textContent = data.email;
+            localStorage.setItem("email", data.email);
+            if (forgotEmailInput) forgotEmailInput.value = data.email;
+          }
+          if (data.profilePic && profileImgEl) {
+            profileImgEl.src = data.profilePic;
+            localStorage.setItem("profilePic", data.profilePic);
+            const adminImgElement = document.querySelector(".admin-img");
+            if (adminImgElement) adminImgElement.src = data.profilePic;
+          }
+        } catch (e) {
+          console.error("loadProfileSection:", e);
+        }
+      }
+
+      async function handleProfilePicUpload(file) {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          showMessage("nameMessage", "Not logged in.", "error");
+          return;
+        }
+        const formData = new FormData();
+        formData.append("profilePic", file);
+        try {
+          const response = await fetch(`${API_BASE}/profile/picture`, {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${token}` },
+            body: formData,
+          });
+          const data = await response.json();
+          if (data.profilePic) {
+            const adminImgElement = document.querySelector(".admin-img");
+            const profileImgEl = document.getElementById("displayProfilePic");
+            if (profileImgEl) profileImgEl.src = data.profilePic;
+            if (adminImgElement) adminImgElement.src = data.profilePic;
+            localStorage.setItem("profilePic", data.profilePic);
+            showMessage("nameMessage", "Profile picture updated successfully!", "success");
+          } else {
+            showMessage("nameMessage", data.message || "Upload failed", "error");
+          }
+        } catch (err) {
+          console.error(err);
+          showMessage("nameMessage", "Error uploading picture.", "error");
+        }
+      }
+
+      // Name change handler
+      async function submitNameChange(event) {
+        event.preventDefault();
+        const newName = document.getElementById("newName").value.trim();
+        if (!newName) {
+          showMessage("nameMessage", "Please enter a valid name", "error");
+          return;
+        }
+
+        try {
+          const token = localStorage.getItem("token");
+          const response = await fetch(`${API_BASE}/profile/name`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({ name: newName })
+          });
+
+          const data = await response.json();
+          if (response.ok) {
+            localStorage.setItem("employeeName", newName);
+            updateUserProfile();
+            loadProfileSection();
+            showMessage("nameMessage", "Name updated successfully!", "success");
+          } else {
+            showMessage("nameMessage", data.message || "Failed to update name", "error");
+          }
+        } catch (error) {
+          console.error("Error updating name:", error);
+          showMessage("nameMessage", "Error updating name. Please try again.", "error");
+        }
+      }
+
+      // Password change handler
+      async function submitPasswordChange(event) {
+        event.preventDefault();
+
+        const currentPassword = document.getElementById("currentPassword").value;
+        const newPassword = document.getElementById("newPassword").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+
+        if (newPassword !== confirmPassword) {
+          showMessage("passwordMessage", "New passwords do not match", "error");
+          return;
+        }
+
+        if (newPassword.length < 6) {
+          showMessage("passwordMessage", "Password must be at least 6 characters long", "error");
+          return;
+        }
+
+        try {
+          const token = localStorage.getItem("token");
+          const response = await fetch(`${API_BASE}/profile/password`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({ currentPassword, newPassword })
+          });
+
+          const data = await response.json();
+          if (response.ok) {
+            showMessage("passwordMessage", "Password changed successfully!", "success");
+            document.getElementById("passwordForm").reset();
+          } else {
+            showMessage("passwordMessage", data.message || "Failed to change password", "error");
+          }
+        } catch (error) {
+          console.error("Error changing password:", error);
+          showMessage("passwordMessage", "Error changing password. Please try again.", "error");
+        }
+      }
+
+      function showMessage(elementId, message, type) {
+        const messageDiv = document.getElementById(elementId);
+        if (!messageDiv) return;
+
+        messageDiv.className = `alert alert-${type}`;
+        messageDiv.style.display = 'block';
+        messageDiv.style.padding = '10px';
+        messageDiv.style.borderRadius = '8px';
+        messageDiv.style.fontWeight = '600';
+
+        if (type === 'error') {
+          messageDiv.style.background = '#f8d7da';
+          messageDiv.style.color = '#721c24';
+          messageDiv.style.border = '1px solid #f5c6cb';
+        } else {
+          messageDiv.style.background = '#d4edda';
+          messageDiv.style.color = '#155724';
+          messageDiv.style.border = '1px solid #c3e6cb';
+        }
+
+        messageDiv.textContent = message;
+
+        setTimeout(() => {
+          messageDiv.textContent = "";
+          messageDiv.className = "";
+          messageDiv.style.display = "none";
+        }, 4000);
+      }
+
+      // Make profile area open when user clicks the avatar/name in sidebar
+      function goToProfile() {
+        window.location.href = "profile.html";
+      }
+
+      function logout() {
+        localStorage.clear();
+        window.location.href = "index.html";
+      }
+
+      // Inherits API from form.js
+
+      // ── Dashboard data loaders ────────────────────────────────────────────
+      async function loadDashboardStats() {
+        try {
+          const res = await fetch(`${API_BASE}/dashboard/stats`, {
+            headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
+          });
+          if (!res.ok) return;
+          const data = await res.json();
+          const el = (id) => document.getElementById(id);
+          if (el("statProjects")) el("statProjects").textContent = data.totalProjects ?? "—";
+          if (el("statOnboarding")) el("statOnboarding").textContent = data.totalOnboarding ?? "—";
+          if (el("statOffers")) el("statOffers").textContent = data.totalOffers ?? "—";
+          if (el("statUsers")) el("statUsers").textContent = data.totalUsers ?? "—";
+        } catch (err) {
+          console.error("Stats fetch error:", err);
+        }
+      }
+
+      async function loadRecentEmployees() {
+        const container = document.getElementById("recentEmployeesContainer");
+        if (!container) return;
+        try {
+          const res = await fetch(`${API_BASE}/dashboard/recent-employees`, {
+            headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
+          });
+          if (!res.ok) throw new Error("fetch failed");
+          const { employees } = await res.json();
+          if (!employees || employees.length === 0) {
+            container.innerHTML = '<div style="color:#8fa2d8;font-size:13px;padding:10px 8px;">No employees with this status yet.</div>';
+            return;
+          }
+          container.innerHTML = employees.map(emp => {
+            const name = emp.employeeName || "—";
+            const initials = name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase();
+            const role = `${emp.employeeDesignation || ""} ${emp.projectName ? "- " + emp.projectName : ""}`;
+            return `
+              <div class="employee-item">
+                <div class="emp-main">
+                  <span class="emp-avatar">${initials}</span>
+                  <div>
+                    <div class="emp-name">${name}</div>
+                    <div class="emp-role">${role.trim()}</div>
+                  </div>
+                </div>
+                <span class="emp-status">Sent</span>
+              </div>`;
+          }).join("");
+        } catch (err) {
+          console.error("Recent employees error:", err);
+          if (container) container.innerHTML = '<div style="color:#f9a8a8;font-size:13px;padding:10px 8px;">Failed to load employees.</div>';
+        }
+      }
+
+      async function loadNeedToAct() {
+        const tbody = document.getElementById("needToActBody");
+        if (!tbody) return;
+        try {
+          // Fetch existing Need to Act entries
+          const res = await fetch(`${API_BASE}/dashboard/need-to-act`, {
+            headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
+          });
+          if (!res.ok) throw new Error("fetch failed");
+          const { employees: onboardingEmployees } = await res.json();
+
+          // Fetch all projects to check for contract expiry
+          const projectsRes = await fetch(`${API_BASE}/projects`, {
+            headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
+          });
+          if (!projectsRes.ok) throw new Error("projects fetch failed");
+          const { items: projects } = await projectsRes.json();
+
+          const today = new Date();
+          const expiredProjectAlerts = projects.filter(p => {
+            if (!p.employeeContractLastDate) return false;
+            const contractDate = new Date(p.employeeContractLastDate);
+            return contractDate < today;
+          }).map(p => ({
+            employeeName: p.employeeName || p.clientName || "—",
+            employeeDesignation: p.designation || "—",
+            projectName: p.projectName,
+            status: "Update Employee Contract Date",
+            isAlert: true
+          }));
+
+          const allNeedToAct = [
+            ...(onboardingEmployees || []),
+            ...expiredProjectAlerts
+          ];
+
+          if (allNeedToAct.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#8fa2d8;">No actions required at this time.</td></tr>';
+            return;
+          }
+
+          const statusClass = (s) => {
+            if (!s) return "pending";
+            if (s === "Update Employee Contract Date") return "rejected";
+            if (s.includes("sent")) return "approved";
+            if (s.includes("reject")) return "rejected";
+            return "pending";
+          };
+
+          tbody.innerHTML = allNeedToAct.map(emp => {
+            const statusContent = emp.isAlert
+              ? `<a href="projects.html" style="color: inherit; text-decoration: underline;">${emp.status}</a>`
+              : (emp.status || "submitted");
+
+            return `
+              <tr>
+                <td>${emp.employeeName || "—"}</td>
+                <td>${emp.employeeDesignation || "—"}</td>
+                <td>${emp.projectName || "—"}</td>
+                <td><span class="tag ${statusClass(emp.status)}">${statusContent}</span></td>
+              </tr>`;
+          }).join("");
+        } catch (err) {
+          console.error("Need to act error:", err);
+          if (tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#f9a8a8;">Failed to load data.</td></tr>';
+        }
+      }
+
+      function startDashboardPolling() {
+        loadDashboardStats();
+        loadRecentEmployees();
+        loadNeedToAct();
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+          loadDashboardStats();
+          loadRecentEmployees();
+          loadNeedToAct();
+        }, 30000);
+      }
+      // ─────────────────────────────────────────────────────────────────────
+
+      window.addEventListener("DOMContentLoaded", async () => {
+        if (await checkAuth()) {
+          updateUserProfile();
+          loadProfileSection();
+
+          const urlParams = new URLSearchParams(window.location.search);
+          const sectionData = urlParams.get('section');
+          if (sectionData) {
+            showSection(sectionData);
+          } else {
+            showSection("home");
+          }
+
+          // Load live dashboard data
+          startDashboardPolling();
+
+          const employeeType = localStorage.getItem("employeeType");
+          const hrMenu = document.getElementById("createHrUserMenu");
+          if (hrMenu) {
+            if (employeeType === "HR Admin") {
+              hrMenu.style.display = "block";
+            } else {
+              hrMenu.style.display = "none";
+            }
+          }
+
+          // ── Role Switcher Setup ──────────────────────────────────────────
+          setupRoleSwitcher();
+
+          // ── Sidebar Visibility Based on Active Role ─────────────────────
+          applySidebarVisibility(employeeType);
+
+          const hrUserForm = document.getElementById("hrUserForm");
+          if (hrUserForm) {
+            hrUserForm.addEventListener("submit", async (e) => {
+              e.preventDefault();
+
+              const data = {
+                employeeName: document.getElementById("hrName").value.trim(),
+                email: document.getElementById("hrEmail").value.trim(),
+                password: document.getElementById("hrPassword").value,
+                phone: document.getElementById("hrPhone").value.replace(/[^\d]/g, ""),
+                employeeCode: document.getElementById("hrEmployeeCode").value.trim(),
+                designation: document.getElementById("hrDesignation").value.trim(),
+                employeeType: document.getElementById("hrEmployeeType").value.trim() || "HR",
+                adminId: localStorage.getItem("userId")
+              };
+
+              if (!data.phone || data.phone.length < 8) {
+                showMessage("hrUserMessage", "Please enter a valid phone number.", "error");
+                return;
+              }
+
+              try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${localStorage.getItem("token")}`
+                  },
+                  body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                  showMessage("hrUserMessage", "HR User created successfully!", "success");
+                  hrUserForm.reset();
+                } else {
+                  showMessage("hrUserMessage", result.message || "Error creating user", "error");
+                }
+              } catch (err) {
+                console.error(err);
+                showMessage("hrUserMessage", "Connection error", "error");
+              }
+            });
+          }
+
+          const picInput = document.getElementById("profilePicInput");
+          if (picInput) {
+            picInput.addEventListener("change", (e) => {
+              const file = e.target.files[0];
+              if (file) {
+                handleProfilePicUpload(file);
+              }
+            });
+          }
+
+          const nameForm = document.getElementById("nameForm");
+          if (nameForm) {
+            nameForm.addEventListener("submit", submitNameChange);
+          }
+
+          const passwordForm = document.getElementById("passwordForm");
+          if (passwordForm) {
+            passwordForm.addEventListener("submit", submitPasswordChange);
+          }
+
+          function setForgotMessage(text, isError) {
+            const el = document.getElementById("forgotMessage");
+            if (!el) return;
+            el.textContent = text || "";
+            el.style.display = text ? "block" : "none";
+            el.style.background = isError ? "#f8d7da" : "#d4edda";
+            el.style.color = isError ? "#721c24" : "#155724";
+            el.style.padding = "10px";
+            el.style.borderRadius = "8px";
+            el.style.fontSize = "13px";
+          }
+
+          const forgotBtn = document.getElementById("forgotSendOtpBtn");
+          if (forgotBtn) {
+            forgotBtn.addEventListener("click", async () => {
+              const email = document.getElementById("forgotEmail").value.trim();
+              if (!email) {
+                setForgotMessage("Enter your registered email.", true);
+                return;
+              }
+              setForgotMessage("Sending OTP…", false);
+              try {
+                const res = await fetch(`${API_BASE}/auth/forgot-password`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ email }),
+                });
+                const data = await res.json();
+                setForgotMessage(data.message || (data.success ? "OTP sent." : "Failed."), !data.success);
+              } catch {
+                setForgotMessage("Server error.", true);
+              }
+            });
+          }
+
+          const toggleForgot = document.getElementById("toggleForgotPanel");
+          if (toggleForgot) {
+            toggleForgot.addEventListener("click", () => {
+              const panel = document.getElementById("forgotPasswordPanel");
+              const btn = document.getElementById("toggleForgotPanel");
+              if (!panel || !btn) return;
+              const open = panel.classList.toggle("is-open");
+              btn.setAttribute("aria-expanded", open ? "true" : "false");
+              panel.setAttribute("aria-hidden", open ? "false" : "true");
+            });
+          }
+
+          const forgotSubmitBtn = document.getElementById("forgotSubmitBtn");
+          if (forgotSubmitBtn) {
+            forgotSubmitBtn.addEventListener("click", async () => {
+              const email = document.getElementById("forgotEmail").value.trim();
+              const otp = document.getElementById("forgotOtp").value.trim();
+              const newPassword = document.getElementById("forgotNewPw").value;
+              const confirm = document.getElementById("forgotConfirmPw").value;
+              if (!otp || !newPassword) {
+                setForgotMessage("Enter OTP and new password.", true);
+                return;
+              }
+              if (newPassword !== confirm) {
+                setForgotMessage("New passwords do not match.", true);
+                return;
+              }
+              if (newPassword.length < 6) {
+                setForgotMessage("Password must be at least 6 characters.", true);
+                return;
+              }
+              setForgotMessage("Updating password…", false);
+              try {
+                const res = await fetch(`${API_BASE}/auth/reset-password`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ email, otp, newPassword }),
+                });
+                const data = await res.json();
+                if (data.success) {
+                  setForgotMessage(data.message || "Password updated.", false);
+                  ["forgotOtp", "forgotNewPw", "forgotConfirmPw"].forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = "";
+                  });
+                  const fe = document.getElementById("forgotEmail");
+                  if (fe && localStorage.getItem("email")) fe.value = localStorage.getItem("email");
+                } else {
+                  setForgotMessage(data.message || "Reset failed.", true);
+                }
+              } catch {
+                setForgotMessage("Server error.", true);
+              }
+            });
+          }
+        }
+      });
+
+
+      function updateEmployeeOptions() {
+        const type = document.getElementById("subEmployeeType").value;
+        const categoryDropdown = document.getElementById("employeeCategory");
+
+        // Clear previous options
+        categoryDropdown.innerHTML = '<option value="">Select Category</option>';
+
+        let options = [];
+
+        if (type === "core") {
+          options = [
+            "Core Regular Employee",
+            "Core Invoiced Consultant"
+          ];
+        } else if (type === "non-core") {
+          options = [
+            "BHR Regular Employee",
+            "BHR Invoiced Consultant"
+          ];
+        }
+
+        // Add new options
+        options.forEach(opt => {
+          const option = document.createElement("option");
+          option.value = opt.toLowerCase().replace(/\s+/g, "-");
+          option.textContent = opt;
+          categoryDropdown.appendChild(option);
+        });
+      }
+
+      // ── Role Switcher inherited from form.js ──────────────────────────────────────────
+
+
+      // ── Sidebar Visibility Based on Role ─────────────────────────────────
+      function applySidebarVisibility(role) {
+        const menuItems = document.querySelectorAll('.sidebar-menu li');
+        const actor = localStorage.getItem("nisg_actor");
+        const isEmployee = (role === 'Employee' || actor === 'employee');
+
+        const roleVisibility = {
+          'HR Admin': [true, true, true, true, true, true],
+          'HR User': [true, true, true, true, false, true],
+          'HR': [true, true, true, true, false, true],
+          'Office Admin': [true, true, false, false, false, true],
+          'IT Admin': [true, true, false, false, false, true],
+          'Employee': [true, false, true, false, false, true],
+          'Office User': [true, true, false, false, false, true],
+          'Vertical Admin': [true, true, true, true, false, true],
+          'Vertical Head': [true, true, true, true, false, true],
+        };
+
+        const visibility = roleVisibility[role] || (isEmployee ? roleVisibility['Employee'] : [true, true, true, true, false, true]);
+        menuItems.forEach((item, index) => {
+          if (index < visibility.length) {
+            item.style.display = visibility[index] ? 'block' : 'none';
+          }
+        });
+
+        // Hide dashboard content for employees
+        if (isEmployee) {
+          const statsCards = document.querySelector('.stats-cards');
+          const dashGrid = document.querySelector('.dashboard-grid');
+          const tableSection = document.querySelector('.table-section');
+          if (statsCards) statsCards.style.display = 'none';
+          if (dashGrid) dashGrid.style.display = 'none';
+          if (tableSection) tableSection.style.display = 'none';
+          const welcomeCard = document.getElementById('employeeWelcomeCard');
+          if (welcomeCard) welcomeCard.style.display = 'block';
+        }
+      }
+
+      // ── Email Status Badge (sidebar) ─────────────────────────────────────
+      async function checkDashEmailStatus() {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+        try {
+          const res = await fetch(`${API_BASE}/email-accounts/status`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          const data = await res.json();
+          const badge = document.getElementById("dashEmailBadge");
+          const icon = document.getElementById("dashEmailIcon");
+          const label = document.getElementById("dashEmailLabel");
+          if (!badge) return;
+          badge.style.display = "block";
+          if (data.success && data.connected) {
+            badge.style.background = "rgba(40,167,69,0.15)";
+            badge.style.border = "1px solid rgba(40,167,69,0.3)";
+            badge.style.color = "#a6f2c5";
+            icon.textContent = "✅ ";
+            label.textContent = data.emailAddress;
+          } else {
+            badge.style.background = "rgba(255,193,7,0.15)";
+            badge.style.border = "1px solid rgba(255,193,7,0.3)";
+            badge.style.color = "#ffdca0";
+            icon.textContent = "⚠️ ";
+            label.textContent = "Email not connected";
+          }
+        } catch (_) { }
+      }
+      checkDashEmailStatus();
+    </script>
+</body>
+
+</html>

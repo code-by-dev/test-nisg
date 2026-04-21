@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Interview Letters Sent</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body style="background-color: #ffffff;">
+
+  <div class="dashboard">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+
+      <div class="admin-profile" onclick="window.location.href='profile.html'">
+        <img src="image.png" alt="Admin" class="admin-img">
+        <p class="admin-name">Loading...</p>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li>
+          <a href="dashbboard.html">
+            <span class="icon">🏠</span> Dashboard
+          </a>
+        </li>
+
+        <li>
+          <a href="offerletter.html" class="active">
+            <span class="icon">🔒</span> My Work Space
+          </a>
+        </li>
+
+        <li>
+          <a href="onboardingform.html">
+            <span class="icon">➕</span> Employee Information Form
+          </a>
+        </li>
+
+        <li>
+          <a href="monthlyPayrollInput.html">
+            <span class="icon">📅</span> Monthly Payroll Input
+          </a>
+        </li>
+
+        <li id="createHrUserMenu" style="display: none;">
+          <a href="dashbboard.html?section=createHrUser">
+            <span class="icon">➕</span> Create HR User
+          </a>
+        </li>
+
+        <li>
+          <a href="profile.html">
+            <span class="icon">👤</span> Profile
+          </a>
+        </li>
+      </ul>
+
+      <button class="logout-btn" onclick="logout()">Logout</button>
+
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+      <h1>Interview Letters Sent</h1>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+
+        <!-- LEFT: Back Button -->
+        <button class="back-btn" onclick="window.location.href='offerletter.html'">
+          ← Back
+        </button>
+
+        <!-- RIGHT: Search Section -->
+        <div style="display: flex; gap: 10px; align-items: center;">
+
+          <!-- Project Search -->
+          <input type="text" id="searchProject" placeholder="Search Project / Code" onkeyup="applyFilters()"
+            style="padding: 8px 10px; width: 200px; font-size: 13px;">
+
+          <select id="statusFilter" onchange="applyFilters()"
+            style="height: 38px; width: 160px; box-sizing: border-box; padding: 0 10px;">
+            <option value="all">All Status</option>
+            <option value="Pending">Pending</option>
+            <option value="Accepted">Accepted</option>
+            <option value="Declined">Declined</option>
+
+          </select>
+
+          <!-- Clear Button -->
+          <button onclick="clearFilters()" style="padding: 8px 10px; font-size: 12px; cursor: pointer;">
+            Clear
+          </button>
+
+        </div>
+
+      </div>
+
+      <table id="interviewTable" border="1" cellpadding="10">
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>Code</th>
+            <th>Department</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Candidate</th>
+            <th>Email</th>
+            <th>Venue</th>
+            <th>Action</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="interviewModal" class="modal" style="display:none;">
+    <div class="modal-content">
+      <span onclick="closeInterviewForm()" style="cursor:pointer;">&times;</span>
+
+      <h2>Interview Form</h2>
+
+      <form id="interviewForm">
+
+        <label>Project Name</label>
+        <input type="text" id="projectName" required>
+
+        <label>Project Code</label>
+        <input type="text" id="interviewProjectCode" required>
+
+        <label>Department</label>
+        <input type="text" id="department" required>
+
+        <label>Venue</label>
+        <input type="text" id="venue" required>
+
+        <label>Date</label>
+        <input type="date" id="interviewDate" required>
+
+        <label>Reporting Time</label>
+        <input type="time" id="reportingTime">
+
+        <label>Mobile Number</label>
+        <input type="number" id="mobileNumber" required>
+
+        <h3>Candidate</h3>
+        <div id="candidateContainer"></div>
+
+        <button type="button" onclick="addCandidate()">+ Add Candidate</button>
+
+        <br><br>
+        <button type="submit">Save</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="form.js"></script>
+  <script>
+    // Constants are inherited from form.js
+    let editIndex = null;
+    let allInterviews = [];
+
+    function getAuthHeaders() {
+      const token = localStorage.getItem("token");
+      return {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      };
+    }
+
+    /* ================= LOAD ================= */
+    async function loadInterviews() {
+      try {
+        const res = await fetch(`${API_BASE}/interviews`, {
+          headers: getAuthHeaders()
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          allInterviews = [];
+          data.items.forEach(interview => {
+            interview.candidates.forEach(candidate => {
+              allInterviews.push({
+                _id: interview._id,
+                project: interview.projectName,
+                projectCode: interview.projectCode,
+                department: interview.department,
+                venue: interview.venue,
+                date: interview.date,
+                reportingTime: candidate.reportingTime || interview.reportingTime,
+                name: candidate.name,
+                email: candidate.email,
+                mobileNumber: interview.mobileNumber,
+                candidateId: candidate._id,
+                status: candidate.status || "Pending",
+                interviewMode: candidate.interviewMode || ""
+              });
+            });
+          });
+          updateInterviewTable(allInterviews);
+        }
+      } catch (err) {
+        console.error("Error loading interviews:", err);
+      }
+    }
+
+    /* ================= TABLE ================= */
+    function updateInterviewTable(data) {
+      const tbody = document.querySelector("#interviewTable tbody");
+      tbody.innerHTML = "";
+
+      data.forEach((i, idx) => {
+        let statusColor = "black";
+        if (i.status === "Accepted") statusColor = "green";
+        if (i.status === "Declined") statusColor = "red";
+
+        tbody.innerHTML += `
+      <tr>
+        <td>${i.project}</td>
+        <td>${i.projectCode}</td>
+        <td>${i.department}</td>
+        <td>${i.date}</td>
+        <td>${i.reportingTime}</td>
+        <td>${i.name}</td>
+        <td>${i.email}</td>
+        <td>${i.venue}</td>
+        <td>
+          <select onchange="handleAction(this.value, ${idx})">
+            <option value="">Select</option>
+            <option value="update">Update</option>
+            <option value="delete">Delete Interview Log</option>
+            <option value="send">Send Email</option>
+          </select>
+        </td>
+        <td style="color: ${statusColor}; font-weight: bold;">${i.status}</td>
+      </tr>
+    `;
+      });
+    }
+
+    /* ================= ACTION ================= */
+    async function handleAction(action, currIndex) {
+      const item = allInterviews[currIndex];
+      if (!item) return;
+
+      if (action === "delete") {
+        if (confirm("Are you sure you want to delete this entire interview record group?")) {
+          await fetch(`${API_BASE}/interviews/${item._id}`, {
+            method: "DELETE",
+            headers: getAuthHeaders()
+          });
+          loadInterviews();
+        }
+      }
+
+      if (action === "update") {
+        openInterviewForm(item, currIndex);
+      }
+
+      if (action === "send") {
+        sendEmail(item);
+      }
+    }
+
+    /* ================= MODAL ================= */
+    function openInterviewForm(data = null, index = null) {
+      document.getElementById("interviewModal").style.display = "block";
+      document.getElementById("candidateContainer").innerHTML = "";
+
+      editIndex = index;
+
+      if (data) {
+        document.getElementById("projectName").value = data.project;
+        document.getElementById("interviewProjectCode").value = data.projectCode;
+        document.getElementById("department").value = data.department;
+        document.getElementById("venue").value = data.venue;
+        document.getElementById("interviewDate").value = data.date;
+        document.getElementById("reportingTime").value = data.reportingTime;
+        document.getElementById("mobileNumber").value = data.mobileNumber || "";
+
+        addCandidate(data.name, data.email, data.interviewMode, data.reportingTime);
+      } else {
+        document.getElementById("interviewForm").reset();
+        addCandidate();
+      }
+    }
+
+    function closeInterviewForm() {
+      document.getElementById("interviewModal").style.display = "none";
+    }
+
+    /* ================= CANDIDATE ================= */
+    function addCandidate(name = "", email = "", mode = "", time = "") {
+      const div = document.createElement("div");
+      div.style.display = "flex";
+      div.style.gap = "10px";
+      div.style.marginBottom = "10px";
+      div.style.flexWrap = "wrap";
+      div.innerHTML = `
+        <input type="text" class="candidate-name" placeholder="Name" value="${name}" style="flex: 1; min-width: 150px;">
+        <input type="email" class="candidate-email" placeholder="Email" value="${email}" style="flex: 1; min-width: 150px;">
+        <select class="candidate-mode" style="flex: 1; min-width: 150px; padding: 10px; border-radius: 6px; border: 1px solid #ccc;">
+          <option value="">Select Mode</option>
+          <option value="Virtual" ${mode === "Virtual" ? "selected" : ""}>Virtual</option>
+          <option value="Physical" ${mode === "Physical" ? "selected" : ""}>Physical</option>
+          <option value="Telephonic" ${mode === "Telephonic" ? "selected" : ""}>Telephonic</option>
+        </select>
+        <input type="time" class="candidate-time" value="${time}" style="flex: 1; min-width: 120px;">
+      `;
+      document.getElementById("candidateContainer").appendChild(div);
+    }
+
+    /* ================= SAVE ================= */
+    document.getElementById("interviewForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const projectName = document.getElementById("projectName").value;
+      const projectCode = document.getElementById("interviewProjectCode").value;
+      const department = document.getElementById("department").value;
+      const venue = document.getElementById("venue").value;
+      const date = document.getElementById("interviewDate").value;
+      const reportingTime = document.getElementById("reportingTime").value || "09:00";
+      const mobileNumber = document.getElementById("mobileNumber").value;
+
+      const candidates = [];
+      const candidateNames = document.querySelectorAll(".candidate-name");
+      const candidateEmails = document.querySelectorAll(".candidate-email");
+      const candidateModes = document.querySelectorAll(".candidate-mode");
+      const candidateTimes = document.querySelectorAll(".candidate-time");
+
+      // Extract all candidates (can be multiple for one interview block)
+      for (let i = 0; i < candidateNames.length; i++) {
+        candidates.push({
+          name: candidateNames[i].value,
+          email: candidateEmails[i].value,
+          interviewMode: candidateModes[i] ? candidateModes[i].value : "",
+          reportingTime: candidateTimes[i] && candidateTimes[i].value ? candidateTimes[i].value : reportingTime,
+          status: editIndex !== null ? allInterviews[editIndex].status : "Pending"
+        });
+      }
+
+      if (editIndex !== null) {
+        // Updating
+        const item = allInterviews[editIndex];
+        await fetch(`${API_BASE}/interviews/${item._id}`, {
+          method: "PUT",
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            projectName, projectCode, department, venue,
+            date, reportingTime, mobileNumber, candidates
+          })
+        });
+      } else {
+        // Creating
+        await fetch(`${API_BASE}/interviews`, {
+          method: "POST",
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            projectName, projectCode, department, venue,
+            date, reportingTime, mobileNumber, candidates
+          })
+        });
+      }
+
+      closeInterviewForm();
+      loadInterviews();
+    });
+
+    /* ================= EMAIL TEMPLATE ================= */
+    function generateEmailTemplate(data) {
+      return `
+Dear ${data.name},
+
+With reference to your recent telephonic interview with NISG, we are pleased to inform you that you have been shortlisted for the next round of the selection process.
+
+The next round will be a <b>face-to-face interview with the ${data.department}</b>.
+
+Interview Details:
+<b>Job Designation:</b> ${data.project}
+<b>Job Responsibilities:</b> ${data.department}
+<b>Date:</b> ${data.date}
+<b>Reporting Time:</b> ${data.reportingTime}
+<b>Venue:</b> ${data.venue}
+
+Please bring a valid Govt. ID proof.
+
+-------------------------------------------------------------------------------------------------------------------------
+<b><a href="${API_BASE}/interviews/${data._id}/action-page?email=${data.email}" style="color: white; background-color: #006db7; padding: 10px 15px; text-decoration: none; border-radius: 5px; font-weight: bold;">Click Here to Respond (Accept / Decline)</a></b>
+-------------------------------------------------------------------------------------------------------------------------
+
+Regards,
+HR Team
+Mob: ${data.mobileNumber || "N/A"}
+`;
+    }
+
+    /* ================= SEND EMAIL ================= */
+    async function sendEmail(data) {
+      const subject = "Interview Invitation - NISG";
+      const body = generateEmailTemplate(data);
+
+      const fromEmail = localStorage.getItem("email") || "";
+      const hrName = localStorage.getItem("employeeName") || "HR Admin";
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        alert("Please log in to send emails.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/send-email`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            to: data.email,
+            subject,
+            body,
+            fromEmail,
+            hrName
+          })
+        });
+
+        const result = await res.json();
+
+        if (result.success) {
+          alert("Email sent! The candidate will see an Accept/Decline link.");
+        } else if (result.code === "EMAIL_NOT_CONNECTED") {
+          alert("⚠️ Your email is not connected.\n\nPlease go to Profile → Email Account and connect your Gmail or Outlook to send emails.");
+        } else {
+          alert("Failed to send email: " + (result.message || "Unknown error"));
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Error sending email");
+      }
+    }
+
+    window.onload = function () {
+      // Sidebar Active and Profile name
+      const name = localStorage.getItem('employeeName') || 'Admin';
+      const el = document.querySelector('.admin-name');
+      if (el) el.textContent = name;
+
+      const employeeType = localStorage.getItem("employeeType") || "";
+      const hrMenu = document.getElementById("createHrUserMenu");
+      if (hrMenu) {
+        if (employeeType === "HR Admin") {
+          hrMenu.style.display = "block";
+        } else {
+          hrMenu.style.display = "none";
+        }
+      }
+
+      loadInterviews();
+    };
+
+    function applyFilters() {
+      const searchText = document.getElementById("searchProject").value.toLowerCase();
+      const statusValue = document.getElementById("statusFilter").value;
+
+      const filtered = allInterviews.filter(i => {
+        const matchesSearch =
+          i.project.toLowerCase().includes(searchText) ||
+          i.projectCode.toLowerCase().includes(searchText) ||
+          i.name.toLowerCase().includes(searchText) ||
+          i.email.toLowerCase().includes(searchText);
+
+        const matchesStatus = (statusValue === "all") ? true : (i.status === statusValue);
+
+        return matchesSearch && matchesStatus;
+      });
+
+      updateInterviewTable(filtered);
+    }
+
+    function clearFilters() {
+      document.getElementById("searchProject").value = "";
+      document.getElementById("statusFilter").value = "all";
+      applyFilters();
+    }
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "index.html";
+    }
+
+
+
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Offer Letters Sent</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* Page background only (not sidebar) */
+    body {
+      background: #f7f9fc;
+    }
+
+    .dashboard {
+      background: #f7f9fc;
+    }
+
+    .main {
+      background: #f7f9fc;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="dashboard">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+
+      <div class="admin-profile" onclick="window.location.href='profile.html'">
+        <img src="image.png" alt="Admin" class="admin-img">
+        <p class="admin-name">Loading...</p>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li>
+          <a href="dashbboard.html">
+            <span class="icon">🏠</span> Dashboard
+          </a>
+        </li>
+
+        <li>
+          <a href="offerletter.html" class="active">
+            <span class="icon">🔒</span> My Work Space
+          </a>
+        </li>
+
+        <li>
+          <a href="onboardingform.html">
+            <span class="icon">➕</span> Employee Information Form
+          </a>
+        </li>
+
+        <li>
+          <a href="monthlyPayrollInput.html">
+            <span class="icon">📅</span> Monthly Payroll Input
+          </a>
+        </li>
+
+        <li id="createHrUserMenu" style="display: none;">
+          <a href="dashbboard.html?section=createHrUser">
+            <span class="icon">➕</span> Create HR User
+          </a>
+        </li>
+
+        <li>
+          <a href="profile.html">
+            <span class="icon">👤</span> Profile
+          </a>
+        </li>
+      </ul>
+
+      <button class="logout-btn" onclick="logout()">Logout</button>
+
+    </div>
+
+    <div class="main">
+      <h1>Offer Letters Sent</h1>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <!-- LEFT: Back Button -->
+        <button class="back-btn" onclick="window.location.href='offerletter.html'">
+          ← Back
+        </button>
+
+        <!-- RIGHT: Search Section -->
+        <div style="display: flex; gap: 10px; align-items: center;">
+
+          <!-- Project Search -->
+          <input type="text" id="searchProject" placeholder="Search Project / Code" onkeyup="applyFilters()"
+            style="padding: 8px 10px; width: 220px; font-size: 13px;">
+
+          <select id="statusFilter" onchange="applyFilters()"
+            style="height: 38px; width: 160px; box-sizing: border-box; padding: 0 10px;">
+            <option value="all">All Status</option>
+            <option value="Pending">Pending</option>
+            <option value="Accepted">Accepted</option>
+            <option value="Declined">Declined</option>
+          </select>
+
+        </div>
+      </div>
+
+      <div class="admin-table-wrapper">
+        <table id="offerTable">
+          <thead>
+            <tr>
+              <th>Employee Name</th>
+              <th>Project Name</th>
+              <th>Date Sent</th>
+              <th>Action</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="form.js"></script>
+  <script>
+    // Constants are inherited from form.js
+    function getAuthHeaders() {
+      const token = localStorage.getItem("token");
+      return {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      };
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      // Sidebar Active and Profile name
+      const name = localStorage.getItem('employeeName') || 'Admin';
+      const el = document.querySelector('.admin-name');
+      if (el) el.textContent = name;
+
+      const employeeType = localStorage.getItem("employeeType") || "";
+      const hrMenu = document.getElementById("createHrUserMenu");
+      if (hrMenu) {
+        if (employeeType === "HR Admin") {
+          hrMenu.style.display = "block";
+        } else {
+          hrMenu.style.display = "none";
+        }
+      }
+      loadOffersFromBackend();
+    });
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "index.html";
+    }
+
+    let allOffers = [];
+
+    function applyFilters() {
+      const searchText = document.getElementById("searchProject").value.toLowerCase();
+      const statusValue = document.getElementById("statusFilter").value;
+
+      const filtered = allOffers.filter(o => {
+        const matchesSearch =
+          (o.employeeName || "").toLowerCase().includes(searchText) ||
+          (o.projectName || "").toLowerCase().includes(searchText);
+
+        const matchesStatus = (statusValue === "all") ? true : (o.status === statusValue);
+
+        return matchesSearch && matchesStatus;
+      });
+
+      updateOfferTable(filtered);
+    }
+
+    function updateOfferTable(data) {
+      const tbody = document.querySelector("#offerTable tbody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      data.forEach((offer, idx) => {
+        const dateSent = new Date(offer.createdAt).toLocaleDateString();
+
+        let statusColor = "orange";
+        if (offer.status === "Accepted") statusColor = "green";
+        if (offer.status === "Declined") statusColor = "red";
+
+        const row = `
+          <tr>
+            <td>${offer.employeeName || ""}</td>
+            <td>${offer.projectName || ""}</td>
+            <td>${dateSent}</td>
+            <td>
+              <select onchange="handleAction(this.value, ${idx})" style="padding: 5px; border-radius: 4px; border: 1px solid #ccc; cursor: pointer;">
+                <option value="">Select</option>
+                <option value="send">Send Email</option>
+                <option value="delete">Delete Record</option>
+              </select>
+            </td>
+            <td style="color: ${statusColor}; font-weight: bold;">${offer.status || "Pending"}</td>
+          </tr>
+        `;
+        tbody.innerHTML += row;
+      });
+    }
+
+    async function handleAction(action, currIndex) {
+      const item = allOffers[currIndex];
+      if (!item) return;
+
+      if (action === "delete") {
+        if (confirm("Are you sure you want to delete this offer record?")) {
+          try {
+            const res = await fetch(`${API_BASE}/offers/${item._id}`, {
+              method: "DELETE",
+              headers: getAuthHeaders()
+            });
+            const result = await res.json();
+            if (result.success) {
+              alert("Offer deleted successfully.");
+              loadOffersFromBackend();
+            } else {
+              alert("Failed to delete offer.");
+            }
+          } catch (err) {
+            console.error(err);
+            alert("Error deleting offer.");
+          }
+        }
+      }
+
+      if (action === "send") {
+        sendOfferEmail(item);
+      }
+    }
+
+    async function sendOfferEmail(data) {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        alert("Please log in to send emails.");
+        return;
+      }
+
+      const hrName = localStorage.getItem("employeeName") || "HR Admin";
+      const fromEmail = localStorage.getItem("email") || "";
+
+      const subject = `Offer Letter Confirmation - ${data.projectName}`;
+      const body = `
+Dear ${data.employeeName},
+
+We are pleased to inform you that you have been selected for the position associated with the project **${data.projectName}** at NISG.
+
+Please find the details below:
+- Project: ${data.projectName}
+- Role/Designation: ${data.workType || "Consultant"}
+- Expected Joining Date: ${data.dateOfJoining || "TBD"}
+
+We would love to have you onboard. Please review the offer and let us know your decision by clicking the button below:
+
+-------------------------------------------------------------------------------------------------------------------------
+<div style="text-align: center; margin: 20px 0;">
+<a href="${API_BASE}/offers/${data._id}/action-page"
+   style="color: white; background-color: #28a745; padding: 12px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+   Click Here to Respond (Accept / Decline)
+</a>
+</div>
+-------------------------------------------------------------------------------------------------------------------------
+
+Regards,
+${hrName}
+HR Team, NISG
+`;
+
+      try {
+        const res = await fetch(`${API_BASE}/send-email`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            to: data.employeeEmail || "",
+            subject,
+            body,
+            fromEmail,
+            hrName
+          })
+        });
+
+        const result = await res.json();
+
+        if (result.success) {
+          alert("Offer email sent! The candidate will see an Accept/Decline link.");
+        } else if (result.code === "EMAIL_NOT_CONNECTED") {
+          alert("⚠️ Your email is not connected.\n\nPlease go to Profile → Email Account and connect your Gmail or Outlook to send emails.");
+        } else {
+          alert("Failed to send email: " + (result.message || "Unknown error"));
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Error sending email.");
+      }
+    }
+
+    async function loadOffersFromBackend() {
+      const tbody = document.querySelector("#offerTable tbody");
+      if (tbody) tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#888;">Loading...</td></tr>`;
+      try {
+        const response = await fetch(`${API_BASE}/offers`, {
+          headers: getAuthHeaders()
+        });
+        const data = await response.json();
+
+        if (data.success && data.items) {
+          allOffers = data.items;
+        } else {
+          allOffers = [];
+        }
+      } catch (error) {
+        console.log("Backend unavailable, loading from local storage...");
+        allOffers = JSON.parse(localStorage.getItem("offers") || "[]");
+      }
+      if (allOffers.length === 0 && tbody) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#888;">No offer letters found.</td></tr>`;
+      } else {
+        updateOfferTable(allOffers);
+      }
+    }
+  </script>
+</body>
+
+</html>

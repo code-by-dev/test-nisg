@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>All Projects</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* Page background only (not sidebar) */
+    body {
+      background: #f7f9fc;
+    }
+
+    .dashboard {
+      background: #f7f9fc;
+    }
+
+    .main {
+      background: #f7f9fc;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="dashboard">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+
+      <div class="admin-profile" onclick="window.location.href='profile.html'">
+        <img src="image.png" alt="Admin" class="admin-img">
+        <p class="admin-name">Loading...</p>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li>
+          <a href="dashbboard.html">
+            <span class="icon">🏠</span> Dashboard
+          </a>
+        </li>
+
+        <li>
+          <a href="offerletter.html" class="active">
+            <span class="icon">🔒</span> My Work Space
+          </a>
+        </li>
+
+        <li>
+          <a href="onboardingform.html">
+            <span class="icon">➕</span> Employee Information Form
+          </a>
+        </li>
+
+        <li>
+          <a href="monthlyPayrollInput.html">
+            <span class="icon">📅</span> Monthly Payroll Input
+          </a>
+        </li>
+
+        <li id="createHrUserMenu" style="display: none;">
+          <a href="dashbboard.html?section=createHrUser">
+            <span class="icon">➕</span> Create HR User
+          </a>
+        </li>
+
+        <li>
+          <a href="profile.html">
+            <span class="icon">👤</span> Profile
+          </a>
+        </li>
+      </ul>
+
+      <button class="logout-btn" onclick="logout()">Logout</button>
+
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+      <h1>All Projects</h1>
+      <div class="filters"
+        style="margin-bottom: 20px; display: flex; gap: 15px; align-items: center; justify-content: flex-end;">
+        <input type="text" id="searchProject" placeholder="Search by Project Name or Code"
+          oninput="updateProjectTable(this.value)"
+          style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; width: 300px;">
+        <button class="back-btn" onclick="window.location.href='offerletter.html'" style="margin: 0;"> ← Back </button>
+      </div>
+
+      <table id="projectTable">
+        <thead>
+          <tr>
+            <th>Project Name</th>
+            <th>Code</th>
+            <th>Account Manager</th>
+            <th>Created Date</th>
+            <th>Completion Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ================= MODAL ================= -->
+  <div id="projectFormPopup" class="modal-overlay" style="display:none;">
+    <div class="modal-content" style="max-width:750px;">
+      <h2>Project Form</h2>
+
+      <form id="projectForm">
+
+        <!-- Row 1: Project Code & Project Name -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div>
+            <label>Project Code</label>
+            <input type="text" id="projectCode" placeholder="Project Code" required>
+          </div>
+          <div>
+            <label>Project Name</label>
+            <input type="text" id="projectName" placeholder="Project Name" required>
+          </div>
+        </div>
+
+        <!-- Row 2: Client Location & Client Name -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top:10px;">
+          <div>
+            <label>Client Location</label>
+            <input type="text" id="location" placeholder="Client Location">
+          </div>
+          <div>
+            <label>Client Name</label>
+            <input type="text" id="clientName" placeholder="Client Name">
+          </div>
+        </div>
+
+        <!-- Row 3: Account Manager -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top:10px;">
+          <div>
+            <label>Account Manager</label>
+            <input type="text" id="accountManager" placeholder="Account Manager">
+          </div>
+        </div>
+
+        <!-- HR SPOC -->
+        <div style="margin-top:10px;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+            <label style="margin:0;">HR SPOC</label>
+            <button type="button" style="background:#006db7;color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:16px;cursor:pointer;line-height:1;" onclick="addHRSpocRow()">+</button>
+          </div>
+          <div id="hrSpocContainer">
+            <div class="hrSpoc-row" style="display:flex; gap:8px; margin-bottom:6px; align-items:center;">
+              <select name="hrSpoc[]" class="hrSpocSelect" style="flex:1; padding:8px; border-radius:6px; border:1px solid #ccc;">
+                <option value="">Select HR SPOC</option>
+              </select>
+              <button type="button" style="background:#dc3545;color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:16px;cursor:pointer;line-height:1;" onclick="removeHRSpocRow(this)">−</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 4: Project Duration & Project Completion Date -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top:10px;">
+          <div>
+            <label>Project Duration (Months)</label>
+            <input type="number" id="duration" placeholder="e.g. 12">
+          </div>
+          <div>
+            <label>Project Completion Date</label>
+            <input type="date" id="completionDate" style="width: 100%;">
+          </div>
+        </div>
+
+        <!-- Designation & Job Responsibilities (dynamic rows) -->
+        <div style="margin-top:10px;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+            <label style="margin:0;">Designation & Job Responsibilities for Project Resources</label>
+            <button type="button" style="background:#006db7;color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:16px;cursor:pointer;line-height:1;" onclick="addDesignationRow()">+</button>
+          </div>
+          <div id="designationContainer">
+            <div class="designation-row" style="display:flex; gap:8px; margin-bottom:6px; align-items:center;">
+              <input type="text" name="designation[]" placeholder="Designation" style="flex:1;">
+              <input type="text" name="jobResponsibilities[]" placeholder="Job Responsibilities" style="flex:1;">
+              <button type="button" style="background:#dc3545;color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:16px;cursor:pointer;line-height:1; display:none;" onclick="removeDesignationRow(this)">−</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 5: Employee Contract Last Date & Probation Period -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top:10px;">
+          <div>
+            <label>Last Date of Employment Contract of Project Resources</label>
+            <input type="date" id="employeeContractLastDate" style="width: 100%;">
+          </div>
+          <div>
+            <label>Probation Period for Project Resources</label>
+            <select id="probationPeriod" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc;">
+              <option value="">Select</option>
+              <option>Not Applicable</option>
+              <option>1 Month</option>
+              <option>2 Months</option>
+              <option>3 Months</option>
+              <option>6 Months</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 6: Leaves Type -->
+        <div style="margin-top:10px;">
+          <label>Leaves Type</label>
+          <select id="leaveType" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc;">
+            <option value="">Select</option>
+            <option>As per Client Policy</option>
+            <option>As per NISG Policy</option>
+          </select>
+        </div>
+
+        <br>
+        <button type="submit" id="saveBtn">Save</button>
+        <button type="button" onclick="closeProjectForm()">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="form.js"></script>
+  <script>
+    // API is inherited from form.js
+
+    // Sidebar & Profile Logic
+    document.addEventListener("DOMContentLoaded", () => {
+      const name = localStorage.getItem("employeeName") || "Admin";
+      document.querySelector(".admin-name").textContent = name;
+
+      const role = localStorage.getItem("userRole");
+      if (role === "Admin") {
+        const hrMenu = document.getElementById("createHrUserMenu");
+        if (hrMenu) hrMenu.style.display = "block";
+      }
+      loadProjectsFromBackend();
+      loadHrUsersForPopup();
+    });
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "index.html";
+    }
+
+    let editIndex = null;
+    let popupHrUsers = [];
+
+    /* ================= HR SPOC helpers ================= */
+    async function loadHrUsersForPopup() {
+      try {
+        const res = await fetch(`${API_BASE}/auth/hr-users`, {
+          headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+        });
+        const data = await res.json();
+        if (data.success) popupHrUsers = data.users || [];
+      } catch (e) { console.error(e); }
+      // populate existing selects
+      populateAllHrSpocSelects();
+    }
+
+    function populateAllHrSpocSelects(selectedValues) {
+      const selects = document.querySelectorAll('#hrSpocContainer .hrSpocSelect');
+      selects.forEach((sel, i) => {
+        const currentVal = selectedValues ? (selectedValues[i] || '') : sel.value;
+        sel.innerHTML = '<option value="">Select HR SPOC</option>';
+        popupHrUsers.forEach(u => {
+          const opt = document.createElement('option');
+          opt.value = u.name;
+          opt.textContent = `${u.name} (${u.email})`;
+          sel.appendChild(opt);
+        });
+        if (currentVal) sel.value = currentVal;
+      });
+    }
+
+    function addHRSpocRow() {
+      const container = document.getElementById('hrSpocContainer');
+      const row = document.createElement('div');
+      row.className = 'hrSpoc-row';
+      row.style.cssText = 'display:flex; gap:8px; margin-bottom:6px; align-items:center;';
+      row.innerHTML = `
+        <select name="hrSpoc[]" class="hrSpocSelect" style="flex:1; padding:8px; border-radius:6px; border:1px solid #ccc;">
+          <option value="">Select HR SPOC</option>
+        </select>
+        <button type="button" style="background:#dc3545;color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:16px;cursor:pointer;line-height:1;" onclick="removeHRSpocRow(this)">−</button>
+      `;
+      container.appendChild(row);
+      populateAllHrSpocSelects();
+    }
+
+    function removeHRSpocRow(btn) {
+      const rows = document.querySelectorAll('#hrSpocContainer .hrSpoc-row');
+      if (rows.length <= 1) return;
+      btn.closest('.hrSpoc-row').remove();
+    }
+
+    /* ================= Designation row helpers ================= */
+    function addDesignationRow() {
+      const container = document.getElementById('designationContainer');
+      const row = document.createElement('div');
+      row.className = 'designation-row';
+      row.style.cssText = 'display:flex; gap:8px; margin-bottom:6px; align-items:center;';
+      row.innerHTML = `
+        <input type="text" name="designation[]" placeholder="Designation" style="flex:1;">
+        <input type="text" name="jobResponsibilities[]" placeholder="Job Responsibilities" style="flex:1;">
+        <button type="button" style="background:#dc3545;color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:16px;cursor:pointer;line-height:1;" onclick="removeDesignationRow(this)">−</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function removeDesignationRow(btn) {
+      const rows = document.querySelectorAll('#designationContainer .designation-row');
+      if (rows.length <= 1) return;
+      btn.closest('.designation-row').remove();
+    }
+
+    /* ================= LOAD ================= */
+    async function loadProjectsFromBackend() {
+      try {
+        const token = localStorage.getItem("token");
+
+        const res = await fetch(`${API_BASE}/projects`, {
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          }
+        });
+
+        const data = await res.json();
+        if (data.success && data.items) {
+          localStorage.setItem("projects", JSON.stringify(data.items));
+        }
+      } catch (err) {
+        console.log("Using local storage fallback");
+      }
+      updateProjectTable();
+    }
+    function updateProjectTable(filterTerm = "") {
+      const tbody = document.querySelector("#projectTable tbody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      const projects = JSON.parse(localStorage.getItem("projects")) || [];
+      const term = (filterTerm || "").toLowerCase();
+      const filtered = projects.filter(p => {
+        const name = (p.projectName || "").toLowerCase();
+        const code = (p.projectCode || "").toLowerCase();
+        return name.includes(term) || code.includes(term);
+      });
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#888;">No projects found.</td></tr>`;
+        return;
+      }
+      filtered.forEach((p, index) => {
+        const createDate = p.createdAt ? new Date(p.createdAt).toLocaleDateString() : "-";
+        const compDate = p.projectCompletionDate ? new Date(p.projectCompletionDate).toLocaleDateString() : (p.completionDate || "-");
+        tbody.innerHTML += `
+          <tr>
+            <td>${p.projectName}</td>
+            <td>${p.projectCode}</td>
+            <td>${p.accountManager || "-"}</td>
+            <td>${createDate}</td>
+            <td>${compDate}</td>
+            <td>
+              <select onchange="handleProjectAction(this.value, ${index})">
+                <option value="">Select</option>
+                <option value="update">Update</option>
+                <option value="delete">Delete</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    /* ================= ACTION ================= */
+    function handleProjectAction(action, index) {
+      const projects = JSON.parse(localStorage.getItem("projects")) || [];
+
+      if (action === "delete") {
+        if (confirm("Delete this project?")) {
+          projects.splice(index, 1);
+          localStorage.setItem("projects", JSON.stringify(projects));
+          updateProjectTable();
+        }
+      }
+
+      if (action === "update") {
+        openProjectForm(projects[index], index);
+      }
+
+    }
+
+    /* ================= MODAL ================= */
+    function openProjectForm(data = null, index = null) {
+      document.getElementById("projectFormPopup").style.display = "block";
+      editIndex = index;
+      const form = document.getElementById("projectForm");
+      form.reset();
+
+      // Read-only fields when updating
+      const roFields = ["projectCode", "projectName", "location", "clientName"];
+
+      // Reset designation rows to just one empty row
+      const desigContainer = document.getElementById("designationContainer");
+      desigContainer.innerHTML = `
+        <div class="designation-row" style="display:flex; gap:8px; margin-bottom:6px; align-items:center;">
+          <input type="text" name="designation[]" placeholder="Designation" style="flex:1;">
+          <input type="text" name="jobResponsibilities[]" placeholder="Job Responsibilities" style="flex:1;">
+          <button type="button" style="background:#dc3545;color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:16px;cursor:pointer;line-height:1; display:none;" onclick="removeDesignationRow(this)">−</button>
+        </div>
+      `;
+
+      // Reset HR SPOC rows to one
+      const hrContainer = document.getElementById("hrSpocContainer");
+      hrContainer.innerHTML = `
+        <div class="hrSpoc-row" style="display:flex; gap:8px; margin-bottom:6px; align-items:center;">
+          <select name="hrSpoc[]" class="hrSpocSelect" style="flex:1; padding:8px; border-radius:6px; border:1px solid #ccc;">
+            <option value="">Select HR SPOC</option>
+          </select>
+          <button type="button" style="background:#dc3545;color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:16px;cursor:pointer;line-height:1;" onclick="removeHRSpocRow(this)">−</button>
+        </div>
+      `;
+      populateAllHrSpocSelects();
+
+      if (data) {
+        document.getElementById("projectCode").value = data.projectCode || "";
+        document.getElementById("projectName").value = data.projectName || "";
+        document.getElementById("location").value = data.location || "";
+        document.getElementById("clientName").value = data.clientName || data.departmentName || "";
+        document.getElementById("accountManager").value = data.accountManager || "";
+        document.getElementById("duration").value = data.duration || "";
+
+        // Probation Period (select)
+        const probVal = data.probationPeriod || "";
+        const probSel = document.getElementById("probationPeriod");
+        if (probVal) {
+          let found = false;
+          for (let i = 0; i < probSel.options.length; i++) {
+            if (probSel.options[i].value === probVal || probSel.options[i].text === probVal) {
+              probSel.selectedIndex = i;
+              found = true;
+              break;
+            }
+          }
+          // If value doesn't match any option, add it dynamically
+          if (!found && probVal) {
+            const opt = document.createElement('option');
+            opt.value = probVal;
+            opt.textContent = probVal;
+            probSel.appendChild(opt);
+            probSel.value = probVal;
+          }
+        }
+
+        // Leave Type (select)
+        const leaveVal = data.leaveType || "";
+        const leaveSel = document.getElementById("leaveType");
+        if (leaveVal) {
+          let found = false;
+          for (let i = 0; i < leaveSel.options.length; i++) {
+            if (leaveSel.options[i].value === leaveVal || leaveSel.options[i].text === leaveVal) {
+              leaveSel.selectedIndex = i;
+              found = true;
+              break;
+            }
+          }
+          if (!found && leaveVal) {
+            const opt = document.createElement('option');
+            opt.value = leaveVal;
+            opt.textContent = leaveVal;
+            leaveSel.appendChild(opt);
+            leaveSel.value = leaveVal;
+          }
+        }
+
+        // HR SPOC - check both 'hrSpoc' and 'hrSpoc[]' keys; may be comma-separated or single
+        const hrSpocRaw = data.hrSpoc || data['hrSpoc[]'] || "";
+        if (hrSpocRaw) {
+          const spocs = hrSpocRaw.split(',').map(s => s.trim()).filter(Boolean);
+          if (spocs.length > 0) {
+            // Set first row
+            populateAllHrSpocSelects([spocs[0]]);
+            // Add additional rows
+            for (let i = 1; i < spocs.length; i++) {
+              addHRSpocRow();
+              const allSelects = document.querySelectorAll('#hrSpocContainer .hrSpocSelect');
+              allSelects[allSelects.length - 1].value = spocs[i];
+            }
+          }
+        }
+
+        // Designation & Job Responsibilities - check both 'designation' and 'designation[]' keys
+        const desigRaw = data.designation || data['designation[]'] || "";
+        const jobRespRaw = data.jobResponsibilities || data['jobResponsibilities[]'] || "";
+        if (desigRaw) {
+          const designations = desigRaw.split(',').map(s => s.trim()).filter(Boolean);
+          const jobResps = jobRespRaw.split(',').map(s => s.trim());
+          // Fill first row
+          const firstRow = desigContainer.querySelector('.designation-row');
+          if (firstRow) {
+            firstRow.querySelector('[name="designation[]"]').value = designations[0] || '';
+            firstRow.querySelector('[name="jobResponsibilities[]"]').value = jobResps[0] || '';
+          }
+          // Add more rows
+          for (let i = 1; i < designations.length; i++) {
+            addDesignationRow();
+            const allRows = desigContainer.querySelectorAll('.designation-row');
+            const lastRow = allRows[allRows.length - 1];
+            lastRow.querySelector('[name="designation[]"]').value = designations[i] || '';
+            lastRow.querySelector('[name="jobResponsibilities[]"]').value = jobResps[i] || '';
+          }
+        }
+
+        // Dates
+        let dateVal = "";
+        if (data.projectCompletionDate) {
+          try { dateVal = new Date(data.projectCompletionDate).toISOString().split('T')[0]; } catch (e) { dateVal = data.projectCompletionDate; }
+        }
+        document.getElementById("completionDate").value = dateVal;
+
+        let contractDateVal = "";
+        if (data.employeeContractLastDate) {
+          try { contractDateVal = new Date(data.employeeContractLastDate).toISOString().split('T')[0]; } catch (e) { contractDateVal = data.employeeContractLastDate; }
+        }
+        document.getElementById("employeeContractLastDate").value = contractDateVal;
+
+        // Make specified fields read-only
+        roFields.forEach(id => document.getElementById(id).readOnly = true);
+      } else {
+        roFields.forEach(id => document.getElementById(id).readOnly = false);
+      }
+    }
+
+    function closeProjectForm() {
+      document.getElementById("projectFormPopup").style.display = "none";
+    }
+
+    /* ================= SAVE ================= */
+    document.getElementById("projectForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const projects = JSON.parse(localStorage.getItem("projects")) || [];
+
+      // Collect HR SPOC values
+      const hrSpocSelects = document.querySelectorAll('#hrSpocContainer .hrSpocSelect');
+      const hrSpocValues = [];
+      hrSpocSelects.forEach(sel => { if (sel.value) hrSpocValues.push(sel.value); });
+
+      // Collect designation & job responsibilities
+      const desigRows = document.querySelectorAll('#designationContainer .designation-row');
+      const designations = [];
+      const jobResps = [];
+      desigRows.forEach(row => {
+        const d = row.querySelector('[name="designation[]"]').value.trim();
+        const j = row.querySelector('[name="jobResponsibilities[]"]').value.trim();
+        if (d || j) { designations.push(d); jobResps.push(j); }
+      });
+
+      const payload = {
+        projectCode: document.getElementById("projectCode").value,
+        projectName: document.getElementById("projectName").value,
+        location: document.getElementById("location").value,
+        clientName: document.getElementById("clientName").value,
+        accountManager: document.getElementById("accountManager").value,
+        hrSpoc: hrSpocValues.join(', '),
+        duration: document.getElementById("duration").value,
+        projectCompletionDate: document.getElementById("completionDate").value,
+        designation: designations.join(', '),
+        jobResponsibilities: jobResps.join(', '),
+        employeeContractLastDate: document.getElementById("employeeContractLastDate").value,
+        probationPeriod: document.getElementById("probationPeriod").value,
+        leaveType: document.getElementById("leaveType").value
+      };
+
+      try {
+        let url = `${API_BASE}/projects`;
+        let method = "POST";
+
+        if (editIndex !== null) {
+          const project = projects[editIndex];
+          if (project._id) {
+            url += `/${project._id}`;
+            method = "PUT";
+          }
+        }
+
+        const res = await fetch(url, {
+          method: method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          alert(method === "POST" ? "Project created!" : "Project updated!");
+          closeProjectForm();
+          loadProjectsFromBackend();
+        } else {
+          alert("Error: " + (data.message || "Action failed"));
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Connection error! Failed to save to backend.");
+      }
+    });
+
+    /* ================= INIT ================= */
+    window.onload = function () {
+      // Sidebar Active and Profile name
+      const name = localStorage.getItem('employeeName') || 'Admin';
+      const el = document.querySelector('.admin-name');
+      if (el) el.textContent = name;
+
+      const employeeType = localStorage.getItem("employeeType") || "";
+      const hrMenu = document.getElementById("createHrUserMenu");
+      if (hrMenu) {
+        if (employeeType === "HR Admin") {
+          hrMenu.style.display = "block";
+        } else {
+          hrMenu.style.display = "none";
+        }
+      }
+
+      loadProjectsFromBackend();
+    };
+  </script>
+
+</body>
+
+</html>
