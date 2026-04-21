@@ -7,7 +7,6 @@ const ALLOWED_ROLES = [
   "HR",
   "Admin",
   "HR Admin",
-  "System Admin",
   "HR User",
   "Vertical Admin",
   "Vertical Head",
@@ -15,6 +14,7 @@ const ALLOWED_ROLES = [
   "Office User",
   "IT Admin",
   "Employee",
+  "System Admin",
 ];
 
 const SECRET_KEY = process.env.JWT_SECRET || "your-secret-key-change-in-production";
@@ -32,11 +32,12 @@ const registerUser = async (req, res) => {
 
     const isAppAdmin = creator.isSuperUser;
     const isHrAdmin = (creator.employeeType === "HR Admin");
+    const isVerticalAdmin = (creator.employeeType === "Vertical Admin" || creator.employeeType === "Vertical Head");
 
-    if (!isAppAdmin && !isHrAdmin) {
+    if (!isAppAdmin && !isHrAdmin && !isVerticalAdmin) {
       return res.status(403).json({
         success: false,
-        message: "Only Admin or HR Admin can create users"
+        message: "Only Admin, HR Admin, Vertical Admin or Vertical Head can create users"
       });
     }
 
@@ -113,17 +114,32 @@ const registerUser = async (req, res) => {
         </div>
       `;
 
-      await sendMailAsUser(adminId, {
-        to: email,
-        subject,
-        text,
-        html,
-        senderName: "NISG HR"
-      });
-      console.log(`[registerUser] Credential email sent to ${email} successfully.`);
+      try {
+        await sendMailAsUser(adminId, {
+          to: email,
+          subject,
+          text,
+          html,
+          senderName: "NISG HR"
+        });
+        console.log(`[registerUser] Credential email sent to ${email} successfully via admin OAuth.`);
+      } catch (mailErr) {
+        if (mailErr.code === "EMAIL_NOT_CONNECTED") {
+          console.log(`[registerUser] Admin email not connected, falling back to system SMTP for ${email}`);
+          await sendMail({
+            to: email,
+            subject,
+            text,
+            html
+          });
+          console.log(`[registerUser] Credential email sent to ${email} successfully via system SMTP.`);
+        } else {
+          throw mailErr;
+        }
+      }
     } catch (mailErr) {
       console.error(`[registerUser] Failed to send credential email to ${email}:`, mailErr.message);
-      // We allow the registration to succeed even if the email fails (e.g., admin email not connected)
+      // We allow the registration to succeed even if the email fails (e.g., mailer not configured)
     }
 
     res.json({
