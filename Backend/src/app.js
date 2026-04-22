@@ -19,13 +19,15 @@ const emailAccountRoutes = require("./routes/emailAccountRoutes");
 function createApp() {
   const app = express();
 
-  // ✅ CORS (allow domain + local testing)
   app.use(cors({
     origin: [
+      "http://127.0.0.1:5500",
+      "http://localhost:5500",
+      "http://127.0.0.1:5501",
+      "http://localhost:5501",
       "http://43.231.249.169:9461",
       "https://saral.nisg.org",
-      "http://saral.nisg.org",
-      "https://www.saral.nisg.org"
+      "http://saral.nisg.org"
     ],
     credentials: true
   }));

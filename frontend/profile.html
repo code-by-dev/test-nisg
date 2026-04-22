@@ -725,9 +725,14 @@
   </div>
 
   <script>
-    window.NISG_API_ORIGIN = "https://saral.nisg.org";
+    const NISG_API_ORIGIN =
+      ["localhost", "127.0.0.1", "saral.nisg.org", "www.saral.nisg.org"].includes(window.location.hostname)
+        ? "http://43.231.249.169:5000"
+        : window.location.origin;
 
-    const API_BASE = `${window.NISG_API_ORIGIN}/api`;
+    window.NISG_API_ORIGIN = NISG_API_ORIGIN;
+    const API = `${NISG_API_ORIGIN}/api`;
+    const API_BASE = API;
 
     // Authentication check
     function checkAuth() {

@@ -946,40 +946,41 @@
             <label>Date of Birth</label>
             <input type="date" name="dateOfBirth">
           </div>
-
-          <div>
-            <label>Work Location</label>
-            <select name="workLocation" onchange="toggleOtherWorkLocation(this)">
-              <option value="">Select</option>
-              <option>Delhi NCR</option>
-              <option>Hyderabad</option>
-              <option>Other</option>
-            </select>
-          </div>
-          <div id="otherWorkLocationDiv" style="display: none; margin-top: 10px;">
-            <label>Please specify location</label>
-            <input type="text" id="otherWorkLocation" name="otherWorkLocation" placeholder="Enter work location">
-          </div>
         </div>
-
-        <label>Candidate Type</label>
-        <select id="candidateType" required onchange="updateEmployeeOptions()">
-          <option value="">Select</option>
-          <option value="core">Core</option>
-          <option value="non-core">Non-Core</option>
-        </select>
-
-        <label>Candidate-Sub Type</label>
-        <select id="subemployeeType" required>
-          <option value="">Select Category</option>
-        </select>
-
-        <label>Terms and Conditions</label>
-        <input type="text" name="termsAndConditions">
-
-        <button type="button" onclick="generateOfferLetter()">Save & Preview Offer Letter</button>
-      </form>
     </div>
+    <div>
+      <label>Work Location</label>
+      <select name="workLocation" onchange="toggleOtherWorkLocation(this)">
+        <option value="">Select</option>
+        <option>Delhi NCR</option>
+        <option>Hyderabad</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div id="otherWorkLocationDiv" style="display: none; margin-top: 10px;">
+      <label>Please specify location</label>
+      <input type="text" id="otherWorkLocation" name="otherWorkLocation" placeholder="Enter work location">
+    </div>
+
+
+    <label>Candidate Type</label>
+    <select id="candidateType" required onchange="updateEmployeeOptions()">
+      <option value="">Select</option>
+      <option value="core">Core</option>
+      <option value="non-core">Non-Core</option>
+    </select>
+
+    <label>Candidate-Sub Type</label>
+    <select id="subemployeeType" required>
+      <option value="">Select Category</option>
+    </select>
+
+    <label>Terms and Conditions</label>
+    <input type="text" name="termsAndConditions">
+
+    <button type="button" onclick="generateOfferLetter()">Save & Preview Offer Letter</button>
+    </form>
+  </div>
   </div>
 
   <!-- INTERVIEW FORM MODAL -->
