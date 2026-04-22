@@ -572,7 +572,7 @@
         </div>
 
         <div class="form-field">
-          <label>Base Location<span class="required">*</span></label>
+          <label>NISG Base Location<span class="required">*</span></label>
           <select id="pcBaseLocation" name="baselocation">
             <option value="">Select</option>
             <option>Delhi</option>
@@ -949,12 +949,16 @@
 
           <div>
             <label>Work Location</label>
-            <select name="workLocation">
+            <select name="workLocation" onchange="toggleOtherWorkLocation(this)">
               <option value="">Select</option>
               <option>Delhi NCR</option>
               <option>Hyderabad</option>
               <option>Other</option>
             </select>
+          </div>
+          <div id="otherWorkLocationDiv" style="display: none; margin-top: 10px;">
+            <label>Please specify location</label>
+            <input type="text" id="otherWorkLocation" name="otherWorkLocation" placeholder="Enter work location">
           </div>
         </div>
 
@@ -1340,6 +1344,15 @@
         div.textContent = opt;
         categoryDropdown.appendChild(div);
       });
+    }
+
+    function toggleOtherWorkLocation(select) {
+      const otherDiv = document.getElementById('otherWorkLocationDiv');
+      if (select && select.value === 'Other') {
+        otherDiv.style.display = 'block';
+      } else if (otherDiv) {
+        otherDiv.style.display = 'none';
+      }
     }
   </script>
   <script src="form.js"></script>

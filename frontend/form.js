@@ -1928,7 +1928,10 @@ function generateOfferLetter() {
     const noticePeriod = form.noticePeriod?.value || '1 Month';
     const insuranceBorneBy = form.insuranceBorneBy?.value || '';
     const gender = form.gender?.value || '';
-    const workLocation = form.workLocation?.value || 'New Delhi';
+    let workLocation = form.workLocation?.value || 'New Delhi';
+    if (workLocation === 'Other') {
+      workLocation = form.otherWorkLocation?.value || 'New Delhi';
+    }
     const workType = form.workType?.value || 'Consultant';
     const probationPeriod = form.probationPeriod?.value || '';
     const termsAndConditions = form.termsAndConditions?.value || '';
@@ -2078,7 +2081,12 @@ function generateOfferLetter() {
     }
 
     // SAVE TO BACKEND when preview is clicked
-    const payload = Object.fromEntries(new FormData(form).entries());
+    const formData = new FormData(form);
+    const payload = Object.fromEntries(formData.entries());
+
+    if (payload.workLocation === 'Other' && payload.otherWorkLocation) {
+      payload.workLocation = payload.otherWorkLocation;
+    }
 
     // Save locally first for fallback
     saveOfferLocal({
