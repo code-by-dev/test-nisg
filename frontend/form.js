@@ -204,69 +204,72 @@ function closePopup(popupId) {
 
 
 /* ================= ACCORDION LOGIC (FIXED) ================= */
+document.addEventListener("DOMContentLoaded", () => {
+  const sections = document.querySelectorAll(".accordion-section");
 
-const sections = document.querySelectorAll(".accordion-section");
+  sections.forEach((section) => {
+    const header = section.querySelector(".accordion-header");
+    const content = section.querySelector(".accordion-content");
 
-sections.forEach((section) => {
-  const header = section.querySelector(".accordion-header");
-  const content = section.querySelector(".accordion-content");
+    if (header && content) {
+      header.addEventListener("click", () => {
+        const isActive = section.classList.contains("active");
 
-  header.addEventListener("click", () => {
+        // Close all other sections first
+        sections.forEach(sec => {
+          sec.classList.remove("active");
+          const secContent = sec.querySelector(".accordion-content");
+          if (secContent) secContent.style.maxHeight = "0px";
+        });
 
-    const isActive = section.classList.contains("active");
-
-
-    sections.forEach(sec => {
-      sec.classList.remove("active");
-      sec.querySelector(".accordion-content").style.maxHeight = "0px";
-    });
-
-
-    if (!isActive) {
-      section.classList.add("active");
-      content.style.maxHeight = content.scrollHeight + "px";
+        // Toggle the clicked section
+        if (!isActive) {
+          section.classList.add("active");
+          content.style.maxHeight = content.scrollHeight + "px";
+        }
+      });
     }
-
   });
 });
 
 /* ================= ADD / REMOVE ROW LOGIC ================= */
+document.addEventListener("DOMContentLoaded", () => {
+  const addRowBtn = document.getElementById("addRowBtn");
+  const container = document.getElementById("factory-container");
 
-const addRowBtn = document.getElementById("addRowBtn");
-const container = document.getElementById("factory-container");
+  if (addRowBtn && container) {
+    addRowBtn.addEventListener("click", () => {
+      const firstRow = document.querySelector(".factory-row");
+      if (!firstRow) return;
 
-if (addRowBtn && container) {
-  addRowBtn.addEventListener("click", () => {
-    const firstRow = document.querySelector(".factory-row");
-    if (!firstRow) return;
+      const newRow = firstRow.cloneNode(true);
 
-    const newRow = firstRow.cloneNode(true);
+      // Clear textarea
+      newRow.querySelectorAll("textarea").forEach((text) => (text.value = ""));
 
-    // Clear textarea
-    newRow.querySelectorAll("textarea").forEach((text) => (text.value = ""));
+      // Clear inputs
+      newRow.querySelectorAll("input").forEach((input) => (input.value = ""));
 
-    // Clear inputs
-    newRow.querySelectorAll("input").forEach((input) => (input.value = ""));
-
-    container.appendChild(newRow);
-    updateAccordionHeight();
-  });
-
-  // REMOVE ROW (Event Delegation)
-  container.addEventListener("click", function (e) {
-    if (e.target.classList.contains("removeRowBtn")) {
-      const allRows = document.querySelectorAll(".factory-row");
-
-      if (allRows.length === 1) {
-        alert("At least one Manufacturing Unit is required ❗");
-        return;
-      }
-
-      e.target.closest(".factory-row").remove();
+      container.appendChild(newRow);
       updateAccordionHeight();
-    }
-  });
-}
+    });
+
+    // REMOVE ROW (Event Delegation)
+    container.addEventListener("click", function (e) {
+      if (e.target.classList.contains("removeRowBtn")) {
+        const allRows = document.querySelectorAll(".factory-row");
+
+        if (allRows.length === 1) {
+          alert("At least one Manufacturing Unit is required ❗");
+          return;
+        }
+
+        e.target.closest(".factory-row").remove();
+        updateAccordionHeight();
+      }
+    });
+  }
+});
 
 let hrUsersList = [];
 
@@ -301,7 +304,9 @@ function selectHrSpoc(email, name) {
   document.getElementById('hrSpocInput').value = email;
   document.getElementById('hrSpocSuggestions').style.display = 'none';
 }
-loadHrUsers();
+document.addEventListener("DOMContentLoaded", () => {
+  loadHrUsers();
+});
 
 // Fix accordion height after dynamic change
 function updateAccordionHeight() {
@@ -311,110 +316,114 @@ function updateAccordionHeight() {
   }
 }
 
-// Close popups when clicking outside (guard per page)
-const projectPopup = document.getElementById("projectFormPopup");
-if (projectPopup) {
-  projectPopup.addEventListener("click", (e) => {
-    if (e.target.id === "projectFormPopup") closePopup("projectFormPopup");
-  });
-}
+document.addEventListener("DOMContentLoaded", () => {
+  // Close popups when clicking outside (guard per page)
+  const projectPopup = document.getElementById("projectFormPopup");
+  if (projectPopup) {
+    projectPopup.addEventListener("click", (e) => {
+      if (e.target.id === "projectFormPopup") closePopup("projectFormPopup");
+    });
+  }
 
-const offerPopup = document.getElementById("offerFormPopup");
-if (offerPopup) {
-  offerPopup.addEventListener("click", (e) => {
-    if (e.target.id === "offerFormPopup") closePopup("offerFormPopup");
-  });
-}
+  const offerPopup = document.getElementById("offerFormPopup");
+  if (offerPopup) {
+    offerPopup.addEventListener("click", (e) => {
+      if (e.target.id === "offerFormPopup") closePopup("offerFormPopup");
+    });
+  }
+});
 
-// Form submission handlers
-const projectForm = document.querySelector('#projectFormPopup form');
-if (projectForm) {
-  projectForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const rawPayload = Object.fromEntries(new FormData(projectForm).entries());
+document.addEventListener("DOMContentLoaded", () => {
+  // Form submission handlers
+  const projectForm = document.querySelector('#projectFormPopup form');
+  if (projectForm) {
+    projectForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rawPayload = Object.fromEntries(new FormData(projectForm).entries());
 
-    // Normalize bracket-suffixed keys and map departmentName → clientName
-    const payload = {};
-    for (const [key, value] of Object.entries(rawPayload)) {
-      const cleanKey = key.replace(/\[\]$/, ''); // remove trailing []
-      if (cleanKey === 'departmentName') {
-        payload['clientName'] = value;
-        payload['departmentName'] = value; // keep both for backward compat
-      } else {
-        payload[cleanKey] = value;
+      // Normalize bracket-suffixed keys and map departmentName → clientName
+      const payload = {};
+      for (const [key, value] of Object.entries(rawPayload)) {
+        const cleanKey = key.replace(/\[\]$/, ''); // remove trailing []
+        if (cleanKey === 'departmentName') {
+          payload['clientName'] = value;
+          payload['departmentName'] = value; // keep both for backward compat
+        } else {
+          payload[cleanKey] = value;
+        }
       }
-    }
-    payload.adminId = localStorage.getItem("userId");
+      payload.adminId = localStorage.getItem("userId");
 
-    // For multi-value fields, collect all values from the form
-    const hrSpocSelects = projectForm.querySelectorAll('[name="hrSpoc[]"]');
-    if (hrSpocSelects.length > 0) {
-      const vals = [];
-      hrSpocSelects.forEach(sel => { if (sel.value) vals.push(sel.value); });
-      payload.hrSpoc = vals.join(', ');
-    }
-    const desigInputs = projectForm.querySelectorAll('[name="designation[]"]');
-    const jobInputs = projectForm.querySelectorAll('[name="jobResponsibilities[]"]');
-    if (desigInputs.length > 0) {
-      const desigs = [], jobs = [];
-      desigInputs.forEach(inp => { if (inp.value.trim()) desigs.push(inp.value.trim()); });
-      jobInputs.forEach(inp => { jobs.push(inp.value.trim()); });
-      payload.designation = desigs.join(', ');
-      payload.jobResponsibilities = jobs.join(', ');
-    }
+      // For multi-value fields, collect all values from the form
+      const hrSpocSelects = projectForm.querySelectorAll('[name="hrSpoc[]"]');
+      if (hrSpocSelects.length > 0) {
+        const vals = [];
+        hrSpocSelects.forEach(sel => { if (sel.value) vals.push(sel.value); });
+        payload.hrSpoc = vals.join(', ');
+      }
+      const desigInputs = projectForm.querySelectorAll('[name="designation[]"]');
+      const jobInputs = projectForm.querySelectorAll('[name="jobResponsibilities[]"]');
+      if (desigInputs.length > 0) {
+        const desigs = [], jobs = [];
+        desigInputs.forEach(inp => { if (inp.value.trim()) desigs.push(inp.value.trim()); });
+        jobInputs.forEach(inp => { jobs.push(inp.value.trim()); });
+        payload.designation = desigs.join(', ');
+        payload.jobResponsibilities = jobs.join(', ');
+      }
 
-    try {
-      // Save to backend first
-      const response = await fetch(`${API_BASE}/projects`, {
-        method: "POST",
-        headers: getAuthHeaders(),
-        body: JSON.stringify(payload),
-      });
+      try {
+        // Save to backend first
+        const response = await fetch(`${API_BASE}/projects`, {
+          method: "POST",
+          headers: getAuthHeaders(),
+          body: JSON.stringify(payload),
+        });
 
-      if (response.ok) {
-        alert("Project saved successfully!");
+        if (response.ok) {
+          alert("Project saved successfully!");
+          projectForm.reset();
+          closePopup("projectFormPopup");
+
+          // Instantly inject into local cache so it appears in Offer dropdown without refresh
+          saveProjectLocal(payload);
+
+          // Reload table from backend if we're on the projects page
+          if (typeof loadProjectsFromBackend === 'function') {
+            loadProjectsFromBackend();
+          }
+        } else {
+          let errorMsg = "Unknown error";
+          try {
+            const errorData = await response.json();
+            errorMsg = errorData.message || errorMsg;
+          } catch (e) { }
+          alert("Error saving project. Server says: " + errorMsg + ". Saving locally...");
+          saveProjectLocal(payload);
+        }
+      } catch (error) {
+        console.error("Error:", error);
+        // Fallback: Persist locally so the table pages work even if backend isn't running
+        saveProjectLocal(payload);
+        alert("Project saved locally (backend unavailable)");
         projectForm.reset();
         closePopup("projectFormPopup");
 
-        // Instantly inject into local cache so it appears in Offer dropdown without refresh
-        saveProjectLocal(payload);
-
-        // Reload table from backend if we're on the projects page
-        if (typeof loadProjectsFromBackend === 'function') {
-          loadProjectsFromBackend();
+        // Reload table from local storage if we're on the projects page
+        if (typeof updateProjectTable === 'function') {
+          updateProjectTable();
         }
-      } else {
-        let errorMsg = "Unknown error";
-        try {
-          const errorData = await response.json();
-          errorMsg = errorData.message || errorMsg;
-        } catch (e) {}
-        alert("Error saving project. Server says: " + errorMsg + ". Saving locally...");
-        saveProjectLocal(payload);
       }
-    } catch (error) {
-      console.error("Error:", error);
-      // Fallback: Persist locally so the table pages work even if backend isn't running
-      saveProjectLocal(payload);
-      alert("Project saved locally (backend unavailable)");
-      projectForm.reset();
-      closePopup("projectFormPopup");
+    });
+  }
 
-      // Reload table from local storage if we're on the projects page
-      if (typeof updateProjectTable === 'function') {
-        updateProjectTable();
-      }
-    }
-  });
-}
-
-const offerForm = document.querySelector('#offerFormPopup form');
-if (offerForm) {
-  offerForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    generateOfferLetter();
-  });
-}
+  const offerForm = document.querySelector('#offerFormPopup form');
+  if (offerForm) {
+    offerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      generateOfferLetter();
+    });
+  }
+});
 
 
 
@@ -1015,378 +1024,382 @@ const renderOnboardingTableIfAny = async () => {
   }
 };
 
-// Render HR table (onboarding management page)
-renderOnboardingTableIfAny().catch(() => { });
+document.addEventListener("DOMContentLoaded", () => {
+  // Render HR table (onboarding management page)
+  renderOnboardingTableIfAny().catch(() => { });
 
-// Hook up top filters (search + status)
-const searchProjectInput = document.getElementById('searchProject');
-const searchInput = document.getElementById('searchEmployee');
-const statusFilter = document.getElementById('statusFilter');
-let _filterTimer = null;
+  // Hook up top filters (search + status)
+  const searchProjectInput = document.getElementById('searchProject');
+  const searchInput = document.getElementById('searchEmployee');
+  const statusFilter = document.getElementById('statusFilter');
+  let _filterTimer = null;
 
-const handleFilterInput = () => {
-  clearTimeout(_filterTimer);
-  _filterTimer = setTimeout(() => renderOnboardingTableIfAny().catch(() => { }), 250);
-};
-
-if (searchProjectInput) {
-  searchProjectInput.addEventListener('input', handleFilterInput);
-}
-if (searchInput) {
-  searchInput.addEventListener('input', handleFilterInput);
-}
-if (statusFilter) {
-  statusFilter.addEventListener('change', () => renderOnboardingTableIfAny().catch(() => { }));
-}
-
-const onboardingForm = document.getElementById('onboardingForm');
-if (onboardingForm) {
-  const nameEl =
-    onboardingForm.querySelector('[name="employeeName"]') ||
-    document.getElementById('employeeName');
-  const mobileEl =
-    onboardingForm.querySelector('input[name="mobileNumber"]') ||
-    onboardingForm.querySelector('input[name="mobile"]');
-  const emailEl =
-    onboardingForm.querySelector('input[name="email"]') ||
-    onboardingForm.querySelector('input[name="officialEmail"]');
-
-  const ensureCredBox = () => {
-    let box = document.getElementById('generatedCredentialsBox');
-    if (box) return box;
-
-    box = document.createElement('div');
-    box.id = 'generatedCredentialsBox';
-    box.style.marginTop = '16px';
-    box.style.padding = '12px 14px';
-    box.style.border = '1px solid #d9d9d9';
-    box.style.borderRadius = '8px';
-    box.style.background = '#fff';
-    box.style.boxShadow = '0 1px 2px rgba(0,0,0,0.06)';
-    box.style.display = 'none';
-
-    // Place above action buttons if possible, otherwise at end of form
-    const actions = onboardingForm.querySelector('.action-buttons');
-    if (actions && actions.parentElement) {
-      actions.parentElement.insertBefore(box, actions);
-    } else {
-      onboardingForm.appendChild(box);
-    }
-    return box;
+  const handleFilterInput = () => {
+    clearTimeout(_filterTimer);
+    _filterTimer = setTimeout(() => renderOnboardingTableIfAny().catch(() => { }), 250);
   };
 
-  const makePassword = (employeeName, mobileDigits) => {
-    const n = (employeeName || '').trim().replace(/\s+/g, ' ');
-    const initials = n
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map(w => w[0].toUpperCase())
-      .join('');
-    const base = (n.replace(/[^a-zA-Z]/g, '').slice(0, 3) || 'EMP').toUpperCase();
-    const last4 = (mobileDigits || '').slice(-4).padStart(4, '0');
-    const rand = String(Math.floor(10 + Math.random() * 90)); // 2 digits
-    return `${base}${initials}${last4}${rand}`;
-  };
+  if (searchProjectInput) {
+    searchProjectInput.addEventListener('input', handleFilterInput);
+  }
+  if (searchInput) {
+    searchInput.addEventListener('input', handleFilterInput);
+  }
+  if (statusFilter) {
+    statusFilter.addEventListener('change', () => renderOnboardingTableIfAny().catch(() => { }));
+  }
+});
 
-  const getExistingCredsIfMatch = (name, mobileDigits) => {
-    try {
-      const raw = localStorage.getItem('nisg_onboarding_latest');
-      if (!raw) return null;
-      const obj = JSON.parse(raw);
-      if (!obj) return null;
-      if ((obj.employeeName || '') === (name || '') && (obj.mobileNumber || '') === (mobileDigits || '')) {
-        return obj;
-      }
-    } catch (_) { }
-    return null;
-  };
+document.addEventListener("DOMContentLoaded", () => {
+  const onboardingForm = document.getElementById('onboardingForm');
+  if (onboardingForm) {
+    const nameEl =
+      onboardingForm.querySelector('[name="employeeName"]') ||
+      document.getElementById('employeeName');
+    const mobileEl =
+      onboardingForm.querySelector('input[name="mobileNumber"]') ||
+      onboardingForm.querySelector('input[name="mobile"]');
+    const emailEl =
+      onboardingForm.querySelector('input[name="email"]') ||
+      onboardingForm.querySelector('input[name="officialEmail"]');
 
-  const updateGeneratedCreds = (forceShow = false) => {
-    const employeeName = (nameEl?.value || '').trim();
-    const mobileDigits = normalizeMobile(mobileEl?.value || '');
-    const emailValue = (emailEl?.value || '').trim();
-    const box = ensureCredBox();
+    const ensureCredBox = () => {
+      let box = document.getElementById('generatedCredentialsBox');
+      if (box) return box;
 
-    if (!employeeName || !emailValue) {
-      if (!forceShow) {
-        box.style.display = 'none';
-      }
-      return null;
-    }
+      box = document.createElement('div');
+      box.id = 'generatedCredentialsBox';
+      box.style.marginTop = '16px';
+      box.style.padding = '12px 14px';
+      box.style.border = '1px solid #d9d9d9';
+      box.style.borderRadius = '8px';
+      box.style.background = '#fff';
+      box.style.boxShadow = '0 1px 2px rgba(0,0,0,0.06)';
+      box.style.display = 'none';
 
-    const existingLatest = getExistingCredsIfMatch(employeeName, mobileDigits);
-    const existingOnboarding = findOnboardingByMobile(mobileDigits);
-    const loginId = emailValue.toLowerCase(); // login ID = email address (lowercase)
-    const password = existingOnboarding?.password || existingLatest?.password || makePassword(employeeName, mobileDigits);
-
-    // Hide credentials from HR UI as requested - they are only sent to employee email
-    box.style.display = 'none';
-    box.innerHTML = '';
-
-    const result = { employeeName, mobileNumber: mobileDigits, loginId, password };
-    console.log('Generated onboarding credentials:', result);
-    return result;
-  };
-
-  if (nameEl) nameEl.addEventListener('change', () => updateGeneratedCreds());
-  if (mobileEl) mobileEl.addEventListener('input', () => updateGeneratedCreds());
-  if (emailEl) emailEl.addEventListener('input', () => updateGeneratedCreds());
-
-  const saveDraftFromForm = (id, employeeName, mobileDigits, loginId, password, mongoId) => {
-    const formObj = {};
-    try {
-      const fd = new FormData(onboardingForm);
-      for (const [k, v] of fd.entries()) {
-        if (k in formObj) continue; // keep first for duplicate keys
-        formObj[k] = v;
-      }
-    } catch (_) { }
-
-    const rec = {
-      id,
-      mongoId: mongoId ? String(mongoId) : undefined,
-      employeeName,
-      mobileNumber: mobileDigits,
-      loginId,
-      password,
-      email: formObj.email || formObj.officialEmail || '',
-      dateSent: new Date().toLocaleDateString(),
-      status: 'waiting',
-      draftData: formObj,
-      submittedData: null,
-      updatedAt: new Date().toISOString(),
-    };
-    upsertOnboarding(rec);
-    return rec;
-  };
-
-  const loadDraftIntoForm = (draftObj) => {
-    if (!draftObj) return;
-    Object.entries(draftObj).forEach(([k, v]) => {
-      const el = onboardingForm.querySelector(`[name="${CSS.escape(k)}"]`);
-      if (!el) return;
-      if (el.tagName === 'SELECT') {
-        el.value = v;
-      } else if (el.type === 'checkbox' || el.type === 'radio') {
-        // ignore for now
+      // Place above action buttons if possible, otherwise at end of form
+      const actions = onboardingForm.querySelector('.action-buttons');
+      if (actions && actions.parentElement) {
+        actions.parentElement.insertBefore(box, actions);
       } else {
-        el.value = v;
+        onboardingForm.appendChild(box);
       }
-    });
-  };
+      return box;
+    };
 
-  // After submit, native `form.reset()` doesn't clear some dynamic containers
-  // (like insurance member rows / generated credentials box). This keeps the UI fresh.
-  const resetOnboardingUI = () => {
-    onboardingForm.reset();
+    const makePassword = (employeeName, mobileDigits) => {
+      const n = (employeeName || '').trim().replace(/\s+/g, ' ');
+      const initials = n
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(w => w[0].toUpperCase())
+        .join('');
+      const base = (n.replace(/[^a-zA-Z]/g, '').slice(0, 3) || 'EMP').toUpperCase();
+      const last4 = (mobileDigits || '').slice(-4).padStart(4, '0');
+      const rand = String(Math.floor(10 + Math.random() * 90)); // 2 digits
+      return `${base}${initials}${last4}${rand}`;
+    };
 
-    const insuranceBody = document.getElementById('insuranceTableBody');
-    if (insuranceBody) insuranceBody.innerHTML = '';
-
-    const credsBox = document.getElementById('generatedCredentialsBox');
-    if (credsBox) {
-      credsBox.innerHTML = '';
-      credsBox.style.display = 'none';
-    }
-  };
-
-  // Employee mode: load HR-filled data from server, then local draft overlay (employee can edit all fields)
-  if (isEmployeeMode()) {
-    (async () => {
+    const getExistingCredsIfMatch = (name, mobileDigits) => {
       try {
-        let doc = null;
-        const sid = localStorage.getItem('nisg_onboarding_submission_id');
-        if (sid) {
-          const r = await fetch(`${API_BASE}/onboarding/${sid}`);
-          const j = await r.json();
-          if (j.success && j.onboarding) doc = j.onboarding;
-        }
-        if (!doc) {
-          const r = await fetch(`${API_BASE}/onboarding`);
-          const j = await r.json();
-          const items = j.items || [];
-          const login = (localStorage.getItem('nisg_employee_login') || '').trim().toLowerCase();
-          const mob = normalizeMobile(localStorage.getItem('nisg_employee_mobile'));
-          doc =
-            items.find(
-              (row) =>
-                String(row.loginId || '').toLowerCase() === login ||
-                String(row.email || '').toLowerCase() === login ||
-                (mob && normalizeMobile(row.mobileNumber) === mob)
-            ) || null;
-        }
-        if (doc && onboardingForm) {
-          applyServerOnboardingToForm(onboardingForm, doc);
-          if (doc._id) localStorage.setItem('nisg_onboarding_submission_id', String(doc._id));
+        const raw = localStorage.getItem('nisg_onboarding_latest');
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        if (!obj) return null;
+        if ((obj.employeeName || '') === (name || '') && (obj.mobileNumber || '') === (mobileDigits || '')) {
+          return obj;
         }
       } catch (_) { }
-      const existing = findEmployeeSessionOnboarding() || findOnboardingByMobile(currentEmployeeMobile());
-      if (existing?.draftData) loadDraftIntoForm(existing.draftData);
-      if (nameEl && existing?.employeeName) nameEl.value = existing.employeeName;
-      if (mobileEl && existing?.mobileNumber) mobileEl.value = existing.mobileNumber;
-      updateGeneratedCreds(true);
-    })();
-  }
-
-  // Employee mode: keep saving draft while typing (so half-filled is preserved)
-  const draftSaveHandler = () => {
-    if (!isEmployeeMode()) return;
-    const creds = updateGeneratedCreds(true);
-    if (!creds) return;
-    const existing = findEmployeeSessionOnboarding() || findOnboardingByMobile(creds.mobileNumber);
-    const id = existing?.id || `ob_${Date.now()}_${Math.random().toString(16).slice(2)}`;
-    saveDraftFromForm(
-      id,
-      creds.employeeName,
-      creds.mobileNumber,
-      creds.loginId,
-      existing?.password || creds.password,
-      existing?.mongoId
-    );
-  };
-  onboardingForm.addEventListener('input', () => {
-    // throttle-ish
-    clearTimeout(onboardingForm._draftTimer);
-    onboardingForm._draftTimer = setTimeout(draftSaveHandler, 400);
-  });
-
-  onboardingForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-
-    const creds = updateGeneratedCreds(true);
-    if (!creds) {
-      alert('Please enter Employee Name and Email Address to generate Login credentials.');
-      return;
-    }
-
-    const existing = isEmployeeMode()
-      ? findEmployeeSessionOnboarding() || findOnboardingByMobile(creds.mobileNumber)
-      : findOnboardingByMobile(creds.mobileNumber);
-    const id = existing?.id || `ob_${Date.now()}_${Math.random().toString(16).slice(2)}`;
-
-    // Collect form data
-    const formObj = {};
-    try {
-      const fd = new FormData(onboardingForm);
-      for (const [k, v] of fd.entries()) {
-        if (k in formObj) continue;
-        formObj[k] = v;
-      }
-    } catch (_) { }
-
-    const resolvedEmail = (
-      String(formObj.email || '').trim() ||
-      String(formObj.officialEmail || '').trim() ||
-      String(existing?.email || '').trim() ||
-      creds.loginId
-    ).toLowerCase();
-    const passwordFinal =
-      existing?.password ||
-      creds.password ||
-      (typeof window !== 'undefined' && window.__nisgHrEditingPassword
-        ? String(window.__nisgHrEditingPassword)
-        : '');
-
-    let submissionId = '';
-    if (isEmployeeMode()) {
-      submissionId =
-        localStorage.getItem('nisg_onboarding_submission_id') ||
-        (existing && existing.mongoId ? String(existing.mongoId) : '');
-    } else {
-      submissionId =
-        localStorage.getItem('nisg_hr_edit_submission_id') ||
-        (existing && existing.mongoId ? String(existing.mongoId) : '');
-    }
-
-    const onboardingData = {
-      ...formObj,
-      employeeName: creds.employeeName,
-      mobileNumber: creds.mobileNumber,
-      loginId: creds.loginId,
-      password: passwordFinal,
-      email: resolvedEmail,
-      status: isEmployeeMode() ? 'submitted' : 'draft',
-      submittedAt: isEmployeeMode() ? new Date().toISOString() : undefined,
+      return null;
     };
-    if (submissionId) onboardingData.submissionId = submissionId;
 
-    // Save to backend
-    let result = null;
-    try {
-      const response = await fetch(`${API_BASE}/onboarding`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(onboardingData)
-      });
-      if (!response.ok) throw new Error('Failed to save onboarding');
-      result = await response.json();
-      console.log('Onboarding saved:', result);
-      if (result && result.id) {
-        localStorage.setItem('nisg_onboarding_submission_id', String(result.id));
+    const updateGeneratedCreds = (forceShow = false) => {
+      const employeeName = (nameEl?.value || '').trim();
+      const mobileDigits = normalizeMobile(mobileEl?.value || '');
+      const emailValue = (emailEl?.value || '').trim();
+      const box = ensureCredBox();
+
+      if (!employeeName || !emailValue) {
+        if (!forceShow) {
+          box.style.display = 'none';
+        }
+        return null;
       }
-    } catch (err) {
-      console.error('Error saving to backend:', err);
-      // Continue to save locally
+
+      const existingLatest = getExistingCredsIfMatch(employeeName, mobileDigits);
+      const existingOnboarding = findOnboardingByMobile(mobileDigits);
+      const loginId = emailValue.toLowerCase(); // login ID = email address (lowercase)
+      const password = existingOnboarding?.password || existingLatest?.password || makePassword(employeeName, mobileDigits);
+
+      // Hide credentials from HR UI as requested - they are only sent to employee email
+      box.style.display = 'none';
+      box.innerHTML = '';
+
+      const result = { employeeName, mobileNumber: mobileDigits, loginId, password };
+      console.log('Generated onboarding credentials:', result);
+      return result;
+    };
+
+    if (nameEl) nameEl.addEventListener('change', () => updateGeneratedCreds());
+    if (mobileEl) mobileEl.addEventListener('input', () => updateGeneratedCreds());
+    if (emailEl) emailEl.addEventListener('input', () => updateGeneratedCreds());
+
+    const saveDraftFromForm = (id, employeeName, mobileDigits, loginId, password, mongoId) => {
+      const formObj = {};
+      try {
+        const fd = new FormData(onboardingForm);
+        for (const [k, v] of fd.entries()) {
+          if (k in formObj) continue; // keep first for duplicate keys
+          formObj[k] = v;
+        }
+      } catch (_) { }
+
+      const rec = {
+        id,
+        mongoId: mongoId ? String(mongoId) : undefined,
+        employeeName,
+        mobileNumber: mobileDigits,
+        loginId,
+        password,
+        email: formObj.email || formObj.officialEmail || '',
+        dateSent: new Date().toLocaleDateString(),
+        status: 'waiting',
+        draftData: formObj,
+        submittedData: null,
+        updatedAt: new Date().toISOString(),
+      };
+      upsertOnboarding(rec);
+      return rec;
+    };
+
+    const loadDraftIntoForm = (draftObj) => {
+      if (!draftObj) return;
+      Object.entries(draftObj).forEach(([k, v]) => {
+        const el = onboardingForm.querySelector(`[name="${CSS.escape(k)}"]`);
+        if (!el) return;
+        if (el.tagName === 'SELECT') {
+          el.value = v;
+        } else if (el.type === 'checkbox' || el.type === 'radio') {
+          // ignore for now
+        } else {
+          el.value = v;
+        }
+      });
+    };
+
+    // After submit, native `form.reset()` doesn't clear some dynamic containers
+    // (like insurance member rows / generated credentials box). This keeps the UI fresh.
+    const resetOnboardingUI = () => {
+      onboardingForm.reset();
+
+      const insuranceBody = document.getElementById('insuranceTableBody');
+      if (insuranceBody) insuranceBody.innerHTML = '';
+
+      const credsBox = document.getElementById('generatedCredentialsBox');
+      if (credsBox) {
+        credsBox.innerHTML = '';
+        credsBox.style.display = 'none';
+      }
+    };
+
+    // Employee mode: load HR-filled data from server, then local draft overlay (employee can edit all fields)
+    if (isEmployeeMode()) {
+      (async () => {
+        try {
+          let doc = null;
+          const sid = localStorage.getItem('nisg_onboarding_submission_id');
+          if (sid) {
+            const r = await fetch(`${API_BASE}/onboarding/${sid}`);
+            const j = await r.json();
+            if (j.success && j.onboarding) doc = j.onboarding;
+          }
+          if (!doc) {
+            const r = await fetch(`${API_BASE}/onboarding`);
+            const j = await r.json();
+            const items = j.items || [];
+            const login = (localStorage.getItem('nisg_employee_login') || '').trim().toLowerCase();
+            const mob = normalizeMobile(localStorage.getItem('nisg_employee_mobile'));
+            doc =
+              items.find(
+                (row) =>
+                  String(row.loginId || '').toLowerCase() === login ||
+                  String(row.email || '').toLowerCase() === login ||
+                  (mob && normalizeMobile(row.mobileNumber) === mob)
+              ) || null;
+          }
+          if (doc && onboardingForm) {
+            applyServerOnboardingToForm(onboardingForm, doc);
+            if (doc._id) localStorage.setItem('nisg_onboarding_submission_id', String(doc._id));
+          }
+        } catch (_) { }
+        const existing = findEmployeeSessionOnboarding() || findOnboardingByMobile(currentEmployeeMobile());
+        if (existing?.draftData) loadDraftIntoForm(existing.draftData);
+        if (nameEl && existing?.employeeName) nameEl.value = existing.employeeName;
+        if (mobileEl && existing?.mobileNumber) mobileEl.value = existing.mobileNumber;
+        updateGeneratedCreds(true);
+      })();
     }
 
-    if (!isEmployeeMode()) {
-      const wasHrTableEdit = Boolean(localStorage.getItem('nisg_hr_edit_submission_id'));
-      localStorage.removeItem('nisg_hr_edit_submission_id');
-      if (typeof window !== 'undefined') window.__nisgHrEditingPassword = '';
-
-      // HR action: generate credentials + save a draft (may be half-filled) + DO NOT REDIRECT
-      const mongoId = result && result.id ? String(result.id) : '';
-      const rec = saveDraftFromForm(
+    // Employee mode: keep saving draft while typing (so half-filled is preserved)
+    const draftSaveHandler = () => {
+      if (!isEmployeeMode()) return;
+      const creds = updateGeneratedCreds(true);
+      if (!creds) return;
+      const existing = findEmployeeSessionOnboarding() || findOnboardingByMobile(creds.mobileNumber);
+      const id = existing?.id || `ob_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+      saveDraftFromForm(
         id,
         creds.employeeName,
         creds.mobileNumber,
         creds.loginId,
-        passwordFinal || existing?.password || creds.password,
-        mongoId || existing?.mongoId
+        existing?.password || creds.password,
+        existing?.mongoId
       );
-      localStorage.setItem('nisg_onboarding_latest', JSON.stringify({ ...rec, createdAt: rec.updatedAt }));
+    };
+    onboardingForm.addEventListener('input', () => {
+      // throttle-ish
+      clearTimeout(onboardingForm._draftTimer);
+      onboardingForm._draftTimer = setTimeout(draftSaveHandler, 400);
+    });
 
-      alert(
-        wasHrTableEdit
-          ? `Onboarding record updated for ${creds.employeeName}.`
-          : `Onboarding form successfully generated for ${creds.employeeName}!\n\nThe Login credentials have been secured and will be sent to the employee's email address.`
-      );
-      // keep table updated if present
-      renderOnboardingTableIfAny().catch(() => { });
-      // optionally close popup
-      const container = document.getElementById('onboardingFormContainer');
-      if (container && container.style) container.style.display = 'none';
+    onboardingForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const creds = updateGeneratedCreds(true);
+      if (!creds) {
+        alert('Please enter Employee Name and Email Address to generate Login credentials.');
+        return;
+      }
+
+      const existing = isEmployeeMode()
+        ? findEmployeeSessionOnboarding() || findOnboardingByMobile(creds.mobileNumber)
+        : findOnboardingByMobile(creds.mobileNumber);
+      const id = existing?.id || `ob_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+
+      // Collect form data
+      const formObj = {};
+      try {
+        const fd = new FormData(onboardingForm);
+        for (const [k, v] of fd.entries()) {
+          if (k in formObj) continue;
+          formObj[k] = v;
+        }
+      } catch (_) { }
+
+      const resolvedEmail = (
+        String(formObj.email || '').trim() ||
+        String(formObj.officialEmail || '').trim() ||
+        String(existing?.email || '').trim() ||
+        creds.loginId
+      ).toLowerCase();
+      const passwordFinal =
+        existing?.password ||
+        creds.password ||
+        (typeof window !== 'undefined' && window.__nisgHrEditingPassword
+          ? String(window.__nisgHrEditingPassword)
+          : '');
+
+      let submissionId = '';
+      if (isEmployeeMode()) {
+        submissionId =
+          localStorage.getItem('nisg_onboarding_submission_id') ||
+          (existing && existing.mongoId ? String(existing.mongoId) : '');
+      } else {
+        submissionId =
+          localStorage.getItem('nisg_hr_edit_submission_id') ||
+          (existing && existing.mongoId ? String(existing.mongoId) : '');
+      }
+
+      const onboardingData = {
+        ...formObj,
+        employeeName: creds.employeeName,
+        mobileNumber: creds.mobileNumber,
+        loginId: creds.loginId,
+        password: passwordFinal,
+        email: resolvedEmail,
+        status: isEmployeeMode() ? 'submitted' : 'draft',
+        submittedAt: isEmployeeMode() ? new Date().toISOString() : undefined,
+      };
+      if (submissionId) onboardingData.submissionId = submissionId;
+
+      // Save to backend
+      let result = null;
+      try {
+        const response = await fetch(`${API_BASE}/onboarding`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(onboardingData)
+        });
+        if (!response.ok) throw new Error('Failed to save onboarding');
+        result = await response.json();
+        console.log('Onboarding saved:', result);
+        if (result && result.id) {
+          localStorage.setItem('nisg_onboarding_submission_id', String(result.id));
+        }
+      } catch (err) {
+        console.error('Error saving to backend:', err);
+        // Continue to save locally
+      }
+
+      if (!isEmployeeMode()) {
+        const wasHrTableEdit = Boolean(localStorage.getItem('nisg_hr_edit_submission_id'));
+        localStorage.removeItem('nisg_hr_edit_submission_id');
+        if (typeof window !== 'undefined') window.__nisgHrEditingPassword = '';
+
+        // HR action: generate credentials + save a draft (may be half-filled) + DO NOT REDIRECT
+        const mongoId = result && result.id ? String(result.id) : '';
+        const rec = saveDraftFromForm(
+          id,
+          creds.employeeName,
+          creds.mobileNumber,
+          creds.loginId,
+          passwordFinal || existing?.password || creds.password,
+          mongoId || existing?.mongoId
+        );
+        localStorage.setItem('nisg_onboarding_latest', JSON.stringify({ ...rec, createdAt: rec.updatedAt }));
+
+        alert(
+          wasHrTableEdit
+            ? `Onboarding record updated for ${creds.employeeName}.`
+            : `Onboarding form successfully generated for ${creds.employeeName}!\n\nThe Login credentials have been secured and will be sent to the employee's email address.`
+        );
+        // keep table updated if present
+        renderOnboardingTableIfAny().catch(() => { });
+        // optionally close popup
+        const container = document.getElementById('onboardingFormContainer');
+        if (container && container.style) container.style.display = 'none';
+        // Reset form + dynamic UI
+        resetOnboardingUI();
+        return;
+      }
+
+      // Employee action: final submit -> mark Submitted + store full data
+      const submittedRec = {
+        id: existing?.id || id,
+        mongoId: result && result.id ? String(result.id) : existing?.mongoId,
+        employeeName: creds.employeeName,
+        mobileNumber: creds.mobileNumber,
+        loginId: creds.loginId,
+        password: existing?.password || creds.password,
+        email: formObj.email || formObj.officialEmail || existing?.email || '',
+        dateSent: existing?.dateSent || new Date().toLocaleDateString(),
+        status: 'submitted',
+        draftData: existing?.draftData || formObj,
+        submittedData: formObj,
+        submittedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      upsertOnboarding(submittedRec);
+      localStorage.setItem('nisg_onboarding_latest', JSON.stringify({ ...submittedRec, createdAt: submittedRec.updatedAt }));
+
+      alert('Form submitted successfully!');
       // Reset form + dynamic UI
       resetOnboardingUI();
-      return;
-    }
-
-    // Employee action: final submit -> mark Submitted + store full data
-    const submittedRec = {
-      id: existing?.id || id,
-      mongoId: result && result.id ? String(result.id) : existing?.mongoId,
-      employeeName: creds.employeeName,
-      mobileNumber: creds.mobileNumber,
-      loginId: creds.loginId,
-      password: existing?.password || creds.password,
-      email: formObj.email || formObj.officialEmail || existing?.email || '',
-      dateSent: existing?.dateSent || new Date().toLocaleDateString(),
-      status: 'submitted',
-      draftData: existing?.draftData || formObj,
-      submittedData: formObj,
-      submittedAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    upsertOnboarding(submittedRec);
-    localStorage.setItem('nisg_onboarding_latest', JSON.stringify({ ...submittedRec, createdAt: submittedRec.updatedAt }));
-
-    alert('Form submitted successfully!');
-    // Reset form + dynamic UI
-    resetOnboardingUI();
-    // employee stays on same page; no redirect
-  });
-}
+      // employee stays on same page; no redirect
+    });
+  }
+});
 
 window.nisgStartHREditOnboarding = async function (mongoId) {
   const token = localStorage.getItem('token');
