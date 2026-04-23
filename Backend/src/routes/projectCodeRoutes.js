@@ -2,12 +2,15 @@ const express = require("express");
 const router  = express.Router();
 const multer  = require("multer");
 const path    = require("path");
+const fs      = require("fs");
 const ProjectCode = require("../models/ProjectCode");
 
 // ── Multer config for work order uploads ──
 const storage = multer.diskStorage({
   destination: function (_req, _file, cb) {
-    cb(null, path.join(__dirname, "..", "..", "uploads"));
+    const dir = path.join(__dirname, "..", "..", "uploads", "work_orders");
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    cb(null, dir);
   },
   filename: function (_req, file, cb) {
     const unique = Date.now() + "-" + Math.round(Math.random() * 1e6);
@@ -60,7 +63,8 @@ router.get("/", async (req, res) => {
       buCode:           item.buCode           || item["BU Code"]             || "",
       accountManager:   item.accountManager   || item["Account Manager"]     || "",
       reportingManager: item.reportingManager || item["Reporting Manager"]   || "",
-      workOrderUrl:     item.workOrderUrl     || item.workOrder              || "",
+      workOrderUrl:     item.workOrderPath    || item.workOrderUrl     || item.workOrder              || "",
+      workOrderPath:    item.workOrderPath    || "",
     })).sort((a, b) => {
       const numA = parseInt((a.generatedCode || "").slice(-4), 10) || 0;
       const numB = parseInt((b.generatedCode || "").slice(-4), 10) || 0;
@@ -80,7 +84,7 @@ router.post("/", upload.single("workOrder"), async (req, res) => {
 
     // Attach uploaded file URL if present
     if (req.file) {
-      data.workOrderUrl = "/uploads/" + req.file.filename;
+      data.workOrderPath = "uploads/work_orders/" + req.file.filename;
     }
 
     if (!data.generatedCode) {

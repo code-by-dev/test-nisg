@@ -1,5 +1,6 @@
 const express = require("express");
 const path = require("path");
+const fs = require("fs");
 const cors = require("cors");
 
 // Routes
@@ -21,6 +22,14 @@ const notificationRoutes = require("./routes/notificationRoutes");
 
 function createApp() {
   const app = express();
+
+  // Ensure uploads directories exist
+  const uploadsDir = path.join(__dirname, "..", "uploads");
+  const workOrdersDir = path.join(uploadsDir, "work_orders");
+  const profileDir = path.join(uploadsDir, "profile");
+  [uploadsDir, workOrdersDir, profileDir].forEach(d => {
+    if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true });
+  });
 
   app.use(cors({
     origin: [
