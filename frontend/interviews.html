@@ -179,37 +179,37 @@
       <ul class="sidebar-menu">
         <li>
           <a href="dashbboard.html">
-            <span class="icon">🏠</span> Dashboard
+            <span class="icon">&#x1F3E0;</span> Dashboard
           </a>
         </li>
 
         <li>
           <a href="offerletter.html" class="active">
-            <span class="icon">🔒</span> My Work Space
+            <span class="icon">&#x1F512;</span> My Work Space
           </a>
         </li>
 
         <li>
           <a href="onboardingform.html">
-            <span class="icon">➕</span> Employee Information Form
+            <span class="icon">&#x2795;</span> Employee Information Form
           </a>
         </li>
 
         <li>
           <a href="monthlyPayrollInput.html">
-            <span class="icon">📅</span> Monthly Payroll Input
+            <span class="icon">&#x1F4C5;</span> Monthly Payroll Input
           </a>
         </li>
 
         <li id="createHrUserMenu" style="display: none;">
           <a href="dashbboard.html?section=createHrUser">
-            <span class="icon">➕</span> Create HR User
+            <span class="icon">&#x2795;</span> Create HR User
           </a>
         </li>
 
         <li>
           <a href="profile.html">
-            <span class="icon">👤</span> Profile
+            <span class="icon">&#x1F464;</span> Profile
           </a>
         </li>
       </ul>
@@ -406,20 +406,20 @@
 
       if (!currentProject) {
         // Top level
-        html = `<a href="offerletter.html">← Back</a>
+        html = `<a href="offerletter.html">&larr; Back</a>
                 <span class="sep">|</span>
                 <span class="current">All Projects</span>`;
       } else if (!currentDate) {
         // Date level
         html = `<a onclick="navigateTo('projects')">All Projects</a>
-                <span class="sep">›</span>
+                <span class="sep">&rsaquo;</span>
                 <span class="current">${currentProject.projectName}</span>`;
       } else {
         // Candidates level
         html = `<a onclick="navigateTo('projects')">All Projects</a>
-                <span class="sep">›</span>
+                <span class="sep">&rsaquo;</span>
                 <a onclick="navigateTo('dates', currentProject)">${currentProject.projectName}</a>
-                <span class="sep">›</span>
+                <span class="sep">&rsaquo;</span>
                 <span class="current">${formatDateDisplay(currentDate)}</span>`;
       }
       bc.innerHTML = html;
@@ -456,7 +456,7 @@
       const projects = Object.values(projectMap);
       if (projects.length === 0) {
         container.innerHTML = `<div class="empty-state">
-          <div class="icon">📋</div>
+          <div class="icon">&#x1F4CB;</div>
           <p>No interview invites found.</p>
         </div>`;
         return;
@@ -469,11 +469,11 @@
             <h3>${p.projectName}</h3>
             <span class="card-code">${p.projectCode || 'N/A'}</span>
             <div class="card-meta">
-              <span>📁 ${p.department || 'NISG Project'}</span>
-              <span>👥 ${p.count} candidate${p.count !== 1 ? 's' : ''}</span>
-              <span>📅 ${p.dates.size} date${p.dates.size !== 1 ? 's' : ''}</span>
+              <span>&#x1F4C1; ${p.department || 'NISG Project'}</span>
+              <span>&#x1F465; ${p.count} candidate${p.count !== 1 ? 's' : ''}</span>
+              <span>&#x1F4C5; ${p.dates.size} date${p.dates.size !== 1 ? 's' : ''}</span>
             </div>
-            <span class="card-arrow">›</span>
+            <span class="card-arrow">&rsaquo;</span>
           </div>
         `;
       });
@@ -511,7 +511,7 @@
 
       if (dates.length === 0) {
         container.innerHTML = `<div class="empty-state">
-          <div class="icon">📅</div>
+          <div class="icon">&#x1F4C5;</div>
           <p>No interview dates found for this project.</p>
         </div>`;
         return;
@@ -524,16 +524,16 @@
         const pending = d.statuses.Pending;
         html += `
           <div class="drill-card date-card" onclick="navigateTo('candidates', null, '${d.date}')">
-            <h3>📅 ${formatDateDisplay(d.date)}</h3>
+            <h3>&#x1F4C5; ${formatDateDisplay(d.date)}</h3>
             <div class="card-meta" style="margin-top:10px;">
-              <span>👥 ${d.candidates} candidate${d.candidates !== 1 ? 's' : ''}</span>
+              <span>&#x1F465; ${d.candidates} candidate${d.candidates !== 1 ? 's' : ''}</span>
             </div>
             <div class="card-meta" style="margin-top:6px;">
-              ${pending ? `<span style="color:#856404;">⏳ ${pending} Pending</span>` : ''}
-              ${accepted ? `<span style="color:#28a745;">✅ ${accepted} Accepted</span>` : ''}
-              ${declined ? `<span style="color:#dc3545;">❌ ${declined} Declined</span>` : ''}
+              ${pending ? `<span style="color:#856404;">&#x23F3; ${pending} Pending</span>` : ''}
+              ${accepted ? `<span style="color:#28a745;">&#x2705; ${accepted} Accepted</span>` : ''}
+              ${declined ? `<span style="color:#dc3545;">&#x274C; ${declined} Declined</span>` : ''}
             </div>
-            <span class="card-arrow">›</span>
+            <span class="card-arrow">&rsaquo;</span>
           </div>
         `;
       });
