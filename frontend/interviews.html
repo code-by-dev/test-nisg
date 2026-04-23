@@ -253,10 +253,7 @@
         <table id="interviewTable" border="1" cellpadding="10">
           <thead>
             <tr>
-              <th>Project</th>
-              <th>Code</th>
               <th>Department</th>
-              <th>Date</th>
               <th>Time</th>
               <th>Candidate</th>
               <th>Email</th>
@@ -557,7 +554,7 @@
       tbody.innerHTML = "";
 
       if (data.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#888;">No candidates found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#888;">No candidates found.</td></tr>`;
         return;
       }
 
@@ -573,10 +570,7 @@
 
         tbody.innerHTML += `
       <tr>
-        <td>${i.project}</td>
-        <td>${i.projectCode}</td>
         <td>${i.department}</td>
-        <td>${i.date}</td>
         <td>${i.reportingTime}</td>
         <td>${i.name}</td>
         <td>${i.email}</td>
