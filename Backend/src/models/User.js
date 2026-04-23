@@ -3,22 +3,22 @@ const bcrypt = require("bcryptjs");
 
 const UserSchema = new mongoose.Schema(
   {
-    email: { 
-      type: String, 
-      trim: true, 
-      lowercase: true, 
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
       unique: true,
       required: true,
-      index: true 
+      index: true
     },
-    password: { 
-      type: String, 
-      required: true 
+    password: {
+      type: String,
+      required: true
     },
-    employeeName: { 
-      type: String, 
+    employeeName: {
+      type: String,
       trim: true,
-      required: true 
+      required: true
     },
     phone: {
       type: String,
@@ -47,7 +47,9 @@ const UserSchema = new mongoose.Schema(
         "IT Admin",
         "Employee",
         "System Admin",
+        "Project Admin",
       ],
+
       default: "HR",
       required: true,
     },
@@ -66,7 +68,9 @@ const UserSchema = new mongoose.Schema(
           "IT Admin",
           "Employee",
           "System Admin",
+          "Project Admin",
         ]
+
       }],
       default: [],
     },
@@ -106,7 +110,7 @@ const UserSchema = new mongoose.Schema(
 );
 
 // Hash password before saving + auto-fill roles
-UserSchema.pre("save", async function() {
+UserSchema.pre("save", async function () {
   // Auto-fill roles from employeeType for backward compatibility
   if (!this.roles || this.roles.length === 0) {
     this.roles = [this.employeeType || "HR"];
@@ -124,7 +128,7 @@ UserSchema.pre("save", async function() {
 });
 
 // Method to compare password
-UserSchema.methods.comparePassword = async function(plainPassword) {
+UserSchema.methods.comparePassword = async function (plainPassword) {
   return await bcrypt.compare(plainPassword, this.password);
 };
 

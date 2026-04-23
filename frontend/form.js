@@ -57,8 +57,10 @@ function applySidebarVisibility(role) {
     'Employee': [true, false, true, false, false, true],
     'Office User': [true, true, false, false, false, true],
     'Vertical Admin': [true, true, true, true, false, true],
-    'Vertical Head': [true, true, true, true, false, true]
+    'Vertical Head': [true, true, true, true, false, true],
+    'Project Admin': [true, true, true, true, false, true]
   };
+
 
   const visibility = roleVisibility[role] || (isEmployee ? roleVisibility['Employee'] : [true, true, true, true, false, true]);
 
@@ -99,8 +101,11 @@ function switchRole(newRole) {
     window.location.href = "office-admin.html";
   } else if (newRole === "IT Admin") {
     window.location.href = "it-admin.html";
+  } else if (newRole === "Project Admin") {
+    window.location.href = "project-admin.html";
   } else if (newRole === "HR Admin" || newRole === "HR User" || newRole === "HR") {
     window.location.href = "dashbboard.html";
+
   } else {
     window.location.href = "dashbboard.html";
   }

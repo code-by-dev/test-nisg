@@ -471,9 +471,9 @@
 
     <script>
         const NISG_API_ORIGIN =
-          ["localhost", "127.0.0.1"].includes(window.location.hostname)
-            ? `http://${window.location.hostname}:5000`
-            : (window.location.hostname === "43.231.249.169" ? "http://43.231.249.169:5000" : "https://saral.nisg.org");
+            ["localhost", "127.0.0.1"].includes(window.location.hostname)
+                ? `http://${window.location.hostname}:5000`
+                : (window.location.hostname === "43.231.249.169" ? "http://43.231.249.169:5000" : "https://saral.nisg.org");
 
         window.NISG_API_ORIGIN = NISG_API_ORIGIN;
         const API = `${NISG_API_ORIGIN}/api`;
@@ -811,6 +811,8 @@
                                 window.location.href = "office-admin.html";
                             } else if (data.user.employeeType === "IT Admin") {
                                 window.location.href = "it-admin.html";
+                            } else if (data.user.employeeType === "Project Admin") {
+                                window.location.href = "project-admin.html";
                             } else {
                                 window.location.href = "dashbboard.html";
                             }
