@@ -57,12 +57,14 @@ function createApp() {
   // ✅ Static uploads
   const backendUploads = path.join(__dirname, "..", "uploads");
   const rootUploads = path.join(__dirname, "..", "..", "uploads");
-  
+
   console.log(`[Static] Serving uploads from: ${backendUploads}`);
   console.log(`[Static] Serving root uploads from: ${rootUploads}`);
 
   app.use("/uploads", express.static(backendUploads));
+  app.use("/api/uploads", express.static(backendUploads));
   app.use("/uploads", express.static(rootUploads));
+  app.use("/api/uploads", express.static(rootUploads));
 
   // =========================
   // ✅ HEALTH CHECK

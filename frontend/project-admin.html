@@ -747,10 +747,10 @@
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Ministry
                                         /
                                         State *</label>
-                                    <input type="text" id="req_ministryState" list="list_req_ministryState"
+                                    <input type="text" id="pcMinistryState" list="list_pcMinistryState"
                                         placeholder="e.g., Delhi" required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
-                                    <datalist id="list_req_ministryState"></datalist>
+                                    <datalist id="list_pcMinistryState"></datalist>
                                 </div>
 
                                 <div>
@@ -758,27 +758,27 @@
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Client
                                         Name
                                         *</label>
-                                    <input type="text" id="req_client" list="list_req_client" placeholder="e.g., NISG"
+                                    <input type="text" id="pcClient" list="list_pcClient" placeholder="e.g., NISG"
                                         required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
-                                    <datalist id="list_req_client"></datalist>
+                                    <datalist id="list_pcClient"></datalist>
                                 </div>
 
                                 <div>
                                     <label
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Project
                                         Name *</label>
-                                    <input type="text" id="req_projectName" list="list_req_projectName"
+                                    <input type="text" id="pcProjectName" list="list_pcProjectName"
                                         placeholder="e.g., Capacity Building Commission" required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
-                                    <datalist id="list_req_projectName"></datalist>
+                                    <datalist id="list_pcProjectName"></datalist>
                                 </div>
 
                                 <div>
                                     <label
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">
                                         Short Name of Client (if any)</label>
-                                    <input type="text" id="req_projectShortForm" placeholder="e.g., CBC"
+                                    <input type="text" id="pcProjectShortForm" placeholder="e.g., CBC"
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                 </div>
 
@@ -787,7 +787,7 @@
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">NISG
                                         Base
                                         Location *</label>
-                                    <select id="req_baseLocation" required
+                                    <select id="pcBaseLocation" required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                         <option value="">Select</option>
                                         <option>Delhi</option>
@@ -799,7 +799,7 @@
                                     <label
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Country
                                         *</label>
-                                    <input type="text" id="req_country" placeholder="e.g., India" required
+                                    <input type="text" id="pcCountry" placeholder="e.g., India" required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                 </div>
 
@@ -807,7 +807,7 @@
                                     <label
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Billing
                                         State *</label>
-                                    <select id="req_billingState" required
+                                    <select id="pcBillingState" required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                         <option value="">Select State</option>
                                         <option value="AN">Andaman and Nicobar Islands</option>
@@ -854,7 +854,7 @@
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Start
                                         Year
                                         *</label>
-                                    <select id="req_startYear" required
+                                    <select id="startYear" required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                         <option value="">Select Year</option>
                                     </select>
@@ -865,7 +865,7 @@
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">BU
                                         Code
                                         *</label>
-                                    <select id="req_buCode" required
+                                    <select id="pcBUCode" required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                         <option value="">Select</option>
                                         <option>Consulting</option>
@@ -878,7 +878,7 @@
                                     <label
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Account
                                         Manager *</label>
-                                    <input type="text" id="req_accountManager" placeholder="e.g., A. Kumar" required
+                                    <input type="text" id="pcAccountManager" placeholder="e.g., A. Kumar" required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                 </div>
 
@@ -886,7 +886,7 @@
                                     <label
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Reporting
                                         Manager *</label>
-                                    <input type="text" id="req_reportingManager" placeholder="e.g., R. Sharma" required
+                                    <input type="text" id="pcReportingManager" placeholder="e.g., R. Sharma" required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                 </div>
 
@@ -894,7 +894,7 @@
                                     <label
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Work
                                         Order (PDF) *</label>
-                                    <input type="file" id="req_workOrder" accept=".pdf" required
+                                    <input type="file" id="pcWorkOrder" accept=".pdf" required
                                         style="width:100%;padding:7px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                 </div>
                                 <div>
@@ -1109,10 +1109,10 @@
             applySidebarVisibility(localStorage.getItem("employeeType"));
 
             // Populate year dropdown in the Request panel
-            const yearSel = document.getElementById('req_startYear');
+            const yearSel = document.getElementById('startYear');
             if (yearSel) {
                 yearSel.innerHTML = '<option value="">Select Year</option>';
-                for (let y = 2005; y <= 2026; y++) {
+                for (let y = 2026; y >= 2005; y--) {
                     const opt = document.createElement('option');
                     opt.value = y; opt.textContent = y;
                     yearSel.appendChild(opt);
@@ -1256,9 +1256,9 @@
                     }
                 };
 
-                populateDatalist('list_req_ministryState', ministries);
-                populateDatalist('list_req_client', clients);
-                populateDatalist('list_req_projectName', projects);
+                populateDatalist('list_pcMinistryState', ministries);
+                populateDatalist('list_pcClient', clients);
+                populateDatalist('list_pcProjectName', projects);
 
             } catch (err) {
                 console.error("Error fetching suggestions:", err);
@@ -1307,17 +1307,22 @@
             switchWsTab('request');
 
             // Populate form
-            document.getElementById('req_ministryState').value = r.ministryState || '';
-            document.getElementById('req_client').value = r.client || '';
-            document.getElementById('req_projectName').value = r.projectName || '';
-            document.getElementById('req_projectShortForm').value = r.projectShortForm || '';
-            document.getElementById('req_baseLocation').value = r.baseLocation || '';
-            document.getElementById('req_country').value = r.country || '';
-            document.getElementById('req_billingState').value = r.billingState || '';
-            document.getElementById('req_startYear').value = r.startYear || '';
-            document.getElementById('req_buCode').value = r.buCode || '';
-            document.getElementById('req_accountManager').value = r.accountManager || '';
-            document.getElementById('req_reportingManager').value = r.reportingManager || '';
+            document.getElementById('pcMinistryState').value = r.ministryState || '';
+            document.getElementById('pcClient').value = r.client || '';
+            document.getElementById('pcProjectName').value = r.projectName || '';
+            document.getElementById('pcProjectShortForm').value = r.projectShortForm || '';
+            document.getElementById('pcBaseLocation').value = r.baseLocation || '';
+            document.getElementById('pcCountry').value = r.country || '';
+            document.getElementById('pcBillingState').value = r.billingState || '';
+            document.getElementById('startYear').value = r.startYear || '';
+            document.getElementById('pcBUCode').value = r.buCode || '';
+            document.getElementById('pcAccountManager').value = r.accountManager || '';
+            document.getElementById('pcReportingManager').value = r.reportingManager || '';
+
+            // Trigger code generation
+            if (typeof generateProjectCodeFromForm === 'function') {
+                generateProjectCodeFromForm();
+            }
 
             const pcGen = document.getElementById('pcGeneratedCode');
             if (pcGen) pcGen.value = r.generatedCode || '';
@@ -1360,30 +1365,30 @@
             const g = (id) => document.getElementById(id)?.value?.trim() || '';
 
             // Validation first
-            const required = ['req_ministryState', 'req_client', 'req_projectName', 'req_baseLocation', 'req_country',
-                'req_billingState', 'req_startYear', 'req_buCode', 'req_accountManager', 'req_reportingManager'];
+            const required = ['pcMinistryState', 'pcClient', 'pcProjectName', 'pcBaseLocation', 'pcCountry',
+                'pcBillingState', 'startYear', 'pcBUCode', 'pcAccountManager', 'pcReportingManager'];
             for (const id of required) {
                 if (!g(id)) { showReqMessage('Please fill all required (*) fields.', 'error'); return; }
             }
 
-            const fileInput = document.getElementById('req_workOrder');
+            const fileInput = document.getElementById('pcWorkOrder');
             if (!_editingRequestId && (!fileInput || !fileInput.files[0])) {
                 showReqMessage('Please upload the Work Order PDF.', 'error');
                 return;
             }
 
             const formData = new FormData();
-            formData.append('ministryState', g('req_ministryState'));
-            formData.append('client', g('req_client'));
-            formData.append('projectName', g('req_projectName'));
-            formData.append('projectShortForm', g('req_projectShortForm'));
-            formData.append('baseLocation', g('req_baseLocation'));
-            formData.append('country', g('req_country'));
-            formData.append('billingState', g('req_billingState'));
-            formData.append('startYear', g('req_startYear'));
-            formData.append('buCode', g('req_buCode'));
-            formData.append('accountManager', g('req_accountManager'));
-            formData.append('reportingManager', g('req_reportingManager'));
+            formData.append('ministryState', g('pcMinistryState'));
+            formData.append('client', g('pcClient'));
+            formData.append('projectName', g('pcProjectName'));
+            formData.append('projectShortForm', g('pcProjectShortForm'));
+            formData.append('baseLocation', g('pcBaseLocation'));
+            formData.append('country', g('pcCountry'));
+            formData.append('billingState', g('pcBillingState'));
+            formData.append('startYear', g('startYear'));
+            formData.append('buCode', g('pcBUCode'));
+            formData.append('accountManager', g('pcAccountManager'));
+            formData.append('reportingManager', g('pcReportingManager'));
             formData.append('submittedBy', localStorage.getItem('employeeName') || '');
             formData.append('submittedByEmail', localStorage.getItem('email') || '');
 
@@ -1679,7 +1684,7 @@
           <td>${e(r.client)}</td>
           <td>
             <button class="act-btn act-view" onclick="viewRequest('${r._id}', '${r.generatedCode || ''}')">👁 View</button>
-            ${r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/${r.workOrderPath}" target="_blank" class="act-btn" style="background:#28a745; color:#fff; margin-left:4px; text-decoration:none; display:inline-block; padding:4px 8px; border-radius:4px; font-size:12px;">📄 Order</a>` : ''}
+            ${r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/api/${r.workOrderPath}" target="_blank" download class="act-btn" style="background:#28a745; color:#fff; margin-left:4px; text-decoration:none; display:inline-block; padding:4px 8px; border-radius:4px; font-size:12px;">📄 Order</a>` : ''}
             ${_currentVaTab === 'rejected' ? `
               <button class="act-btn" style="background:#ffc107; color:#111; margin-left:4px;" onclick="editRejectedRequest('${r._id}')">✏ Update</button>
               <button class="act-btn" style="background:#ff4d4d; color:#fff; margin-left:4px;" onclick="deleteRejectedRequest('${r._id}')">🗑 Delete</button>
@@ -1713,7 +1718,7 @@
                 ['Status', r.status],
                 ['Generated Code', r.generatedCode || '(not yet generated)'],
                 ['Rejection Reason', r.rejectionReason || '—'],
-                ['Work Order', r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/${r.workOrderPath}" target="_blank" style="color:#006db7; font-weight:bold;">View PDF</a>` : '—'],
+                ['Work Order', r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/api/${r.workOrderPath}" target="_blank" download style="color:#006db7; font-weight:bold;">View PDF</a>` : '—'],
             ];
 
             document.getElementById('reqDetailContent').innerHTML = rows.map(([label, val]) => `

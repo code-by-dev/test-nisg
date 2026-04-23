@@ -3786,7 +3786,7 @@ async function renderProjectCodeTable(filterTerm = "") {
     const rm = p.reportingManager || p["Reporting Manager"] || "";
 
     const workOrderHtml = (p.workOrderPath || p.workOrderUrl || p.workOrder)
-      ? `<a href="${p.workOrderPath ? (window.NISG_API_ORIGIN + '/' + p.workOrderPath) : (p.workOrderUrl || p.workOrder)}" target="_blank" style="color:#006db7;text-decoration:underline;">📂 View Document</a>`
+      ? `<a href="${p.workOrderPath ? (window.NISG_API_ORIGIN + '/api/' + p.workOrderPath) : (p.workOrderUrl || p.workOrder)}" target="_blank" style="color:#006db7;text-decoration:underline;">📂 View Document</a>`
       : `<span style="color:#999;">—</span>`;
 
     const row = document.createElement("tr");
