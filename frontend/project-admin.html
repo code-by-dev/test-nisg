@@ -1101,14 +1101,11 @@
             populateRoleSwitcher();
             applySidebarVisibility(localStorage.getItem("employeeType"));
 
-            const form = document.getElementById("verticalUserForm");
-            if (!form) return;
-
-            // Populate year dropdown in the Request popup
+            // Populate year dropdown in the Request panel
             const yearSel = document.getElementById('req_startYear');
             if (yearSel) {
-                const cur = new Date().getFullYear();
-                for (let y = 2005; y <= cur; y++) {
+                yearSel.innerHTML = '<option value="">Select Year</option>';
+                for (let y = 2005; y <= 2026; y++) {
                     const opt = document.createElement('option');
                     opt.value = y; opt.textContent = y;
                     yearSel.appendChild(opt);
@@ -1118,12 +1115,15 @@
             // Populate datalists for auto-suggest from existing project codes
             fetchAndPopulateSuggestions();
 
-            // Show Dashboard section by default
-            showSection('dashboard');
-            switchWsTab('request'); // Set initial inner tab state
-
-            // Initial data load for requests
+            // Initial data load
             loadRequests();
+            showSection('dashboard');
+            switchWsTab('request'); 
+
+            // Form listener (if form exists - usually for user creation in other dashboards)
+            const form = document.getElementById("verticalUserForm");
+            if (!form) return;
+
 
             form.addEventListener("submit", async (e) => {
                 e.preventDefault();
