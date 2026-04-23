@@ -49,8 +49,8 @@
                     <h3>Action Required</h3>
                     <div id="noteActionContent" class="note-content-box"></div>
                     <div class="action-buttons">
-                        <button class="btn-action btn-approve" onclick="handleNoteAction('Approve')">Approve</button>
-                        <button class="btn-action btn-decline" onclick="handleNoteAction('Decline')">Decline</button>
+                        <button class="btn-action btn-approve" onclick="handleNoteAction('Approved')">Approve</button>
+                        <button class="btn-action btn-decline" onclick="handleNoteAction('Declined')">Decline</button>
                         <button class="btn-action btn-forward" onclick="showForwardField()">Forward</button>
                     </div>
                     <div id="forwardField" style="display:none;">
@@ -241,7 +241,7 @@
                 }
 
                 list.innerHTML = data.data.map(n => `
-                    <div class="notif-item ${n.isRead ? '' : 'unread'}" onclick="handleNotifClick('${n._id}', '${n.relatedNote}', '${n.type}')">
+                    <div class="notif-item ${n.isRead ? '' : 'unread'}" onclick="handleNotifClick('${n._id}', '${n.relatedNote || ''}', '${n.type}')">
                         ${n.message}
                         <span class="time">${new Date(n.createdAt).toLocaleString()}</span>
                     </div>
@@ -262,11 +262,11 @@
 
     let activeNoteId = null;
     window.handleNotifClick = async function(notifId, noteId, type) {
-        if (type === 'NoteReceived' && noteId) {
+        if (type === 'NoteReceived' && noteId && noteId !== 'null' && noteId !== 'undefined') {
             activeNoteId = noteId;
             showNoteAction(noteId);
         } else {
-            // Just mark as read if it's a status update
+            // Just mark as read if it's a status update or missing noteId
             await markNotifRead();
             fetchNotifications();
         }
@@ -299,6 +299,11 @@
     };
 
     window.handleNoteAction = async function(action) {
+        if (!activeNoteId || activeNoteId === 'null' || activeNoteId === 'undefined') {
+            alert("Error: Note ID is missing. Please refresh and try again.");
+            return;
+        }
+
         const reason = document.getElementById('actionReason').value;
         const forwardToId = document.getElementById('forwardRecipientId').value;
 
