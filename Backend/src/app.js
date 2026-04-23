@@ -46,7 +46,14 @@ function createApp() {
   app.use(express.urlencoded({ extended: true }));
 
   // ✅ Static uploads
-  app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
+  const backendUploads = path.join(__dirname, "..", "uploads");
+  const rootUploads = path.join(__dirname, "..", "..", "uploads");
+  
+  console.log(`[Static] Serving uploads from: ${backendUploads}`);
+  console.log(`[Static] Serving root uploads from: ${rootUploads}`);
+
+  app.use("/uploads", express.static(backendUploads));
+  app.use("/uploads", express.static(rootUploads));
 
   // =========================
   // ✅ HEALTH CHECK
