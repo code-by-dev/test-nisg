@@ -689,8 +689,7 @@
                         </div>
                         <h2 style="font-size: 20px;">System Enhancement in Progress</h2>
                         <p style="font-size: 14px; margin-bottom: 20px;">Advanced analytics and real-time tracking
-                            modules are being integrated.
-                            Direct code generation is now available.</p>
+                            modules are being integrated.</p>
 
                         <div class="progress-container" style="margin-bottom: 0;">
                             <div class="progress-bar-label">
@@ -898,7 +897,13 @@
                                     <input type="file" id="req_workOrder" accept=".pdf" required
                                         style="width:100%;padding:7px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                 </div>
-
+                                <div>
+                                    <label
+                                        style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Generated
+                                        Project Code</label>
+                                    <input type="text" id="pcGeneratedCode" name="generatedCode"
+                                        style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                                </div>
                             </div><!-- /grid -->
 
                             <div style="margin-top:24px;display:flex;gap:12px;">
@@ -1314,6 +1319,9 @@
             document.getElementById('req_accountManager').value = r.accountManager || '';
             document.getElementById('req_reportingManager').value = r.reportingManager || '';
 
+            const pcGen = document.getElementById('pcGeneratedCode');
+            if (pcGen) pcGen.value = r.generatedCode || '';
+
             document.getElementById('reqSubmitBtn').textContent = 'Update & Resubmit';
 
             // Scroll to top of form
@@ -1379,6 +1387,9 @@
             formData.append('submittedBy', localStorage.getItem('employeeName') || '');
             formData.append('submittedByEmail', localStorage.getItem('email') || '');
 
+            const customCode = g('pcGeneratedCode');
+            if (customCode) formData.append('generatedCode', customCode);
+
             if (fileInput && fileInput.files[0]) {
                 formData.append('workOrder', fileInput.files[0]);
             }
@@ -1403,6 +1414,12 @@
                 if (res.ok && data.success) {
                     const finalCode = data.request ? data.request.generatedCode : 'successfully';
                     showReqMessage(`✅ Project Code [${finalCode}] generated and saved successfully!`, 'success');
+
+                    const pcGen = document.getElementById('pcGeneratedCode');
+                    if (pcGen && data.request?.generatedCode) {
+                        pcGen.value = data.request.generatedCode;
+                    }
+
                     document.getElementById('projectCodeRequestForm').reset();
                     if (_editingRequestId) _editingRequestId = null;
                     btn.textContent = 'Generate Code';
@@ -1674,7 +1691,7 @@
         }
 
         window.viewRequest = function (id, fallbackCode) {
-            let r = _allCodes.find(x => x._id === id);
+            let r = _allCodes.find(x => x._id === id) || _allRequests.find(x => x._id === id);
             if (!r && fallbackCode) {
                 r = _allCodes.find(x => x.generatedCode === fallbackCode);
             }
