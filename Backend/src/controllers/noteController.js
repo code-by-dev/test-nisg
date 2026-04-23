@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const Note = require("../models/Note");
 const Notification = require("../models/Notification");
 const User = require("../models/User");
@@ -56,6 +57,10 @@ exports.getMyNotes = async (req, res) => {
 // Get a single note with details
 exports.getNoteById = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ success: false, message: "Invalid note ID format" });
+    }
+
     const note = await Note.findById(req.params.id)
       .populate("sender", "employeeName email")
       .populate("recipient", "employeeName email")
@@ -77,6 +82,10 @@ exports.handleNoteAction = async (req, res) => {
     const { action, reason, forwardToId } = req.body;
     const noteId = req.params.id;
     const userId = req.user.id;
+
+    if (!mongoose.Types.ObjectId.isValid(noteId)) {
+      return res.status(400).json({ success: false, message: "Invalid note ID format" });
+    }
 
     const note = await Note.findById(noteId);
     if (!note) {
