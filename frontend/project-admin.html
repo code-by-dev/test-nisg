@@ -785,7 +785,8 @@
 
                                 <div>
                                     <label
-                                        style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Base
+                                        style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">NISG
+                                        Base
                                         Location *</label>
                                     <select id="req_baseLocation" required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
@@ -870,6 +871,7 @@
                                         <option value="">Select</option>
                                         <option>Consulting</option>
                                         <option>BHRB</option>
+                                        <option>CBKM</option>
                                     </select>
                                 </div>
 
@@ -1118,7 +1120,7 @@
             // Initial data load
             loadRequests();
             showSection('dashboard');
-            switchWsTab('request'); 
+            switchWsTab('request');
 
             // Form listener (if form exists - usually for user creation in other dashboards)
             const form = document.getElementById("verticalUserForm");
