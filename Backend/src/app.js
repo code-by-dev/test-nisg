@@ -15,6 +15,9 @@ const profileRoutes = require("./routes/profileRoutes");
 const projectCodeRequestRoutes = require("./routes/projectCodeRequestRoutes");
 const projectCodeRoutes = require("./routes/projectCodeRoutes");
 const emailAccountRoutes = require("./routes/emailAccountRoutes");
+const noteRoutes = require("./routes/noteRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
+
 
 function createApp() {
   const app = express();
@@ -25,9 +28,14 @@ function createApp() {
       "http://43.231.249.169:9461",
       "https://saral.nisg.org",
       "http://saral.nisg.org",
-      "https://www.saral.nisg.org"
+      "https://www.saral.nisg.org",
+      "http://localhost:5500",
+      "http://127.0.0.1:5500",
+      "http://localhost:3000",
+      "http://127.0.0.1:3000"
     ],
     credentials: true
+
   }));
 
   // ✅ Body parsers (CRITICAL)
@@ -72,7 +80,11 @@ function createApp() {
   app.use("/api/project-code-requests", projectCodeRequestRoutes);
   app.use("/api/project-codes", projectCodeRoutes);
 
+  app.use("/api/notes", noteRoutes);
+  app.use("/api/notifications", notificationRoutes);
+
   app.use("/api/dashboard", dashboardRoutes);
+
 
   // =========================
   // ❗ 404 HANDLER
