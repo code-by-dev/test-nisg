@@ -663,7 +663,7 @@
                 <div class="home-hero">
                     <div>
                         <h1>Dashboard</h1>
-                        <p>Welcome back, <span id="heroUserName">Admin</span></p>
+                        <p>Welcome back</p>
                     </div>
 
                 </div>
@@ -688,8 +688,9 @@
                             </div>
                         </div>
                         <h2 style="font-size: 20px;">System Enhancement in Progress</h2>
-                        <p style="font-size: 14px; margin-bottom: 20px;">Advanced analytics and real-time tracking modules are being integrated. 
-                           Direct code generation is now available below.</p>
+                        <p style="font-size: 14px; margin-bottom: 20px;">Advanced analytics and real-time tracking
+                            modules are being integrated.
+                            Direct code generation is now available.</p>
 
                         <div class="progress-container" style="margin-bottom: 0;">
                             <div class="progress-bar-label">
@@ -1120,7 +1121,7 @@
             // Show Dashboard section by default
             showSection('dashboard');
             switchWsTab('request'); // Set initial inner tab state
-            
+
             // Initial data load for requests
             loadRequests();
 
@@ -1264,12 +1265,12 @@
         function showSection(name) {
             document.getElementById('sectionDashboard').style.display = (name === 'dashboard') ? '' : 'none';
             document.getElementById('sectionWorkspace').style.display = (name === 'workspace') ? '' : 'none';
-            
+
             // Sidebar active state
             const dashLink = document.getElementById('dashboard');
             const wsLink = document.getElementById('sidebarWorkspace');
-            if(dashLink) dashLink.classList.toggle('active', name === 'dashboard');
-            if(wsLink) wsLink.classList.toggle('active', name === 'workspace');
+            if (dashLink) dashLink.classList.toggle('active', name === 'dashboard');
+            if (wsLink) wsLink.classList.toggle('active', name === 'workspace');
 
             if (name === 'workspace') {
                 switchWsTab('request');
@@ -1375,7 +1376,7 @@
             formData.append('reportingManager', g('req_reportingManager'));
             formData.append('submittedBy', localStorage.getItem('employeeName') || '');
             formData.append('submittedByEmail', localStorage.getItem('email') || '');
-            
+
             if (fileInput && fileInput.files[0]) {
                 formData.append('workOrder', fileInput.files[0]);
             }
@@ -1386,7 +1387,7 @@
 
             try {
                 // For Project Admin direct generation, we hit the /project-codes endpoint.
-                const url = `${API_BASE}/project-codes`; 
+                const url = `${API_BASE}/project-codes`;
                 const method = 'POST';
 
                 const res = await fetch(url, {
@@ -1404,7 +1405,7 @@
                     if (_editingRequestId) _editingRequestId = null;
                     btn.textContent = 'Generate Code';
                     btn.disabled = false;
-                    
+
                     // Refresh the list tab automatically after a delay
                     setTimeout(() => switchWsTab('list'), 1500);
                 } else {
@@ -1426,7 +1427,7 @@
         let _allCodes = [];
         let _allRequests = []; // For pending requests from Vertical Admin
         let _currentVaTab = 'all';
-        let _editingRequestId = null; 
+        let _editingRequestId = null;
 
         function switchWsTab(tab) {
             const isRequest = tab === 'request';
@@ -1444,7 +1445,7 @@
 
             // Reset styles
             [rBtn, lBtn, pBtn].forEach(b => {
-                if(!b) return;
+                if (!b) return;
                 b.style.color = '#666';
                 b.style.borderBottom = '3px solid transparent';
                 b.style.background = 'none';
@@ -1490,7 +1491,7 @@
             const pendingCount = _allRequests.filter(r => r.status === 'pending').length;
             const wsBadge = document.getElementById('wsPendingBadge');
             const dashBadge = document.getElementById('dashPendingBadge');
-            
+
             if (pendingCount > 0) {
                 if (wsBadge) { wsBadge.textContent = pendingCount; wsBadge.style.display = 'inline-block'; }
                 if (dashBadge) { dashBadge.textContent = pendingCount; dashBadge.style.display = 'inline-block'; }
@@ -1510,7 +1511,7 @@
                 if (r.status !== 'pending') return false;
                 if (!term) return true;
                 return (r.projectName || '').toLowerCase().includes(term) ||
-                       (r.ministryState || '').toLowerCase().includes(term);
+                    (r.ministryState || '').toLowerCase().includes(term);
             });
 
             if (filtered.length === 0) {
@@ -1519,7 +1520,7 @@
             }
 
             const e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            
+
             let html = '';
             filtered.forEach(r => {
                 html += `
