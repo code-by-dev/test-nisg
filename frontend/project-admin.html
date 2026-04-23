@@ -668,26 +668,8 @@
 
                 </div>
 
-                <!-- Functional Project Management Cards -->
-                <div class="workspace-cards" style="margin-top: 10px;">
-                    <div class="workspace-card" onclick="showSection('workspace'); switchWsTab('request');">
-                        <div class="card-icon">🔎</div>
-                        <h3>Generate Project Code</h3>
-                        <p>Generate a unique code for new projects directly.</p>
-                    </div>
+                <!-- Functional Project Management Cards moved to Workspace Landing -->
 
-                    <div class="workspace-card" onclick="showSection('workspace'); switchWsTab('list');">
-                        <div class="card-icon">🧾</div>
-                        <h3>List of Project Codes</h3>
-                        <p>View and manage all generated project codes.</p>
-                    </div>
-
-                    <div class="workspace-card" onclick="showSection('workspace'); switchWsTab('pending');">
-                        <div class="card-icon">⏳</div>
-                        <h3>Pending Requests <span class="badge" id="dashPendingBadge" style="display:none;">0</span></h3>
-                        <p>Review and approve requests from Vertical Admins.</p>
-                    </div>
-                </div>
 
 
                 <!-- Keep the Undergoing Status Card as a secondary highlight if desired, or remove it. 
@@ -725,24 +707,53 @@
             </div>
 
             <!-- My Work Space Section -->
-            <div id="sectionWorkspace" style="display:none; padding: 0px 0px 0;">
+            <div id="sectionWorkspace" style="display:none; padding: 20px 30px;">
 
-                <!-- Inner tab bar -->
-                <div style="display:flex; gap:6px; border-bottom:2px solid #e0e5f0; margin-bottom:24px;">
+                <!-- NEW: Landing Panel with Cards (Shown by default when Workspace is clicked) -->
+                <div id="wsPanelLanding">
+                    <h2 style="color: #006db7; margin-bottom: 20px;">My Work Space</h2>
+                    <div class="workspace-cards" style="margin-top: 10px;">
+                        <div class="workspace-card" onclick="switchWsTab('request');">
+                            <div class="card-icon">🔎</div>
+                            <h3>Generate Project Code</h3>
+                            <p>Generate a unique code for new projects directly.</p>
+                        </div>
+
+                        <div class="workspace-card" onclick="switchWsTab('list');">
+                            <div class="card-icon">🧾</div>
+                            <h3>List of Project Codes</h3>
+                            <p>View and manage all generated project codes.</p>
+                        </div>
+
+                        <div class="workspace-card" onclick="switchWsTab('pending');">
+                            <div class="card-icon">⏳</div>
+                            <h3>Pending Requests <span class="badge" id="dashPendingBadge" style="display:none;">0</span></h3>
+                            <p>Review and approve requests from Vertical Admins.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inner tab bar (Hidden on Landing, shown on specific tabs) -->
+                <div id="wsTabBar" style="display:none; gap:6px; border-bottom:2px solid #e0e5f0; margin-bottom:24px;">
+                    <button id="wsTabLanding" onclick="switchWsTab('landing')" style="padding:9px 20px;border:none;background:none;font-size:14px;font-weight:600;
+                     color:#666;border-bottom:3px solid transparent;margin-bottom:-2px;
+                     border-radius:6px 6px 0 0;cursor:pointer;">
+                        🏠 Menu
+                    </button>
                     <button id="wsTabRequest" onclick="switchWsTab('request')" style="padding:9px 20px;border:none;background:none;font-size:14px;font-weight:600;
-                     color:#006db7;border-bottom:3px solid #006db7;margin-bottom:-2px;
-                     border-radius:6px 6px 0 0;background:#eef4fb;cursor:pointer;">
-                        🔎 Generate Project Code
+                     color:#666;border-bottom:3px solid transparent;margin-bottom:-2px;
+                     border-radius:6px 6px 0 0;cursor:pointer;">
+                        🔎 Generate Code
                     </button>
                     <button id="wsTabList" onclick="switchWsTab('list')" style="padding:9px 20px;border:none;background:none;font-size:14px;font-weight:600;
                      color:#666;border-bottom:3px solid transparent;margin-bottom:-2px;
                      border-radius:6px 6px 0 0;cursor:pointer;">
-                        🧾 List of Project Codes
+                        🧾 List Codes
                     </button>
                     <button id="wsTabPending" onclick="switchWsTab('pending')" style="padding:9px 20px;border:none;background:none;font-size:14px;font-weight:600;
                      color:#666;border-bottom:3px solid transparent;margin-bottom:-2px;
                      border-radius:6px 6px 0 0;cursor:pointer;">
-                        ⏳ Pending Requests <span class="badge" id="wsPendingBadge" style="display:none;">0</span>
+                        ⏳ Pending <span class="badge" id="wsPendingBadge" style="display:none;">0</span>
                     </button>
                 </div>
 
@@ -1280,10 +1291,18 @@
 
         // ── Section switcher ────────────────────────────────────────────────
         function showSection(name) {
-            document.getElementById('sectionCreate').style.display = (name === 'create') ? '' : 'none';
+            document.getElementById('sectionDashboard').style.display = (name === 'dashboard') ? '' : 'none';
             document.getElementById('sectionWorkspace').style.display = (name === 'workspace') ? '' : 'none';
-            document.getElementById('sidebarCreateUser').classList.toggle('active', name === 'create');
-            document.getElementById('sidebarWorkspace').classList.toggle('active', name === 'workspace');
+            
+            // Sidebar active state
+            const dashLink = document.getElementById('dashboard');
+            const wsLink = document.getElementById('sidebarWorkspace');
+            if(dashLink) dashLink.classList.toggle('active', name === 'dashboard');
+            if(wsLink) wsLink.classList.toggle('active', name === 'workspace');
+
+            if (name === 'workspace') {
+                switchWsTab('landing');
+            }
         }
 
         // ── Request popup ────────────────────────────────────────────────
@@ -1439,20 +1458,29 @@
         let _editingRequestId = null; 
 
         function switchWsTab(tab) {
+            const isLanding = tab === 'landing';
             const isRequest = tab === 'request';
             const isList = tab === 'list';
             const isPending = tab === 'pending';
+
+            // Show/Hide Panels
+            const landingPanel = document.getElementById('wsPanelLanding');
+            if (landingPanel) landingPanel.style.display = isLanding ? '' : 'none';
+            
+            const tabBar = document.getElementById('wsTabBar');
+            if (tabBar) tabBar.style.display = isLanding ? 'none' : 'flex';
 
             document.getElementById('wsPanelRequest').style.display = isRequest ? '' : 'none';
             document.getElementById('wsPanelList').style.display = isList ? '' : 'none';
             document.getElementById('wsPanelPending').style.display = isPending ? '' : 'none';
 
+            const hBtn = document.getElementById('wsTabLanding');
             const rBtn = document.getElementById('wsTabRequest');
             const lBtn = document.getElementById('wsTabList');
             const pBtn = document.getElementById('wsTabPending');
 
             // Reset styles
-            [rBtn, lBtn, pBtn].forEach(b => {
+            [hBtn, rBtn, lBtn, pBtn].forEach(b => {
                 if(!b) return;
                 b.style.color = '#666';
                 b.style.borderBottom = '3px solid transparent';
@@ -1460,7 +1488,7 @@
             });
 
             // Set active style
-            const activeBtn = (isRequest ? rBtn : (isList ? lBtn : pBtn));
+            const activeBtn = (isLanding ? hBtn : (isRequest ? rBtn : (isList ? lBtn : pBtn)));
             if (activeBtn) {
                 activeBtn.style.color = '#006db7';
                 activeBtn.style.borderBottom = '3px solid #006db7';
