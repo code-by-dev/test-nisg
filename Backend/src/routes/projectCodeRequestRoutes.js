@@ -8,7 +8,7 @@ const fs = require("fs");
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const dir = "uploads/work_orders";
+    const dir = path.join(__dirname, "..", "..", "uploads", "work_orders");
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     cb(null, dir);
   },
@@ -53,7 +53,7 @@ router.post("/", upload.single("workOrder"), async (req, res) => {
     const data = req.body || {};
 
     if (req.file) {
-      data.workOrderPath = req.file.path.replace(/\\/g, "/");
+      data.workOrderPath = "uploads/work_orders/" + req.file.filename;
     }
 
     // Generate project code on creation if not provided by frontend
@@ -170,7 +170,7 @@ router.patch("/:id", upload.single("workOrder"), async (req, res) => {
     const { _id, ...updateData } = req.body;
     
     if (req.file) {
-      updateData.workOrderPath = req.file.path.replace(/\\/g, "/");
+      updateData.workOrderPath = "uploads/work_orders/" + req.file.filename;
     }
 
     const doc = await ProjectCodeRequest.findByIdAndUpdate(
