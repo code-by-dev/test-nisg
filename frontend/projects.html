@@ -386,16 +386,33 @@
     }
 
     /* ================= ACTION ================= */
-    function handleProjectAction(action, projectId) {
+    async function handleProjectAction(action, projectId) {
       const projects = JSON.parse(localStorage.getItem("projects")) || [];
       const project = projects.find(p => p._id === projectId);
       if (!project) { alert("Project not found"); return; }
 
       if (action === "delete") {
         if (confirm("Delete this project?")) {
-          const updated = projects.filter(p => p._id !== projectId);
-          localStorage.setItem("projects", JSON.stringify(updated));
-          updateProjectTable();
+          try {
+            const res = await fetch(`${API_BASE}/projects/${projectId}`, {
+              method: "DELETE",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + localStorage.getItem("token")
+              },
+              body: JSON.stringify({ adminId: localStorage.getItem("userId") })
+            });
+            const data = await res.json();
+            if (data.success) {
+              alert("Project deleted!");
+              loadProjectsFromBackend();
+            } else {
+              alert("Error: " + (data.message || "Delete failed"));
+            }
+          } catch (err) {
+            console.error(err);
+            alert("Connection error! Failed to delete.");
+          }
         }
       }
 
