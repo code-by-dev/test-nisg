@@ -338,11 +338,16 @@
 
     // Auto-init
     setTimeout(() => {
-        const isExcluded = window.location.pathname.includes('vertical-admin.html') || 
-                          window.location.pathname.includes('project-admin.html') ||
-                          window.location.pathname.includes('employeeProfile.html');
+        const path = window.location.pathname;
+        const role = localStorage.getItem('employeeType') || '';
         
-        if (!isExcluded) {
+        const isExcludedPage = path.includes('vertical-admin.html') || 
+                              path.includes('project-admin.html') ||
+                              path.includes('employeeProfile.html');
+                              
+        const isExcludedRole = (role === 'Project Admin' || role === 'Vertical Admin' || role === 'Employee');
+        
+        if (!isExcludedPage && !isExcludedRole) {
             injectSidebarTools();
             fetchNotifications(); // Initial badge update
         }
