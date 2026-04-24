@@ -15,6 +15,7 @@ const ALLOWED_ROLES = [
   "IT Admin",
   "Employee",
   "System Admin",
+  "Project Admin",
 ];
 
 const SECRET_KEY = process.env.JWT_SECRET || "your-secret-key-change-in-production";
@@ -516,6 +517,25 @@ const updateUser = async (req, res) => {
     if (phone) user.phone = phone;
     if (password && password.trim().length >= 6) {
       user.password = password;
+    }
+
+    // Handle roles update
+    const { roles } = req.body;
+    if (Array.isArray(roles) && roles.length > 0) {
+      // Normalize and filter roles
+      const userRoles = roles
+        .map(role => String(role).trim())
+        .filter(role => ALLOWED_ROLES.includes(role));
+
+      if (userRoles.length > 0) {
+        user.roles = userRoles;
+        user.employeeType = userRoles[0]; // Set primary role
+        
+        // Update superuser status if any admin role is present
+        user.isSuperUser = userRoles.includes("Admin") || 
+                          userRoles.includes("HR Admin") || 
+                          userRoles.includes("System Admin");
+      }
     }
 
     await user.save();

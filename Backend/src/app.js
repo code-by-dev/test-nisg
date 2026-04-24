@@ -1,5 +1,6 @@
 const express = require("express");
 const path = require("path");
+const fs = require("fs");
 const cors = require("cors");
 
 // Routes
@@ -22,6 +23,14 @@ const notificationRoutes = require("./routes/notificationRoutes");
 function createApp() {
   const app = express();
 
+  // Ensure uploads directories exist
+  const uploadsDir = path.join(__dirname, "..", "uploads");
+  const workOrdersDir = path.join(uploadsDir, "work_orders");
+  const profileDir = path.join(uploadsDir, "profile");
+  [uploadsDir, workOrdersDir, profileDir].forEach(d => {
+    if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true });
+  });
+
   app.use(cors({
     origin: [
       "http://127.0.0.1:5500",
@@ -30,7 +39,16 @@ function createApp() {
       "http://localhost:5501",
       "http://43.231.249.169:9461",
       "https://saral.nisg.org",
+<<<<<<< HEAD
       "http://saral.nisg.org"
+=======
+      "http://saral.nisg.org",
+      "https://www.saral.nisg.org",
+      "http://localhost:5500",
+      "http://127.0.0.1:5500",
+      "http://localhost:3000",
+      "http://127.0.0.1:3000"
+>>>>>>> server
     ],
     credentials: true
 
@@ -41,7 +59,16 @@ function createApp() {
   app.use(express.urlencoded({ extended: true }));
 
   // ✅ Static uploads
-  app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
+  const backendUploads = path.join(__dirname, "..", "uploads");
+  const rootUploads = path.join(__dirname, "..", "..", "uploads");
+
+  console.log(`[Static] Serving uploads from: ${backendUploads}`);
+  console.log(`[Static] Serving root uploads from: ${rootUploads}`);
+
+  app.use("/uploads", express.static(backendUploads));
+  app.use("/api/uploads", express.static(backendUploads));
+  app.use("/uploads", express.static(rootUploads));
+  app.use("/api/uploads", express.static(rootUploads));
 
   // =========================
   // ✅ HEALTH CHECK

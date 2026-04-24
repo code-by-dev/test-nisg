@@ -72,19 +72,7 @@ async function getProjectById(req, res) {
 
 async function updateProject(req, res) {
   try {
-    const { adminId } = req.body;
     const { id } = req.params;
-
-    // Validate admin
-    if (adminId) {
-      const admin = await User.findById(adminId);
-      if (!admin || !admin.isSuperUser) {
-        return res.status(403).json({
-          success: false,
-          message: "Only admin can update projects"
-        });
-      }
-    }
 
     const updatedProject = await Project.findByIdAndUpdate(
       id,
@@ -108,17 +96,7 @@ async function updateProject(req, res) {
 
 async function deleteProject(req, res) {
   try {
-    const { adminId } = req.body;
     const { id } = req.params;
-
-    // Validate admin
-    const admin = await User.findById(adminId);
-    if (!admin || !admin.isSuperUser) {
-      return res.status(403).json({
-        success: false,
-        message: "Only admin can delete projects"
-      });
-    }
 
     const deletedProject = await Project.findByIdAndDelete(id);
 

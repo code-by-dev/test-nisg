@@ -8,7 +8,7 @@ const fs = require("fs");
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const dir = "uploads/work_orders";
+    const dir = path.join(__dirname, "..", "..", "uploads", "work_orders");
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     cb(null, dir);
   },
@@ -21,17 +21,15 @@ const upload = multer({ storage });
 // ── Helper: get the next sequential 4-digit suffix (starts at 0101) ──
 async function getNextRunningNumber() {
   // Fetch existing codes from both collections to avoid collisions
-  const requests = await ProjectCodeRequest.find({ generatedCode: { $ne: "" } })
-    .select("generatedCode").lean();
-  const approved = await ProjectCode.find({ generatedCode: { $ne: "" } })
-    .select("generatedCode").lean();
+  const requests = await ProjectCodeRequest.find().lean();
+  const approved = await ProjectCode.find().lean();
 
   const all = [...requests, ...approved];
 
   let maxNum = 100; // so first = 0101
   all.forEach(doc => {
-    const code = doc.generatedCode || "";
-    if (code.length >= 4) {
+    const code = doc.generatedCode || doc["Project Code"] || doc.projectCode || "";
+    if (code && typeof code === 'string' && code.length >= 4) {
       const lastFour = parseInt(code.slice(-4), 10);
       if (!isNaN(lastFour) && lastFour > maxNum) maxNum = lastFour;
     }
@@ -53,20 +51,10 @@ router.post("/", upload.single("workOrder"), async (req, res) => {
     const data = req.body || {};
 
     if (req.file) {
-      data.workOrderPath = req.file.path.replace(/\\/g, "/");
+      data.workOrderPath = "uploads/work_orders/" + req.file.filename;
     }
 
-    // Generate project code on creation if not provided by frontend
-    if (!data.generatedCode) {
-      const baseLocation = getBaseAbbr(data.baseLocation);
-      const country      = (data.country || "IN").substring(0, 2).toUpperCase();
-      const billingState = data.billingState || "";
-      const year         = data.startYear ? String(data.startYear).substring(2, 4) : "";
-      const bucode       = (data.buCode || "").substring(0, 4).toUpperCase();
-      const runningNumber = await getNextRunningNumber(); // sequential from 0101
-      data.generatedCode = `${baseLocation}${country}${billingState}${year}${bucode}${runningNumber}`;
-    }
-
+    // Remove code generation on creation. It should only be generated upon approval.
     const doc = await ProjectCodeRequest.create(data);
     res.json({ success: true, request: doc });
   } catch (err) {
@@ -170,7 +158,7 @@ router.patch("/:id", upload.single("workOrder"), async (req, res) => {
     const { _id, ...updateData } = req.body;
     
     if (req.file) {
-      updateData.workOrderPath = req.file.path.replace(/\\/g, "/");
+      updateData.workOrderPath = "uploads/work_orders/" + req.file.filename;
     }
 
     const doc = await ProjectCodeRequest.findByIdAndUpdate(

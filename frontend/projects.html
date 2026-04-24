@@ -254,7 +254,7 @@
       window.location.href = "index.html";
     }
 
-    let editIndex = null;
+    let editProjectId = null;
     let popupHrUsers = [];
 
     /* ================= HR SPOC helpers ================= */
@@ -362,9 +362,10 @@
         tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#888;">No projects found.</td></tr>`;
         return;
       }
-      filtered.forEach((p, index) => {
+      filtered.forEach((p) => {
         const createDate = p.createdAt ? new Date(p.createdAt).toLocaleDateString() : "-";
         const compDate = p.projectCompletionDate ? new Date(p.projectCompletionDate).toLocaleDateString() : (p.completionDate || "-");
+        const safeId = p._id || '';
         tbody.innerHTML += `
           <tr>
             <td>${p.projectName}</td>
@@ -373,7 +374,7 @@
             <td>${createDate}</td>
             <td>${compDate}</td>
             <td>
-              <select onchange="handleProjectAction(this.value, ${index})">
+              <select onchange="handleProjectAction(this.value, '${safeId}')">
                 <option value="">Select</option>
                 <option value="update">Update</option>
                 <option value="delete">Delete</option>
@@ -385,27 +386,46 @@
     }
 
     /* ================= ACTION ================= */
-    function handleProjectAction(action, index) {
+    async function handleProjectAction(action, projectId) {
       const projects = JSON.parse(localStorage.getItem("projects")) || [];
+      const project = projects.find(p => p._id === projectId);
+      if (!project) { alert("Project not found"); return; }
 
       if (action === "delete") {
         if (confirm("Delete this project?")) {
-          projects.splice(index, 1);
-          localStorage.setItem("projects", JSON.stringify(projects));
-          updateProjectTable();
+          try {
+            const res = await fetch(`${API_BASE}/projects/${projectId}`, {
+              method: "DELETE",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + localStorage.getItem("token")
+              },
+              body: JSON.stringify({ adminId: localStorage.getItem("userId") })
+            });
+            const data = await res.json();
+            if (data.success) {
+              alert("Project deleted!");
+              loadProjectsFromBackend();
+            } else {
+              alert("Error: " + (data.message || "Delete failed"));
+            }
+          } catch (err) {
+            console.error(err);
+            alert("Connection error! Failed to delete.");
+          }
         }
       }
 
       if (action === "update") {
-        openProjectForm(projects[index], index);
+        openProjectForm(project, projectId);
       }
 
     }
 
     /* ================= MODAL ================= */
-    function openProjectForm(data = null, index = null) {
+    function openProjectForm(data = null, projectId = null) {
       document.getElementById("projectFormPopup").style.display = "block";
-      editIndex = index;
+      editProjectId = projectId;
       const form = document.getElementById("projectForm");
       form.reset();
 
@@ -592,12 +612,9 @@
         let url = `${API_BASE}/projects`;
         let method = "POST";
 
-        if (editIndex !== null) {
-          const project = projects[editIndex];
-          if (project._id) {
-            url += `/${project._id}`;
-            method = "PUT";
-          }
+        if (editProjectId) {
+          url += `/${editProjectId}`;
+          method = "PUT";
         }
 
         const res = await fetch(url, {
