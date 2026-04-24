@@ -21,17 +21,15 @@ const upload = multer({ storage });
 // ── Helper: get the next sequential 4-digit suffix (starts at 0101) ──
 async function getNextRunningNumber() {
   // Fetch existing codes from both collections to avoid collisions
-  const requests = await ProjectCodeRequest.find({ generatedCode: { $ne: "" } })
-    .select("generatedCode").lean();
-  const approved = await ProjectCode.find({ generatedCode: { $ne: "" } })
-    .select("generatedCode").lean();
+  const requests = await ProjectCodeRequest.find().lean();
+  const approved = await ProjectCode.find().lean();
 
   const all = [...requests, ...approved];
 
   let maxNum = 100; // so first = 0101
   all.forEach(doc => {
-    const code = doc.generatedCode || "";
-    if (code.length >= 4) {
+    const code = doc.generatedCode || doc["Project Code"] || doc.projectCode || "";
+    if (code && typeof code === 'string' && code.length >= 4) {
       const lastFour = parseInt(code.slice(-4), 10);
       if (!isNaN(lastFour) && lastFour > maxNum) maxNum = lastFour;
     }

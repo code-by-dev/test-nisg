@@ -22,14 +22,12 @@ const upload = multer({ storage });
 
 // ── Helper: get the next sequential 4-digit suffix (starts at 0101) ──
 async function getNextRunningNumber() {
-  const all = await ProjectCode.find({ generatedCode: { $ne: "" } })
-    .select("generatedCode")
-    .lean();
+  const all = await ProjectCode.find().lean();
 
   let maxNum = 100;
   all.forEach(doc => {
-    const code = doc.generatedCode || "";
-    if (code.length >= 4) {
+    const code = doc.generatedCode || doc["Project Code"] || doc.projectCode || "";
+    if (code && typeof code === 'string' && code.length >= 4) {
       const lastFour = parseInt(code.slice(-4), 10);
       if (!isNaN(lastFour) && lastFour > maxNum) maxNum = lastFour;
     }
