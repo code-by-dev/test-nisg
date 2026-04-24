@@ -339,7 +339,8 @@
     // Auto-init
     setTimeout(() => {
         const isExcluded = window.location.pathname.includes('vertical-admin.html') || 
-                          window.location.pathname.includes('project-admin.html');
+                          window.location.pathname.includes('project-admin.html') ||
+                          window.location.pathname.includes('employeeProfile.html');
         
         if (!isExcluded) {
             injectSidebarTools();
