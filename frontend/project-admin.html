@@ -1431,7 +1431,12 @@
                     }
 
                     document.getElementById('projectCodeRequestForm').reset();
-                    if (_editingRequestId) _editingRequestId = null;
+                    if (_editingRequestId) {
+                        // Optimistically remove from local state
+                        _allCodes = _allCodes.filter(c => c._id !== _editingRequestId);
+                        _allRequests = _allRequests.filter(r => r._id !== _editingRequestId);
+                        _editingRequestId = null;
+                    }
                     btn.textContent = 'Generate Code';
                     btn.disabled = false;
 

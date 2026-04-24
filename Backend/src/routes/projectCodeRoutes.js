@@ -101,8 +101,13 @@ router.post("/", upload.single("workOrder"), async (req, res) => {
     const doc = await ProjectCode.create(data);
 
     // If this came from a request (e.g., updating a rejected request), remove the old request
-    if (data.requestId) {
-      await ProjectCodeRequest.findByIdAndDelete(data.requestId).catch(e => console.error("Error deleting request:", e));
+    if (data.requestId && data.requestId !== 'undefined' && data.requestId !== 'null') {
+      try {
+        await ProjectCodeRequest.findByIdAndDelete(data.requestId);
+        console.log(`[Backend] Deleted old request ID: ${data.requestId}`);
+      } catch (e) {
+        console.error("[Backend] Error deleting request:", e);
+      }
     }
 
     res.json({ success: true, request: doc });
