@@ -748,7 +748,7 @@
                                         /
                                         State *</label>
                                     <input type="text" id="pcMinistryState" list="list_pcMinistryState"
-                                        placeholder="e.g., Delhi" required
+                                        placeholder="Delhi" required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                     <datalist id="list_pcMinistryState"></datalist>
                                 </div>
@@ -758,8 +758,7 @@
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Client
                                         Name
                                         *</label>
-                                    <input type="text" id="pcClient" list="list_pcClient" placeholder="e.g., NISG"
-                                        required
+                                    <input type="text" id="pcClient" list="list_pcClient" placeholder="NISG" required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                     <datalist id="list_pcClient"></datalist>
                                 </div>
@@ -769,7 +768,7 @@
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Project
                                         Name *</label>
                                     <input type="text" id="pcProjectName" list="list_pcProjectName"
-                                        placeholder="e.g., Capacity Building Commission" required
+                                        placeholder="Capacity Building Commission" required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                     <datalist id="list_pcProjectName"></datalist>
                                 </div>
@@ -778,7 +777,7 @@
                                     <label
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">
                                         Short Name of Client (if any)</label>
-                                    <input type="text" id="pcProjectShortForm" placeholder="e.g., CBC"
+                                    <input type="text" id="pcProjectShortForm" placeholder="CBC"
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                 </div>
 
@@ -799,7 +798,7 @@
                                     <label
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Country
                                         *</label>
-                                    <input type="text" id="pcCountry" placeholder="e.g., India" required
+                                    <input type="text" id="pcCountry" placeholder="India" required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                 </div>
 
@@ -878,7 +877,7 @@
                                     <label
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Account
                                         Manager *</label>
-                                    <input type="text" id="pcAccountManager" placeholder="e.g., A. Kumar" required
+                                    <input type="text" id="pcAccountManager" placeholder="A. Kumar" required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                 </div>
 
@@ -886,7 +885,7 @@
                                     <label
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Reporting
                                         Manager *</label>
-                                    <input type="text" id="pcReportingManager" placeholder="e.g., R. Sharma" required
+                                    <input type="text" id="pcReportingManager" placeholder="R. Sharma" required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                 </div>
 
@@ -1395,6 +1394,10 @@
             const customCode = g('pcGeneratedCode');
             if (customCode) formData.append('generatedCode', customCode);
 
+            if (_editingRequestId) {
+                formData.append('requestId', _editingRequestId);
+            }
+
             if (fileInput && fileInput.files[0]) {
                 formData.append('workOrder', fileInput.files[0]);
             }
@@ -1487,6 +1490,8 @@
                 _editingRequestId = null;
                 document.getElementById('reqSubmitBtn').textContent = 'Generate Code';
                 document.getElementById('projectCodeRequestForm').reset();
+                const msgEl = document.getElementById('reqMessage');
+                if (msgEl) msgEl.style.display = 'none';
             } else if (isList) {
                 loadApprovedCodes();
             } else if (isPending) {
@@ -1684,7 +1689,7 @@
           <td>${e(r.client)}</td>
           <td>
             <button class="act-btn act-view" onclick="viewRequest('${r._id}', '${r.generatedCode || ''}')">👁 View</button>
-            ${r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/api/${r.workOrderPath}" target="_blank" download class="act-btn" style="background:#28a745; color:#fff; margin-left:4px; text-decoration:none; display:inline-block; padding:4px 8px; border-radius:4px; font-size:12px;">📄 Order</a>` : ''}
+            ${r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/${r.workOrderPath}" target="_blank" download class="act-btn" style="background:#28a745; color:#fff; margin-left:4px; text-decoration:none; display:inline-block; padding:4px 8px; border-radius:4px; font-size:12px;">📄 Order</a>` : ''}
             ${_currentVaTab === 'rejected' ? `
               <button class="act-btn" style="background:#ffc107; color:#111; margin-left:4px;" onclick="editRejectedRequest('${r._id}')">✏ Update</button>
               <button class="act-btn" style="background:#ff4d4d; color:#fff; margin-left:4px;" onclick="deleteRejectedRequest('${r._id}')">🗑 Delete</button>
@@ -1718,7 +1723,7 @@
                 ['Status', r.status],
                 ['Generated Code', r.generatedCode || '(not yet generated)'],
                 ['Rejection Reason', r.rejectionReason || '—'],
-                ['Work Order', r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/api/${r.workOrderPath}" target="_blank" download style="color:#006db7; font-weight:bold;">View PDF</a>` : '—'],
+                ['Work Order', r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/${r.workOrderPath}" target="_blank" download style="color:#006db7; font-weight:bold;">View PDF</a>` : '—'],
             ];
 
             document.getElementById('reqDetailContent').innerHTML = rows.map(([label, val]) => `

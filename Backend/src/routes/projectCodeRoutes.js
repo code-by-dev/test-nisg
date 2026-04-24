@@ -1,8 +1,8 @@
 const express = require("express");
-const router  = express.Router();
-const multer  = require("multer");
-const path    = require("path");
-const fs      = require("fs");
+const router = express.Router();
+const multer = require("multer");
+const path = require("path");
+const fs = require("fs");
 const ProjectCode = require("../models/ProjectCode");
 
 // ── Multer config for work order uploads ──
@@ -47,24 +47,24 @@ function getBaseAbbr(baseLocation) {
 router.get("/", async (req, res) => {
   try {
     const list = await ProjectCode.find().sort({ createdAt: -1 }).lean();
-    
+
     // Normalize and then sort by the last 4 digits of the project code
     const normalized = list.map(item => ({
       ...item,
-      projectName:      item.projectName      || item["Project Name"]        || "",
+      projectName: item.projectName || item["Project Name"] || "",
       projectShortForm: item.projectShortForm || "",
-      generatedCode:    item.generatedCode    || item["Project Code"]        || "",
-      client:           item.client           || item["Client Name"]         || item["Client"] || "",
-      ministryState:    item.ministryState    || item["Ministry/State"]      || item["Ministry / State"] || "",
-      baseLocation:     item.baseLocation     || item["Base Location"]       || "",
-      country:          item.country          || item["Country"]             || "",
-      billingState:     item.billingState     || item["Billing State"]       || "",
-      startYear:        item.startYear        || item["Start Year"]          || "",
-      buCode:           item.buCode           || item["BU Code"]             || "",
-      accountManager:   item.accountManager   || item["Account Manager"]     || "",
-      reportingManager: item.reportingManager || item["Reporting Manager"]   || "",
-      workOrderUrl:     item.workOrderPath    || item.workOrderUrl     || item.workOrder              || "",
-      workOrderPath:    item.workOrderPath    || "",
+      generatedCode: item.generatedCode || item["Project Code"] || "",
+      client: item.client || item["Client Name"] || item["Client"] || "",
+      ministryState: item.ministryState || item["Ministry/State"] || item["Ministry / State"] || "",
+      baseLocation: item.baseLocation || item["Base Location"] || "",
+      country: item.country || item["Country"] || "",
+      billingState: item.billingState || item["Billing State"] || "",
+      startYear: item.startYear || item["Start Year"] || "",
+      buCode: item.buCode || item["BU Code"] || "",
+      accountManager: item.accountManager || item["Account Manager"] || "",
+      reportingManager: item.reportingManager || item["Reporting Manager"] || "",
+      workOrderUrl: item.workOrderPath || item.workOrderUrl || item.workOrder || "",
+      workOrderPath: item.workOrderPath || "",
     })).sort((a, b) => {
       const numA = parseInt((a.generatedCode || "").slice(-4), 10) || 0;
       const numB = parseInt((b.generatedCode || "").slice(-4), 10) || 0;
@@ -89,15 +89,22 @@ router.post("/", upload.single("workOrder"), async (req, res) => {
 
     if (!data.generatedCode) {
       const baseLocation = getBaseAbbr(data.baseLocation);
-      const country      = (data.country || "IN").substring(0, 2).toUpperCase();
+      const country = (data.country || "IN").substring(0, 2).toUpperCase();
       const billingState = data.billingState || "";
-      const year         = data.startYear ? String(data.startYear).substring(2, 4) : "";
-      const bucode       = (data.buCode || "").substring(0, 4).toUpperCase();
+      const year = data.startYear ? String(data.startYear).substring(2, 4) : "";
+      const bucode = (data.buCode || "").substring(0, 4).toUpperCase();
       const runningNumber = await getNextRunningNumber();
       data.generatedCode = `${baseLocation}${country}${billingState}${year}${bucode}${runningNumber}`;
     }
 
     const doc = await ProjectCode.create(data);
+
+    // If this came from a request (e.g., updating a rejected request), remove the old request
+    if (data.requestId) {
+      const ProjectCodeRequest = require("../models/ProjectCodeRequest");
+      await ProjectCodeRequest.findByIdAndDelete(data.requestId).catch(e => console.error("Error deleting request:", e));
+    }
+
     res.json({ success: true, request: doc });
   } catch (err) {
     console.error(err);

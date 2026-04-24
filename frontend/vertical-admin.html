@@ -567,8 +567,7 @@
                   <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Ministry
                     /
                     State *</label>
-                  <input type="text" id="req_ministryState" list="list_req_ministryState" placeholder="e.g., Delhi"
-                    required
+                  <input type="text" id="req_ministryState" list="list_req_ministryState" placeholder="Delhi" required
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                   <datalist id="list_req_ministryState"></datalist>
                 </div>
@@ -577,7 +576,7 @@
                   <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Client
                     Name
                     *</label>
-                  <input type="text" id="req_client" list="list_req_client" placeholder="e.g., NISG" required
+                  <input type="text" id="req_client" list="list_req_client" placeholder="NISG" required
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                   <datalist id="list_req_client"></datalist>
                 </div>
@@ -586,7 +585,7 @@
                   <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Project
                     Name *</label>
                   <input type="text" id="req_projectName" list="list_req_projectName"
-                    placeholder="e.g., Capacity Building Commission" required
+                    placeholder="Capacity Building Commission" required
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                   <datalist id="list_req_projectName"></datalist>
                 </div>
@@ -594,7 +593,7 @@
                 <div>
                   <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">
                     Short Name of Client (if any)</label>
-                  <input type="text" id="req_projectShortForm" placeholder="e.g., CBC"
+                  <input type="text" id="req_projectShortForm" placeholder="CBC"
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                 </div>
 
@@ -612,7 +611,7 @@
                 <div>
                   <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Country
                     *</label>
-                  <input type="text" id="req_country" placeholder="e.g., India" required
+                  <input type="text" id="req_country" placeholder="India" required
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                 </div>
 
@@ -686,14 +685,14 @@
                 <div>
                   <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Account
                     Manager *</label>
-                  <input type="text" id="req_accountManager" placeholder="e.g., A. Kumar" required
+                  <input type="text" id="req_accountManager" placeholder="A. Kumar" required
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                 </div>
 
                 <div>
                   <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Reporting
                     Manager *</label>
-                  <input type="text" id="req_reportingManager" placeholder="e.g., R. Sharma" required
+                  <input type="text" id="req_reportingManager" placeholder="R. Sharma" required
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                 </div>
 
@@ -724,6 +723,11 @@
                      color:#006db7;border-bottom:3px solid #006db7;margin-bottom:-2px;
                      border-radius:6px 6px 0 0;cursor:pointer;">
               All Projects
+            </button>
+            <button id="vaTabPending" onclick="switchVaTab('pending')" style="padding:9px 20px;border:none;background:none;font-size:14px;font-weight:600;
+                     color:#666;border-bottom:3px solid transparent;margin-bottom:-2px;
+                     border-radius:6px 6px 0 0;cursor:pointer;">
+              Pending Requests
             </button>
             <button id="vaTabRejected" onclick="switchVaTab('rejected')" style="padding:9px 20px;border:none;background:none;font-size:14px;font-weight:600;
                      color:#666;border-bottom:3px solid transparent;margin-bottom:-2px;
@@ -1154,12 +1158,11 @@
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.success) {
-          showReqMessage(`✅ Request ${_editingRequestId ? 'updated' : 'sent'}! HR Admin will review and approve it.`, 'success');
+          showReqMessage(`✅ Request ${_editingRequestId ? 'updated' : 'sent'}! Admin will review and approve it.`, 'success');
           document.getElementById('projectCodeRequestForm').reset();
-          if (_editingRequestId) {
-            _editingRequestId = null;
-            btn.textContent = 'Send Request';
-          }
+          _editingRequestId = null;
+          btn.textContent = 'Send Request';
+          btn.disabled = false;
         } else {
           const errMsg = data.message || data.error || `Error ${res.status}: Failed to save request.`;
           showReqMessage(errMsg, 'error');
@@ -1236,22 +1239,21 @@
       _currentVaTab = tab;
 
       const btnAll = document.getElementById('vaTabAll');
+      const btnPending = document.getElementById('vaTabPending');
       const btnRej = document.getElementById('vaTabRejected');
 
-      if (tab === 'all') {
-        btnAll.style.borderBottom = '3px solid #006db7';
-        btnAll.style.color = '#006db7';
-        btnAll.style.background = '#eef4fb';
-        btnRej.style.borderBottom = '3px solid transparent';
-        btnRej.style.color = '#666';
-        btnRej.style.background = 'none';
-      } else {
-        btnRej.style.borderBottom = '3px solid #006db7';
-        btnRej.style.color = '#006db7';
-        btnRej.style.background = '#eef4fb';
-        btnAll.style.borderBottom = '3px solid transparent';
-        btnAll.style.color = '#666';
-        btnAll.style.background = 'none';
+      [btnAll, btnPending, btnRej].forEach(btn => {
+        if (!btn) return;
+        btn.style.borderBottom = '3px solid transparent';
+        btn.style.color = '#666';
+        btn.style.background = 'none';
+      });
+
+      const activeBtn = (tab === 'all' ? btnAll : (tab === 'pending' ? btnPending : btnRej));
+      if (activeBtn) {
+        activeBtn.style.borderBottom = '3px solid #006db7';
+        activeBtn.style.color = '#006db7';
+        activeBtn.style.background = '#eef4fb';
       }
 
       renderApprovedCodesTable();
@@ -1265,6 +1267,7 @@
 
       const list = _allCodes.filter(r => {
         if (_currentVaTab === 'rejected' && r.status !== 'rejected') return false;
+        if (_currentVaTab === 'pending' && r.status !== 'pending') return false;
         if (_currentVaTab === 'all' && r.status !== 'approved') return false;
 
         if (!term) return true;
