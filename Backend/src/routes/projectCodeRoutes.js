@@ -4,6 +4,7 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 const ProjectCode = require("../models/ProjectCode");
+const ProjectCodeRequest = require("../models/ProjectCodeRequest");
 
 // ── Multer config for work order uploads ──
 const storage = multer.diskStorage({
@@ -101,7 +102,6 @@ router.post("/", upload.single("workOrder"), async (req, res) => {
 
     // If this came from a request (e.g., updating a rejected request), remove the old request
     if (data.requestId) {
-      const ProjectCodeRequest = require("../models/ProjectCodeRequest");
       await ProjectCodeRequest.findByIdAndDelete(data.requestId).catch(e => console.error("Error deleting request:", e));
     }
 

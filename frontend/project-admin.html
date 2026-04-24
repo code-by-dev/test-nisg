@@ -787,8 +787,7 @@
                                 <div>
                                     <label
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">NISG
-                                        Base
-                                        Location *</label>
+                                        Base Location *</label>
                                     <select id="pcBaseLocation" required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                         <option value="">Select</option>
@@ -880,7 +879,7 @@
                                     <label
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Account
                                         Manager *</label>
-                                    <input type="text" id="pcAccountManager" placeholder="A. Kumar" required
+                                    <input type="text" id="pcAccountManager" required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                 </div>
 
@@ -888,7 +887,7 @@
                                     <label
                                         style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Reporting
                                         Manager *</label>
-                                    <input type="text" id="pcReportingManager" placeholder="R. Sharma" required
+                                    <input type="text" id="pcReportingManager" required
                                         style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                                 </div>
 
@@ -945,7 +944,7 @@
                             <tr>
                                 <th>Ministry/State</th>
                                 <th>Project Name</th>
-                                <th>Code</th>
+                                <th id="vaThCode">Code</th>
                                 <th>Client</th>
                                 <th>Action</th>
                             </tr>
@@ -1653,6 +1652,11 @@
                 btnAll.style.background = 'none';
             }
 
+            const thCode = document.getElementById('vaThCode');
+            if (thCode) {
+                thCode.style.display = (tab === 'rejected' ? 'none' : '');
+            }
+
             renderApprovedCodesTable();
         }
 
@@ -1688,7 +1692,7 @@
         <tr>
           <td>${e(r.ministryState)}</td>
           <td>${e(r.projectName)}</td>
-          <td>${e(r.generatedCode || '(Pending)')}</td>
+          ${_currentVaTab !== 'rejected' ? `<td>${e(r.generatedCode || '(Pending)')}</td>` : ''}
           <td>${e(r.client)}</td>
           <td>
             <button class="act-btn act-view" onclick="viewRequest('${r._id}', '${r.generatedCode || ''}')">👁 View</button>
@@ -1724,7 +1728,7 @@
                 ['Submitted By', r.submittedBy || '—'],
                 ['Email', r.submittedByEmail || '—'],
                 ['Status', r.status],
-                ['Generated Code', r.generatedCode || '(not yet generated)'],
+                ...(r.status === 'approved' ? [['Generated Code', r.generatedCode || '(not yet generated)']] : []),
                 ['Rejection Reason', r.rejectionReason || '—'],
                 ['Work Order', r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/${r.workOrderPath}" target="_blank" download style="color:#006db7; font-weight:bold;">View PDF</a>` : '—'],
             ];

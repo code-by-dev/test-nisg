@@ -338,8 +338,13 @@
 
     // Auto-init
     setTimeout(() => {
-        injectSidebarTools();
-        fetchNotifications(); // Initial badge update
+        const isExcluded = window.location.pathname.includes('vertical-admin.html') || 
+                          window.location.pathname.includes('project-admin.html');
+        
+        if (!isExcluded) {
+            injectSidebarTools();
+            fetchNotifications(); // Initial badge update
+        }
     }, 1000);
 
     // Poll for notifications every 30 seconds

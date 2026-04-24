@@ -56,17 +56,7 @@ router.post("/", upload.single("workOrder"), async (req, res) => {
       data.workOrderPath = "uploads/work_orders/" + req.file.filename;
     }
 
-    // Generate project code on creation if not provided by frontend
-    if (!data.generatedCode) {
-      const baseLocation = getBaseAbbr(data.baseLocation);
-      const country      = (data.country || "IN").substring(0, 2).toUpperCase();
-      const billingState = data.billingState || "";
-      const year         = data.startYear ? String(data.startYear).substring(2, 4) : "";
-      const bucode       = (data.buCode || "").substring(0, 4).toUpperCase();
-      const runningNumber = await getNextRunningNumber(); // sequential from 0101
-      data.generatedCode = `${baseLocation}${country}${billingState}${year}${bucode}${runningNumber}`;
-    }
-
+    // Remove code generation on creation. It should only be generated upon approval.
     const doc = await ProjectCodeRequest.create(data);
     res.json({ success: true, request: doc });
   } catch (err) {
