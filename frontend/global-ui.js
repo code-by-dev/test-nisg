@@ -1,5 +1,5 @@
 // Global UI Logic for Notifications and Notepad
-(function() {
+(function () {
     // Improved API Detection
     let API = 'https://saral.nisg.org/api'; // Default production
     if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
@@ -7,7 +7,7 @@
     } else if (typeof API_BASE !== 'undefined') {
         API = API_BASE;
     }
-    
+
     console.log("Global UI API Base:", API);
 
 
@@ -72,10 +72,10 @@
     document.body.insertAdjacentHTML('beforeend', modalsHTML);
 
     // Sidebar/Content Tool Injection
-    window.injectSidebarTools = function() {
+    window.injectSidebarTools = function () {
         // Find the role switcher
         const roleSwitcher = document.getElementById('roleSwitcher') || document.getElementById('roleSwitcherSidebar');
-        
+
         const toolsHTML = `
             <div class="sidebar-tools">
                 <div class="tool-icon" onclick="openGlobalModal('notificationModal'); fetchNotifications();" title="Notifications">
@@ -91,7 +91,7 @@
         if (roleSwitcher) {
             // Check if it's already there
             if (roleSwitcher.querySelector('.sidebar-tools')) return;
-            
+
             roleSwitcher.insertAdjacentHTML('afterbegin', toolsHTML);
         } else {
 
@@ -108,21 +108,21 @@
 
 
     // Global Modal Helpers
-    window.openGlobalModal = function(id) {
+    window.openGlobalModal = function (id) {
         document.getElementById(id).style.display = 'flex';
     };
 
-    window.closeGlobalModal = function(id) {
+    window.closeGlobalModal = function (id) {
         document.getElementById(id).style.display = 'none';
         if (id === 'notificationModal') backToNotif();
     };
 
     // Note Logic
     let searchTimeout;
-    window.searchUsersForNote = function(query, isForward = false) {
+    window.searchUsersForNote = function (query, isForward = false) {
         clearTimeout(searchTimeout);
         const suggestionsDiv = document.getElementById(isForward ? 'forwardUserSuggestions' : 'userSuggestions');
-        
+
         // Clear ID if user starts typing again
         if (!isForward) document.getElementById('noteRecipientId').value = '';
         else document.getElementById('forwardRecipientId').value = '';
@@ -139,11 +139,11 @@
             try {
                 const url = `${API}/notes/search-users?q=${query}`;
                 console.log("Searching users at:", url);
-                
+
                 const res = await fetch(url, {
                     headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
                 });
-                
+
                 if (!res.ok) {
                     throw new Error(`Server returned ${res.status}`);
                 }
@@ -163,7 +163,7 @@
                 } else {
                     suggestionsDiv.innerHTML = `<div class="suggestion-item">Error: ${data.message}</div>`;
                 }
-            } catch (err) { 
+            } catch (err) {
                 console.error("Search error:", err);
                 suggestionsDiv.innerHTML = `<div class="suggestion-item" style="color:red;">Connection Error: ${err.message}</div>`;
             }
@@ -172,7 +172,7 @@
     };
 
 
-    window.selectUserForNote = function(id, name, isForward) {
+    window.selectUserForNote = function (id, name, isForward) {
         if (isForward) {
             document.getElementById('forwardRecipientId').value = id;
             document.getElementById('forwardRecipient').value = name;
@@ -185,7 +185,7 @@
         }
     };
 
-    window.sendGlobalNote = async function() {
+    window.sendGlobalNote = async function () {
         const recipientId = document.getElementById('noteRecipientId').value;
         const recipientName = document.getElementById('noteRecipient').value;
         const content = document.getElementById('noteContent').value;
@@ -222,7 +222,7 @@
     };
 
     // Notification Logic
-    window.fetchNotifications = async function() {
+    window.fetchNotifications = async function () {
         const list = document.getElementById('notificationList');
         list.innerHTML = 'Loading...';
 
@@ -261,7 +261,7 @@
     }
 
     let activeNoteId = null;
-    window.handleNotifClick = async function(notifId, noteId, type) {
+    window.handleNotifClick = async function (notifId, noteId, type) {
         if (type === 'NoteReceived' && noteId && noteId !== 'null' && noteId !== 'undefined') {
             activeNoteId = noteId;
             showNoteAction(noteId);
@@ -286,7 +286,7 @@
         } catch (err) { alert("Error loading note details"); }
     }
 
-    window.backToNotif = function() {
+    window.backToNotif = function () {
         document.getElementById('notificationList').style.display = 'block';
         document.getElementById('noteActionView').style.display = 'none';
         document.getElementById('forwardField').style.display = 'none';
@@ -294,11 +294,11 @@
         activeNoteId = null;
     };
 
-    window.showForwardField = function() {
+    window.showForwardField = function () {
         document.getElementById('forwardField').style.display = 'block';
     };
 
-    window.handleNoteAction = async function(action) {
+    window.handleNoteAction = async function (action) {
         if (!activeNoteId || activeNoteId === 'null' || activeNoteId === 'undefined') {
             alert("Error: Note ID is missing. Please refresh and try again.");
             return;
@@ -340,13 +340,13 @@
     setTimeout(() => {
         const path = window.location.pathname;
         const role = localStorage.getItem('employeeType') || '';
-        
-        const isExcludedPage = path.includes('vertical-admin.html') || 
-                              path.includes('project-admin.html') ||
-                              path.includes('employeeProfile.html');
-                              
+
+        const isExcludedPage = path.includes('vertical-admin.html') ||
+            path.includes('project-admin.html') ||
+            path.includes('employeeProfile.html');
+
         const isExcludedRole = (role === 'Project Admin' || role === 'Vertical Admin' || role === 'Employee');
-        
+
         if (!isExcludedPage && !isExcludedRole) {
             injectSidebarTools();
             fetchNotifications(); // Initial badge update

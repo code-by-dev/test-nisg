@@ -69,7 +69,7 @@ router.get("/", async (req, res) => {
     })).sort((a, b) => {
       const numA = parseInt((a.generatedCode || "").slice(-4), 10) || 0;
       const numB = parseInt((b.generatedCode || "").slice(-4), 10) || 0;
-      return numA - numB;
+      return numB - numA;
     });
 
     res.json({ success: true, requests: normalized });

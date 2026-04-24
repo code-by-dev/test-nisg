@@ -1227,7 +1227,9 @@
           ? dataApp.requests.map(r => ({ ...r, status: 'approved' }))
           : [];
 
-        _allCodes = [...requests, ...approved];
+        _allCodes = [...requests, ...approved].sort((a, b) => {
+          return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+        });
         renderApprovedCodesTable();
       } catch (err) {
         console.error("Error loading project codes:", err);
