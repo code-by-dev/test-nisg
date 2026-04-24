@@ -1590,7 +1590,8 @@
         }
 
         async function rejectRequest(id) {
-            const reason = prompt('Optional: Enter a reason for rejection:') ?? '';
+            const reason = prompt('Optional: Enter a reason for rejection:');
+            if (reason === null) return; // User clicked Cancel
             try {
                 const res = await fetch(`${API_BASE}/project-code-requests/${id}/reject`, {
                     method: "PATCH",
