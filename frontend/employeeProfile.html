@@ -907,6 +907,11 @@
 
     // Authentication check with backend verification
     async function checkAuth() {
+      // Employees use nisg_actor, not JWT tokens
+      if (localStorage.getItem("nisg_actor") === "employee") {
+        return true;
+      }
+
       const token = localStorage.getItem("token");
       const isSuperUser = localStorage.getItem("isSuperUser") === "true";
 
@@ -1585,7 +1590,7 @@
         loadProfileSection();
         showSection("profile");
       } else {
-        if (checkAuth()) {
+        if (await checkAuth()) {
           showEmployeePortal();
           loadProfileSection();
         } else {
