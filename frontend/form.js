@@ -76,9 +76,13 @@ function applySidebarVisibility(role) {
  * toggleRoleDropdown - Toggles the visibility of the role switcher dropdown.
  */
 function toggleRoleDropdown() {
+  console.log("toggleRoleDropdown called");
   const dropdown = document.getElementById("roleSwitchDropdown");
   if (dropdown) {
     dropdown.classList.toggle("show");
+    console.log("Dropdown 'show' class toggled. Currently has:", dropdown.classList.contains("show"));
+  } else {
+    console.error("roleSwitchDropdown element not found");
   }
 }
 
@@ -119,26 +123,44 @@ function switchRole(newRole) {
  * populateRoleSwitcher - Fills the role switcher dropdown with the user's available roles.
  */
 function populateRoleSwitcher() {
+  console.log("populateRoleSwitcher called");
   const dropdown = document.getElementById("roleSwitchDropdown");
   const currentRoleText = document.getElementById("currentRoleText");
-  if (!dropdown) return;
+  if (!dropdown) {
+    console.warn("roleSwitchDropdown not found, skipping population");
+    return;
+  }
 
-  const currentRole = localStorage.getItem("employeeType");
+  const currentRole = localStorage.getItem("employeeType") || "User";
   if (currentRoleText) currentRoleText.textContent = currentRole;
 
   let roles = [];
   try {
-    roles = JSON.parse(localStorage.getItem("userRoles") || "[]");
+    const storedRoles = localStorage.getItem("userRoles");
+    console.log("Raw userRoles from localStorage:", storedRoles);
+    roles = JSON.parse(storedRoles || "[]");
   } catch (e) {
+    console.error("Error parsing userRoles:", e);
     roles = [currentRole];
   }
 
+  // Ensure roles is an array
+  if (!Array.isArray(roles)) {
+    console.warn("userRoles is not an array, converting:", roles);
+    roles = [roles];
+  }
+
   if (roles.length <= 1) {
+    console.log("Only 1 role or none found, hiding switcher. Roles:", roles);
     const switcher = document.getElementById("roleSwitcherSidebar");
     if (switcher) switcher.style.display = "none";
     return;
   }
 
+  const switcher = document.getElementById("roleSwitcherSidebar");
+  if (switcher) switcher.style.display = "block";
+
+  console.log("Populating dropdown with roles:", roles);
   dropdown.innerHTML = roles.map(role => `
     <div class="role-switch-item ${role === currentRole ? 'active' : ''}" onclick="switchRole('${role}')">
       <span class="dot"></span>

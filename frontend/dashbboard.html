@@ -492,7 +492,7 @@
       border: 1px solid rgba(120, 146, 255, 0.2);
     }
 
-    .role-dropdown.show {
+    .role-switch-dropdown.show {
       display: block;
       animation: fadeIn 0.15s ease;
     }
@@ -509,7 +509,7 @@
       }
     }
 
-    .role-dropdown-item {
+    .role-switch-item {
       padding: 10px 16px;
       font-size: 13px;
       font-weight: 600;
@@ -662,15 +662,15 @@
             <p>Welcome back, <span id="heroUserName">Admin</span></p>
           </div>
           <div class="role-switcher-sidebar" id="roleSwitcherSidebar">
-  <button class="role-switch-btn" id="roleSwitchBtn" onclick="toggleRoleDropdown()">
-    <span>🔄</span>
-    <span id="currentRoleText">Current Role</span>
-    <span class="arrow">▼</span>
-  </button>
-  <div class="role-switch-dropdown" id="roleSwitchDropdown">
-    <!-- Populated dynamically -->
-  </div>
-</div>
+            <button class="role-switch-btn" id="roleSwitchBtn" onclick="toggleRoleDropdown()">
+              <span>🔄</span>
+              <span id="currentRoleText">Current Role</span>
+              <span class="arrow">▼</span>
+            </button>
+            <div class="role-switch-dropdown" id="roleSwitchDropdown">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
         </div>
 
         <div class="stats-cards">
@@ -994,7 +994,7 @@
             nameEl.textContent = data.name || "User";
           }
 
-        // Redirect admin if needed
+          // Redirect admin if needed
           if (isSuperUser) {
             window.location.href = "admin-dashboard.html";
             return false;
@@ -1718,11 +1718,11 @@
     </script>
 
     <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    setupRoleSwitcher();
-    populateRoleSwitcher();
-  });
-</script>
+      document.addEventListener("DOMContentLoaded", () => {
+        setupRoleSwitcher();
+        populateRoleSwitcher();
+      });
+    </script>
     <script src="global-ui.js"></script>
 </body>
 

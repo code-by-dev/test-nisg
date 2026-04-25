@@ -420,6 +420,8 @@
                         localStorage.setItem("nisg_employee_login", loginNorm);
                         localStorage.setItem("nisg_employee_mobile", mobDigits);
                         localStorage.setItem("employeeName", onb.employeeName || "Employee");
+                        localStorage.setItem("employeeType", "Employee");
+                        localStorage.setItem("userRoles", JSON.stringify(["Employee"]));
                         if (onb._id) localStorage.setItem("nisg_onboarding_submission_id", String(onb._id));
                         try {
                             const id = onb._id ? String(onb._id) : `ob_${Date.now()}`;
@@ -470,6 +472,8 @@
                         localStorage.setItem("email", data.user.email);
                         localStorage.setItem("employeeName", data.user.employeeName);
                         localStorage.setItem("employeeType", data.user.employeeType);
+                        localStorage.setItem("userRoles", JSON.stringify(data.user.roles || [data.user.employeeType]));
+                        localStorage.setItem("isSuperUser", data.user.isSuperUser);
 
                         messageDiv.style.backgroundColor = "#d4edda";
                         messageDiv.style.color = "#155724";

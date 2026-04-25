@@ -472,13 +472,13 @@
 
     <script>
         const NISG_API_ORIGIN =
-  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
-    ? "http://localhost:5000"
-    : "https://saral.nisg.org";
+            (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+                ? "http://localhost:5000"
+                : "https://saral.nisg.org";
 
-window.NISG_API_ORIGIN = NISG_API_ORIGIN;
-const API = `${NISG_API_ORIGIN}/api`;
-const API_BASE = API;
+        window.NISG_API_ORIGIN = NISG_API_ORIGIN;
+        const API = `${NISG_API_ORIGIN}/api`;
+        const API_BASE = API;
 
         const forgotModal = document.getElementById("forgotModal");
         const openForgot = document.getElementById("openForgotModal");
@@ -805,20 +805,23 @@ const API_BASE = API;
                             }
 
                             if (data.user.isSuperUser) {
-                               window.location.href = "admin-dashboard.html";
-                                     } else if (data.user.employeeType === "System Admin" || data.user.employeeType === "Admin") {
-                                      window.location.href = "admin-dashboard.html";
-                                        } else if (data.user.employeeType === "Vertical Admin" || data.user.employeeType === "Vertical Head") {
-                                          window.location.href = "vertical-admin.html";
-                                           } else if (data.user.employeeType === "Office Admin" || data.user.employeeType === "Office User") {
-                                               window.location.href = "office-admin.html";
-                                                  } else if (data.user.employeeType === "IT Admin") {
-                                                  window.location.href = "it-admin.html";
-                                                      } else {
-                                                  window.location.href = "dashbboard.html";
-                                                     }
-                                }, 1000);
-                              }
+                                window.location.href = "admin-dashboard.html";
+                            } else if (data.user.employeeType === "System Admin" || data.user.employeeType === "Admin") {
+                                window.location.href = "admin-dashboard.html";
+                            } else if (data.user.employeeType === "Vertical Admin" || data.user.employeeType === "Vertical Head") {
+                                window.location.href = "vertical-admin.html";
+                            } else if (data.user.employeeType === "Office Admin" || data.user.employeeType === "Office User") {
+                                window.location.href = "office-admin.html";
+                            } else if (data.user.employeeType === "IT Admin") {
+                                window.location.href = "it-admin.html";
+                            } else if (data.user.employeeType === "Employee" &&
+                                !(data.user.roles || []).some(r => ["HR", "HR Admin", "HR User", "Vertical Admin", "Vertical Head", "Office Admin", "IT Admin", "System Admin"].includes(r))) {
+                                window.location.href = "employeeProfile.html";
+                            } else {
+                                window.location.href = "dashbboard.html";
+                            }
+                        }, 1000);
+                    }
                 } else {
                     messageDiv.style.backgroundColor = "#f8d7da";
                     messageDiv.style.color = "#721c24";
