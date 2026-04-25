@@ -2,10 +2,9 @@
 // Navigation and Modal Functions
 
 const NISG_API_ORIGIN =
-  ["localhost", "127.0.0.1"].includes(window.location.hostname)
-    ? `http://${window.location.hostname}:5000`
-    : (window.location.hostname === "43.231.249.169" ? "http://43.231.249.169:5000" : "https://saral.nisg.org");
-
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+    ? "http://localhost:5000"
+    : "https://saral.nisg.org";
 window.NISG_API_ORIGIN = NISG_API_ORIGIN;
 const API = `${NISG_API_ORIGIN}/api`;
 const API_BASE = API;
@@ -58,7 +57,9 @@ function applySidebarVisibility(role) {
     'Office User': [true, true, false, false, false, true],
     'Vertical Admin': [true, true, true, true, false, true],
     'Vertical Head': [true, true, true, true, false, true],
-    'Project Admin': [true, true, true, true, false, true]
+    'Project Admin': [true, true, true, true, false, true],
+    'System Admin': [true, true, true, true, true, true],
+    'Admin': [true, true, true, true, true, true]
   };
 
 
@@ -101,11 +102,14 @@ function switchRole(newRole) {
     window.location.href = "office-admin.html";
   } else if (newRole === "IT Admin") {
     window.location.href = "it-admin.html";
-  } else if (newRole === "Project Admin") {
-    window.location.href = "project-admin.html";
+  } else if (newRole === "System Admin" || newRole === "Admin") {
+    window.location.href = "admin-dashboard.html";
   } else if (newRole === "HR Admin" || newRole === "HR User" || newRole === "HR") {
     window.location.href = "dashbboard.html";
-
+  } else if (newRole === "Project Admin") {
+    window.location.href = "project-admin.html";
+  } else if (newRole === "Employee") {
+    window.location.href = "dashbboard.html";
   } else {
     window.location.href = "dashbboard.html";
   }

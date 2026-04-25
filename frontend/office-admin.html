@@ -185,16 +185,25 @@
 
   <script src="form.js"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const token = localStorage.getItem("token");
-      if (!token) { window.location.href = "index.html"; return; }
+   document.addEventListener("DOMContentLoaded", () => {
+  const token = localStorage.getItem("token");
+  if (!token) { window.location.href = "index.html"; return; }
 
-      const name = localStorage.getItem("employeeName") || "Admin";
-      const el = document.querySelector(".admin-name");
-      if (el) el.textContent = name;
+  // Role guard
+  const activeRole = localStorage.getItem("employeeType");
+  const allowedRoles = ["Office Admin", "Office User"];
+  if (!allowedRoles.includes(activeRole)) {
+    switchRole(activeRole);
+    return;
+  }
 
-      setupRoleSwitcher();
-    });
+  const name = localStorage.getItem("employeeName") || "Admin";
+  const el = document.querySelector(".admin-name");
+  if (el) el.textContent = name;
+
+  setupRoleSwitcher();
+  populateRoleSwitcher();
+});
 
     function logout() { localStorage.clear(); window.location.href = "index.html"; }
 
