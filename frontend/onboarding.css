@@ -308,3 +308,44 @@ table th {
   height: 18px;
   accent-color: #003366;
 }
+
+/* Add/Remove Button Styles */
+.add-btn {
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.add-btn:hover {
+  background: #218838;
+}
+
+.remove-btn {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s;
+}
+
+.remove-btn:hover {
+  background: #c82333;
+}
+
+.file-link a {
+  color: #006db7;
+  text-decoration: underline;
+  font-weight: 500;
+}
+
+.file-link a:hover {
+  color: #003a8f;
+}

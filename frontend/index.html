@@ -472,9 +472,9 @@
 
     <script>
         const NISG_API_ORIGIN =
-            (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
-                ? "http://localhost:5000"
-                : "https://saral.nisg.org";
+            ["localhost", "127.0.0.1"].includes(window.location.hostname)
+                ? `http://${window.location.hostname}:5000`
+                : (window.location.hostname === "43.231.249.169" ? "http://43.231.249.169:5000" : "https://saral.nisg.org");
 
         window.NISG_API_ORIGIN = NISG_API_ORIGIN;
         const API = `${NISG_API_ORIGIN}/api`;
@@ -804,18 +804,21 @@
                                 console.error("Error fetching profile on login:", err);
                             }
 
-                            if (data.user.isSuperUser) {
+                            const roles = data.user.roles || [data.user.employeeType];
+
+                            if (roles.includes("System Admin") || roles.includes("Admin")) {
                                 window.location.href = "admin-dashboard.html";
-                            } else if (data.user.employeeType === "System Admin" || data.user.employeeType === "Admin") {
-                                window.location.href = "admin-dashboard.html";
-                            } else if (data.user.employeeType === "Vertical Admin" || data.user.employeeType === "Vertical Head") {
+                            } else if (roles.includes("HR Admin") || roles.includes("HR") || roles.includes("HR User")) {
+                                window.location.href = "dashbboard.html";
+                            } else if (roles.includes("Project Admin")) {
+                                window.location.href = "project-admin.html";
+                            } else if (roles.includes("Vertical Admin") || roles.includes("Vertical Head")) {
                                 window.location.href = "vertical-admin.html";
-                            } else if (data.user.employeeType === "Office Admin" || data.user.employeeType === "Office User") {
+                            } else if (roles.includes("Office Admin") || roles.includes("Office User")) {
                                 window.location.href = "office-admin.html";
-                            } else if (data.user.employeeType === "IT Admin") {
+                            } else if (roles.includes("IT Admin")) {
                                 window.location.href = "it-admin.html";
-                            } else if (data.user.employeeType === "Employee" &&
-                                !(data.user.roles || []).some(r => ["HR", "HR Admin", "HR User", "Vertical Admin", "Vertical Head", "Office Admin", "IT Admin", "System Admin"].includes(r))) {
+                            } else if (roles.includes("Employee")) {
                                 window.location.href = "employeeProfile.html";
                             } else {
                                 window.location.href = "dashbboard.html";

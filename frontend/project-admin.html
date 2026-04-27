@@ -1031,11 +1031,7 @@
                     nameEl.textContent = data.name || "User";
                 }
 
-                // Redirect admin if needed
-                if (isSuperUser) {
-                    window.location.href = "admin-dashboard.html";
-                    return false;
-                }
+                // Removed hardcoded admin redirect
 
                 return true;
             } catch (error) {

@@ -238,7 +238,7 @@ const getAllUsers = async (req, res) => {
       });
     }
 
-    const users = await User.find({ createdBy: adminId }).select("-password");
+    const users = await User.find({}).select("-password");
 
     res.json({
       success: true,
@@ -560,12 +560,15 @@ const updateUser = async (req, res) => {
 const getHrUserEmails = async (req, res) => {
   try {
     const token = req.headers.authorization?.split(" ")[1];
-    if (!token) {
-      return res.status(401).json({ success: false, message: "No token provided" });
-    }
+    const nisgActor = req.headers["nisg-actor"];
 
-    // Verify token is valid
-    jwt.verify(token, SECRET_KEY);
+    // Allow if valid token OR if it's an onboarding employee
+    if (nisgActor !== "employee") {
+      if (!token || token === "null" || token === "undefined") {
+        return res.status(401).json({ success: false, message: "No token provided" });
+      }
+      jwt.verify(token, SECRET_KEY);
+    }
 
     // Fetch all active HR-type users
     const hrUsers = await User.find({

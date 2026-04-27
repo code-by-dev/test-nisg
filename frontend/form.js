@@ -2,12 +2,13 @@
 // Navigation and Modal Functions
 
 const NISG_API_ORIGIN =
-  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
-    ? "http://localhost:5000"
-    : "https://saral.nisg.org";
+  ["localhost", "127.0.0.1"].includes(window.location.hostname)
+    ? `http://${window.location.hostname}:5000`
+    : (window.location.hostname === "43.231.249.169" ? "http://43.231.249.169:5000" : "https://saral.nisg.org");
 window.NISG_API_ORIGIN = NISG_API_ORIGIN;
-const API = `${NISG_API_ORIGIN}/api`;
-const API_BASE = API;
+window.API = `${NISG_API_ORIGIN}/api`;
+window.API_BASE = window.API;
+const API_BASE = window.API_BASE;
 
 
 // Shared auth header helper used by all fetch calls.
@@ -49,8 +50,8 @@ function applySidebarVisibility(role) {
 
   const roleVisibility = {
     'HR Admin': [true, true, true, true, true, true],
-    'HR User': [true, true, true, true, false, true],
-    'HR': [true, true, true, true, false, true],
+    'HR User': [true, true, true, true, true, true],
+    'HR': [true, true, true, true, true, true],
     'Office Admin': [true, true, false, false, false, true],
     'IT Admin': [true, true, false, false, false, true],
     'Employee': [true, false, true, false, false, true],
@@ -312,7 +313,10 @@ let hrUsersList = [];
 async function loadHrUsers() {
   try {
     const res = await fetch(`${API_BASE}/auth/hr-emails`, {
-      headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+      headers: {
+        'Authorization': 'Bearer ' + localStorage.getItem('token'),
+        'nisg-actor': localStorage.getItem('nisg_actor') || ''
+      }
     });
     const data = await res.json();
     if (data.success) hrUsersList = data.users;
@@ -530,16 +534,88 @@ const applyServerOnboardingToForm = (formEl, doc) => {
     'updatedAt',
     'emailSentAt',
     'emailSentBy',
-    'insuranceMembers',
   ]);
+
   for (const [k, v] of Object.entries(doc)) {
     if (skip.has(k) || v === undefined || v === null) continue;
+
+    if (k === 'insuranceMembers' && Array.isArray(v)) {
+      const container = document.getElementById('insuranceTableBody');
+      if (container) {
+        container.innerHTML = '';
+        v.forEach(m => {
+          if (typeof window.addMember === 'function') window.addMember();
+          const rows = container.querySelectorAll('tr');
+          const row = rows[rows.length - 1];
+          if (row) {
+            const inputs = row.querySelectorAll('input, select');
+            inputs.forEach(input => {
+              if (input.name.includes('[name]')) input.value = m.name || '';
+              if (input.name.includes('[relation]')) input.value = m.relation || '';
+              if (input.name.includes('[gender]')) input.value = m.gender || '';
+              if (input.name.includes('[dob]')) input.value = m.dob || '';
+              if (input.name.includes('[age]')) input.value = m.age || '';
+            });
+          }
+        });
+      }
+      continue;
+    }
+
+    if (k === 'nominees' && Array.isArray(v)) {
+      const container = document.getElementById('nomineeContainer');
+      if (container) {
+        container.innerHTML = '';
+        v.forEach(nom => {
+          if (typeof window.addNomineeRow === 'function') window.addNomineeRow();
+          const rows = container.querySelectorAll('.nominee-row');
+          const row = rows[rows.length - 1];
+          if (row) {
+            const nameInput = row.querySelector('input[name*="[nomineeName]"]');
+            const relInput = row.querySelector('input[name*="[relationshipWithEmployee]"]');
+            if (nameInput) nameInput.value = nom.nomineeName || '';
+            if (relInput) relInput.value = nom.relationshipWithEmployee || '';
+          }
+        });
+      }
+      continue;
+    }
+
+    if (k === 'documents' && Array.isArray(v)) {
+      const container = document.getElementById('documentContainer');
+      if (container) {
+        container.innerHTML = '';
+        v.forEach(d => {
+          if (typeof window.addDocumentRow === 'function') window.addDocumentRow();
+          const rows = container.querySelectorAll('.document-row');
+          const row = rows[rows.length - 1];
+          if (row) {
+            const nameInput = row.querySelector('input[name*="[fileName]"]');
+            const urlInput = row.querySelector('input[name*="[fileUrl]"]');
+            const fileLink = row.querySelector('.file-link');
+            if (nameInput) nameInput.value = d.fileName || '';
+            if (urlInput) urlInput.value = d.fileUrl || '';
+            if (fileLink && d.fileUrl) {
+              fileLink.innerHTML = `<a href="${d.fileUrl}" target="_blank" style="color:#006db7;text-decoration:underline;">View Current PDF</a>`;
+            }
+          }
+        });
+      }
+      continue;
+    }
+
     if (typeof v === 'object') continue;
+
     const els = formEl.querySelectorAll(`[name="${CSS.escape(k)}"]`);
     els.forEach((el) => {
       if (!el) return;
-      if (el.tagName === 'SELECT') el.value = String(v);
-      else if (el.type !== 'checkbox' && el.type !== 'radio') el.value = String(v);
+      if (el.tagName === 'SELECT') {
+        el.value = String(v);
+      } else if (el.type === 'checkbox' || el.type === 'radio') {
+        el.checked = (v === true || v === 'true' || v === 'yes' || v === el.value);
+      } else {
+        el.value = String(v);
+      }
     });
   }
 };
@@ -787,8 +863,22 @@ const renderOnboardingDetailsHTML = (normalized, recordMeta) => {
         </div>
       `;
 
+  let sectionE = '';
+  if (!isEmployeeMode()) {
+    sectionE = `
+      <div style="margin-top:20px; padding:15px; background:#fff3cd; border:1px solid #ffeeba; border-radius:8px;">
+        <div style="font-weight:900; color:#856404; margin-bottom:8px; font-size:14px; border-bottom:1px solid #ffeeba; padding-bottom:5px;">Employee Credentials (HR/Admin Only)</div>
+        <div style="display:flex; flex-direction:column; gap:5px;">
+          <div><strong>Username:</strong> <span style="font-family:monospace; background:#fff; padding:2px 6px; border-radius:4px;">${escapeHtml(n.loginId || 'N/A')}</span></div>
+          <div><strong>Password:</strong> <span style="font-family:monospace; background:#fff; padding:2px 6px; border-radius:4px;">${escapeHtml(n.password || meta.password || 'N/A')}</span></div>
+        </div>
+        <div style="font-size:11px; color:#856404; margin-top:8px;">* Use these credentials to assist the employee if they cannot log in.</div>
+      </div>
+    `;
+  }
+
   return `
-        <div>${header}${sectionA}${sectionB}${sectionC}${sectionD}</div>
+        <div>${header}${sectionA}${sectionB}${sectionC}${sectionD}${sectionE}</div>
       `;
 };
 
@@ -820,7 +910,7 @@ const renderOnboardingTableIfAny = async () => {
   let listAll = [];
   const token = localStorage.getItem('token');
   try {
-    const res = await fetch(`${API_BASE}/onboarding`, {
+    const res = await fetch(`${API_BASE}/onboarding/list`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     const j = await res.json();
@@ -839,6 +929,7 @@ const renderOnboardingTableIfAny = async () => {
           statusText = 'Waiting for Response';
         }
         return {
+          ...doc,
           id,
           mongoId: id,
           employeeName: doc.employeeName || '',
@@ -914,9 +1005,11 @@ const renderOnboardingTableIfAny = async () => {
       o.status === 'submitted' ? 'submitted' : o.status === 'sent' ? 'waiting' : 'draft';
     let actionLabel = 'Send to Email';
     let actionDisabled = '';
+    let isReminder = false;
     if (o.status === 'submitted') {
-      actionLabel = '—';
-      actionDisabled = 'disabled';
+      actionLabel = 'Send Reminder';
+      actionDisabled = '';
+      isReminder = true;
     } else if (o.status === 'sent') {
       actionLabel = 'Email Sent';
       actionDisabled = 'disabled';
@@ -933,7 +1026,7 @@ const renderOnboardingTableIfAny = async () => {
           <td>${escapeHtml(o.email || '')}</td>
           <td>${escapeHtml(o.dateSent || '')}</td>
           <td class="status ${statusClass}">${escapeHtml(o.statusText || '')}</td>
-          <td><button type="button" class="notify-btn" data-onboarding-id="${escapeHtml(o.id)}" ${actionDisabled}>${actionLabel}</button></td>
+          <td><button type="button" class="${isReminder ? 'reminder-btn' : 'notify-btn'}" data-onboarding-id="${escapeHtml(o.id)}" ${actionDisabled} style="${isReminder ? 'background:#ffc107;color:#000;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;' : ''}">${actionLabel}</button></td>
           <td><button type="button" class="view-form-btn" data-view-id="${escapeHtml(o.id)}" style="background:#17a2b8;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;">View</button></td>
         `;
     tbody.appendChild(tr);
@@ -953,7 +1046,7 @@ const renderOnboardingTableIfAny = async () => {
         modal.style.display = 'flex';
         try {
           const tokenView = localStorage.getItem('token');
-          const res = await fetch(`${API_BASE}/onboarding/${vid}`, {
+          const res = await fetch(`${API_BASE}/onboarding/view/${vid}`, {
             headers: tokenView ? { Authorization: `Bearer ${tokenView}` } : {},
           });
           const j = await res.json();
@@ -961,11 +1054,32 @@ const renderOnboardingTableIfAny = async () => {
             const row = { ...j.onboarding };
             const normalized = normalizeFlatOnboardingData(row);
             const bodyHtml = renderOnboardingDetailsHTML(normalized, row);
-            const toolbar = `<div style="margin-top:14px;padding-top:12px;border-top:1px solid #ddd;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+
+            let toolbar = `<div style="margin-top:14px;padding-top:12px;border-top:1px solid #ddd;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
 <button type="button" data-nisg-hr-edit="${escapeHtml(vid)}" style="background:#28a745;color:#fff;border:none;padding:10px 18px;border-radius:6px;cursor:pointer;font-weight:600;">Edit in form</button>
 <span style="font-size:12px;color:#666;">Opens the onboarding form with all fields; save to update this employee record.</span>
 </div>`;
+
+            if (!isEmployeeMode()) {
+              toolbar += `
+                <div style="text-align:center;margin-top:24px;border-top:2px solid #eee;padding-top:16px;width:100%;">
+                  <button type="button" id="sentToPayrollBtn"
+                    style="background:linear-gradient(135deg, #006db7, #004a8c); color:white; border:none; padding:12px 28px; font-size:15px; font-weight:700; border-radius:8px; cursor:pointer; transition:all 0.3s;"
+                    onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,109,183,0.4)'"
+                    onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                    📤 Sent to Payroll
+                  </button>
+                </div>`;
+            }
+
             content.innerHTML = bodyHtml + toolbar;
+
+            const payrollBtn = document.getElementById('sentToPayrollBtn');
+            if (payrollBtn) {
+              payrollBtn.onclick = () => {
+                sentToPayroll(row.employeeName || '', row.projectName || '', row.employeeCode || '');
+              };
+            }
           } else {
             content.innerHTML = '<div style="color:#c00;">Could not load this form.</div>';
           }
@@ -979,13 +1093,67 @@ const renderOnboardingTableIfAny = async () => {
       if (!btn || btn.disabled) return;
       const id = btn.getAttribute('data-onboarding-id');
       const o = window.__nisgOnboardingTableCache[id];
-      if (!o || o.status === 'submitted' || o.status === 'sent') return;
+      if (!o) return;
 
       const token2 = localStorage.getItem('token');
       if (!token2) {
         alert('Please login as HR first.');
         return;
       }
+
+      // Handle Send Reminder
+      if (btn.classList.contains('reminder-btn')) {
+        if (!o.email) {
+          alert('Cannot send reminder: Employee email is missing.');
+          return;
+        }
+
+        const msg = prompt('Enter the reminder message to send to the employee regarding their onboarding form:', 'Please review and update your onboarding details. Some information is missing or incorrect.');
+        if (!msg) return;
+
+        btn.textContent = 'Sending...';
+        btn.disabled = true;
+
+        try {
+          const payload = {
+            to: o.email,
+            subject: 'Action Required: Update your NISG Onboarding Form',
+            body: msg,
+            hrName: localStorage.getItem('userName') || 'HR Department',
+          };
+
+          const response = await fetch(`${API_BASE}/email/send-email`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token2}`,
+            },
+            body: JSON.stringify(payload),
+          });
+
+          if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            if (err?.code === 'EMAIL_NOT_CONNECTED' || response.status === 403) {
+              alert('⚠️ Your email is not connected.\\n\\nPlease go to Profile → Email Account and connect your Gmail or Outlook to send emails.');
+            } else {
+              alert(`Failed to send reminder: ${err.message || response.statusText}`);
+            }
+          } else {
+            alert('Reminder sent successfully!');
+          }
+        } catch (err) {
+          alert('Network error while sending reminder.');
+        } finally {
+          btn.textContent = 'Send Reminder';
+          btn.disabled = false;
+        }
+        return;
+      }
+
+      // Standard Send to Email for drafted/waiting
+      if (o.status === 'submitted' || o.status === 'sent') return;
+
+      // (token2 already defined)
 
       if (!o.loginId || !o.password) {
         alert('Missing login details for this row. Ensure you are logged in as HR and the record was saved on the server.');
@@ -1246,16 +1414,20 @@ document.addEventListener("DOMContentLoaded", () => {
           let doc = null;
           const sid = localStorage.getItem('nisg_onboarding_submission_id');
           if (sid) {
-            const r = await fetch(`${API_BASE}/onboarding/${sid}`);
+            console.log('[isEmployeeMode] Fetching by ID:', sid);
+            const r = await fetch(`${API_BASE}/onboarding/view/${sid}`);
             const j = await r.json();
+            console.log('[isEmployeeMode] ID fetch response:', j.success, j.onboarding ? 'Found' : 'Not Found');
             if (j.success && j.onboarding) doc = j.onboarding;
           }
           if (!doc) {
-            const r = await fetch(`${API_BASE}/onboarding`);
+            console.log('[isEmployeeMode] No SID or fetch failed, fetching list...');
+            const r = await fetch(`${API_BASE}/onboarding/list`);
             const j = await r.json();
             const items = j.items || [];
             const login = (localStorage.getItem('nisg_employee_login') || '').trim().toLowerCase();
             const mob = normalizeMobile(localStorage.getItem('nisg_employee_mobile'));
+            console.log('[isEmployeeMode] Searching for login:', login, 'or mob:', mob);
             doc =
               items.find(
                 (row) =>
@@ -1263,10 +1435,14 @@ document.addEventListener("DOMContentLoaded", () => {
                   String(row.email || '').toLowerCase() === login ||
                   (mob && normalizeMobile(row.mobileNumber) === mob)
               ) || null;
+            if (doc) console.log('[isEmployeeMode] Found in list:', doc._id);
           }
           if (doc && onboardingForm) {
+            console.log('[isEmployeeMode] Applying doc to form:', doc._id);
             applyServerOnboardingToForm(onboardingForm, doc);
             if (doc._id) localStorage.setItem('nisg_onboarding_submission_id', String(doc._id));
+          } else {
+            console.warn('[isEmployeeMode] No doc found for this employee');
           }
         } catch (_) { }
         const existing = findEmployeeSessionOnboarding() || findOnboardingByMobile(currentEmployeeMobile());
@@ -1347,27 +1523,40 @@ document.addEventListener("DOMContentLoaded", () => {
           (existing && existing.mongoId ? String(existing.mongoId) : '');
       }
 
-      const onboardingData = {
-        ...formObj,
-        employeeName: creds.employeeName,
-        mobileNumber: creds.mobileNumber,
-        loginId: creds.loginId,
-        password: passwordFinal,
-        email: resolvedEmail,
-        status: isEmployeeMode() ? 'submitted' : 'draft',
-        submittedAt: isEmployeeMode() ? new Date().toISOString() : undefined,
-      };
-      if (submissionId) onboardingData.submissionId = submissionId;
+      const onboardingData = new FormData(onboardingForm);
+      // Add missing fields to FormData
+      onboardingData.set('employeeName', creds.employeeName);
+      onboardingData.set('mobileNumber', creds.mobileNumber);
+      onboardingData.set('loginId', creds.loginId);
+      onboardingData.set('password', passwordFinal);
+      onboardingData.set('email', resolvedEmail);
+      onboardingData.set('status', isEmployeeMode() ? 'submitted' : 'draft');
+      if (isEmployeeMode()) {
+        onboardingData.set('submittedAt', new Date().toISOString());
+      }
+      if (submissionId) {
+        onboardingData.set('submissionId', submissionId);
+      }
+
+      // DEBUG: Log all FormData entries
+      console.log('--- FormData contents ---');
+      for (const pair of onboardingData.entries()) {
+        console.log(pair[0] + ': ' + pair[1]);
+      }
+      console.log('-------------------------');
 
       // Save to backend
       let result = null;
       try {
         const response = await fetch(`${API_BASE}/onboarding`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(onboardingData)
+          body: onboardingData,
+          headers: getAuthHeaders(false)
         });
-        if (!response.ok) throw new Error('Failed to save onboarding');
+        if (!response.ok) {
+          const errData = await response.json().catch(() => ({}));
+          throw new Error(errData.error || errData.message || 'Server error while saving onboarding');
+        }
         result = await response.json();
         console.log('Onboarding saved:', result);
         if (result && result.id) {
@@ -1430,9 +1619,17 @@ document.addEventListener("DOMContentLoaded", () => {
       localStorage.setItem('nisg_onboarding_latest', JSON.stringify({ ...submittedRec, createdAt: submittedRec.updatedAt }));
 
       alert('Form submitted successfully!');
-      // Reset form + dynamic UI
-      resetOnboardingUI();
-      // employee stays on same page; no redirect
+
+      // Clear local draft for this employee so it doesn't overwrite server data on next load
+      if (submittedRec.id) {
+        const list = getOnboardings();
+        const filtered = list.filter(x => x && x.id !== submittedRec.id && x.mongoId !== submittedRec.mongoId);
+        saveOnboardings(filtered);
+      }
+      localStorage.removeItem('nisg_onboarding_latest');
+
+      // Do NOT call resetOnboardingUI() for employees, so they can see their submitted data
+      // resetOnboardingUI(); 
     });
   }
 });
@@ -1445,7 +1642,7 @@ window.nisgStartHREditOnboarding = async function (mongoId) {
   }
   let doc;
   try {
-    const res = await fetch(`${API_BASE}/onboarding/${mongoId}`, {
+    const res = await fetch(`${API_BASE}/onboarding/view/${mongoId}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
     const j = await res.json();
@@ -1507,14 +1704,61 @@ window.nisgStartHREditOnboarding = async function (mongoId) {
     });
   }
 
+  // Nominees
+  const nomineeContainer = document.getElementById('nomineeContainer');
+  if (nomineeContainer) {
+    nomineeContainer.innerHTML = '';
+    const nominees = Array.isArray(doc.nominees) ? doc.nominees : [];
+    if (nominees.length === 0) {
+      if (typeof addNomineeRow === 'function') addNomineeRow();
+    } else {
+      nominees.forEach((nom, i) => {
+        if (typeof addNomineeRow === 'function') addNomineeRow();
+        const row = nomineeContainer.querySelectorAll('.nominee-row')[i];
+        if (row) {
+          const nameInput = row.querySelector('input[name*="[nomineeName]"]');
+          const relInput = row.querySelector('input[name*="[relationshipWithEmployee]"]');
+          if (nameInput) nameInput.value = nom.nomineeName || '';
+          if (relInput) relInput.value = nom.relationshipWithEmployee || '';
+        }
+      });
+    }
+  }
+
+  // Documents
+  const docContainer = document.getElementById('documentContainer');
+  if (docContainer) {
+    docContainer.innerHTML = '';
+    const docs = Array.isArray(doc.documents) ? doc.documents : [];
+    if (docs.length === 0) {
+      if (typeof addDocumentRow === 'function') addDocumentRow();
+    } else {
+      docs.forEach((d, i) => {
+        if (typeof addDocumentRow === 'function') addDocumentRow();
+        const row = docContainer.querySelectorAll('.document-row')[i];
+        if (row) {
+          const nameInput = row.querySelector('input[name*="[fileName]"]');
+          const urlInput = row.querySelector('input[type="hidden"]');
+          const fileLink = row.querySelector('.file-link');
+          if (nameInput) nameInput.value = d.fileName || '';
+          if (urlInput) urlInput.value = d.fileUrl || '';
+          if (fileLink && d.fileUrl) {
+            fileLink.innerHTML = `<a href="${d.fileUrl}" target="_blank">View Current PDF</a>`;
+          }
+        }
+      });
+    }
+  }
+
   const skip = new Set([
     '_id',
     '__v',
     'insuranceMembers',
     'createdAt',
     'updatedAt',
-    'emailSentAt',
     'emailSentBy',
+    'documents',
+    'nominees',
   ]);
   for (const [k, v] of Object.entries(doc)) {
     if (skip.has(k)) continue;
@@ -1765,10 +2009,7 @@ function checkAuth() {
     return false;
   }
 
-  if (isSuperUser) {
-    window.location.href = "admin-dashboard.html";
-    return false;
-  }
+  // Removed hardcoded admin redirect
 
   return true;
 }
@@ -2549,10 +2790,10 @@ function autofillOnboardingProjectDetails(project) {
   let flashed = false;
   fields.forEach(field => {
     const el = document.getElementById(field.id);
-    if (el && !el.value) {
+    if (el) {
       const val = project[field.key] || project[field.fallbackKey] || project[field.key.toLowerCase()] || "";
+      el.value = val;
       if (val) {
-        el.value = val;
         el.style.borderColor = "#28a745";
         setTimeout(() => el.style.borderColor = "", 1500);
         flashed = true;
@@ -2765,6 +3006,7 @@ const onboardingProjectCodeSuggestions = document.getElementById("onboardingProj
 let onboardingCodeSuggestionTimeout;
 
 if (onboardingProjectInput && onboardingSuggestionsList) {
+  ensureProjectCodesLoaded();
   onboardingProjectInput.addEventListener('input', function () {
     // Debounce requests
     clearTimeout(onboardingSuggestionTimeout);
@@ -2802,39 +3044,49 @@ if (onboardingProjectCodeInput && onboardingProjectCodeSuggestions) {
         return;
       }
 
-      onboardingProjectCodeSuggestions.style.display = 'block';
-      onboardingProjectCodeSuggestions.innerHTML = '<div style="opacity:0.7; cursor:default; padding:10px;">Loading…</div>';
+      // Use searchProjectCodes (from /api/project-codes) which has all fields
+      // instead of fetchProjectSuggestionsFromApi (from /api/projects) which is missing fields
+      const projectCodeItems = searchProjectCodes(q);
 
-      fetchProjectSuggestionsFromApi(q).then((items) => {
-        onboardingProjectCodeSuggestions.innerHTML = '';
+      onboardingProjectCodeSuggestions.innerHTML = '';
 
-        if (!items || items.length === 0) {
-          const div = document.createElement('div');
-          div.textContent = 'No matching project codes found';
-          div.style.opacity = '0.7';
-          div.style.cursor = 'default';
-          onboardingProjectCodeSuggestions.appendChild(div);
-          return;
-        }
+      if (!projectCodeItems || projectCodeItems.length === 0) {
+        const div = document.createElement('div');
+        div.textContent = 'No matching project codes found';
+        div.style.opacity = '0.7';
+        div.style.cursor = 'default';
+        div.style.padding = '10px';
+        onboardingProjectCodeSuggestions.appendChild(div);
+        onboardingProjectCodeSuggestions.style.display = 'block';
+        return;
+      }
 
-        items.forEach((p) => {
-          const div = document.createElement('div');
-          div.textContent = p.projectCode ? `${p.projectCode} - ${p.projectName}` : p.projectName;
+      projectCodeItems.forEach((p) => {
+        const name = p.projectName || p["Project Name"] || "";
+        const code = p.generatedCode || p["Project Code"] || "";
+        const client = p.client || p["Client Name"] || p["Client"] || "";
 
-          div.addEventListener('click', function () {
-            onboardingProjectCodeInput.value = p.projectCode || '';
-            onboardingProjectInput.value = p.projectName || '';
+        const div = document.createElement('div');
+        div.className = 'suggestion-item';
+        div.innerHTML = `
+          <span class="suggestion-name">${escapeHtml(name)}</span>
+          <span class="suggestion-code" style="font-size:11px;color:#006db7;font-weight:700;">${escapeHtml(code)} ${client ? '· ' + escapeHtml(client) : ''}</span>
+        `;
 
-            if (p.projectCode) loadDesignationsForProject(p.projectCode);
-            autofillOnboardingProjectDetails(p);
-            if (typeof autofillOnboardingFromOffer === 'function') autofillOnboardingFromOffer(p.projectName);
+        div.addEventListener('click', function () {
+          onboardingProjectCodeInput.value = code;
+          if (onboardingProjectInput) onboardingProjectInput.value = name;
 
-            onboardingProjectCodeSuggestions.style.display = 'none';
-          });
+          if (code && typeof loadDesignationsForProject === 'function') loadDesignationsForProject(code);
+          autofillOnboardingProjectDetails(p);
+          if (typeof autofillOnboardingFromOffer === 'function') autofillOnboardingFromOffer(name);
 
-          onboardingProjectCodeSuggestions.appendChild(div);
+          onboardingProjectCodeSuggestions.style.display = 'none';
         });
+
+        onboardingProjectCodeSuggestions.appendChild(div);
       });
+      onboardingProjectCodeSuggestions.style.display = 'block';
     }, 200);
   });
 
@@ -3790,7 +4042,7 @@ async function renderProjectCodeTable(filterTerm = "") {
     // Secondary sort safety
     const numA = parseInt((a.generatedCode || a["Project Code"] || "").slice(-4), 10) || 0;
     const numB = parseInt((b.generatedCode || b["Project Code"] || "").slice(-4), 10) || 0;
-    return numA - numB;
+    return numB - numA;
   });
 
   if (filtered.length === 0) {
@@ -4214,3 +4466,28 @@ document.addEventListener("DOMContentLoaded", () => {
   if (profNameEl) profNameEl.innerText = localStorage.getItem("adminName") || "";
   if (profEmailEl) profEmailEl.innerText = localStorage.getItem("adminEmail") || "";
 });
+// Sent to Payroll - pushes employee data to localStorage for Monthly Payroll Input page
+function sentToPayroll(employeeName, project, employeeCode) {
+  const entries = JSON.parse(localStorage.getItem('payrollEntries') || '[]');
+
+  // Check if already added
+  const exists = entries.find(e =>
+    e.employeeName === employeeName && e.project === project && e.employeeCode === employeeCode
+  );
+  if (exists) {
+    alert('This employee is already added to the Payroll Input table.');
+    return;
+  }
+
+  entries.push({
+    employeeName: employeeName,
+    project: project,
+    employeeCode: employeeCode,
+    payDay: '',
+    leavesWithoutPay: '',
+    lastWorkingDay: ''
+  });
+
+  localStorage.setItem('payrollEntries', JSON.stringify(entries));
+  alert('✅ Employee sent to Monthly Payroll Input successfully!');
+}

@@ -17,7 +17,17 @@ function getBearerToken(req) {
 
 async function submitOnboarding(req, res) {
   // req.body comes from either JSON or multipart (multer)
+  console.log("[submitOnboarding] Raw req.body:", req.body);
   const normalized = normalizeMultipartBody(req.body);
+  
+  // Safeguard: Flatten accidental arrays for fields that should be strings
+  Object.keys(normalized).forEach(key => {
+    if (Array.isArray(normalized[key]) && key !== 'insuranceMembers' && key !== 'nominees' && key !== 'documents') {
+      normalized[key] = normalized[key][0];
+    }
+  });
+
+  console.log("[submitOnboarding] Received normalized body:", JSON.stringify(normalized, null, 2));
 
   const emailStr = String(normalized.email || "")
     .trim()
@@ -53,20 +63,54 @@ async function submitOnboarding(req, res) {
       .map((k) => nominees[k]);
   }
 
-  const submissionIdRaw = normalized.submissionId || normalized.existingSubmissionId || normalized.mongoId;
+  let submissionIdRaw = normalized.submissionId || normalized.existingSubmissionId || normalized.mongoId;
+  if (submissionIdRaw === "null" || submissionIdRaw === "undefined") submissionIdRaw = null;
   delete normalized.submissionId;
   delete normalized.existingSubmissionId;
   delete normalized.mongoId;
 
+  // Remove temporary file upload keys that aren't in the schema
+  Object.keys(normalized).forEach(key => {
+    if (key.startsWith('documentFile_')) delete normalized[key];
+  });
+
   const nextStatus = normalized.status === "draft" ? "draft" : "submitted";
+
+  // Handle uploaded files (documents)
+  const documents = [];
+  // Existing documents (names) from body
+  const bodyDocs = normalized.documents || [];
+  
+  if (req.files && Array.isArray(req.files)) {
+    req.files.forEach(file => {
+      // Expecting fieldname like "documentFile_0", "documentFile_1" or "documents[0][file]"
+      const match = file.fieldname.match(/\[(\d+)\]/) || file.fieldname.match(/_(\d+)/);
+      if (match) {
+        const index = parseInt(match[1]);
+        const docName = (bodyDocs[index] && bodyDocs[index].fileName) || file.originalname;
+        documents[index] = {
+          fileName: docName,
+          fileUrl: `/uploads/onboarding/${file.filename}`
+        };
+      }
+    });
+  }
+
+  // Merge with existing documents if any (for updates)
+  const finalDocuments = Array.isArray(bodyDocs) ? [...bodyDocs] : [];
+  documents.forEach((doc, idx) => {
+    if (doc) finalDocuments[idx] = doc;
+  });
 
   const buildUpdatePayload = () => {
     const payload = {
       ...normalized,
-      insuranceMembers: Array.isArray(insuranceMembers) ? insuranceMembers : [],
-      nominees: Array.isArray(nominees) ? nominees : [],
+      documents: finalDocuments.filter(d => d && d.fileUrl), // Filter out empty slots
       status: nextStatus,
     };
+    if (insuranceMembers) payload.insuranceMembers = Array.isArray(insuranceMembers) ? insuranceMembers : [];
+    if (nominees) payload.nominees = Array.isArray(nominees) ? nominees : [];
+    
     if (!payload.password || String(payload.password).trim() === "") {
       delete payload.password;
     }
@@ -82,7 +126,8 @@ async function submitOnboarding(req, res) {
         return res.status(404).json({ success: false, message: "Onboarding record not found" });
       }
       const payload = buildUpdatePayload();
-      Object.assign(existingDoc, payload);
+      console.log("[submitOnboarding] Updating existing doc by ID:", submissionIdRaw);
+      existingDoc.set(payload);
       await existingDoc.save();
       doc = existingDoc;
       console.log(
@@ -99,12 +144,21 @@ async function submitOnboarding(req, res) {
         prev = await OnboardingSubmission.findOne({ $or: or }).sort({ createdAt: -1 }).exec();
       }
       if (prev) {
+        console.log("[submitOnboarding] Found previous record by identifiers, updating:", prev._id);
         const payload = buildUpdatePayload();
-        Object.assign(prev, payload);
+        prev.set(payload);
         await prev.save();
         doc = prev;
         console.log(
           `[submitOnboarding] Employee updated existing ${doc._id} for: "${doc.employeeName}", status: "${doc.status}"`
+        );
+      } else {
+        console.log("[submitOnboarding] No previous record found, creating new one.");
+        const payload = buildUpdatePayload();
+        doc = new OnboardingSubmission(payload);
+        await doc.save();
+        console.log(
+          `[submitOnboarding] Created record for: "${doc.employeeName}" (${doc.email}), loginId: "${doc.loginId}", status: "${doc.status}"`
         );
       }
     }
@@ -119,46 +173,51 @@ async function submitOnboarding(req, res) {
 
     res.json({ success: true, id: doc._id, data: doc });
   } catch (err) {
-    console.error(`[submitOnboarding] Error: ${err.message}`, err);
-    res.status(500).json({ success: false, message: "Failed to submit onboarding", error: err.message });
+    console.error(`[submitOnboarding] Error:`, err);
+    res.status(500).json({ success: false, message: "Failed to submit onboarding", error: err.message, stack: err.stack });
   }
 }
 
 async function listOnboarding(req, res) {
-  const { email, projectCode, employeeName, status, project } = req.query;
+  try {
+    const { email, projectCode, employeeName, status, project } = req.query;
 
-  const q = {};
-  if (email) q.email = String(email).toLowerCase();
-  if (projectCode) q.projectCode = String(projectCode);
-  if (project) {
-    // Search by both name or code for flexibility
-    q.$or = [
-      { projectName: new RegExp(String(project), "i") },
-      { projectCode: new RegExp(String(project), "i") }
-    ];
-  }
-  if (employeeName) q.employeeName = new RegExp(String(employeeName), "i");
-  if (status) q.status = String(status);
-
-  const items = await OnboardingSubmission.find(q).sort({ createdAt: -1 }).limit(200).lean();
-
-  let includePassword = false;
-  const token = getBearerToken(req);
-  if (token) {
-    try {
-      jwt.verify(token, SECRET_KEY);
-      includePassword = true;
-    } catch (_) {
-      /* public list: no passwords */
+    const q = {};
+    if (email) q.email = String(email).toLowerCase();
+    if (projectCode) q.projectCode = String(projectCode);
+    if (project) {
+      // Search by both name or code for flexibility
+      q.$or = [
+        { projectName: new RegExp(String(project), "i") },
+        { projectCode: new RegExp(String(project), "i") }
+      ];
     }
-  }
+    if (employeeName) q.employeeName = new RegExp(String(employeeName), "i");
+    if (status) q.status = String(status);
 
-  const itemsOut = items.map((row) => {
-    const o = { ...row };
-    if (!includePassword) delete o.password;
-    return o;
-  });
-  res.json({ success: true, items: itemsOut });
+    const items = await OnboardingSubmission.find(q).sort({ createdAt: -1 }).limit(200).lean();
+
+    let includePassword = false;
+    const token = getBearerToken(req);
+    if (token) {
+      try {
+        jwt.verify(token, SECRET_KEY);
+        includePassword = true;
+      } catch (_) {
+        /* public list: no passwords */
+      }
+    }
+
+    const itemsOut = items.map((row) => {
+      const o = { ...row };
+      if (!includePassword) delete o.password;
+      return o;
+    });
+    res.json({ success: true, items: itemsOut });
+  } catch (err) {
+    console.error("[listOnboarding] Error:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
 }
 
 async function getOnboardingById(req, res) {
