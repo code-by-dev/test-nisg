@@ -400,7 +400,7 @@
 
                 // If onboarding fails, try regular auth
                 if (!data.success) {
-                    endpoint = `${API_BASE}/login`;
+                    endpoint = `${API_BASE}/auth/login`;
                     payload = { email: loginId, password };
 
                     response = await fetch(endpoint, {
@@ -420,6 +420,9 @@
                         localStorage.setItem("nisg_employee_login", loginNorm);
                         localStorage.setItem("nisg_employee_mobile", mobDigits);
                         localStorage.setItem("employeeName", onb.employeeName || "Employee");
+                        localStorage.setItem("email", onb.email || onb.officialEmail || loginNorm);
+                        localStorage.setItem("employeeType", "Employee");
+                        localStorage.setItem("userRoles", JSON.stringify(["Employee"]));
                         if (onb._id) localStorage.setItem("nisg_onboarding_submission_id", String(onb._id));
                         try {
                             const id = onb._id ? String(onb._id) : `ob_${Date.now()}`;
@@ -470,13 +473,48 @@
                         localStorage.setItem("email", data.user.email);
                         localStorage.setItem("employeeName", data.user.employeeName);
                         localStorage.setItem("employeeType", data.user.employeeType);
+                        localStorage.setItem("userRoles", JSON.stringify(data.user.roles || [data.user.employeeType]));
+                        localStorage.setItem("isSuperUser", data.user.isSuperUser);
 
                         messageDiv.style.backgroundColor = "#d4edda";
                         messageDiv.style.color = "#155724";
                         messageDiv.textContent = "Login successful! Redirecting to profile...";
 
-                        setTimeout(() => {
-                            window.location.href = "employeeProfile.html";
+                        setTimeout(async () => {
+                            try {
+                                const profRes = await fetch(`${API_BASE}/profile`, {
+                                    headers: { "Authorization": `Bearer ${data.token}` }
+                                });
+                                const profData = await profRes.json();
+                                if (profData.success) {
+                                    if (profData.name) localStorage.setItem("employeeName", profData.name);
+                                    if (profData.email) localStorage.setItem("email", profData.email);
+                                    if (profData.profilePic) localStorage.setItem("profilePic", profData.profilePic);
+                                }
+                            } catch (e) {
+                                console.warn("Failed to fetch profile info:", e);
+                            }
+
+                            // Role-based redirection logic matching index.html
+                            const roles = data.user.roles || [data.user.employeeType];
+                            
+                            if (roles.includes("System Admin") || roles.includes("Admin")) {
+                                window.location.href = "admin-dashboard.html";
+                            } else if (roles.includes("HR Admin") || roles.includes("HR") || roles.includes("HR User")) {
+                                window.location.href = "dashbboard.html";
+                            } else if (roles.includes("Project Admin")) {
+                                window.location.href = "project-admin.html";
+                            } else if (roles.includes("Vertical Admin") || roles.includes("Vertical Head")) {
+                                window.location.href = "vertical-admin.html";
+                            } else if (roles.includes("Office Admin") || roles.includes("Office User")) {
+                                window.location.href = "office-admin.html";
+                            } else if (roles.includes("IT Admin")) {
+                                window.location.href = "it-admin.html";
+                            } else if (roles.includes("Employee")) {
+                                window.location.href = "employeeProfile.html";
+                            } else {
+                                window.location.href = "dashbboard.html";
+                            }
                         }, 800);
                     }
                 } else {

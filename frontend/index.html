@@ -7,6 +7,7 @@
     <title>NISG Saral Portal</title>
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="config.js"></script>
     <style>
         :root {
             --bg-blue: #5151ff;
@@ -803,16 +804,22 @@
                                 console.error("Error fetching profile on login:", err);
                             }
 
-                            if (data.user.isSuperUser) {
+                            const roles = data.user.roles || [data.user.employeeType];
+
+                            if (roles.includes("System Admin") || roles.includes("Admin")) {
                                 window.location.href = "admin-dashboard.html";
-                            } else if (data.user.employeeType === "Vertical Admin" || data.user.employeeType === "Vertical Head") {
-                                window.location.href = "vertical-admin.html";
-                            } else if (data.user.employeeType === "Office Admin") {
-                                window.location.href = "office-admin.html";
-                            } else if (data.user.employeeType === "IT Admin") {
-                                window.location.href = "it-admin.html";
-                            } else if (data.user.employeeType === "Project Admin") {
+                            } else if (roles.includes("HR Admin") || roles.includes("HR") || roles.includes("HR User")) {
+                                window.location.href = "dashbboard.html";
+                            } else if (roles.includes("Project Admin")) {
                                 window.location.href = "project-admin.html";
+                            } else if (roles.includes("Vertical Admin") || roles.includes("Vertical Head")) {
+                                window.location.href = "vertical-admin.html";
+                            } else if (roles.includes("Office Admin") || roles.includes("Office User")) {
+                                window.location.href = "office-admin.html";
+                            } else if (roles.includes("IT Admin")) {
+                                window.location.href = "it-admin.html";
+                            } else if (roles.includes("Employee")) {
+                                window.location.href = "employeeProfile.html";
                             } else {
                                 window.location.href = "dashbboard.html";
                             }

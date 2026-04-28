@@ -8,7 +8,8 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="global-ui.css" />
-  <style>
+   <script src="config.js"></script>
+   <style>
     /* Page background only (leave sidebar as-is) */
     body {
       background: #f7f9fc;
@@ -806,9 +807,13 @@
           nameEl.textContent = data.name || "User";
         }
 
-        // Redirect admin if needed
-        if (isSuperUser) {
-          window.location.href = "admin-dashboard.html";
+      // Removed hardcoded admin redirect
+
+        // Role guard
+        const activeRole = localStorage.getItem("employeeType");
+        const allowedRoles = ["Vertical Admin", "Vertical Head"];
+        if (!allowedRoles.includes(activeRole)) {
+          switchRole(activeRole);
           return false;
         }
 

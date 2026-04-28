@@ -139,7 +139,7 @@
       const employeeType = localStorage.getItem("employeeType") || "";
       const hrMenu = document.getElementById("createHrUserMenu");
       if (hrMenu) {
-        if (employeeType === "HR Admin") {
+        if (employeeType === "HR Admin" || employeeType === "HR User" || employeeType === "HR") {
           hrMenu.style.display = "block";
         } else {
           hrMenu.style.display = "none";
