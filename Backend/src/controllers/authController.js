@@ -16,6 +16,7 @@ const ALLOWED_ROLES = [
   "Employee",
   "System Admin",
   "Project Admin",
+  "Accounts",
 ];
 
 const SECRET_KEY = process.env.JWT_SECRET || "your-secret-key-change-in-production";
@@ -162,7 +163,8 @@ const registerUser = async (req, res) => {
 // Login user
 const loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email: emailRaw, password } = req.body;
+    const email = String(emailRaw || "").trim().toLowerCase();
 
     if (!email || !password) {
       return res.status(400).json({
@@ -171,13 +173,16 @@ const loginUser = async (req, res) => {
       });
     }
 
+    console.log(`[loginUser] Login attempt for: "${email}"`);
     const user = await User.findOne({ email });
     if (!user) {
+      console.log(`[loginUser] User not found: "${email}"`);
       return res.status(401).json({
         success: false,
         message: "Invalid email or password"
       });
     }
+    console.log(`[loginUser] User found, verifying password for: "${email}"`);
 
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {

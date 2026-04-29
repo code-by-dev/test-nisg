@@ -270,6 +270,13 @@
     .sidebar {
       overflow: visible !important;
     }
+    .role-switch-dropdown {
+      display: none;
+      z-index: 2000 !important;
+    }
+    .role-switch-dropdown.show {
+      display: block !important;
+    }
 
     .role-switcher-sidebar {
       position: relative;
@@ -697,13 +704,20 @@
               <label>Vertical User</label>
               <select id="employeeType" name="employeeType">
                 <option value="">Select Type</option>
-                <option value="HR Admin">Consulting - Ajay Agarwal</option>
-                <option value="HR Admin">Consulting - Shreenath</option>
-                <option value="HR Admin">Consulting - Veer Raju</option>
-                <option value="HR Admin">Consulting - Murali</option>
-                <option value="HR Admin">Consulting - Manish</option>
-                <option value="HR Admin">Consulting - BHR - Delhi(Vinay)</option>
+                <option value="HR Admin">Accounts & Finance - Ajay Agarwal</option>
+                <option value="HR Admin">Admin - Delhi</option>
+                <option value="HR Admin">Admin - Hyderabad</option>
+                <option value="HR Admin">CBKM - Chamu</option>
+                <option value="HR Admin">Consulting - BHR - Delhi(Bipin)</option>
                 <option value="HR Admin">Consulting - BHR - Hyderabad</option>
+                <option value="HR Admin">Consulting - Manish Kumar</option>
+                <option value="HR Admin">Consulting - Murali</option>
+                <option value="HR Admin">Consulting - Shrinath</option>
+                <option value="HR Admin">Consulting - Veerraju</option>
+                <option value="HR Admin">Consulting - Vinay Kumar</option>
+                <option value="HR Admin">HR - Shrawan</option>
+                <option value="HR Admin">IT - Delhi</option>
+                <option value="HR Admin">IT - Hyderabad</option>
               </select>
             </div>
 
@@ -1350,6 +1364,14 @@
       }
       if (typeof populateRoleSwitcher === "function") populateRoleSwitcher();
     }
+
+    // Add toggle function locally if not inherited correctly
+    window.toggleRoleDropdown = function() {
+      const dropdown = document.getElementById("roleSwitchDropdown");
+      if (dropdown) {
+        dropdown.classList.toggle("show");
+      }
+    };
 
     // Handle name update
     document.getElementById("nameForm").addEventListener("submit", function (e) {

@@ -109,6 +109,8 @@ function switchRole(newRole) {
     window.location.href = "it-admin.html";
   } else if (newRole === "System Admin" || newRole === "Admin") {
     window.location.href = "admin-dashboard.html";
+  } else if (newRole === "Accounts") {
+    window.location.href = "accounts.html";
   } else if (newRole === "HR Admin" || newRole === "HR User" || newRole === "HR") {
     window.location.href = "dashbboard.html";
   } else if (newRole === "Project Admin") {
@@ -407,8 +409,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const desigs = [], jobs = [];
         desigInputs.forEach(inp => { if (inp.value.trim()) desigs.push(inp.value.trim()); });
         jobInputs.forEach(inp => { jobs.push(inp.value.trim()); });
-        payload.designation = desigs.join(', ');
-        payload.jobResponsibilities = jobs.join(', ');
+        payload.designation = desigs.join('|||');
+        payload.jobResponsibilities = jobs.join('|||');
       }
 
       try {
@@ -3315,10 +3317,12 @@ function addRow() {
 
   const div = document.createElement("div");
   div.classList.add("designation-row");
+  div.style.cssText = "display:flex; gap:8px; align-items:center; margin-bottom:6px;";
 
   div.innerHTML = `
-    <input type="text" name="designation[]" placeholder="Designation">
-    <input type="text" name="jobResponsibilities[]" placeholder="Job Responsibilities">
+    <input type="text" name="designation[]" placeholder="Designation" style="flex:1;">
+    <input type="text" name="jobResponsibilities[]" placeholder="Job Responsibilities" style="flex:1; cursor:pointer;" readonly onclick="viewJobResponsibility(this)">
+    <button type="button" onclick="viewJobResponsibility(this)" style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:5px 10px;font-size:12px;cursor:pointer;white-space:nowrap;">👁 View</button>
     <button type="button" class="remove-btn" onclick="removeRow(this)">−</button>
   `;
 

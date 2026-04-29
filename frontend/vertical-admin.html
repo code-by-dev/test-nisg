@@ -8,8 +8,8 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="global-ui.css" />
-   <script src="config.js"></script>
-   <style>
+  <script src="config.js"></script>
+  <style>
     /* Page background only (leave sidebar as-is) */
     body {
       background: #f7f9fc;
@@ -505,18 +505,17 @@
             <label>Vertical User</label>
             <select id="employeeType" required>
               <option value="">Select Type</option>
-              <option value="Vertical Admin">Vertical Admin (General)</option>
-              <option value="Vertical Head">Vertical Head (General)</option>
               <option value="HR Admin">Accounts & Finance - Ajay Agarwal</option>
               <option value="HR Admin">Admin - Delhi</option>
               <option value="HR Admin">Admin - Hyderabad</option>
-              <option value="HR Admin">Consulting - Ajay Agarwal</option>
+              <option value="HR Admin">CBKM - Chamu</option>
               <option value="HR Admin">Consulting - BHR - Delhi(Bipin)</option>
               <option value="HR Admin">Consulting - BHR - Hyderabad</option>
-              <option value="HR Admin">Consulting - Manish</option>
+              <option value="HR Admin">Consulting - Manish Kumar</option>
               <option value="HR Admin">Consulting - Murali</option>
               <option value="HR Admin">Consulting - Shrinath</option>
               <option value="HR Admin">Consulting - Veerraju</option>
+              <option value="HR Admin">Consulting - Vinay Kumar</option>
               <option value="HR Admin">HR - Shrawan</option>
               <option value="HR Admin">IT - Delhi</option>
               <option value="HR Admin">IT - Hyderabad</option>
@@ -807,7 +806,7 @@
           nameEl.textContent = data.name || "User";
         }
 
-      // Removed hardcoded admin redirect
+        // Removed hardcoded admin redirect
 
         // Role guard
         const activeRole = localStorage.getItem("employeeType");
