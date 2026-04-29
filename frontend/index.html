@@ -804,22 +804,24 @@
                                 console.error("Error fetching profile on login:", err);
                             }
 
-                            const roles = data.user.roles || [data.user.employeeType];
+                            const mainRole = data.user.employeeType;
 
-                            if (roles.includes("System Admin") || roles.includes("Admin")) {
+                            if (mainRole === "System Admin" || mainRole === "Admin") {
                                 window.location.href = "admin-dashboard.html";
-                            } else if (roles.includes("HR Admin") || roles.includes("HR") || roles.includes("HR User")) {
+                            } else if (mainRole === "HR Admin" || mainRole === "HR" || mainRole === "HR User") {
                                 window.location.href = "dashbboard.html";
-                            } else if (roles.includes("Project Admin")) {
+                            } else if (mainRole === "Project Admin") {
                                 window.location.href = "project-admin.html";
-                            } else if (roles.includes("Vertical Admin") || roles.includes("Vertical Head")) {
+                            } else if (mainRole === "Vertical Admin" || mainRole === "Vertical Head") {
                                 window.location.href = "vertical-admin.html";
-                            } else if (roles.includes("Office Admin") || roles.includes("Office User")) {
+                            } else if (mainRole === "Office Admin" || mainRole === "Office User") {
                                 window.location.href = "office-admin.html";
-                            } else if (roles.includes("IT Admin")) {
+                            } else if (mainRole === "IT Admin") {
                                 window.location.href = "it-admin.html";
-                            } else if (roles.includes("Employee")) {
-                                window.location.href = "employeeProfile.html";
+                            } else if (mainRole === "Accounts") {
+                                window.location.href = "accounts.html";
+                            } else if (mainRole === "Employee") {
+                                window.location.href = "dashbboard.html";
                             } else {
                                 window.location.href = "dashbboard.html";
                             }

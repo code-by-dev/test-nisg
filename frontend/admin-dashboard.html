@@ -1088,7 +1088,13 @@
     });
 
     function getSelectedRoles() {
-      return Array.from(document.querySelectorAll('#rolesDropdown input:checked')).map(cb => cb.value);
+      const roles = Array.from(document.querySelectorAll('#rolesDropdown input:checked')).map(cb => cb.value);
+      // Move 'Employee' to the end of the array if it exists and there are other roles
+      if (roles.length > 1 && roles.includes('Employee')) {
+        const otherRoles = roles.filter(r => r !== 'Employee');
+        return [...otherRoles, 'Employee'];
+      }
+      return roles;
     }
 
     // CREATE USER
@@ -1262,7 +1268,11 @@
     document.getElementById("editUserForm").addEventListener("submit", async (e) => {
       e.preventDefault();
 
-      const selectedRoles = Array.from(document.querySelectorAll('#editRolesDropdown input:checked')).map(cb => cb.value);
+      let selectedRoles = Array.from(document.querySelectorAll('#editRolesDropdown input:checked')).map(cb => cb.value);
+      // Move 'Employee' to the end of the array if it exists and there are other roles
+      if (selectedRoles.length > 1 && selectedRoles.includes('Employee')) {
+        selectedRoles = [...selectedRoles.filter(r => r !== 'Employee'), 'Employee'];
+      }
       if (selectedRoles.length === 0) {
         showMessage("Please select at least one role", "error");
         return;

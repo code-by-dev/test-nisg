@@ -810,10 +810,20 @@
 
         // Role guard
         const activeRole = localStorage.getItem("employeeType");
-        const allowedRoles = ["Vertical Admin", "Vertical Head"];
-        if (!allowedRoles.includes(activeRole)) {
-          switchRole(activeRole);
+        const userRoles = JSON.parse(localStorage.getItem("userRoles") || "[]");
+        const allowedRoles = ["Vertical Admin", "Vertical Head", "Admin", "System Admin"];
+        
+        const hasAccess = allowedRoles.includes(activeRole) || userRoles.some(r => allowedRoles.includes(r));
+        
+        if (!hasAccess) {
+          switchRole(activeRole || "Employee");
           return false;
+        }
+
+        // Sync active role if needed
+        if (!["Vertical Admin", "Vertical Head"].includes(activeRole) && userRoles.some(r => ["Vertical Admin", "Vertical Head"].includes(r))) {
+          const newActive = userRoles.find(r => ["Vertical Admin", "Vertical Head"].includes(r));
+          localStorage.setItem("employeeType", newActive);
         }
 
         return true;

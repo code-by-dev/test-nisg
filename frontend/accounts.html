@@ -293,10 +293,19 @@
 
   // Role guard
   const activeRole = localStorage.getItem("employeeType");
-  const allowedRoles = ["Accounts"];
-  if (!allowedRoles.includes(activeRole)) {
-    switchRole(activeRole);
+  const userRoles = JSON.parse(localStorage.getItem("userRoles") || "[]");
+  const allowedRoles = ["Accounts", "Admin", "System Admin"];
+  
+  const hasAccess = allowedRoles.includes(activeRole) || userRoles.some(r => allowedRoles.includes(r));
+  
+  if (!hasAccess) {
+    switchRole(activeRole || "Employee");
     return;
+  }
+
+  // If we have access but active role is not Accounts, we should sync it
+  if (activeRole !== "Accounts" && userRoles.includes("Accounts")) {
+    localStorage.setItem("employeeType", "Accounts");
   }
 
   const name = localStorage.getItem("employeeName") || "Admin";
