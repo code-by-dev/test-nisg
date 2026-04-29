@@ -52,6 +52,7 @@ router.get("/list", listOnboarding);
 router.get("/employee-names", getEmployeeNames);
 router.get("/view/:id", getOnboardingById);
 
+router.get("/", listOnboarding);
 router.post("/", upload.any(), submitOnboarding);
 
 router.post("/employee-login", employeeLogin);

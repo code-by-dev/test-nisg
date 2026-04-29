@@ -916,7 +916,7 @@
         tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 60px; color: #7f8c8d; background: white; border-radius: 12px;">Loading employees in project...</td></tr>';
 
         try {
-          const res = await fetch(`${API_BASE}/onboarding?project=${encodeURIComponent(projectName)}`);
+          const res = await fetch(`${API_BASE}/onboarding/list?project=${encodeURIComponent(projectName)}`);
           const data = await res.json();
           projectEmployees = data.items || data || [];
           displayEmployeeSelection(projectEmployees);

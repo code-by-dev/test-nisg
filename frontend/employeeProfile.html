@@ -1056,16 +1056,10 @@
     // Inherits API_BASE from form.js
 
     // Authentication check with backend verification
-<<<<<<< HEAD
-    async function checkAuth() {
-      // Employees use nisg_actor, not JWT tokens
-      if (localStorage.getItem("nisg_actor") === "employee") {
-=======
     async function verifyAuthWithBackend() {
       // Onboarding employees use nisg_actor, not JWT
       if (localStorage.getItem("nisg_actor") === "employee") {
         console.log("checkAuth: Onboarding employee detected, bypassing token check.");
->>>>>>> main
         return true;
       }
 
@@ -1638,12 +1632,8 @@
         loadProfileSection();
         showSection("profile");
       } else {
-<<<<<<< HEAD
-        if (await checkAuth()) {
-=======
         const authed = await verifyAuthWithBackend();
         if (authed) {
->>>>>>> main
           showEmployeePortal();
           loadProfileSection();
         } else {
