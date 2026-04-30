@@ -1752,6 +1752,11 @@ window.nisgStartHREditOnboarding = async function (mongoId) {
     }
   }
 
+  // Load designations if projectCode exists to ensure the dropdown is populated
+  if (doc.projectCode && typeof loadDesignationsForProject === 'function') {
+    await loadDesignationsForProject(doc.projectCode);
+  }
+
   const skip = new Set([
     '_id',
     '__v',

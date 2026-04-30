@@ -806,7 +806,9 @@
 
                             const mainRole = data.user.employeeType;
 
-                            if (mainRole === "System Admin" || mainRole === "Admin") {
+                            if (mainRole === "Accounts") {
+                                window.location.href = "accounts.html";
+                            } else if (mainRole === "System Admin" || mainRole === "Admin") {
                                 window.location.href = "admin-dashboard.html";
                             } else if (mainRole === "HR Admin" || mainRole === "HR" || mainRole === "HR User") {
                                 window.location.href = "dashbboard.html";
@@ -818,8 +820,6 @@
                                 window.location.href = "office-admin.html";
                             } else if (mainRole === "IT Admin") {
                                 window.location.href = "it-admin.html";
-                            } else if (mainRole === "Accounts") {
-                                window.location.href = "accounts.html";
                             } else if (mainRole === "Employee") {
                                 window.location.href = "dashbboard.html";
                             } else {
