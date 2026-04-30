@@ -88,9 +88,13 @@ async function submitOnboarding(req, res) {
       if (match) {
         const index = parseInt(match[1]);
         const docName = (bodyDocs[index] && bodyDocs[index].fileName) || file.originalname;
+        // Convert buffer to Base64 Data URL
+        const base64Data = file.buffer.toString("base64");
+        const dataUrl = `data:${file.mimetype};base64,${base64Data}`;
+        
         documents[index] = {
           fileName: docName,
-          fileUrl: `/uploads/onboarding/${file.filename}`
+          fileUrl: dataUrl
         };
       }
     });
