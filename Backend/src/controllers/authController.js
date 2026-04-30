@@ -575,10 +575,13 @@ const getHrUserEmails = async (req, res) => {
       jwt.verify(token, SECRET_KEY);
     }
 
-    // Fetch all active HR-type users
+    // Fetch all active HR-type users (checking both primary employeeType and roles array)
     const hrUsers = await User.find({
       isActive: true,
-      employeeType: { $in: ["HR", "HR Admin", "HR User"] }
+      $or: [
+        { employeeType: { $in: ["HR", "HR Admin", "HR User"] } },
+        { roles: { $in: ["HR", "HR Admin", "HR User"] } }
+      ]
     }).select("email employeeName employeeType").lean();
 
     res.json({
