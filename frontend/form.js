@@ -740,6 +740,22 @@ const renderInsuranceMembers = (members) => {
   return members.map((m, idx) => rowAlways(m, idx)).join('');
 };
 
+const renderUploadedDocuments = (docs) => {
+  if (!Array.isArray(docs) || docs.length === 0) {
+    return `<div style="color:#aaa;margin-top:8px;">No documents uploaded.</div>`;
+  }
+
+  return docs.map((doc, idx) => {
+    if (!doc.fileName && !doc.fileUrl) return '';
+    return `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:10px; background:#f8fafc; transition: all 0.2s hover:border-blue-200;">
+        <div style="font-weight:700; color:#1e293b; font-size:14px;">${escapeHtml(doc.fileName || 'Unnamed Document')}</div>
+        ${doc.fileUrl ? `<a href="${doc.fileUrl}" target="_blank" style="background:#006db7; color:#fff; text-decoration:none; padding:6px 14px; border-radius:6px; font-size:13px; font-weight:700; box-shadow: 0 2px 4px rgba(0,109,183,0.2);">View PDF</a>` : '<span style="color:#94a3b8; font-size:13px;">No file uploaded</span>'}
+      </div>
+    `;
+  }).join('');
+};
+
 const renderOnboardingDetailsHTML = (normalized, recordMeta) => {
   const n = normalized || {};
   const meta = recordMeta || {};
@@ -865,9 +881,16 @@ const renderOnboardingDetailsHTML = (normalized, recordMeta) => {
         </div>
       `;
 
-  let sectionE = '';
+  const sectionE = `
+        <div style="margin-top:12px;">
+          <div style="font-weight:900;color:#006db7;margin:10px 0 8px;font-size:14px;">E. Uploaded Documents</div>
+          ${renderUploadedDocuments(n.documents)}
+        </div>
+      `;
+
+  let sectionCredentials = '';
   if (!isEmployeeMode()) {
-    sectionE = `
+    sectionCredentials = `
       <div style="margin-top:20px; padding:15px; background:#fff3cd; border:1px solid #ffeeba; border-radius:8px;">
         <div style="font-weight:900; color:#856404; margin-bottom:8px; font-size:14px; border-bottom:1px solid #ffeeba; padding-bottom:5px;">Employee Credentials (HR/Admin Only)</div>
         <div style="display:flex; flex-direction:column; gap:5px;">
@@ -880,7 +903,7 @@ const renderOnboardingDetailsHTML = (normalized, recordMeta) => {
   }
 
   return `
-        <div>${header}${sectionA}${sectionB}${sectionC}${sectionD}${sectionE}</div>
+        <div>${header}${sectionA}${sectionB}${sectionC}${sectionD}${sectionE}${sectionCredentials}</div>
       `;
 };
 
@@ -4116,7 +4139,7 @@ async function downloadProjectCodes() {
   try {
     const res = await fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() });
     const data = await res.json();
-    
+
     if (!data.success || !Array.isArray(data.requests)) {
       alert("Could not fetch project codes for download.");
       return;
