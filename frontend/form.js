@@ -4103,6 +4103,56 @@ window.addEventListener("load", function () {
 });
 
 
+async function downloadProjectCodes() {
+  if (typeof XLSX === 'undefined') {
+    alert("Excel library not loaded. Please wait a moment or refresh.");
+    return;
+  }
+  try {
+    const res = await fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() });
+    const data = await res.json();
+    
+    if (!data.success || !Array.isArray(data.requests)) {
+      alert("Could not fetch project codes for download.");
+      return;
+    }
+
+    const excelData = data.requests.map(r => ({
+      "Ministry/State": r.ministryState || "",
+      "Project Name": r.projectName || "",
+      "Project Code": r.generatedCode || "",
+      "Client": r.client || "",
+      "Project Short Name": r.projectShortForm || "",
+      "Base Location": r.baseLocation || "",
+      "Country": r.country || "",
+      "Billing State": r.billingState || "",
+      "Start Year": r.startYear || "",
+      "BU Code": r.buCode || "",
+      "Account Manager": r.accountManager || "",
+      "Reporting Manager": r.reportingManager || ""
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(excelData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Project Codes");
+
+    const maxWidths = {};
+    excelData.forEach(row => {
+      Object.entries(row).forEach(([key, val]) => {
+        const len = String(val).length;
+        if (!maxWidths[key] || len > maxWidths[key]) maxWidths[key] = len;
+      });
+    });
+    worksheet["!cols"] = Object.keys(maxWidths).map(key => ({ wch: Math.max(maxWidths[key] + 2, key.length + 2) }));
+
+    const fileName = `NISG_Project_Codes_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    XLSX.writeFile(workbook, fileName);
+  } catch (err) {
+    console.error("Download Error:", err);
+    alert("Error generating Excel file. Please try again.");
+  }
+}
+
 async function loadEmployees() {
 
   const searchValue = document.getElementById("projectFilter").value;

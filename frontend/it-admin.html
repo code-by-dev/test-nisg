@@ -251,11 +251,13 @@
       <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <div class="main">
       <div style="padding: 24px;">
         <h1 style="color: #1a3f9e; margin-bottom: 24px;">List of all projects</h1>
         <div id="panelApproved" style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
           <div class="filters" style="margin-bottom: 20px; display: flex; gap: 15px; align-items: center; justify-content: flex-end;">
+            <button class="act-btn" onclick="downloadProjectCodes()" style="background: #27ae60; color: white; margin-right: auto; padding: 13px 12px; font-size: 12px;">📥 Download All Codes</button>
             <input type="text" id="searchProjectCode" placeholder="Search by Project Name or Code" style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; width: 300px;">
           </div>
           <table id="projectCodeTable" border="1" cellpadding="10" style="width: 100%; border-collapse: collapse; text-align: left;">

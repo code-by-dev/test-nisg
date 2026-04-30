@@ -457,6 +457,7 @@
       <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <div class="main">
       <!-- Create Vertical User Section -->
       <div id="sectionCreate" class="profile-panel vertical-form">
@@ -735,7 +736,8 @@
             </button>
           </div>
 
-          <div style="margin-bottom:14px; display:flex; justify-content:flex-end;">
+          <div style="margin-bottom:14px; display:flex; justify-content:flex-end; align-items: center; gap: 15px;">
+            <button class="act-btn" onclick="downloadProjectCodes()" style="background: #27ae60; color: white; margin-right: auto; padding: 13px 12px; font-size: 12px;">📥 Download All Codes</button>
             <input type="text" id="wsSearchCode" placeholder="Search by Project Name or Code"
               oninput="renderApprovedCodesTable()"
               style="padding:9px 12px;border-radius:6px;border:1px solid #ccc;width:280px;font-size:14px;">
