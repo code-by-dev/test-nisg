@@ -2,16 +2,18 @@ const Interview = require("../models/Interview");
 
 async function createInterview(req, res) {
   try {
-    const { projectName, projectCode, department, venue, date, reportingTime, mobileNumber, candidates } = req.body;
+    const { projectName, projectCode, designation, department, venue, date, reportingTime, mobileNumber, aboutProject, candidates } = req.body;
 
     const interview = new Interview({
       projectName,
       projectCode,
+      designation,
       department,
       venue,
       date,
       reportingTime,
       mobileNumber,
+      aboutProject,
       candidates,
       createdBy: req.body.adminId || null
     });
@@ -104,6 +106,7 @@ async function getInterviewActionPage(req, res) {
         
         <div class="details">
           <p><strong>Project:</strong> ${interview.projectName}</p>
+          <p><strong>Designation:</strong> ${interview.designation || 'N/A'}</p>
           <p><strong>Department:</strong> ${interview.department}</p>
           <p><strong>Date:</strong> ${interview.date}</p>
           <p><strong>Reporting Time:</strong> ${candidate.reportingTime || interview.reportingTime}</p>
@@ -151,11 +154,11 @@ async function getInterviewActionPage(req, res) {
 async function updateInterview(req, res) {
   try {
     const { id } = req.params;
-    const { projectName, projectCode, department, venue, date, reportingTime, mobileNumber, candidates } = req.body;
+    const { projectName, projectCode, designation, department, venue, date, reportingTime, mobileNumber, aboutProject, candidates } = req.body;
     
     const interview = await Interview.findByIdAndUpdate(
       id, 
-      { projectName, projectCode, department, venue, date, reportingTime, mobileNumber, candidates },
+      { projectName, projectCode, designation, department, venue, date, reportingTime, mobileNumber, aboutProject, candidates },
       { new: true }
     );
     

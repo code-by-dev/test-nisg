@@ -18,6 +18,9 @@ const projectCodeRoutes = require("./routes/projectCodeRoutes");
 const emailAccountRoutes = require("./routes/emailAccountRoutes");
 const noteRoutes = require("./routes/noteRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
+const ProjectCode = require("./models/ProjectCode");
+const OnboardingSubmission = require("./models/OnboardingSubmission");
+
 
 
 function createApp() {
@@ -100,6 +103,71 @@ function createApp() {
   app.use("/api/notifications", notificationRoutes);
 
   app.use("/api/dashboard", dashboardRoutes);
+
+  // ── GET /api/designations/:projectCode ──
+  app.get("/api/designations/:projectCode", async (req, res) => {
+    try {
+      const Project = require("./models/Project");
+      const project = await Project.findOne({ projectCode: req.params.projectCode }).lean();
+
+      let defaultEdu = "";
+      let defaultExp = "";
+      let projectDesignations = [];
+
+      if (project) {
+        defaultEdu = project.educationalQualificationRequired || "";
+        defaultExp = project.relevantExperienceRequired || "";
+        
+        let desigRaw = project.designation || "";
+        if (typeof desigRaw === 'string') {
+          projectDesignations = desigRaw.split("|||").map(d => d.trim()).filter(Boolean);
+        } else if (Array.isArray(desigRaw)) {
+          projectDesignations = desigRaw;
+        }
+      }
+
+      const records = await OnboardingSubmission.find(
+        { projectCode: req.params.projectCode },
+        { employeeDesignation: 1, educationQualRequired: 1, relevantExpRequired: 1 }
+      ).lean();
+
+      const designations = [...new Set([
+        ...projectDesignations,
+        ...records
+          .map(r => r.employeeDesignation)
+          .filter(d => d && String(d).trim())
+      ])];
+
+      // Build per-designation requirements
+      const requirementsByDesignation = {};
+      
+      // First populate defaults from project for ALL designations
+      designations.forEach(d => {
+        requirementsByDesignation[d] = {
+          educationQual: defaultEdu,
+          relevantExp: defaultExp
+        };
+      });
+
+      // Then overwrite with specific onboarding submission requirements if they exist
+      records.forEach(r => {
+        if (r.employeeDesignation && (r.educationQualRequired || r.relevantExpRequired)) {
+          requirementsByDesignation[r.employeeDesignation] = {
+            educationQual: r.educationQualRequired || requirementsByDesignation[r.employeeDesignation].educationQual,
+            relevantExp: r.relevantExpRequired || requirementsByDesignation[r.employeeDesignation].relevantExp
+          };
+        }
+      });
+
+      res.json({ success: true, designations, requirementsByDesignation });
+    } catch (err) {
+      console.error("[designations]", err);
+      res.status(500).json({ success: false, message: err.message });
+    }
+  });
+
+
+
 
 
   // =========================

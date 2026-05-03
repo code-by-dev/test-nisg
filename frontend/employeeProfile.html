@@ -721,6 +721,9 @@
               </select>
             </div>
 
+            <label>Work Location</label>
+            <input type="text" name="workLocation">
+
             <label>HR Spoc </label>
             <input type="text" name="hrSpoc">
 
@@ -1783,6 +1786,7 @@
           <div class="kv">
             <div class="k">Last Updated:</div> <div class="v">${dateStr}</div>
             <div class="k">Employee Name:</div> <div class="v">${rec.employeeName || data.employeeName || '-'}</div>
+            <div class="k">Work Location:</div> <div class="v">${data.workLocation || '-'}</div>
             <div class="k">Mobile:</div> <div class="v">${rec.mobileNumber || data.mobileNumber || '-'}</div>
             <div class="k">Submission ID:</div> <div class="v">${rec._id || 'Local Draft'}</div>
           </div>

@@ -828,6 +828,16 @@
 
         <div class="grid-2">
           <div>
+            <label>Educational Qualification Required</label>
+            <input type="text" name="educationalQualificationRequired">
+          </div>
+
+          <div>
+            <label>Relevant Experience Required</label>
+            <input type="text" name="relevantExperienceRequired">
+          </div>
+
+          <div>
             <label>Last Date of Employment Contract of Project Resources</label>
             <input type="date" name="employeeContractLastDate">
           </div>
@@ -1009,6 +1019,9 @@
         <!-- Department -->
         <label>Client Name</label>
         <input type="text" id="clientName" required>
+
+        <label>About Project</label>
+        <textarea id="projectDescription"></textarea>
 
         <!-- Venue -->
         <label>Interview Venue</label>
@@ -1216,7 +1229,12 @@
       const pcMinistrySug = document.getElementById("pcMinistryStateSuggestions");
       const pcClientSug = document.getElementById("pcClientSuggestions");
       const pcShortSug = document.getElementById("pcProjectShortFormSuggestions");
-      const pcNameSug = document.getElementById("pcProjectNameSuggestions");
+      const pcNameSug = document.getElementById("pcNameSuggestions") || document.getElementById("pcProjectNameSuggestions");
+
+      // Interview Invite fields
+      const interviewProjectInput = document.getElementById("projectName");
+      const interviewProjectSug = document.getElementById("interviewProjectSuggestions");
+      const interviewCodeInput = document.getElementById("interviewProjectCode");
 
       function showSuggestions(listEl, items, onSelectCallback) {
         listEl.innerHTML = "";
@@ -1265,6 +1283,24 @@
           el.style.borderColor = "#28a745";
           setTimeout(() => el.style.borderColor = "", 1500);
         });
+      }
+
+      function selectInterviewProject(p) {
+        const pName = p.projectName || p["Project Name"] || p.client || "";
+        const pCodeRaw = p.generatedCode || p["Project Code"] || p.projectCode || p.ministryState || "";
+        // Extract only the code if it contains a separator (e.g., "CODE · Client Name")
+        const pCode = pCodeRaw.includes('·') ? pCodeRaw.split('·')[0].trim() : pCodeRaw;
+
+        if (interviewProjectInput) {
+          interviewProjectInput.value = pCode ? `${pName} (${pCode})` : pName;
+        }
+        if (interviewCodeInput) interviewCodeInput.value = pCode;
+        if (interviewProjectSug) interviewProjectSug.style.display = "none";
+
+        // Trigger designation fetch - pass only the project name to maintain backward compatibility
+        document.dispatchEvent(new CustomEvent("projectNameUpdated", {
+          detail: { projectName: pName }
+        }));
       }
 
       function setupSpecificField(input, list, fieldAliases) {
@@ -1354,6 +1390,8 @@
       setupSpecificField(pcClient, pcClientSug, ["client", "Client Name", "Client"]);
       setupSpecificField(pcShort, pcShortSug, ["projectShortForm"]);
       setupSpecificField(pcName, pcNameSug, ["projectName", "Project Name"]);
+
+      setup(interviewProjectInput, interviewProjectSug, selectInterviewProject);
     }
 
     function updateEmployeeOptions() {

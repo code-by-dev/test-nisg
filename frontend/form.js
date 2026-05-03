@@ -10,6 +10,26 @@ window.API = `${NISG_API_ORIGIN}/api`;
 window.API_BASE = window.API;
 const API_BASE = window.API_BASE;
 
+// Global listener for Project Name changes in Interview Invite form
+document.addEventListener("input", function (e) {
+  if (e.target && e.target.id === "projectName" && e.target.closest("#interviewModal, #offerSection")) {
+    console.log("[Interview] Project Name changed to:", e.target.value);
+    if (typeof loadInterviewDesignations === "function") {
+      loadInterviewDesignations();
+    }
+
+  }
+});
+
+// Also listen for a custom event if value is set programmatically (like via autocomplete)
+document.addEventListener("projectNameUpdated", function (e) {
+  console.log("[Interview] Project Name updated programmatically:", e.detail?.projectName);
+  if (typeof loadInterviewDesignations === "function") {
+    loadInterviewDesignations();
+  }
+
+});
+
 
 // Shared auth header helper used by all fetch calls.
 function getAuthHeaders(includeContentType) {
@@ -380,6 +400,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const projectForm = document.querySelector('#projectFormPopup form');
   if (projectForm) {
     projectForm.addEventListener('submit', async (e) => {
+      // Let projects.html handle its own form submission
+      if (window.location.pathname.includes('projects.html')) return;
+      
       e.preventDefault();
       const rawPayload = Object.fromEntries(new FormData(projectForm).entries());
 
@@ -800,6 +823,7 @@ const renderOnboardingDetailsHTML = (normalized, recordMeta) => {
           ${formatKvRowAlways('Client', n.client)}
           ${formatKvRowAlways('Ministry/State', n.ministryState)}
           ${formatKvRowAlways('Base Location', n.baseLocation)}
+          ${formatKvRowAlways('Work Location', n.workLocation)}
           ${formatKvRowAlways('Billing State', n.billingState)}
           ${formatKvRowAlways('BU Code', n.buCode)}
           ${formatKvRowAlways('Account Manager', n.accountManager)}
@@ -1531,11 +1555,11 @@ document.addEventListener("DOMContentLoaded", () => {
         creds.loginId
       ).toLowerCase();
       const passwordFinal =
-        existing?.password ||
-        creds.password ||
         (typeof window !== 'undefined' && window.__nisgHrEditingPassword
           ? String(window.__nisgHrEditingPassword)
-          : '');
+          : '') ||
+        existing?.password ||
+        creds.password;
 
       let submissionId = '';
       if (isEmployeeMode()) {
@@ -1561,6 +1585,23 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (submissionId) {
         onboardingData.set('submissionId', submissionId);
+      }
+
+      // Check required fields before saving
+      const requiredFields = {
+        'Project Name': onboardingData.get('projectName'),
+        'Project Code': onboardingData.get('projectCode'),
+        'Employee Name': onboardingData.get('employeeName'),
+        'Employee Designation': onboardingData.get('employeeDesignation'),
+        'Date of Joining': onboardingData.get('dateOfJoining'),
+        'Mobile Number': onboardingData.get('mobileNumber'),
+      };
+      const blankFields = Object.entries(requiredFields)
+        .filter(([, v]) => !v || !String(v).trim())
+        .map(([k]) => k);
+      if (blankFields.length > 0) {
+        alert(`Please fill in the following required fields:\n• ${blankFields.join('\n• ')}`);
+        return;
       }
 
       // DEBUG: Log all FormData entries
@@ -2549,26 +2590,9 @@ function goToOffers() {
 }
 
 // Store data (temporary - later you connect backend)
-let projects = (JSON.parse(localStorage.getItem("projects")) || []).map(p => ({
-  projectName: p.projectName || p.name || "",
-  projectCode: p.projectCode || p.code || "",
-  createdDate: p.createdDate || p.createdAt || "",
-  completionDate: p.completionDate || p.projectCompletionDate || "",
-  probationPeriod: p.probationPeriod || "",
-  duration: p.duration || "",
-  designation: p.designation || "",
-  jobResponsibilities: p.jobResponsibilities || "",
-  employeeContractLastDate: p.employeeContractLastDate || "",
-  location: p.location || "",
-  departmentName: p.departmentName || "",
-  leaveType: p.leaveType || "",
-}));
+let projects = JSON.parse(localStorage.getItem("projects")) || [];
 
-let offers = (JSON.parse(localStorage.getItem("offers")) || []).map(o => ({
-  empName: o.empName || o.employeeName || "",
-  projectName: o.projectName || "",
-  dateSent: o.dateSent || o.createdAt || "",
-}));
+let offers = JSON.parse(localStorage.getItem("offers")) || [];
 
 
 // =======================
@@ -2577,10 +2601,12 @@ let offers = (JSON.parse(localStorage.getItem("offers")) || []).map(o => ({
 // Persist project locally and update UI
 function saveProjectLocal(payload) {
   // Normalize the payload so list page displays correctly
-  const now = new Date().toLocaleDateString();
   const project = {
+    _id: "proj_" + Date.now() + "_" + Math.random().toString(36).substr(2, 9),
     projectName: payload.projectName || "",
     projectCode: payload.projectCode || "",
+    clientName: payload.clientName || "",
+    hrSpoc: payload.hrSpoc || "",
     probationPeriod: payload.probationPeriod || "",
     duration: payload.duration || "",
     designation: payload.designation || "",
@@ -2590,7 +2616,9 @@ function saveProjectLocal(payload) {
     location: payload.location || "",
     departmentName: payload.departmentName || "",
     leaveType: payload.leaveType || "",
-    createdDate: now,
+    accountManager: payload.accountManager || "",
+    createdAt: new Date().toISOString(),
+    createdDate: new Date().toLocaleDateString(),
     completionDate: payload.projectCompletionDate || "",
   };
 
@@ -2793,7 +2821,9 @@ function autofillOfferFromProjectCode(project) {
 
 // ── Autofill interview form fields from selected project code ──
 function autofillInterviewFromProjectCode(project) {
+  window._selectedInterviewProject = project; // Store for access during form submission
   const clientInput = document.getElementById("clientName");
+
   if (clientInput && !clientInput.value) {
     clientInput.value = project.client || project["Client Name"] || project["Client"] || "";
     if (clientInput.value) {
@@ -2801,7 +2831,51 @@ function autofillInterviewFromProjectCode(project) {
       setTimeout(() => clientInput.style.borderColor = "", 1500);
     }
   }
+
+  // Show project code in brackets next to project name
+  const projectNameInput = document.getElementById("projectName");
+  const projectCodeInput = document.getElementById("interviewProjectCode");
+  const code = project.generatedCode || project["Project Code"] || "";
+  const name = project.projectName || project["Project Name"] || "";
+  if (projectNameInput && code) {
+    projectNameInput.value = `${name} (${code})`;
+  }
+  // Hide the separate project code field since it's now shown inline
+  if (projectCodeInput) {
+    projectCodeInput.value = code;
+    const codeLabel = projectCodeInput.previousElementSibling;
+    if (codeLabel && codeLabel.tagName === "LABEL") {
+      codeLabel.style.display = "none";
+    }
+    projectCodeInput.style.display = "none";
+  }
+
+  // Load designations into all candidate dropdowns
+  if (code) {
+    loadInterviewDesignations(code);
+  }
 }
+
+
+async function loadInterviewDesignations(projectCode) {
+  try {
+    const res = await fetch(`${API_BASE}/designations/${encodeURIComponent(projectCode)}`);
+    const json = await res.json();
+    const designations = (json.success && Array.isArray(json.designations)) ? json.designations : [];
+    window._interviewDesignations = designations;
+    window._designationRequirements = json.requirementsByDesignation || {};
+
+
+    // Populate all existing candidate designation dropdowns
+    updateCandidateDesignationDropdowns();
+
+    console.log("[Interview] Loaded designations for", projectCode, ":", designations);
+  } catch (err) {
+    console.warn("Could not load designations:", err);
+  }
+}
+
+
 
 // ── Autofill onboarding form fields from selected project code ──
 function autofillOnboardingProjectDetails(project) {
@@ -3282,12 +3356,7 @@ async function loadBackendProjects() {
     const json = await res.json();
 
     if (json && Array.isArray(json.items)) {
-      projects = json.items.map((p) => ({
-        projectName: p.projectName || "",
-        projectCode: p.projectCode || "",
-        createdDate: p.createdAt ? new Date(p.createdAt).toLocaleDateString() : "",
-        completionDate: p.projectCompletionDate || "",
-      }));
+      projects = json.items;
       localStorage.setItem("projects", JSON.stringify(projects));
     }
   } catch (err) {
@@ -3298,12 +3367,7 @@ async function loadBackendProjects() {
       const json = await res.json();
 
       if (json && Array.isArray(json.items)) {
-        projects = json.items.map((p) => ({
-          projectName: p.projectName || "",
-          projectCode: p.projectCode || "",
-          createdDate: p.createdAt ? new Date(p.createdAt).toLocaleDateString() : "",
-          completionDate: p.projectCompletionDate || "",
-        }));
+        projects = json.items;
         localStorage.setItem("projects", JSON.stringify(projects));
       }
     } catch (err2) {
@@ -3447,6 +3511,10 @@ if (_interviewFormEl) {
 
     // ── Collect header fields (fix: clientName maps to department) ──
     const projectName = document.getElementById("projectName")?.value?.trim() || "";
+    // Ensure we fetch designations if they haven't been fetched yet
+    if (projectName) {
+      await loadInterviewDesignations();
+    }
     const projectCode = document.getElementById("interviewProjectCode")?.value?.trim() || "";
     const department = document.getElementById("clientName")?.value?.trim()
       || document.getElementById("department")?.value?.trim() || "";
@@ -3454,6 +3522,8 @@ if (_interviewFormEl) {
     const interviewLink = document.getElementById("interviewLink")?.value?.trim() || "";
     const date = document.getElementById("interviewDate")?.value || "";
     const mobileNumber = document.getElementById("mobileNumber")?.value?.trim() || "";
+    const aboutProject = document.getElementById("projectDescription")?.value?.trim() 
+                      || document.getElementById("aboutProject")?.value?.trim() || "";
 
     if (!projectName) { alert("Please fill in the Project Name."); return; }
     if (!date) { alert("Please select the Date of Interview."); return; }
@@ -3462,31 +3532,32 @@ if (_interviewFormEl) {
     const candidates = [];
     document.querySelectorAll(".candidate-box").forEach(c => {
       const inputs = c.querySelectorAll("input");
-      const select = c.querySelector("select");
+      const designationSelect = c.querySelector(".designation-select");
       candidates.push({
         name: inputs[0]?.value || "",
-        designation: inputs[1]?.value || "",
-        email: inputs[2]?.value || "",
-        mobile: inputs[3]?.value || "",
-        currentLocation: inputs[4]?.value || "",
-        qualification: inputs[5]?.value || "",
-        totalExperience: inputs[6]?.value || "",
-        currCompany: inputs[7]?.value || "",
-        currDesignation: inputs[8]?.value || "",
-        annualSalary: inputs[9]?.value || "",
-        expectedCtc: inputs[10]?.value || "",
-        noticePeriod: inputs[11]?.value || "",
-        age: inputs[12]?.value || "",
-        availability: inputs[13]?.value || "",
+        designation: designationSelect?.value || "",
+        email: inputs[1]?.value || "",
+        mobile: inputs[2]?.value || "",
+        currentLocation: inputs[3]?.value || "",
+        qualification: inputs[4]?.value || "",
+        totalExperience: inputs[5]?.value || "",
+        currCompany: inputs[6]?.value || "",
+        currDesignation: inputs[7]?.value || "",
+        annualSalary: inputs[8]?.value || "",
+        expectedCtc: inputs[9]?.value || "",
+        noticePeriod: inputs[10]?.value || "",
+        age: inputs[11]?.value || "",
+        availability: inputs[12]?.value || "",
+        interviewMode: inputs[13]?.value || "",
         reportingTime: inputs[14]?.value || "",
-        interviewMode: select ? select.value : "",
         status: "Pending"
       });
     });
 
+
     const interviewData = {
       projectName, projectCode, department, venue, interviewLink,
-      date, mobileNumber, candidates
+      date, mobileNumber, aboutProject, candidates
     };
 
     // ── Save to backend ──
@@ -3520,6 +3591,7 @@ if (_interviewFormEl) {
         date: date,
         reportingTime: candidate.reportingTime,
         mobileNumber: mobileNumber,
+        aboutProject: aboutProject,
         name: candidate.name,
         email: candidate.email,
         status: "Pending"
@@ -3540,6 +3612,44 @@ if (_interviewFormEl) {
 }
 
 let candidateCount = 0;
+let fetchedDesignations = [];
+
+function updateCandidateDesignationDropdowns() {
+  const designations = window._interviewDesignations || [];
+  document.querySelectorAll(".designation-select").forEach(select => {
+    const currentVal = select.getAttribute("data-value") || select.value;
+    select.innerHTML = '<option value="">Select Designation</option>';
+
+    if (designations.length === 0) {
+      // If we have a current value but no designations fetched, keep the current value as an option
+      if (currentVal) {
+        const opt = document.createElement("option");
+        opt.value = currentVal;
+        opt.textContent = currentVal;
+        opt.selected = true;
+        select.appendChild(opt);
+      } else {
+        select.innerHTML = '<option value="">No designations found</option>';
+      }
+      return;
+    }
+
+    designations.forEach(d => {
+      const opt = document.createElement("option");
+      opt.value = d;
+      opt.textContent = d;
+      if (d === currentVal) opt.selected = true;
+      select.appendChild(opt);
+    });
+
+    if (currentVal && designations.includes(currentVal)) {
+      select.value = currentVal;
+      select.dispatchEvent(new Event('change'));
+    }
+  });
+}
+
+
 
 function addCandidate(data = {}) {
   candidateCount++;
@@ -3579,9 +3689,24 @@ function addCandidate(data = {}) {
       </div>
 
       <div class="form-group">
-        <label>Position</label>
-        <input type="text" placeholder="Designation" required value="${designation}">
+        <label>Designation</label>
+        <select class="designation-select" required>
+          <option value="">Select Designation</option>
+          ${designation ? `<option value="${designation}" selected>${designation}</option>` : ''}
+        </select>
+        <div style="margin-top: 5px; display: flex; gap: 10px;">
+          <div style="flex: 1;">
+            <label style="font-size: 11px; color: #666;">Edu Qual Required</label>
+            <input type="text" class="edu-qual-display" readonly style="background:#f8f9fa; font-size: 12px; padding: 5px; width: 100%; border: 1px solid #ddd; border-radius: 4px;">
+          </div>
+          <div style="flex: 1;">
+            <label style="font-size: 11px; color: #666;">Rel Exp Required</label>
+            <input type="text" class="rel-exp-display" readonly style="background:#f8f9fa; font-size: 12px; padding: 5px; width: 100%; border: 1px solid #ddd; border-radius: 4px;">
+          </div>
+        </div>
       </div>
+
+
 
       <div class="form-group">
         <label>Email ID</label>
@@ -3656,6 +3781,36 @@ function addCandidate(data = {}) {
   `;
 
   container.appendChild(div);
+
+  const select = div.querySelector('.designation-select');
+  if (select) {
+    select.addEventListener('change', function () {
+      const req = (window._designationRequirements || {})[this.value] || {};
+      const eduEl = div.querySelector('.edu-qual-display');
+      const expEl = div.querySelector('.rel-exp-display');
+      if (eduEl) eduEl.value = req.educationQual || "";
+      if (expEl) expEl.value = req.relevantExp || "";
+    });
+
+    // Populate designation dropdown if designations already loaded
+    if (window._interviewDesignations && window._interviewDesignations.length) {
+      const currentVal = select.value;
+      select.innerHTML = '<option value="">Select Designation</option>';
+      window._interviewDesignations.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        if (d === currentVal) opt.selected = true;
+        select.appendChild(opt);
+      });
+      // Trigger update
+      select.dispatchEvent(new Event('change'));
+    }
+  }
+
+
+  // Populate dropdown for this new candidate
+  updateCandidateDesignationDropdowns();
 }
 
 // ── Column mapping: maps internal field names → accepted Excel column header aliases ──

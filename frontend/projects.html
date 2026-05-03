@@ -399,8 +399,8 @@
         const safeId = p._id || '';
         tbody.innerHTML += `
           <tr>
-            <td>${p.projectName}</td>
-            <td>${p.projectCode}</td>
+            <td>${p.projectName || "-"}</td>
+            <td>${p.projectCode || "-"}</td>
             <td>${p.accountManager || "-"}</td>
             <td>${createDate}</td>
             <td>${compDate}</td>

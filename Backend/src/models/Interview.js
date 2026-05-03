@@ -24,13 +24,18 @@ const InterviewSchema = new mongoose.Schema(
   {
     projectName: { type: String, required: true },
     projectCode: { type: String },
+    designation: { type: String },
     department:  { type: String },
     venue:       { type: String },
     interviewLink: { type: String },
     date:        { type: String, required: true },
     reportingTime: { type: String },
     mobileNumber:  { type: String },
+    hrSpoc:        { type: String },  // comma-separated emails of allowed SPOCs
+    aboutProject:  { type: String },
     candidates:  [CandidateSchema],
+
+
     createdBy:   { type: mongoose.Schema.Types.ObjectId, ref: "User" }
   },
   { timestamps: true }

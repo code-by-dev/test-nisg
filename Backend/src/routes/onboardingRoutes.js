@@ -6,6 +6,8 @@ const {
   listOnboarding,
   getOnboardingById,
   getEmployeeNames,
+  getProjects,
+  getDesignationsByProject,
   employeeLogin,
   sendCredentialsEmail,
   debugList,
@@ -19,11 +21,19 @@ if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-const storage = multer.memoryStorage();
+const storage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    cb(null, uploadDir);
+  },
+  filename: (_req, file, cb) => {
+    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    cb(null, uniqueSuffix + path.extname(file.originalname));
+  },
+});
 
 const upload = multer({
   storage,
-  limits: { fileSize: 10 * 1024 * 1024 }, // Increased to 10MB to accommodate Base64 overhead
+  limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     if (path.extname(file.originalname).toLowerCase() !== ".pdf") {
       return cb(new Error("Only PDF documents are allowed"));
@@ -44,6 +54,8 @@ router.get("/debug-list", debugList);
 router.get("/list", listOnboarding);
 
 router.get("/employee-names", getEmployeeNames);
+router.get("/get-projects", getProjects);
+router.get("/get-designations", getDesignationsByProject);
 router.get("/view/:id", getOnboardingById);
 
 router.get("/", listOnboarding);
