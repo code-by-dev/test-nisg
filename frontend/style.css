@@ -45,21 +45,21 @@ body {
 /* SIDEBAR CONTAINER (NEW) */
 .sidebar {
   width: 290px;
-  height: 95vh;
+  height: calc(100vh - 40px);
   position: fixed;
-  top: 0px;
-  left: 0px;
+  top: 20px;
+  left: 20px;
 
   border-radius: 30px;
-  padding: 20px;
+  padding: 24px 16px;
 
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
+  overflow: hidden; /* Sidebar container itself doesn't scroll */
 
   background: linear-gradient(180deg, #1e3c72, #2a5298);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  z-index: 1100; /* Ensure sidebar is above form fixed overlay */
+  z-index: 1100;
 }
 
 
@@ -95,11 +95,32 @@ body {
 }
 
 
-/* Sidebar list */
+/* Sidebar list - now scrollable independently */
 .sidebar ul {
   list-style: none;
   padding: 0;
   margin-top: 20px;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 5px; /* space for scrollbar */
+
+  /* Custom Scrollbar for Menu */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+
+.sidebar ul::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar ul::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar ul::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
 }
 
 /* Each menu item */
@@ -144,8 +165,9 @@ body {
 
 /* Logout button */
 .logout-btn {
-  margin-top: auto;
-  margin-bottom: 10px;
+  margin-top: 20px;
+  margin-bottom: 5px;
+  flex-shrink: 0; /* Don't let button shrink */
 
   background: white;
   color: #1e3c72;
@@ -157,10 +179,11 @@ body {
   font-weight: 600;
   cursor: pointer;
 
-  width: 80%;
+  width: 90%;
   align-self: center;
 
   transition: 0.3s;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
 
 /* Logout hover */

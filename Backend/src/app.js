@@ -103,9 +103,7 @@ function createApp() {
   app.use("/api/notifications", notificationRoutes);
 
   app.use("/api/dashboard", dashboardRoutes);
-<<<<<<< HEAD
   app.use("/api/jobs", jobRoutes);
-=======
 
   // ── GET /api/designations/:projectCode ──
   app.get("/api/designations/:projectCode", async (req, res) => {
@@ -172,7 +170,6 @@ function createApp() {
 
 
 
->>>>>>> b5a41401b5b75afed97bce722bac801f12117034
 
   // =========================
   // ❗ 404 HANDLER

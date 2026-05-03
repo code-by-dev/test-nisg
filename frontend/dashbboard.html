@@ -26,201 +26,201 @@
     })();
   </script>
   <style>
-     
-     /* ── Candidates Section ────────────────────────── */
-#candidatesSection {
-  padding: 24px;
-}
+    /* ── Candidates Section ────────────────────────── */
+    #candidatesSection {
+      padding: 24px;
+    }
 
-#candidatesSection h2 {
-  margin: 0;
-  color: #f2f5ff;
-  font-size: 20px;
-}
+    #candidatesSection h2 {
+      margin: 0;
+      color: #121b45;
+      font-size: 20px;
+    }
 
-/* Vacancy Cards Grid */
-#vacancyCards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
-}
+    /* Vacancy Cards Grid */
+    #vacancyCards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
 
-.vacancy-card {
-  background: linear-gradient(165deg, rgba(96, 124, 250, 0.9), rgba(26, 52, 156, 0.92));
-  border: 1px solid rgba(124, 149, 255, 0.18);
-  border-radius: 16px;
-  padding: 18px;
-  box-shadow: 0 10px 24px rgba(4, 8, 23, 0.3);
-}
+    .vacancy-card {
+      background: linear-gradient(165deg, rgba(96, 124, 250, 0.9), rgba(26, 52, 156, 0.92));
+      border: 1px solid rgba(124, 149, 255, 0.18);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(4, 8, 23, 0.3);
+    }
 
-.vacancy-card-title {
-  font-weight: 700;
-  color: #f2f5ff;
-  font-size: 15px;
-  flex: 1;
-}
+    .vacancy-card-title {
+      font-weight: 700;
+      color: #f2f5ff;
+      font-size: 15px;
+      flex: 1;
+    }
 
-.vacancy-card-desig {
-  font-size: 12px;
-  color: #90a0d3;
-  margin: 6px 0;
-}
+    .vacancy-card-desig {
+      font-size: 12px;
+      color: #90a0d3;
+      margin: 6px 0;
+    }
 
-.vacancy-card-meta {
-  font-size: 12px;
-  color: #8fa2d8;
-  margin-bottom: 12px;
-}
+    .vacancy-card-meta {
+      font-size: 12px;
+      color: #8fa2d8;
+      margin-bottom: 12px;
+    }
 
-.vacancy-badge-active {
-  padding: 3px 10px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 700;
-  background: rgba(73, 205, 131, 0.18);
-  color: #a6f2c5;
-  border: 1px solid rgba(82, 224, 145, 0.26);
-}
+    .vacancy-badge-active {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(73, 205, 131, 0.18);
+      color: #a6f2c5;
+      border: 1px solid rgba(82, 224, 145, 0.26);
+    }
 
-.vacancy-badge-closed {
-  padding: 3px 10px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 700;
-  background: rgba(244, 94, 94, 0.18);
-  color: #ffc2c2;
-  border: 1px solid rgba(244, 98, 98, 0.25);
-}
+    .vacancy-badge-closed {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(244, 94, 94, 0.18);
+      color: #ffc2c2;
+      border: 1px solid rgba(244, 98, 98, 0.25);
+    }
 
-.vacancy-btn-link {
-  flex: 1;
-  padding: 7px;
-  background: rgba(117, 142, 248, 0.15);
-  color: #9eb1ff;
-  border: 1px solid rgba(134, 158, 255, 0.25);
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 600;
-  transition: all 0.2s;
-}
+    .vacancy-btn-link {
+      flex: 1;
+      padding: 7px;
+      background: rgba(117, 142, 248, 0.15);
+      color: #9eb1ff;
+      border: 1px solid rgba(134, 158, 255, 0.25);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
 
-.vacancy-btn-link:hover {
-  background: rgba(117, 142, 248, 0.28);
-}
+    .vacancy-btn-link:hover {
+      background: rgba(117, 142, 248, 0.28);
+    }
 
-.vacancy-btn-disable {
-  flex: 1;
-  padding: 7px;
-  background: rgba(244, 94, 94, 0.15);
-  color: #ffc2c2;
-  border: 1px solid rgba(244, 98, 98, 0.25);
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 600;
-  transition: all 0.2s;
-}
+    .vacancy-btn-disable {
+      flex: 1;
+      padding: 7px;
+      background: rgba(244, 94, 94, 0.15);
+      color: #ffc2c2;
+      border: 1px solid rgba(244, 98, 98, 0.25);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
 
-.vacancy-btn-enable {
-  flex: 1;
-  padding: 7px;
-  background: rgba(73, 205, 131, 0.15);
-  color: #a6f2c5;
-  border: 1px solid rgba(82, 224, 145, 0.26);
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 600;
-  transition: all 0.2s;
-}
+    .vacancy-btn-enable {
+      flex: 1;
+      padding: 7px;
+      background: rgba(73, 205, 131, 0.15);
+      color: #a6f2c5;
+      border: 1px solid rgba(82, 224, 145, 0.26);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
 
-/* Candidates Table */
-#candidatesSection .cand-table-wrap {
-  background: linear-gradient(165deg, rgba(96, 124, 250, 0.9), rgba(26, 52, 156, 0.92));
-  border: 1px solid rgba(124, 149, 255, 0.18);
-  border-radius: 16px;
-  padding: 18px;
-  box-shadow: 0 10px 24px rgba(4, 8, 23, 0.3);
-  margin-top: 8px;
-}
+    /* Candidates Table */
+    #candidatesSection .cand-table-wrap {
+      background: linear-gradient(165deg, rgba(96, 124, 250, 0.9), rgba(26, 52, 156, 0.92));
+      border: 1px solid rgba(124, 149, 255, 0.18);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(4, 8, 23, 0.3);
+      margin-top: 8px;
+    }
 
-#candidatesTable {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
+    #candidatesTable {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
 
-#candidatesTable thead tr {
-  background: rgba(15, 24, 61, 0.55);
-}
+    #candidatesTable thead tr {
+      background: rgba(15, 24, 61, 0.55);
+    }
 
-#candidatesTable th {
-  padding: 10px 12px;
-  text-align: left;
-  font-weight: 600;
-  font-size: 13px;
-  color: #c8d2ff;
-  border-bottom: 1px solid rgba(137, 156, 238, 0.18);
-}
+    #candidatesTable th {
+      padding: 10px 12px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 13px;
+      color: #121b45;
+      border-bottom: 1px solid rgba(137, 156, 238, 0.18);
+    }
 
-#candidatesTable td {
-  padding: 10px 12px;
-  color: #e9edff;
-  border-bottom: 1px solid rgba(137, 156, 238, 0.12);
-  font-size: 13px;
-  background: rgba(14, 22, 56, 0.42);
-}
+    #candidatesTable td {
+      padding: 10px 12px;
+      color: #121b45;
+      border-bottom: 1px solid rgba(137, 156, 238, 0.12);
+      font-size: 13px;
+      background: rgba(255, 255, 255, 0.7);
+    }
 
-#candidatesTable tr:hover td {
-  background: rgba(42, 54, 107, 0.3);
-}
+    #candidatesTable tr:hover td {
+      background: rgba(42, 54, 107, 0.3);
+    }
 
-.cand-desig-pill {
-  background: rgba(117, 142, 248, 0.2);
-  color: #9eb1ff;
-  padding: 2px 10px;
-  border-radius: 12px;
-  font-size: 12px;
-  border: 1px solid rgba(134, 158, 255, 0.25);
-}
+    .cand-desig-pill {
+      background: rgba(117, 142, 248, 0.2);
+      color: #9eb1ff;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      border: 1px solid rgba(134, 158, 255, 0.25);
+    }
 
-.cand-search {
-  padding: 8px 14px;
-  border: 1px solid rgba(124, 149, 255, 0.3);
-  border-radius: 8px;
-  font-size: 14px;
-  width: 260px;
-  background: rgba(15, 24, 61, 0.55);
-  color: #e9edff;
-}
+    .cand-search {
+      padding: 8px 14px;
+      border: 1px solid rgba(124, 149, 255, 0.3);
+      border-radius: 8px;
+      font-size: 14px;
+      width: 260px;
+      background: rgba(15, 24, 61, 0.55);
+      color: #e9edff;
+    }
 
-.cand-search::placeholder {
-  color: #8fa2d8;
-}
+    .cand-search::placeholder {
+      color: #8fa2d8;
+    }
 
-.cand-view-btn {
-  padding: 5px 14px;
-  background: linear-gradient(90deg, #4e68ff, #6f56ff);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 600;
-  transition: opacity 0.2s;
-}
+    .cand-view-btn {
+      padding: 5px 14px;
+      background: linear-gradient(90deg, #4e68ff, #6f56ff);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: opacity 0.2s;
+    }
 
-.cand-view-btn:hover {
-  opacity: 0.85;
-}
+    .cand-view-btn:hover {
+      opacity: 0.85;
+    }
 
-#noCandidates {
-  text-align: center;
-  padding: 40px;
-  color: #8fa2d8;
-  font-size: 15px;
-}
+    #noCandidates {
+      text-align: center;
+      padding: 40px;
+      color: #8fa2d8;
+      font-size: 15px;
+    }
+
     body {
       background: #f7f9fc;
       color: #102a43;
@@ -842,11 +842,11 @@
             <span class="icon">🔒</span> My Work Space
           </a>
         </li>
-          <li class="hr-only">
-        <a href="#" onclick="showSection('candidates')">
-         <span class="icon">👥</span> Applying Candidates
-         </a>
-          </li>
+        <li class="hr-only">
+          <a href="#" onclick="showSection('candidates')">
+            <span class="icon">👥</span> Applying Candidates
+          </a>
+        </li>
         <li>
           <a href="onboardingform.html" data-section="onboarding">
             <span class="icon">➕</span> Employee Information Form
@@ -997,143 +997,151 @@
 
       <div id="candidatesSection" style="display:none;">
 
-  <!-- My Vacancies (Posted Jobs) -->
-  <div style="margin-bottom:32px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
-      <h2>🌐 Posted Vacancies</h2>
-    </div>
-    <div id="vacancyCards">
-      <div style="text-align:center; padding:30px; color:#8fa2d8; grid-column:1/-1;">Loading...</div>
-    </div>
-  </div>
+        <!-- My Vacancies (Posted Jobs) -->
+        <div style="margin-bottom:32px;">
+          <div
+            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+            <h2>🌐 Posted Vacancies</h2>
+          </div>
+          <div id="vacancyCards">
+            <div style="text-align:center; padding:30px; color:#8fa2d8; grid-column:1/-1;">Loading...</div>
+          </div>
+        </div>
 
-  <!-- Applications Table -->
-  <div class="cand-table-wrap">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
-      <h2>📋 Received Applications</h2>
-      <input type="text" id="candidateSearch" class="cand-search" placeholder="Search by name, email, project..." oninput="filterCandidates()">
-    </div>
+        <!-- Applications Table -->
+        <div class="cand-table-wrap">
+          <div
+            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+            <h2>📋 Received Applications</h2>
+            <input type="text" id="candidateSearch" class="cand-search" placeholder="Search by name, email, project..."
+              oninput="filterCandidates()">
+          </div>
 
-    <div style="overflow-x:auto;">
-      <table id="candidatesTable">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Applying For</th>
-            <th>Project</th>
-            <th>Applied On</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="candidatesBody">
-          <tr><td colspan="8" style="text-align:center; padding:30px;">Loading candidates...</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div id="noCandidates">Abhi koi application nahi aayi</div>
-  </div>
-</div>
+          <div style="overflow-x:auto;">
+            <table id="candidatesTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Applying For</th>
+                  <th>Project</th>
+                  <th>Applied On</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="candidatesBody">
+                <tr>
+                  <td colspan="8" style="text-align:center; padding:30px;">Loading candidates...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-<!-- CANDIDATE DETAIL MODAL -->
-<div id="candidateDetailModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:3000; align-items:center; justify-content:center;">
-  <div style="background:#fff; width:700px; max-height:85vh; overflow-y:auto; padding:30px; border-radius:12px; position:relative; box-shadow:0 8px 32px rgba(0,0,0,0.2);">
-    <button onclick="closeCandidateModal()" style="position:absolute; top:14px; right:18px; font-size:28px; background:none; border:none; cursor:pointer; color:#666;">&times;</button>
-    <h2 style="color:#006db7; margin-top:0; font-size:20px;">👤 Candidate Details</h2>
-    <div id="candidateDetailContent"></div>
-  </div>
-</div>
+        </div>
+      </div>
 
-<!-- =====================================================================
+      <!-- CANDIDATE DETAIL MODAL -->
+      <div id="candidateDetailModal"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:3000; align-items:center; justify-content:center;">
+        <div
+          style="background:#fff; width:700px; max-height:85vh; overflow-y:auto; padding:30px; border-radius:12px; position:relative; box-shadow:0 8px 32px rgba(0,0,0,0.2);">
+          <button onclick="closeCandidateModal()"
+            style="position:absolute; top:14px; right:18px; font-size:28px; background:none; border:none; cursor:pointer; color:#666;">&times;</button>
+          <h2 style="color:#006db7; margin-top:0; font-size:20px;">👤 Candidate Details</h2>
+          <div id="candidateDetailContent"></div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
    CHANGE 3: dashbboard.html ke existing <script> block mein
              yeh functions add karo:
    ===================================================================== -->
-<script>
-let allCandidates = [];
+      <script>
+        let allCandidates = [];
 
-// Load vacancies and candidates when candidates section opens
-const _origShowSection = window.showSection;
-window.showSection = function(section) {
-  _origShowSection && _origShowSection(section);
-  if (section === 'candidates') {
-    loadVacancies();
-    loadCandidates();
-  }
-};
+        // Load vacancies and candidates when candidates section opens
+        const _origShowSection = window.showSection;
+        window.showSection = function (section) {
+          _origShowSection && _origShowSection(section);
+          if (section === 'candidates') {
+            loadVacancies();
+            loadCandidates();
+          }
+        };
 
-async function loadVacancies() {
-  const container = document.getElementById('vacancyCards');
-  try {
-    const token = localStorage.getItem('token');
-    const res   = await fetch(`${API_BASE}/jobs/my-vacancies`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    const data  = await res.json();
+        async function loadVacancies() {
+          const container = document.getElementById('vacancyCards');
+          try {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_BASE}/jobs/my-vacancies`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
 
-    if (!data.success || data.vacancies.length === 0) {
-      container.innerHTML = '<div style="text-align:center;padding:30px;color:#888;grid-column:1/-1;">Koi posted vacancy nahi hai abhi</div>';
-      return;
-    }
+            if (!data.success || data.vacancies.length === 0) {
+              container.innerHTML = '<div style="text-align:center;padding:30px;color:#888;grid-column:1/-1;">Koi posted vacancy nahi hai abhi</div>';
+              return;
+            }
 
-    container.innerHTML = data.vacancies.map(v => {
-      const baseUrl  = window.location.origin;
-      const pubLink  = `${baseUrl}/job-description.html?token=${v.uniqueLink}`;
-      const isOn     = v.isEnabled;
-      const date     = new Date(v.createdAt).toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'});
-     return `
+            container.innerHTML = data.vacancies.map(v => {
+              const baseUrl = window.location.origin;
+              const pubLink = `${baseUrl}/job-description.html?token=${v.uniqueLink}`;
+              const isOn = v.isEnabled;
+              const date = new Date(v.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+              return `
   <div class="vacancy-card">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
       <div class="vacancy-card-title">${v.projectName}</div>
       <span class="${isOn ? 'vacancy-badge-active' : 'vacancy-badge-closed'}">${isOn ? 'Active' : 'Closed'}</span>
     </div>
-    <div class="vacancy-card-desig">${(v.designations||[]).join(', ')}</div>
+    <div class="vacancy-card-desig">${(v.designations || []).join(', ')}</div>
     <div class="vacancy-card-meta">Posted: ${date} &nbsp;|&nbsp; ${v.applicationCount || 0} applications</div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <button onclick="copyVacancyLink('${pubLink}')" class="vacancy-btn-link">📋 Copy Link</button>
       <button onclick="toggleVacancy('${v._id}', this)" class="${isOn ? 'vacancy-btn-disable' : 'vacancy-btn-enable'}">${isOn ? '🔒 Disable' : '✅ Enable'}</button>
     </div>
   </div>`;
-    }).join('');
-  } catch (err) {
-    container.innerHTML = '<div style="text-align:center;padding:30px;color:#c62828;grid-column:1/-1;">Error loading vacancies</div>';
-  }
-}
+            }).join('');
+          } catch (err) {
+            container.innerHTML = '<div style="text-align:center;padding:30px;color:#c62828;grid-column:1/-1;">Error loading vacancies</div>';
+          }
+        }
 
-async function loadCandidates() {
-  const tbody = document.getElementById('candidatesBody');
-  try {
-    const token = localStorage.getItem('token');
-    const res   = await fetch(`${API_BASE}/jobs/applications`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    const data  = await res.json();
+        async function loadCandidates() {
+          const tbody = document.getElementById('candidatesBody');
+          try {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_BASE}/jobs/applications`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
 
-    if (!data.success || data.applications.length === 0) {
-      tbody.innerHTML = '';
-      document.getElementById('noCandidates').style.display = 'block';
-      return;
-    }
+            if (!data.success || data.applications.length === 0) {
+              tbody.innerHTML = '';
+              document.getElementById('noCandidates').style.display = 'block';
+              return;
+            }
 
-    document.getElementById('noCandidates').style.display = 'none';
-    allCandidates = data.applications;
-    renderCandidates(allCandidates);
-  } catch (err) {
-    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#c62828;">Error loading candidates</td></tr>';
-  }
-}
+            document.getElementById('noCandidates').style.display = 'none';
+            allCandidates = data.applications;
+            renderCandidates(allCandidates);
+          } catch (err) {
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#c62828;">Error loading candidates</td></tr>';
+          }
+        }
 
-function renderCandidates(list) {
-  const tbody = document.getElementById('candidatesBody');
-  if (list.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#888;">No matching candidates</td></tr>';
-    return;
-  }
-  tbody.innerHTML = list.map((app, i) => {
-    const date = new Date(app.createdAt).toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'});
-    const rowBg = i % 2 === 0 ? '#fff' : '#f8f9fb';
-   return `
+        function renderCandidates(list) {
+          const tbody = document.getElementById('candidatesBody');
+          if (list.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#888;">No matching candidates</td></tr>';
+            return;
+          }
+          tbody.innerHTML = list.map((app, i) => {
+            const date = new Date(app.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+            const rowBg = i % 2 === 0 ? '#fff' : '#f8f9fb';
+            return `
   <tr>
     <td>${i + 1}</td>
     <td style="font-weight:600;">${app.fullName || '—'}</td>
@@ -1144,45 +1152,45 @@ function renderCandidates(list) {
     <td>${date}</td>
     <td><button onclick="viewCandidate('${app._id}')" class="cand-view-btn">View</button></td>
   </tr>`;
-  }).join('');
-}
+          }).join('');
+        }
 
-function filterCandidates() {
-  const q = document.getElementById('candidateSearch').value.toLowerCase();
-  if (!q) { renderCandidates(allCandidates); return; }
-  const filtered = allCandidates.filter(a =>
-    (a.fullName || '').toLowerCase().includes(q) ||
-    (a.email || '').toLowerCase().includes(q) ||
-    (a.projectName || '').toLowerCase().includes(q) ||
-    (a.designation || '').toLowerCase().includes(q)
-  );
-  renderCandidates(filtered);
-}
+        function filterCandidates() {
+          const q = document.getElementById('candidateSearch').value.toLowerCase();
+          if (!q) { renderCandidates(allCandidates); return; }
+          const filtered = allCandidates.filter(a =>
+            (a.fullName || '').toLowerCase().includes(q) ||
+            (a.email || '').toLowerCase().includes(q) ||
+            (a.projectName || '').toLowerCase().includes(q) ||
+            (a.designation || '').toLowerCase().includes(q)
+          );
+          renderCandidates(filtered);
+        }
 
-async function viewCandidate(id) {
-  const modal   = document.getElementById('candidateDetailModal');
-  const content = document.getElementById('candidateDetailContent');
-  content.innerHTML = '<div style="text-align:center;padding:30px;color:#888;">Loading...</div>';
-  modal.style.display = 'flex';
+        async function viewCandidate(id) {
+          const modal = document.getElementById('candidateDetailModal');
+          const content = document.getElementById('candidateDetailContent');
+          content.innerHTML = '<div style="text-align:center;padding:30px;color:#888;">Loading...</div>';
+          modal.style.display = 'flex';
 
-  try {
-    const token = localStorage.getItem('token');
-    const res   = await fetch(`${API_BASE}/jobs/applications/${id}`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    const data  = await res.json();
+          try {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_BASE}/jobs/applications/${id}`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
 
-    if (!data.success) { content.innerHTML = 'Error loading candidate'; return; }
-    const a = data.application;
+            if (!data.success) { content.innerHTML = 'Error loading candidate'; return; }
+            const a = data.application;
 
-    const row = (label, val) => val
-      ? `<div style="display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #f0f0f0;">
+            const row = (label, val) => val
+              ? `<div style="display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #f0f0f0;">
            <div style="min-width:180px;font-weight:600;color:#006db7;font-size:13px;">${label}</div>
            <div style="color:#333;font-size:13px;">${val}</div>
          </div>`
-      : '';
+              : '';
 
-    content.innerHTML = `
+            content.innerHTML = `
       <div style="display:grid; grid-template-columns:1fr; gap:2px;">
         ${row('Full Name', a.fullName)}
         ${row('Email', a.email)}
@@ -1202,47 +1210,47 @@ async function viewCandidate(id) {
         ${a.resumeFileName ? row('Resume', `<a href="/uploads/resumes/${a.resumeFileName}" target="_blank" style="color:#006db7;">📄 ${a.resumeFileName}</a>`) : ''}
         ${row('Applied On', new Date(a.createdAt).toLocaleString('en-IN'))}
       </div>`;
-  } catch (err) {
-    content.innerHTML = '<div style="color:#c62828;text-align:center;padding:20px;">Error loading details</div>';
-  }
-}
+          } catch (err) {
+            content.innerHTML = '<div style="color:#c62828;text-align:center;padding:20px;">Error loading details</div>';
+          }
+        }
 
-function closeCandidateModal() {
-  document.getElementById('candidateDetailModal').style.display = 'none';
-}
+        function closeCandidateModal() {
+          document.getElementById('candidateDetailModal').style.display = 'none';
+        }
 
-async function toggleVacancy(id, btn) {
-  try {
-    const token = localStorage.getItem('token');
-    const res   = await fetch(`${API_BASE}/jobs/${id}/toggle`, {
-      method: 'PATCH',
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    const data  = await res.json();
-    if (data.success) {
-      // Reload vacancy cards
-      loadVacancies();
-    } else {
-      alert(data.message || 'Toggle failed');
-    }
-  } catch (err) {
-    alert('Error: ' + err.message);
-  }
-}
+        async function toggleVacancy(id, btn) {
+          try {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_BASE}/jobs/${id}/toggle`, {
+              method: 'PATCH',
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            if (data.success) {
+              // Reload vacancy cards
+              loadVacancies();
+            } else {
+              alert(data.message || 'Toggle failed');
+            }
+          } catch (err) {
+            alert('Error: ' + err.message);
+          }
+        }
 
-function copyVacancyLink(url) {
-  navigator.clipboard.writeText(url).then(() => {
-    alert('Link copied!\n' + url);
-  }).catch(() => {
-    prompt('Copy this link:', url);
-  });
-}
+        function copyVacancyLink(url) {
+          navigator.clipboard.writeText(url).then(() => {
+            alert('Link copied!\n' + url);
+          }).catch(() => {
+            prompt('Copy this link:', url);
+          });
+        }
 
-// Close modal on outside click
-document.getElementById('candidateDetailModal')?.addEventListener('click', function(e) {
-  if (e.target === this) closeCandidateModal();
-});
-</script>
+        // Close modal on outside click
+        document.getElementById('candidateDetailModal')?.addEventListener('click', function (e) {
+          if (e.target === this) closeCandidateModal();
+        });
+      </script>
 
       <!-- Create HR User Section -->
       <div id="createHrUserSection" style="display: none;">
@@ -1527,15 +1535,15 @@ document.getElementById('candidateDetailModal')?.addEventListener('click', funct
     }
 
     function showSection(section) {
-  const home = document.getElementById("homeSection");
-  const profile = document.getElementById("profileSection");
-  const createHr = document.getElementById("createHrUserSection");
-  const candidates = document.getElementById("candidatesSection"); 
+      const home = document.getElementById("homeSection");
+      const profile = document.getElementById("profileSection");
+      const createHr = document.getElementById("createHrUserSection");
+      const candidates = document.getElementById("candidatesSection");
 
-  if (home) home.style.display = section === "home" ? "block" : "none";
-  if (profile) profile.style.display = section === "profile" ? "block" : "none";
-  if (createHr) createHr.style.display = section === "createHrUser" ? "block" : "none";
-  if (candidates) candidates.style.display = section === "candidates" ? "block" : "none"; 
+      if (home) home.style.display = section === "home" ? "block" : "none";
+      if (profile) profile.style.display = section === "profile" ? "block" : "none";
+      if (createHr) createHr.style.display = section === "createHrUser" ? "block" : "none";
+      if (candidates) candidates.style.display = section === "candidates" ? "block" : "none";
 
       if (section === "profile") {
         loadProfileSection();
@@ -1594,9 +1602,9 @@ document.getElementById('candidateDetailModal')?.addEventListener('click', funct
       const fallbackEmail = localStorage.getItem("email") || "you@example.com";
       const fallbackPic = localStorage.getItem("profilePic");
 
+      if (profilePicEl && fallbackPic) profileImgEl.src = fallbackPic;
       if (profileNameEl) profileNameEl.textContent = fallbackName;
       if (profileEmailEl) profileEmailEl.textContent = fallbackEmail;
-      if (profileImgEl && fallbackPic) profileImgEl.src = fallbackPic;
       if (newNameInput) newNameInput.value = fallbackName;
       if (forgotEmailInput) forgotEmailInput.value = fallbackEmail;
 
@@ -2223,18 +2231,20 @@ document.getElementById('candidateDetailModal')?.addEventListener('click', funct
       const actor = localStorage.getItem("nisg_actor");
       const isEmployee = (role === 'Employee' || actor === 'employee');
 
+      // Sidebar items order:
+      // 0=Dashboard, 1=MyWorkspace, 2=ApplyingCandidates, 3=EmployeeInfoForm, 4=Payroll, 5=CreateHRUser, 6=Profile
       const roleVisibility = {
-        'HR Admin': [true, true, true, true, true, true],
-        'HR User': [true, true, true, true, true, true],
-        'HR': [true, true, true, true, true, true],
-        'System Admin': [true, true, true, true, true, true],
-        'Admin': [true, true, true, true, true, true],
-        'Office Admin': [true, true, false, false, false, true],
-        'IT Admin': [true, true, false, false, false, true],
-        'Employee': [true, false, true, false, false, true],
-        'Office User': [true, true, false, false, false, true],
-        'Vertical Admin': [true, true, true, true, false, true],
-        'Vertical Head': [true, true, true, true, false, true],
+        'HR Admin': [true, true, true, true, true, true, true],
+        'HR User': [true, true, true, true, true, false, true],
+        'HR': [true, true, true, true, true, false, true],
+        'System Admin': [true, true, true, true, true, true, true],
+        'Admin': [true, true, true, true, true, true, true],
+        'Office Admin': [true, true, false, false, false, false, true],
+        'IT Admin': [true, true, false, false, false, false, true],
+        'Employee': [true, false, false, true, false, false, true],
+        'Office User': [true, true, false, false, false, false, true],
+        'Vertical Admin': [true, true, false, true, false, false, true],
+        'Vertical Head': [true, true, false, true, false, false, true],
       };
 
       const visibility = roleVisibility[role] || (isEmployee ? roleVisibility['Employee'] : [true, true, true, true, true, true]);
@@ -2287,12 +2297,25 @@ document.getElementById('candidateDetailModal')?.addEventListener('click', funct
       } catch (_) { }
     }
     checkDashEmailStatus();
-  </script>
 
-  <script>
+    // Handle section parameter from URL
+    function handleUrlSection() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const section = urlParams.get('section');
+      if (section) {
+        showSection(section);
+      }
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
-      setupRoleSwitcher();
-      populateRoleSwitcher();
+      checkAuth().then((authenticated) => {
+        if (authenticated) {
+          updateUserProfile();
+          handleUrlSection();
+          setupRoleSwitcher();
+          populateRoleSwitcher();
+        }
+      });
     });
   </script>
   <script src="global-ui.js"></script>

@@ -1,0 +1,134 @@
+body {
+    font-family: Arial;
+    background: #f2f2f2;
+    margin: 0;
+}
+.underline{
+  text-decoration: underline;
+}
+/* MAIN CENTER CONTAINER */
+
+.container {
+    /* make container responsive and centered */
+    max-width: 1200px;
+    width: 90%;
+    margin: auto;
+    margin-top: 10px;
+}
+
+/* FILTER BAR (legacy - now inside table header) */
+
+.filter-section {
+    display: none;
+}
+
+/* header filter row */
+.job-table thead .filter-row th {
+    padding: 5px;
+}
+
+/* inputs */
+.job-table .filter-row input,
+.job-table .filter-row select {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+/* Work mode + buttons alignment */
+.job-table .filter-row .workmode-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* buttons */
+.job-table .filter-row .filter-btn,
+.job-table .filter-row .reset-btn {
+    padding: 6px 12px;
+    background: #ff1a1a;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.job-table .filter-row .reset {
+    margin-left: 5px;
+    cursor: pointer;
+}
+
+.filter-section input,
+.filter-section select {
+    padding: 8px;
+    border: 1px solid #ccc;
+    width: 160px;
+}
+
+.filter-btn {
+    background: #ff1a1a;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    cursor: pointer;
+}
+
+.reset {
+    margin-left: 5px;
+    cursor: pointer;
+}
+
+/* TABLE */
+
+.job-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 1 10px;
+}
+
+/* HEADER */
+
+.job-table th {
+    text-align: left;
+    padding: 10px;
+    font-weight: 600;
+}
+
+/* ROW STYLE */
+
+.job-table tbody tr {
+    background: #eaeaea;
+}
+
+.job-table td {
+    padding: 20px;
+}
+
+.ticker-container {
+    position: absolute;
+    left: 200px;
+    /* logo ke baad se start hoga */
+    right: 20px;
+    overflow: hidden;
+}
+
+.ticker-text {
+    white-space: nowrap;
+    font-size: 50px;
+    font-weight: bold;
+    font-family: Arial, sans-serif;
+    color: #006db7;
+    animation: moveText 8s linear infinite;
+}
+
+@keyframes moveText {
+    0% {
+        transform: translateX(100%);
+    }
+
+    100% {
+        transform: translateX(-100%);
+    }
+}

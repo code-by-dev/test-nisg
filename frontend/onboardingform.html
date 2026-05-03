@@ -65,6 +65,12 @@
           </a>
         </li>
 
+        <li class="hr-only">
+          <a href="dashbboard.html?section=candidates">
+            <span class="icon">👥</span> Applying Candidates
+          </a>
+        </li>
+
         <li>
           <a href="onboardingform.html">
             <span class="icon">➕</span> Employee Information Form
@@ -622,74 +628,13 @@
               <button type="submit" class="btn submit-btn-final">
                 SUBMIT APPLICATION
               </button>
-              <button type="button" class="btn post-website-btn" id="postToWebsiteBtn" onclick="openPostModal()">
-                   🌐 Post to Website
-                    </button>
+              
 
             </div>
 
           </form>
 
-          <div id="profileSection" data-section="profile" style="display:none;">
-            <div class="profile-panel">
-              <div class="profile-header">
-                <div class="profile-pic-wrapper">
-                  <img id="displayProfilePic" src="image.png" alt="Profile" class="profile-pic">
-                  <label for="profilePicInput" class="pic-upload-label" title="Change profile picture">📷</label>
-                  <input type="file" id="profilePicInput" accept="image/*" style="display:none;">
-                </div>
-                <div>
-                  <div id="displayName" class="profile-name">Your Name</div>
-                  <div id="displayEmail" class="profile-email">you@example.com</div>
-                </div>
-              </div>
-
-              <div class="profile-panel-section">
-                <h2>Update Name</h2>
-                <div id="nameMessage"></div>
-                <form id="nameForm">
-                  <div class="form-group">
-                    <label for="newName">New Name</label>
-                    <input type="text" id="newName" name="newName" placeholder="Enter your new name">
-                  </div>
-                  <div class="button-group">
-                    <button type="submit" class="btn btn-primary">Save</button>
-                    <button type="reset" class="btn btn-cancel">Cancel</button>
-                  </div>
-                </form>
-              </div>
-
-              <div class="profile-panel-section">
-                <h2>Change Password</h2>
-                <div id="passwordMessage"></div>
-                <form id="passwordForm">
-                  <div class="form-group">
-                    <label for="currentPassword">Current Password</label>
-                    <input type="password" id="currentPassword" name="currentPassword"
-                      placeholder="Enter your current password">
-                  </div>
-                  <div class="form-group">
-                    <label for="newPassword">New Password</label>
-                    <input type="password" id="newPassword" name="newPassword" placeholder="Enter your new password">
-                  </div>
-                  <div class="form-group">
-                    <label for="confirmPassword">Confirm Password</label>
-                    <input type="password" id="confirmPassword" name="confirmPassword"
-                      placeholder="Confirm your new password">
-                  </div>
-                  <div class="button-group">
-                    <button type="submit" class="btn btn-primary">Change</button>
-                    <button type="reset" class="btn btn-cancel">Cancel</button>
-                  </div>
-                </form>
-              </div>
-
-              <button class="btn btn-logout" onclick="logout()">Logout</button>
-            </div>
-          </div>
-
-        </div>
-      </div>
+         
 
       <script>
         function updateUserProfile() {
