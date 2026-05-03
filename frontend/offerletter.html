@@ -854,6 +854,9 @@
           <option>As per NISG Policy</option>
         </select>
         <button type="submit">Save Project</button>
+        <button type="button" onclick="openPostModalFromProject()" style="background:#28a745; color:#fff; border:none; padding:10px 20px; border-radius:6px; font-size:14px; font-weight:600; cursor:pointer; margin-top:8px; width:100%;">
+  🌐 Post to Website
+</button>
       </form>
     </div>
   </div>
@@ -1394,6 +1397,199 @@
       }
     }
   </script>
+<!-- POST TO WEBSITE MODAL -->
+<div id="postToWebsiteModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+  <div style="background:#fff; width:500px; max-height:85vh; overflow-y:auto; padding:30px; border-radius:12px; position:relative; box-shadow:0 8px 32px rgba(0,0,0,0.2);">
+    <button onclick="closePostModal()" style="position:absolute; top:14px; right:18px; font-size:28px; background:none; border:none; cursor:pointer; color:#666;">&times;</button>
+    <h2 style="color:#006db7; margin-top:0; font-size:20px;">🌐 Post to Website</h2>
+
+    <div style="background:#f0f7ff; border:1px solid #b3d4f5; border-radius:8px; padding:12px; margin-bottom:18px; font-size:13px; color:#0056a3;">
+      <strong>Project:</strong> <span id="postModalProjectName">—</span><br>
+      <strong>HR SPOC:</strong> <span id="postModalHrSpoc">—</span>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <label style="font-weight:600; display:block; margin-bottom:8px;">Designations select karo <span style="color:red">*</span></label>
+      <div id="postDesignationList" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+      <p id="postDesigError" style="color:red; font-size:12px; display:none;">Kam se kam ek select karo</p>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <label style="font-weight:600; display:block; margin-bottom:6px;">Job Description (optional)</label>
+      <textarea id="postJobDesc" rows="3" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; font-size:14px; resize:vertical; box-sizing:border-box;" placeholder="Job description likhein..."></textarea>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <label style="font-weight:600; display:block; margin-bottom:6px;">Qualifications (optional)</label>
+      <textarea id="postQualification" rows="2" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; font-size:14px; resize:vertical; box-sizing:border-box;" placeholder="Required qualifications..."></textarea>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px;">
+      <div>
+        <label style="font-weight:600; display:block; margin-bottom:6px;">Location</label>
+        <input type="text" id="postLocation" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; font-size:14px; box-sizing:border-box;" placeholder="e.g. Delhi">
+      </div>
+      <div>
+        <label style="font-weight:600; display:block; margin-bottom:6px;">Experience Required</label>
+        <input type="text" id="postExperience" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; font-size:14px; box-sizing:border-box;" placeholder="e.g. 3-5 years">
+      </div>
+    </div>
+
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button onclick="closePostModal()" style="padding:10px 20px; border:1px solid #ccc; background:#fff; border-radius:6px; cursor:pointer; font-size:14px;">Cancel</button>
+      <button onclick="confirmPost()" id="confirmPostBtn" style="padding:10px 24px; background:#006db7; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:14px; font-weight:600;">✅ Confirm & Post</button>
+    </div>
+
+    <div id="postSuccessBox" style="display:none; margin-top:16px; background:#e8f5e9; border:1px solid #81c784; border-radius:8px; padding:14px;">
+      <div style="font-weight:600; color:#2e7d32; margin-bottom:8px;">✅ Successfully posted!</div>
+      <div style="font-size:13px; color:#333; margin-bottom:8px;">Candidate ko yeh link bhejo:</div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input type="text" id="postPublicLink" readonly style="flex:1; padding:7px 10px; border:1px solid #ccc; border-radius:6px; font-size:12px; background:#f9f9f9;">
+        <button onclick="copyPostLink()" style="padding:7px 14px; background:#006db7; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:13px;">Copy</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Project Onboarding popup se data uthao
+function openPostModalFromProject() {
+  const projectName = document.getElementById('poProjectName')?.value?.trim() || '';
+  const projectCode = document.getElementById('poProjectCode')?.value?.trim() || '';
+
+  if (!projectName) {
+    alert('Pehle Project Name fill karo Project Onboarding form mein');
+    return;
+  }
+
+  // HR SPOC — pehle selected dropdown se lo
+  let hrSpoc = '';
+  const spocSelects = document.querySelectorAll('.hrSpocSelect');
+  const spocValues = [];
+  spocSelects.forEach(sel => {
+    if (sel.value) spocValues.push(sel.options[sel.selectedIndex]?.text || sel.value);
+  });
+  hrSpoc = spocValues.join(', ') || '—';
+
+  // Designations — designation inputs se lo
+  const desigInputs = document.querySelectorAll('input[name="designation[]"]');
+  const designations = [];
+  desigInputs.forEach(inp => {
+    if (inp.value.trim()) designations.push(inp.value.trim());
+  });
+
+  // Populate modal
+  document.getElementById('postModalProjectName').textContent = projectName;
+  document.getElementById('postModalHrSpoc').textContent = hrSpoc;
+  document.getElementById('postSuccessBox').style.display = 'none';
+  document.getElementById('postDesigError').style.display = 'none';
+  document.getElementById('postJobDesc').value = '';
+  document.getElementById('postQualification').value = '';
+  document.getElementById('postLocation').value = document.getElementById('poLocation')?.value || '';
+  document.getElementById('postExperience').value = '';
+
+  // Store for confirmPost
+  window._postProjectName = projectName;
+  window._postProjectCode = projectCode;
+  window._postHrSpoc = hrSpoc;
+
+  // Populate designations as checkboxes
+  const container = document.getElementById('postDesignationList');
+  container.innerHTML = '';
+
+  if (designations.length === 0) {
+    container.innerHTML = `<input type="text" id="manualDesignation" placeholder="Designation likhein (comma separated)" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;font-size:14px;box-sizing:border-box;">`;
+  } else {
+    designations.forEach(desig => {
+      const label = document.createElement('label');
+      label.style.cssText = 'display:flex;align-items:center;gap:6px;padding:6px 12px;background:#f0f7ff;border:1px solid #b3d4f5;border-radius:20px;cursor:pointer;font-size:13px;';
+      label.innerHTML = `<input type="checkbox" value="${desig}" checked style="cursor:pointer;"> ${desig}`;
+      container.appendChild(label);
+    });
+  }
+
+  document.getElementById('postToWebsiteModal').style.display = 'flex';
+}
+
+function closePostModal() {
+  document.getElementById('postToWebsiteModal').style.display = 'none';
+}
+
+async function confirmPost() {
+  const projectName    = window._postProjectName || document.getElementById('postModalProjectName').textContent;
+  const projectCode    = window._postProjectCode || '';
+  const hrSpoc         = window._postHrSpoc || document.getElementById('postModalHrSpoc').textContent;
+  const jobDescription = document.getElementById('postJobDesc').value.trim();
+  const qualifications = document.getElementById('postQualification').value.trim();
+  const location       = document.getElementById('postLocation').value.trim();
+  const experience     = document.getElementById('postExperience').value.trim();
+
+  // Get designations
+  let designations = [];
+  const manualInput = document.getElementById('manualDesignation');
+  if (manualInput) {
+    const val = manualInput.value.trim();
+    if (val) designations = val.split(',').map(s => s.trim()).filter(Boolean);
+  } else {
+    document.querySelectorAll('#postDesignationList input[type="checkbox"]:checked').forEach(cb => {
+      designations.push(cb.value);
+    });
+  }
+
+  if (designations.length === 0) {
+    document.getElementById('postDesigError').style.display = 'block';
+    return;
+  }
+  document.getElementById('postDesigError').style.display = 'none';
+
+  const btn = document.getElementById('confirmPostBtn');
+  btn.textContent = 'Posting...';
+  btn.disabled = true;
+
+  try {
+    const token = localStorage.getItem('token');
+    const res = await fetch(`${API_BASE}/jobs/post`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({ projectName, projectCode, hrSpoc, designations, jobDescription, qualifications, location, experience }),
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      const baseUrl = window.location.origin;
+      const publicUrl = `${baseUrl}/job-description.html?token=${data.vacancy.uniqueLink}`;
+      document.getElementById('postPublicLink').value = publicUrl;
+      document.getElementById('postSuccessBox').style.display = 'block';
+    } else {
+      alert('Error: ' + (data.message || 'Post nahi ho saka'));
+    }
+  } catch (err) {
+    alert('Network error: ' + err.message);
+  }
+
+  btn.textContent = '✅ Confirm & Post';
+  btn.disabled = false;
+}
+
+function copyPostLink() {
+  const input = document.getElementById('postPublicLink');
+  navigator.clipboard.writeText(input.value).then(() => {
+    alert('Link copied!');
+  }).catch(() => {
+    input.select();
+    document.execCommand('copy');
+    alert('Link copied!');
+  });
+}
+
+document.getElementById('postToWebsiteModal')?.addEventListener('click', function(e) {
+  if (e.target === this) closePostModal();
+});
+</script>
+
   <script src="form.js"></script>
 </body>
 <!--bg-->

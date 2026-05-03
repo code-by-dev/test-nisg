@@ -2,7 +2,7 @@ const express = require("express");
 const path = require("path");
 const fs = require("fs");
 const cors = require("cors");
-
+const jobRoutes = require("./routes/jobRoutes");
 // Routes
 const onboardingRoutes = require("./routes/onboardingRoutes");
 const projectRoutes = require("./routes/projectRoutes");
@@ -100,7 +100,7 @@ function createApp() {
   app.use("/api/notifications", notificationRoutes);
 
   app.use("/api/dashboard", dashboardRoutes);
-
+  app.use("/api/jobs", jobRoutes);
 
   // =========================
   // ❗ 404 HANDLER

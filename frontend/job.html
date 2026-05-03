@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NISG Careers</title>
+  <link rel="stylesheet" href="job.css">
+  <style>
+    .status-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+    .job-row-link { cursor: pointer; }
+    .job-row-link:hover td { background: #dce8f5; }
+    .no-jobs { text-align: center; padding: 40px; color: #888; font-size: 16px; }
+    .loading-row td { text-align: center; padding: 30px; color: #888; }
+    .desig-pill {
+      display: inline-block;
+      background: #e3f0fb;
+      color: #006db7;
+      border-radius: 12px;
+      padding: 2px 10px;
+      font-size: 12px;
+      margin: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <header style="background-color:#fff;padding:15px 30px;display:flex;align-items:center;position:relative;box-shadow:0 2px 4px #006db7;">
+    <div style="flex:1;">
+      <img src="logo.png" alt="Logo" style="height:60px;">
+    </div>
+    <div class="ticker-container">
+      <h2 class="ticker-text">Open Positions - Open Positions - Open Positions</h2>
+    </div>
+  </header>
+
+  <div class="container">
+    <table class="job-table">
+      <thead>
+        <tr>
+          <th>Designation(s)</th>
+          <th>Project</th>
+          <th>Location</th>
+          <th>Experience</th>
+          <th>Posted On</th>
+        </tr>
+        <tr class="filter-row">
+          <th><input type="text" id="filterDesig" placeholder="Designation" oninput="applyFilters()"></th>
+          <th><input type="text" id="filterProject" placeholder="Project" oninput="applyFilters()"></th>
+          <th><input type="text" id="filterLocation" placeholder="Location" oninput="applyFilters()"></th>
+          <th></th>
+          <th>
+            <div class="workmode-group">
+              <button class="filter-btn" onclick="applyFilters()">Filter</button>
+              <button class="reset-btn" onclick="resetFilters()">Reset</button>
+            </div>
+          </th>
+        </tr>
+      </thead>
+      <tbody id="jobTableBody">
+        <tr class="loading-row"><td colspan="5">Loading jobs...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    // Auto-detect API base — same logic as your config.js
+    const API_BASE_JOB =
+      (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+        ? "http://localhost:5000/api"
+        : "https://saral.nisg.org/api";
+
+    let allJobs = [];
+
+    async function loadJobs() {
+      try {
+        const res  = await fetch(`${API_BASE_JOB}/jobs/public`);
+        const data = await res.json();
+
+        if (data.success && data.vacancies.length > 0) {
+          allJobs = data.vacancies;
+          renderJobs(allJobs);
+        } else {
+          document.getElementById('jobTableBody').innerHTML =
+            '<tr><td colspan="5" class="no-jobs">Abhi koi open positions nahi hain</td></tr>';
+        }
+      } catch (err) {
+        document.getElementById('jobTableBody').innerHTML =
+          '<tr><td colspan="5" class="no-jobs">Jobs load karne mein error aaya. Please refresh karein.</td></tr>';
+        console.error(err);
+      }
+    }
+
+    function renderJobs(jobs) {
+      const tbody = document.getElementById('jobTableBody');
+      if (jobs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="no-jobs">Koi matching jobs nahi mili</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = jobs.map(job => {
+        const designations = (job.designations || []).map(d => `<span class="desig-pill">${d}</span>`).join('');
+        const date = new Date(job.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        const url  = `job-description.html?token=${job.uniqueLink}`;
+        return `
+          <tr class="job-row-link" onclick="window.location.href='${url}'">
+            <td>${designations}</td>
+            <td>${job.projectName || '—'}</td>
+            <td>${job.location || '—'}</td>
+            <td>${job.experience || '—'}</td>
+            <td>${date}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function applyFilters() {
+      const desig    = document.getElementById('filterDesig').value.toLowerCase();
+      const project  = document.getElementById('filterProject').value.toLowerCase();
+      const location = document.getElementById('filterLocation').value.toLowerCase();
+
+      const filtered = allJobs.filter(job => {
+        const designMatch = (job.designations || []).some(d => d.toLowerCase().includes(desig));
+        const projMatch   = (job.projectName || '').toLowerCase().includes(project);
+        const locMatch    = (job.location || '').toLowerCase().includes(location);
+        return designMatch && projMatch && locMatch;
+      });
+
+      renderJobs(filtered);
+    }
+
+    function resetFilters() {
+      document.getElementById('filterDesig').value    = '';
+      document.getElementById('filterProject').value  = '';
+      document.getElementById('filterLocation').value = '';
+      renderJobs(allJobs);
+    }
+
+    loadJobs();
+  </script>
+</body>
+</html>

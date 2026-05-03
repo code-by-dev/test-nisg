@@ -1,0 +1,242 @@
+const crypto      = require("crypto");
+const path        = require("path");
+const fs          = require("fs");
+const JobVacancy  = require("../models/JobVacancy");
+const JobApplication = require("../models/JobApplication");
+
+// ─── POST VACANCY ──────────────────────────────────────────────────────────────
+// Called when HR clicks "Post to Website" in onboarding form
+// Body: { projectName, projectCode, hrSpoc, designations[], jobDescription, qualifications, location, experience }
+const postVacancy = async (req, res) => {
+  try {
+    const { projectName, projectCode, hrSpoc, designations, jobDescription, qualifications, location, experience } = req.body;
+
+    if (!projectName || !designations || designations.length === 0) {
+      return res.status(400).json({ success: false, message: "Project name aur kam se kam ek designation zaroori hai" });
+    }
+
+    // Generate unique token for public link
+    const uniqueLink = crypto.randomBytes(12).toString("hex");
+
+    const vacancy = await JobVacancy.create({
+      projectName,
+      projectCode:    projectCode || "",
+      hrSpoc:         hrSpoc || "",
+      postedBy:       req.user._id,
+      postedByName:   req.user.fullName || req.user.name || "",
+      designations:   Array.isArray(designations) ? designations : [designations],
+      jobDescription: jobDescription || "",
+      qualifications: qualifications || "",
+      location:       location || "",
+      experience:     experience || "",
+      uniqueLink,
+      isEnabled: true,
+    });
+
+    res.json({
+      success: true,
+      message: "Job successfully posted to website!",
+      vacancy: {
+        _id:        vacancy._id,
+        uniqueLink: vacancy.uniqueLink,
+        publicUrl:  `/job-description.html?token=${vacancy.uniqueLink}`,
+      },
+    });
+  } catch (err) {
+    console.error("postVacancy error:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// ─── LIST VACANCIES (for HR dashboard) ─────────────────────────────────────────
+// HR Admin / HR User sees only their hrSpoc vacancies
+// postedBy sees their own vacancies
+const listVacancies = async (req, res) => {
+  try {
+    const user = req.user;
+    const userName = user.fullName || user.name || "";
+    const userEmail = (user.email || "").toLowerCase();
+
+    // Match vacancies where this user is either hrSpoc or the one who posted
+    const query = {
+      $or: [
+        { postedBy: user._id },
+        { hrSpoc: { $regex: new RegExp(userName, "i") } },
+        { hrSpoc: { $regex: new RegExp(userEmail, "i") } },
+      ],
+    };
+
+    const vacancies = await JobVacancy.find(query).sort({ createdAt: -1 });
+
+    res.json({ success: true, vacancies });
+  } catch (err) {
+    console.error("listVacancies error:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// ─── PUBLIC: GET VACANCY BY TOKEN (no auth needed) ─────────────────────────────
+const getVacancyByToken = async (req, res) => {
+  try {
+    const { token } = req.params;
+    const vacancy = await JobVacancy.findOne({ uniqueLink: token });
+
+    if (!vacancy) {
+      return res.status(404).json({ success: false, message: "Job not found" });
+    }
+    if (!vacancy.isEnabled) {
+      return res.status(403).json({ success: false, message: "This vacancy is currently closed" });
+    }
+
+    res.json({ success: true, vacancy });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// ─── PUBLIC: LIST ALL ACTIVE VACANCIES (for job.html) ──────────────────────────
+const listPublicVacancies = async (req, res) => {
+  try {
+    const vacancies = await JobVacancy.find({ isEnabled: true })
+      .select("projectName projectCode designations location experience createdAt uniqueLink")
+      .sort({ createdAt: -1 });
+
+    res.json({ success: true, vacancies });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// ─── TOGGLE VACANCY (enable / disable) ─────────────────────────────────────────
+const toggleVacancy = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const vacancy = await JobVacancy.findById(id);
+
+    if (!vacancy) {
+      return res.status(404).json({ success: false, message: "Vacancy not found" });
+    }
+
+    // Only postedBy or hrSpoc user can toggle
+    const user = req.user;
+    const userName = user.fullName || user.name || "";
+    const isOwner = vacancy.postedBy?.toString() === user._id.toString();
+    const isHrSpoc = (vacancy.hrSpoc || "").toLowerCase().includes(userName.toLowerCase());
+
+    if (!isOwner && !isHrSpoc) {
+      return res.status(403).json({ success: false, message: "Permission denied" });
+    }
+
+    vacancy.isEnabled = !vacancy.isEnabled;
+    await vacancy.save();
+
+    res.json({
+      success: true,
+      isEnabled: vacancy.isEnabled,
+      message: vacancy.isEnabled ? "Vacancy enabled" : "Vacancy disabled",
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// ─── PUBLIC: SUBMIT APPLICATION ────────────────────────────────────────────────
+const submitApplication = async (req, res) => {
+  try {
+    const { token } = req.params;
+    const vacancy = await JobVacancy.findOne({ uniqueLink: token });
+
+    if (!vacancy)      return res.status(404).json({ success: false, message: "Job not found" });
+    if (!vacancy.isEnabled) return res.status(403).json({ success: false, message: "This vacancy is closed" });
+
+    const {
+      fullName, email, phone, gender, dob, qualification,
+      gradFrom, gradTo, gradBranch, gradGpa,
+      pgFrom, pgTo, pgBranch, pgGpa,
+      experience, currentEmployer, currentDesignation, currentCtc,
+      preferredLocation, designation,
+    } = req.body;
+
+    if (!fullName || !email) {
+      return res.status(400).json({ success: false, message: "Full name aur email zaroori hai" });
+    }
+
+    // Handle resume file
+    let resumeFileName = "";
+    let resumePath = "";
+    if (req.file) {
+      resumeFileName = req.file.originalname;
+      resumePath = req.file.path;
+    }
+
+    const application = await JobApplication.create({
+      vacancyId:    vacancy._id,
+      projectName:  vacancy.projectName,
+      hrSpoc:       vacancy.hrSpoc,
+      postedByName: vacancy.postedByName,
+      designation:  designation || (vacancy.designations[0] || ""),
+      fullName, email, phone, gender, dob, qualification,
+      gradFrom, gradTo, gradBranch, gradGpa,
+      pgFrom, pgTo, pgBranch, pgGpa,
+      experience, currentEmployer, currentDesignation,
+      currentCtc: currentCtc ? String(currentCtc) : "",
+      preferredLocation,
+      resumeFileName,
+      resumePath,
+    });
+
+    // Increment application count
+    await JobVacancy.findByIdAndUpdate(vacancy._id, { $inc: { applicationCount: 1 } });
+
+    res.json({ success: true, message: "Application submitted successfully!", applicationId: application._id });
+  } catch (err) {
+    console.error("submitApplication error:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// ─── LIST APPLICATIONS FOR A VACANCY (HR dashboard) ────────────────────────────
+const listApplications = async (req, res) => {
+  try {
+    const user = req.user;
+    const userName = user.fullName || user.name || "";
+
+    // Get all vacancies this user owns or is hrSpoc of
+    const myVacancies = await JobVacancy.find({
+      $or: [
+        { postedBy: user._id },
+        { hrSpoc: { $regex: new RegExp(userName, "i") } },
+      ],
+    }).select("_id");
+
+    const vacancyIds = myVacancies.map(v => v._id);
+    const applications = await JobApplication.find({ vacancyId: { $in: vacancyIds } })
+      .sort({ createdAt: -1 });
+
+    res.json({ success: true, applications });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// ─── GET SINGLE APPLICATION ─────────────────────────────────────────────────────
+const getApplication = async (req, res) => {
+  try {
+    const app = await JobApplication.findById(req.params.id);
+    if (!app) return res.status(404).json({ success: false, message: "Application not found" });
+    res.json({ success: true, application: app });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+module.exports = {
+  postVacancy,
+  listVacancies,
+  getVacancyByToken,
+  listPublicVacancies,
+  toggleVacancy,
+  submitApplication,
+  listApplications,
+  getApplication,
+};

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Description — NISG</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; background:#f4f6f9; margin:0; padding:0; }
+    header { background:#fff; padding:12px 30px; box-shadow:0 2px 4px #006db7; display:flex; align-items:center; }
+    .container { max-width:900px; margin:30px auto 50px; background:#fff; padding:40px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.1); }
+    .job-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px; flex-wrap:wrap; gap:12px; }
+    .job-title { font-size:26px; font-weight:bold; color:#243447; margin:0; }
+    .job-meta { display:flex; gap:24px; flex-wrap:wrap; margin-bottom:24px; font-size:15px; color:#444; }
+    .job-meta span { font-weight:bold; color:#006db7; }
+    .section { margin-bottom:28px; }
+    .section h3 { color:#0f3d4c; margin-bottom:10px; font-size:17px; border-bottom:2px solid #e3f0fb; padding-bottom:6px; }
+    .section p, .section ul { color:#444; line-height:1.7; }
+    .section ul { padding-left:20px; }
+    .apply-btn { background:#006DB7; color:#fff; border:none; padding:12px 28px; font-weight:bold; cursor:pointer; border-radius:6px; font-size:15px; text-decoration:none; display:inline-block; }
+    .apply-btn:hover { background:#005a96; }
+    .back-btn { background:#eee; border:none; padding:12px 24px; cursor:pointer; border-radius:6px; font-size:14px; color:#333; }
+    .back-btn:hover { background:#ddd; }
+    .buttons { display:flex; justify-content:flex-end; gap:12px; margin-top:30px; flex-wrap:wrap; align-items:center; }
+    .closed-badge { background:#fdecea; color:#c62828; border:1px solid #f1998e; border-radius:20px; padding:6px 16px; font-size:13px; font-weight:600; }
+    .desig-chip { display:inline-block; background:#e3f0fb; color:#006db7; border-radius:16px; padding:4px 14px; font-size:13px; font-weight:600; margin:3px; }
+    .loading { text-align:center; padding:60px; color:#888; font-size:16px; }
+    .error { text-align:center; padding:60px; color:#c62828; font-size:16px; }
+    .select-desig { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .select-desig label { font-size:14px; font-weight:600; color:#444; }
+    .select-desig select { padding:8px 14px; border:1px solid #ccc; border-radius:6px; font-size:14px; cursor:pointer; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <img src="logo.png" alt="NISG Logo" style="height:55px;">
+  </header>
+
+  <div id="mainContent" class="container">
+    <div class="loading">Loading job details...</div>
+  </div>
+
+  <script>
+    const API_BASE_JOB =
+      (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+        ? "http://localhost:5000/api"
+        : "https://saral.nisg.org/api";
+
+    const token = new URLSearchParams(window.location.search).get('token');
+
+    async function loadJob() {
+      const container = document.getElementById('mainContent');
+
+      if (!token) {
+        container.innerHTML = '<div class="error">Invalid link. Token missing.</div>';
+        return;
+      }
+
+      try {
+        const res  = await fetch(`${API_BASE_JOB}/jobs/public/${token}`);
+        const data = await res.json();
+
+        if (!data.success) {
+          container.innerHTML = `<div class="error">${data.message || 'Job not found'}</div>`;
+          return;
+        }
+
+        const job = data.vacancy;
+        const isClosed = !job.isEnabled;
+        const designations = job.designations || [];
+        const date = new Date(job.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+        // Build designation selector if multiple
+        const desigSelectorHtml = designations.length > 1
+          ? `<div class="select-desig">
+               <label>Applying for:</label>
+               <select id="selectedDesignation">
+                 ${designations.map(d => `<option value="${d}">${d}</option>`).join('')}
+               </select>
+             </div>`
+          : `<div><span class="desig-chip">${designations[0] || ''}</span></div>`;
+
+        container.innerHTML = `
+          <div class="job-header">
+            <div>
+              <h1 class="job-title">${designations.join(' / ')}</h1>
+              <div style="margin-top:6px;">${designations.map(d => `<span class="desig-chip">${d}</span>`).join('')}</div>
+            </div>
+            ${isClosed ? '<span class="closed-badge">🔒 Closed</span>' : ''}
+          </div>
+
+          <div class="job-meta">
+            <div><span>Project:</span> ${job.projectName || '—'}</div>
+            ${job.location   ? `<div><span>Location:</span> ${job.location}</div>` : ''}
+            ${job.experience ? `<div><span>Experience:</span> ${job.experience}</div>` : ''}
+            <div><span>Posted:</span> ${date}</div>
+          </div>
+
+          ${job.jobDescription ? `
+          <div class="section">
+            <h3>Job Description</h3>
+            <p>${job.jobDescription.replace(/\n/g, '<br>')}</p>
+          </div>` : ''}
+
+          ${job.qualifications ? `
+          <div class="section">
+            <h3>Qualifications & Requirements</h3>
+            <p>${job.qualifications.replace(/\n/g, '<br>')}</p>
+          </div>` : ''}
+
+          <div class="buttons">
+            <button class="back-btn" onclick="history.back()">← Back</button>
+            ${!isClosed
+              ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                   ${desigSelectorHtml}
+                   <button class="apply-btn" onclick="goApply()">Apply Now →</button>
+                 </div>`
+              : '<span style="color:#c62828;font-size:14px;">This position is no longer accepting applications.</span>'
+            }
+          </div>
+        `;
+      } catch (err) {
+        container.innerHTML = `<div class="error">Error loading job. Please try again.</div>`;
+        console.error(err);
+      }
+    }
+
+    function goApply() {
+      const selectedDesig = document.getElementById('selectedDesignation')?.value || '';
+      window.location.href = `application-form.html?token=${token}&designation=${encodeURIComponent(selectedDesig)}`;
+    }
+
+    loadJob();
+  </script>
+</body>
+</html>
