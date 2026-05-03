@@ -27,6 +27,7 @@ const OnboardingSubmissionSchema = new mongoose.Schema(
     client: { type: String, trim: true },
     ministryState: { type: String, trim: true },
     baseLocation: { type: String, trim: true },
+    workLocation: { type: String, trim: true },
     billingState: { type: String, trim: true },
     buCode: { type: String, trim: true },
     accountManager: { type: String, trim: true },
@@ -34,7 +35,10 @@ const OnboardingSubmissionSchema = new mongoose.Schema(
     startYear: { type: String, trim: true },
     employeeName: { type: String, trim: true },
     employeeDesignation: { type: String, trim: true },
+    educationQualRequired: { type: String, trim: true },
+    relevantExpRequired:   { type: String, trim: true },
     employeeCode: { type: String, trim: true },
+
     EmployeeType: { type: String, trim: true },
     subemployeeCategory: { type: String, trim: true },
     employeeType: { type: String, trim: true },

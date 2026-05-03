@@ -10,6 +10,8 @@ const ProjectSchema = new mongoose.Schema(
     duration: { type: Number },
     designation: { type: String, trim: true },
     jobResponsibilities: { type: String, trim: true },
+    educationalQualificationRequired: { type: String, trim: true },
+    relevantExperienceRequired: { type: String, trim: true },
     projectCompletionDate: { type: String, trim: true },
     employeeContractLastDate: { type: String, trim: true },
     location: { type: String, trim: true },

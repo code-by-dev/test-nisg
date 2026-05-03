@@ -5,7 +5,7 @@ async function createProject(req, res) {
   try {
     const {
       projectName, projectCode, probationPeriod, duration,
-      designation, jobResponsibilities, projectCompletionDate,
+      designation, jobResponsibilities, educationalQualificationRequired, relevantExperienceRequired, projectCompletionDate,
       employeeContractLastDate, location, departmentName, leaveType,
       description, projectManager, startDate, endDate, budget, status, adminId,
       clientName, hrSpoc, accountManager
@@ -29,6 +29,8 @@ async function createProject(req, res) {
       duration,
       designation,
       jobResponsibilities,
+      educationalQualificationRequired,
+      relevantExperienceRequired,
       projectCompletionDate,
       employeeContractLastDate,
       location,
@@ -152,7 +154,7 @@ async function getDesignationsByProjectCode(req, res) {
     // Support both string and array storage (legacy vs array)
     if (typeof designations === 'string') {
       designations = designations
-        .split(/[,\n]/)
+        .split("|||")
         .map((d) => d.trim())
         .filter(Boolean);
     }

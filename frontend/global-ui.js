@@ -77,7 +77,7 @@
         const roleSwitcher = document.getElementById('roleSwitcher') || document.getElementById('roleSwitcherSidebar');
 
         const toolsHTML = `
-            <div class="sidebar-tools">
+            <div class="sidebar-tools" style="display: none !important;">
                 <div class="tool-icon" onclick="openGlobalModal('notificationModal'); fetchNotifications();" title="Notifications">
                     🔔
                     <span id="globalNotifBadge" class="notification-badge">0</span>

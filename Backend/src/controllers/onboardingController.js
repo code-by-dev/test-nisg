@@ -1,4 +1,9 @@
 const OnboardingSubmission = require("../models/OnboardingSubmission");
+const Project = require("../models/Project");
+
+function escapeRegExp(string) {
+  return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 const { normalizeMultipartBody } = require("../utils/parseNestedFields");
 const jwt = require("jsonwebtoken");
 const { sendMail, sendMailAsUser } = require("../utils/mailer");
@@ -81,16 +86,19 @@ async function submitOnboarding(req, res) {
   // Existing documents (names) from body
   const bodyDocs = normalized.documents || [];
   
+  const publicUploadUrl = (req, relativePath) => {
+    const base = process.env.PUBLIC_API_BASE || `${req.protocol}://${req.get("host")}`;
+    return `${base.replace(/\/$/, "")}${relativePath.startsWith("/") ? "" : "/"}${relativePath}`;
+  };
+
   if (req.files && Array.isArray(req.files)) {
     req.files.forEach(file => {
-      // Expecting fieldname like "documentFile_0", "documentFile_1" or "documents[0][file]"
       const match = file.fieldname.match(/\[(\d+)\]/) || file.fieldname.match(/_(\d+)/);
       if (match) {
         const index = parseInt(match[1]);
         const docName = (bodyDocs[index] && bodyDocs[index].fileName) || file.originalname;
-        // Convert buffer to Base64 Data URL
-        const base64Data = file.buffer.toString("base64");
-        const dataUrl = `data:${file.mimetype};base64,${base64Data}`;
+        const relative = `/uploads/onboarding/${file.filename}`;
+        const dataUrl = publicUploadUrl(req, relative);
         
         documents[index] = {
           fileName: docName,
@@ -478,11 +486,48 @@ async function debugList(req, res) {
   }
 }
 
+async function getProjects(req, res) {
+  try {
+    const projects = await Project.distinct("projectName");
+    res.json({ success: true, projects });
+  } catch (err) {
+    res.status(500).json({ success: false, message: "Error fetching projects", error: err.message });
+  }
+}
+
+async function getDesignationsByProject(req, res) {
+  try {
+    const { projectName } = req.query;
+    if (!projectName) {
+      return res.status(400).json({ success: false, message: "projectName is required" });
+    }
+    
+    const project = await Project.findOne({ 
+      projectName: new RegExp(`^${escapeRegExp(projectName)}$`, "i") 
+    });
+    
+    if (!project) {
+      return res.json({ success: true, designations: [] });
+    }
+    
+    let designations = [];
+    if (project.designation) {
+      designations = project.designation.split("|||").map(d => d.trim()).filter(Boolean);
+    }
+    
+    res.json({ success: true, designations });
+  } catch (err) {
+    res.status(500).json({ success: false, message: "Error fetching designations", error: err.message });
+  }
+}
+
 module.exports = {
   submitOnboarding,
   listOnboarding,
   getOnboardingById,
   getEmployeeNames,
+  getProjects,
+  getDesignationsByProject,
   employeeLogin,
   sendCredentialsEmail,
   debugList,
