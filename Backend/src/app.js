@@ -109,58 +109,74 @@ function createApp() {
   app.get("/api/designations/:projectCode", async (req, res) => {
     try {
       const Project = require("./models/Project");
-      const project = await Project.findOne({ projectCode: req.params.projectCode }).lean();
+      // Try finding by projectCode first, then fall back to project name
+      let project = await Project.findOne({ projectCode: req.params.projectCode }).lean();
+      
+      // If not found by code, try searching by project name (passed as query param)
+      if (!project && req.query.name) {
+        project = await Project.findOne({ 
+          projectName: new RegExp("^" + req.query.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$", "i") 
+        }).lean();
+      }
+      
+      // If still not found by exact name, try partial match
+      if (!project && req.query.name) {
+        project = await Project.findOne({ 
+          projectName: new RegExp(req.query.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") 
+        }).lean();
+      }
 
-      let defaultEdu = "";
-      let defaultExp = "";
+      const requirementsByDesignation = {};
       let projectDesignations = [];
 
       if (project) {
-        defaultEdu = project.educationalQualificationRequired || "";
-        defaultExp = project.relevantExperienceRequired || "";
-        
-        let desigRaw = project.designation || "";
-        if (typeof desigRaw === 'string') {
-          projectDesignations = desigRaw.split("|||").map(d => d.trim()).filter(Boolean);
-        } else if (Array.isArray(desigRaw)) {
-          projectDesignations = desigRaw;
-        }
+        // Split all three parallel |||‑delimited fields
+        const splitField = (val) =>
+          (typeof val === "string" ? val : "")
+            .split("|||")
+            .map(s => s.trim())
+            .filter(Boolean);
+
+        const designationsArr = splitField(project.designation);
+        const eduArr = splitField(project.educationalQualificationRequired);
+        const expArr = splitField(project.relevantExperienceRequired);
+
+        projectDesignations = designationsArr;
+
+        // Zip them together: each designation gets the edu/exp at the same index
+        designationsArr.forEach((d, i) => {
+          requirementsByDesignation[d] = {
+            educationQual: eduArr[i] || "",
+            relevantExp:   expArr[i] || ""
+          };
+        });
       }
 
+      // Also pull designations from onboarding submissions for the same project code
       const records = await OnboardingSubmission.find(
         { projectCode: req.params.projectCode },
         { employeeDesignation: 1, educationQualRequired: 1, relevantExpRequired: 1 }
       ).lean();
 
-      const designations = [...new Set([
+      const allDesignations = [...new Set([
         ...projectDesignations,
         ...records
           .map(r => r.employeeDesignation)
           .filter(d => d && String(d).trim())
       ])];
 
-      // Build per-designation requirements
-      const requirementsByDesignation = {};
-      
-      // First populate defaults from project for ALL designations
-      designations.forEach(d => {
-        requirementsByDesignation[d] = {
-          educationQual: defaultEdu,
-          relevantExp: defaultExp
-        };
-      });
-
-      // Then overwrite with specific onboarding submission requirements if they exist
+      // Overwrite with specific onboarding submission requirements if they exist
       records.forEach(r => {
         if (r.employeeDesignation && (r.educationQualRequired || r.relevantExpRequired)) {
+          const existing = requirementsByDesignation[r.employeeDesignation] || {};
           requirementsByDesignation[r.employeeDesignation] = {
-            educationQual: r.educationQualRequired || requirementsByDesignation[r.employeeDesignation].educationQual,
-            relevantExp: r.relevantExpRequired || requirementsByDesignation[r.employeeDesignation].relevantExp
+            educationQual: r.educationQualRequired || existing.educationQual || "",
+            relevantExp:   r.relevantExpRequired   || existing.relevantExp   || ""
           };
         }
       });
 
-      res.json({ success: true, designations, requirementsByDesignation });
+      res.json({ success: true, designations: allDesignations, requirementsByDesignation });
     } catch (err) {
       console.error("[designations]", err);
       res.status(500).json({ success: false, message: err.message });

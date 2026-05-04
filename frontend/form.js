@@ -428,12 +428,20 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       const desigInputs = projectForm.querySelectorAll('[name="designation[]"]');
       const jobInputs = projectForm.querySelectorAll('[name="jobResponsibilities[]"]');
+      const eduInputs = projectForm.querySelectorAll('[name="educationalQualificationRequired[]"]');
+      const expInputs = projectForm.querySelectorAll('[name="relevantExperienceRequired[]"]');
+      
       if (desigInputs.length > 0) {
-        const desigs = [], jobs = [];
+        const desigs = [], jobs = [], edus = [], exps = [];
         desigInputs.forEach(inp => { if (inp.value.trim()) desigs.push(inp.value.trim()); });
         jobInputs.forEach(inp => { jobs.push(inp.value.trim()); });
+        eduInputs.forEach(inp => { edus.push(inp.value.trim()); });
+        expInputs.forEach(inp => { exps.push(inp.value.trim()); });
+        
         payload.designation = desigs.join('|||');
         payload.jobResponsibilities = jobs.join('|||');
+        payload.educationalQualificationRequired = edus.join('|||');
+        payload.relevantExperienceRequired = exps.join('|||');
       }
 
       try {
@@ -2611,6 +2619,8 @@ function saveProjectLocal(payload) {
     duration: payload.duration || "",
     designation: payload.designation || "",
     jobResponsibilities: payload.jobResponsibilities || "",
+    educationalQualificationRequired: payload.educationalQualificationRequired || "",
+    relevantExperienceRequired: payload.relevantExperienceRequired || "",
     projectCompletionDate: payload.projectCompletionDate || "",
     employeeContractLastDate: payload.employeeContractLastDate || "",
     location: payload.location || "",
@@ -2851,15 +2861,34 @@ function autofillInterviewFromProjectCode(project) {
   }
 
   // Load designations into all candidate dropdowns
-  if (code) {
-    loadInterviewDesignations(code);
+  const resolvedCode = code || project.projectCode || "";
+  if (resolvedCode) {
+    loadInterviewDesignations(resolvedCode, name || project.projectName || "");
+    // Ensure the hidden code field is up to date
+    if (projectCodeInput) projectCodeInput.value = resolvedCode;
+  } else {
+    // If no code from project codes list, try to fetch the project from /api/projects
+    if (name) {
+      fetchProjectSuggestionsFromApi(name).then(items => {
+        if (items && items.length > 0) {
+          const match = items.find(p => (p.projectName || '').toLowerCase() === name.toLowerCase()) || items[0];
+          if (match && typeof loadInterviewDesignations === 'function') {
+            loadInterviewDesignations(match.projectCode || "", match.projectName || "");
+            const projectCodeInput2 = document.getElementById('interviewProjectCode');
+            if (projectCodeInput2) projectCodeInput2.value = match.projectCode || "";
+          }
+        }
+      });
+    }
   }
 }
 
 
-async function loadInterviewDesignations(projectCode) {
+async function loadInterviewDesignations(projectCode, projectName = "") {
   try {
-    const res = await fetch(`${API_BASE}/designations/${encodeURIComponent(projectCode)}`);
+    const codePath = projectCode ? encodeURIComponent(projectCode) : "unknown";
+    const url = `${API_BASE}/designations/${codePath}${projectName ? `?name=${encodeURIComponent(projectName)}` : ''}`;
+    const res = await fetch(url);
     const json = await res.json();
     const designations = (json.success && Array.isArray(json.designations)) ? json.designations : [];
     window._interviewDesignations = designations;
@@ -3006,6 +3035,15 @@ function renderProjectSuggestions(query, inputElement, suggestionsElement, codeE
         if (inputElement && inputElement.id === 'projectName') {
           const clientEl = document.getElementById('clientName');
           if (clientEl && p.clientName) clientEl.value = p.clientName;
+          // Load designations from the Projects database for interview form
+          const pCode = p.projectCode || '';
+          const projectNameInput = document.getElementById('projectName');
+          const projectCodeInput = document.getElementById('interviewProjectCode');
+          if (projectNameInput && pCode) projectNameInput.value = pCode ? `${p.projectName} (${pCode})` : p.projectName;
+          if (projectCodeInput) projectCodeInput.value = pCode;
+          if (typeof loadInterviewDesignations === 'function') {
+            loadInterviewDesignations(pCode, p.projectName || "");
+          }
         }
         // For onboarding, load designations
 
@@ -3406,45 +3444,82 @@ window.onload = async function () {
 
 function addRow() {
   const container = document.getElementById("designationContainer");
+  const resourceCount = container.querySelectorAll(".resource-block").length + 1;
 
   const div = document.createElement("div");
-  div.classList.add("designation-row");
-  div.style.cssText = "display:flex; gap:8px; align-items:center; margin-bottom:6px;";
+  div.classList.add("resource-block");
 
   div.innerHTML = `
-    <input type="text" name="designation[]" placeholder="Designation" style="flex:1;">
-    <input type="text" name="jobResponsibilities[]" placeholder="Job Responsibilities" style="flex:1; cursor:pointer;" readonly onclick="viewJobResponsibility(this)">
-    <button type="button" onclick="viewJobResponsibility(this)" style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:5px 10px;font-size:12px;cursor:pointer;white-space:nowrap;">👁 View</button>
-    <button type="button" class="remove-btn" onclick="removeRow(this)">−</button>
+    <div class="resource-header">
+      <span class="resource-title">Resource #${resourceCount}</span>
+      <button type="button" class="remove-btn" onclick="removeRow(this)" style="width: 24px; height: 24px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; border-radius: 4px;">-</button>
+    </div>
+
+    <div class="designation-row" style="display:flex; gap:8px; align-items:center; margin-bottom:15px;">
+      <div style="flex:1;">
+        <label style="font-size: 12px; margin-top:0;">Designation</label>
+        <input type="text" name="designation[]" placeholder="e.g. Project Manager">
+      </div>
+      <div style="flex:1;">
+        <label style="font-size: 12px; margin-top:0;">Job Responsibilities</label>
+        <div style="display:flex; gap:5px; align-items: center;">
+          <input type="text" name="jobResponsibilities[]" placeholder="Job Responsibilities"
+            style="flex:1; cursor:pointer;" readonly onclick="viewResourceField(this, 'Job Responsibilities')">
+          <button type="button" onclick="viewResourceField(this, 'Job Responsibilities')"
+            style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="resource-grid">
+      <div class="resource-field-group">
+        <label>Educational Qualification Required</label>
+        <div style="display:flex; gap:5px; align-items: center;">
+          <input type="text" name="educationalQualificationRequired[]" placeholder="e.g. B.Tech / MBA"
+            style="flex:1; cursor:pointer;" readonly onclick="viewResourceField(this, 'Educational Qualification')">
+          <button type="button" onclick="viewResourceField(this, 'Educational Qualification')"
+            style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
+        </div>
+      </div>
+      <div class="resource-field-group">
+        <label>Relevant Experience Required</label>
+        <div style="display:flex; gap:5px; align-items: center;">
+          <input type="text" name="relevantExperienceRequired[]" placeholder="e.g. 5+ Years"
+            style="flex:1; cursor:pointer;" readonly onclick="viewResourceField(this, 'Relevant Experience')">
+          <button type="button" onclick="viewResourceField(this, 'Relevant Experience')"
+            style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
+        </div>
+      </div>
+    </div>
   `;
 
   container.appendChild(div);
-
-  toggleRemoveButtons(); // 👈 important
+  toggleRemoveButtons();
 }
 
 function removeRow(button) {
-  button.parentElement.remove();
-  toggleRemoveButtons(); // 👈 important
+  const block = button.closest(".resource-block");
+  if (block) {
+    block.remove();
+    toggleRemoveButtons();
+  }
 }
 
-/* 👇 NEW FUNCTION */
 function toggleRemoveButtons() {
-  const rows = document.querySelectorAll(".designation-row");
+  const blocks = document.querySelectorAll(".resource-block");
 
-  rows.forEach((row, index) => {
-    const btn = row.querySelector(".remove-btn");
+  blocks.forEach((block, index) => {
+    const btn = block.querySelector(".remove-btn");
+    const title = block.querySelector(".resource-title");
+    
+    if (title) title.textContent = `Resource #${index + 1}`;
 
-    if (rows.length === 1) {
-      btn.style.display = "none"; // hide if only 1 row
+    if (index === 0) {
+      btn.style.display = "none";
     } else {
-      btn.style.display = "inline-block";
+      btn.style.display = "flex";
     }
   });
-}
-
-function removeRow(button) {
-  button.parentElement.remove();
 }
 
 
