@@ -3606,8 +3606,10 @@ if (_interviewFormEl) {
     // ── Collect candidates ──
     const candidates = [];
     document.querySelectorAll(".candidate-box").forEach(c => {
-      const inputs = c.querySelectorAll("input");
+      // Filter out display-only inputs so index mapping remains intact
+      const inputs = Array.from(c.querySelectorAll("input")).filter(inp => !inp.classList.contains('edu-qual-display') && !inp.classList.contains('rel-exp-display'));
       const designationSelect = c.querySelector(".designation-select");
+      
       candidates.push({
         name: inputs[0]?.value || "",
         designation: designationSelect?.value || "",

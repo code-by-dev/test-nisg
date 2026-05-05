@@ -359,7 +359,7 @@
                 _id: interview._id,
                 project: interview.projectName,
                 projectCode: interview.projectCode,
-                designation: interview.designation || "",
+                designation: candidate.designation || interview.designation || "",
                 department: interview.department,
                 venue: interview.venue,
                 date: interview.date,
@@ -371,7 +371,8 @@
                 status: candidate.status || "Pending",
                 interviewMode: candidate.interviewMode || "",
                 hrSpoc: interview.hrSpoc || "",
-                aboutProject: interview.aboutProject || ""
+                aboutProject: interview.aboutProject || "",
+                interviewLink: interview.interviewLink || ""
               });
 
 
@@ -554,10 +555,11 @@
     function renderDateCards() {
       const container = document.getElementById('viewDates');
       // Filter interviews for this project
-      const filtered = allInterviews.filter(i =>
-        i.projectCode === currentProject.projectCode &&
-        i.project === currentProject.projectName
-      );
+      const currentKey = currentProject.projectCode || currentProject.projectName;
+      const filtered = allInterviews.filter(i => {
+        const key = i.projectCode || i.project;
+        return key === currentKey;
+      });
 
       // Group by date
       const dateMap = {};
@@ -612,11 +614,11 @@
 
     /* ================= VIEW 3: CANDIDATES TABLE ================= */
     function renderCandidatesTable() {
-      const filtered = allInterviews.filter(i =>
-        i.projectCode === currentProject.projectCode &&
-        i.project === currentProject.projectName &&
-        i.date === currentDate
-      );
+      const currentKey = currentProject.projectCode || currentProject.projectName;
+      const filtered = allInterviews.filter(i => {
+        const key = i.projectCode || i.project;
+        return key === currentKey && i.date === currentDate;
+      });
       updateInterviewTable(filtered);
     }
 
@@ -718,7 +720,7 @@
         document.getElementById("aboutProject").value = data.aboutProject || "";
 
 
-        addCandidate(data.name, data.email, data.interviewMode, data.reportingTime);
+        addCandidate(data.name, data.email, data.interviewMode, data.reportingTime, data.designation);
       } else {
         document.getElementById("interviewForm").reset();
         document.getElementById("designation").innerHTML = '<option value="">Select Designation</option>';
@@ -851,6 +853,7 @@
         candidates.push({
           name: candidateNames[i].value,
           email: candidateEmails[i].value,
+          designation: document.querySelectorAll(".designation-select")[i]?.value || "",
           interviewMode: candidateModes[i] ? candidateModes[i].value : "",
           reportingTime: candidateTimes[i] && candidateTimes[i].value ? candidateTimes[i].value : reportingTime,
           status: editIndex !== null ? allInterviews[editIndex].status : "Pending"
@@ -886,46 +889,78 @@
     });
 
     /* ================= EMAIL TEMPLATE ================= */
-    function generateEmailTemplate(data) {
-      return `
-Dear ${data.name},
+    function generateEmailTemplate(data, project = {}) {
+      // Remove excessive spacing by relying on backend newline-to-br conversion
+      return `Dear Candidate,
 
-With reference to your recent telephonic interview with NISG, we are pleased to inform you that you have been shortlisted for the next round of the selection process.
-
-The next round will be a <b>face-to-face interview with the ${data.department}</b>.
+We are pleased to inform you that you have been shortlisted for the next round of the selection process. The next round will be a face-to-face interview with ${project.clientName || data.project || 'our client'}.
 
 Interview Details:
-<b>Job Designation:</b> ${data.designation || data.project}
-<b>Job Responsibilities:</b> ${data.department}
-<b>Date:</b> ${data.date}
-<b>Reporting Time:</b> ${data.reportingTime}
-<b>Venue:</b> ${data.venue}
+<b>Job Designation:</b> ${data.designation || 'N/A'}
+<b>Date:</b> ${data.date || 'N/A'}
+<b>Reporting Time:</b> ${data.reportingTime || 'N/A'}
+<b>Venue:</b> ${data.venue || 'N/A'}
+<b>About Project:</b> ${data.aboutProject || 'N/A'}
+<b>Interview Link (if applicable):</b> ${data.interviewLink || 'N/A'}
 
-Please bring a valid Govt. ID proof.
+Kindly find below the Job Description for the position of <strong>${data.designation || 'N/A'}</strong> at <strong>${data.project || 'our client'}</strong>:
+
+<table style="width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; text-align: left;">
+  <thead>
+    <tr style="background-color: #ccc; border: 1px solid #000;">
+      <th style="padding: 10px; border: 1px solid #000;">S. No.</th>
+      <th style="padding: 10px; border: 1px solid #000;">Role</th>
+      <th style="padding: 10px; border: 1px solid #000;">Educational Qualification</th>
+      <th style="padding: 10px; border: 1px solid #000;">Relevant Experience</th>
+      <th style="padding: 10px; border: 1px solid #000;">Indicative Job Responsibilities</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="padding: 10px; border: 1px solid #000;">1.</td>
+      <td style="padding: 10px; border: 1px solid #000;">${data.designation || 'N/A'}</td>
+      <td style="padding: 10px; border: 1px solid #000; white-space: pre-wrap;">${project.educationalQualificationRequired || 'N/A'}</td>
+      <td style="padding: 10px; border: 1px solid #000; white-space: pre-wrap;">${project.relevantExperienceRequired || 'N/A'}</td>
+      <td style="padding: 10px; border: 1px solid #000; white-space: pre-wrap;">${project.jobResponsibilities || 'N/A'}</td>
+    </tr>
+  </tbody>
+</table>
+
+We request you to kindly confirm your availability for the interview.
 
 -------------------------------------------------------------------------------------------------------------------------
-<b><a href="${API_BASE}/interviews/${data._id}/action-page?email=${data.email}" style="color: white; background-color: #006db7; padding: 10px 15px; text-decoration: none; border-radius: 5px; font-weight: bold;">Click Here to Respond (Accept / Decline)</a></b>
+<b><a href="${API_BASE}/interviews/${data._id}/action-page?email=${data.email}" style="color: white; background-color: #006db7; padding: 10px 15px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">Click Here to Respond (Accept / Decline)</a></b>
 -------------------------------------------------------------------------------------------------------------------------
 
-Regards,
-HR Team
-Mob: ${data.mobileNumber || "N/A"}
+Thanks & Regards,
+${data.mobileNumber || "N/A"}
 `;
     }
 
     /* ================= SEND EMAIL ================= */
     async function sendEmail(data) {
-      const subject = "Interview Invitation - NISG";
-      const body = generateEmailTemplate(data);
-
-      const fromEmail = localStorage.getItem("email") || "";
-      const hrName = localStorage.getItem("employeeName") || "HR Admin";
       const token = localStorage.getItem("token");
-
       if (!token) {
         alert("Please log in to send emails.");
         return;
       }
+
+      let project = {};
+      try {
+        const res = await fetch(`${API_BASE}/projects`, { headers: getAuthHeaders() });
+        const pData = await res.json();
+        if (pData && pData.items) {
+           project = pData.items.find(p => p.projectCode === data.projectCode && p.designation === data.designation) ||
+                     pData.items.find(p => p.projectName === data.project && p.designation === data.designation) ||
+                     pData.items.find(p => p.projectCode === data.projectCode) || {};
+        }
+      } catch (e) { console.error("Error fetching project details for email", e); }
+
+      const subject = "Interview Invitation - NISG";
+      const body = generateEmailTemplate(data, project);
+
+      const fromEmail = localStorage.getItem("email") || "";
+      const hrName = localStorage.getItem("employeeName") || "HR Admin";
 
       try {
         const res = await fetch(`${API_BASE}/email/send-email`, {
@@ -982,8 +1017,9 @@ Mob: ${data.mobileNumber || "N/A"}
 
       const filtered = allInterviews.filter(i => {
         // Must match current project + date
-        const matchProject = i.projectCode === currentProject.projectCode &&
-          i.project === currentProject.projectName;
+        const key = i.projectCode || i.project;
+        const currentKey = currentProject.projectCode || currentProject.projectName;
+        const matchProject = key === currentKey;
         const matchDate = i.date === currentDate;
 
         const matchesSearch =

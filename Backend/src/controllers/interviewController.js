@@ -1,4 +1,5 @@
 const Interview = require("../models/Interview");
+const Project = require("../models/Project");
 
 async function createInterview(req, res) {
   try {
@@ -58,7 +59,7 @@ async function updateCandidateStatus(req, res) {
 
     candidate.status = status;
     await interview.save();
-    
+
     res.json({ success: true, message: `Status updated to ${status}` });
   } catch (err) {
     console.error(err);
@@ -76,6 +77,15 @@ async function getInterviewActionPage(req, res) {
 
     const candidate = interview.candidates.find(c => c.email === email);
     if (!candidate) return res.send("<h1>Candidate not found</h1>");
+
+    let project = {};
+    if (interview.projectCode) {
+      project = await Project.findOne({ projectCode: interview.projectCode, designation: interview.designation }) ||
+        await Project.findOne({ projectCode: interview.projectCode }) || {};
+    } else {
+      project = await Project.findOne({ projectName: interview.projectName, designation: interview.designation }) ||
+        await Project.findOne({ projectName: interview.projectName }) || {};
+    }
 
     const html = `
     <!DOCTYPE html>
@@ -101,20 +111,26 @@ async function getInterviewActionPage(req, res) {
     <body>
       <div class="card" id="cardContent">
         <h1>Interview Invitation</h1>
-        <p>Dear ${candidate.name},</p>
-        <p>You have been invited for an interview with NISG.</p>
+        <p>Dear ${candidate.name || 'Candidate'},</p>
+        <p>We are pleased to inform you that you have been shortlisted for the next round of the selection process. The next round will be a face-to-face interview with ${project.clientName || interview.projectName || 'our client'}.</p>
         
         <div class="details">
-          <p><strong>Project:</strong> ${interview.projectName}</p>
-          <p><strong>Designation:</strong> ${interview.designation || 'N/A'}</p>
-          <p><strong>Department:</strong> ${interview.department}</p>
-          <p><strong>Date:</strong> ${interview.date}</p>
-          <p><strong>Reporting Time:</strong> ${candidate.reportingTime || interview.reportingTime}</p>
-          <p><strong>Venue:</strong> ${interview.venue}</p>
+          <p><strong>Interview Details:</strong></p>
+          <p><strong>Job Designation:</strong> ${interview.designation || 'N/A'}</p>
+          <p><strong>Date:</strong> ${interview.date || 'N/A'}</p>
+          <p><strong>Reporting Time:</strong> ${candidate.reportingTime || interview.reportingTime || 'N/A'}</p>
+          <p><strong>Venue:</strong> ${interview.venue || 'N/A'}</p>
+          <p><strong>About Project:</strong> ${interview.aboutProject || 'N/A'}</p>
+          <p><strong>Interview Link (if applicable):</strong> ${interview.interviewLink || 'N/A'}</p>
         </div>
+
+        <p>We request you to kindly confirm your availability for the interview.</p>
 
         <button class="btn btn-accept" onclick="updateStatus('Accepted')">Accept</button>
         <button class="btn btn-decline" onclick="updateStatus('Declined')">Decline</button>
+
+        <p style="margin-top: 30px; margin-bottom: 5px;">Thanks & Regards,</p>
+        <p style="margin-top: 0;"><strong>${interview.mobileNumber || ''}</strong></p>
       </div>
 
       <script>
@@ -155,17 +171,17 @@ async function updateInterview(req, res) {
   try {
     const { id } = req.params;
     const { projectName, projectCode, designation, department, venue, date, reportingTime, mobileNumber, aboutProject, candidates } = req.body;
-    
+
     const interview = await Interview.findByIdAndUpdate(
-      id, 
+      id,
       { projectName, projectCode, designation, department, venue, date, reportingTime, mobileNumber, aboutProject, candidates },
       { new: true }
     );
-    
+
     if (!interview) {
       return res.status(404).json({ success: false, message: "Interview not found" });
     }
-    
+
     res.json({ success: true, message: "Interview updated successfully" });
   } catch (err) {
     console.error(err);
@@ -184,10 +200,10 @@ async function deleteInterview(req, res) {
   }
 }
 
-module.exports = { 
-  createInterview, 
-  listInterviews, 
-  updateCandidateStatus, 
+module.exports = {
+  createInterview,
+  listInterviews,
+  updateCandidateStatus,
   getInterviewActionPage,
   updateInterview,
   deleteInterview
