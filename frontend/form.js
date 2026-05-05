@@ -453,7 +453,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         if (response.ok) {
-          alert("Project saved successfully!");
           projectForm.reset();
           closePopup("projectFormPopup");
 
@@ -463,6 +462,15 @@ document.addEventListener("DOMContentLoaded", () => {
           // Reload table from backend if we're on the projects page
           if (typeof loadProjectsFromBackend === 'function') {
             loadProjectsFromBackend();
+          }
+
+          // On offerletter.html: ask user if they want to post to website
+          if (window.location.pathname.includes('offerletter.html') && typeof showPostToWebsiteConfirm === 'function') {
+            // Store payload for use by the post modal
+            window._lastSavedProjectPayload = payload;
+            showPostToWebsiteConfirm();
+          } else {
+            alert("Project saved successfully!");
           }
         } else {
           let errorMsg = "Unknown error";
