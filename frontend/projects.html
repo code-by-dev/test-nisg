@@ -390,8 +390,10 @@
             <span style="font-size:11px; color:#558b2f; font-weight:600; white-space:nowrap;">🔗 Posted:</span>
             <input type="text" class="job-post-link-input" readonly
               style="flex:1; padding:4px 8px; border:1px solid #c5e1a5; border-radius:4px; font-size:11px; background:#fff; color:#333;">
-            <button type="button" onclick="copyDesigLink(this)"
+            <button type="button" class="copy-link-btn" onclick="copyDesigLink(this)"
               style="background:#558b2f; color:#fff; border:none; border-radius:4px; padding:4px 10px; font-size:11px; font-weight:600; cursor:pointer; white-space:nowrap;">📋 Copy</button>
+            <button type="button" class="active-toggle-btn" onclick="toggleJobActive(this)"
+              style="background:#d32f2f; color:#fff; border:none; border-radius:4px; padding:4px 10px; font-size:11px; font-weight:600; cursor:pointer; white-space:nowrap;">Deactive</button>
           </div>
         </div>
         <div class="job-post-btn-row" style="display:none; margin-top:10px;">
@@ -663,26 +665,70 @@
             linksMap = { "_all": data.jobPostLink };
           }
         }
-        // Populate link rows inside each designation card
-        const allDesigRows = desigContainer.querySelectorAll('.designation-row');
-        allDesigRows.forEach(row => {
-          const desigInput = row.querySelector('[name="designation[]"]');
-          const linkRow = row.querySelector('.job-post-link-row');
-          const linkInput = row.querySelector('.job-post-link-input');
-          const btnRow = row.querySelector('.job-post-btn-row');
-          if (desigInput && linkRow && linkInput && btnRow) {
-            const desigName = desigInput.value.trim();
-            const linkPath = linksMap[desigName] || linksMap["_all"] || "";
-            if (linkPath) {
-              linkInput.value = window.location.origin + linkPath;
-              linkRow.style.display = "block";
-              btnRow.style.display = "none";
-            } else {
-              linkRow.style.display = "none";
-              // Only show Post Job button if this is an existing project (it has an ID) and a designation name exists
-              btnRow.style.display = (data._id && desigName) ? "block" : "none";
-            }
-          }
+        // Fetch vacancy status to correctly render Active/Deactive buttons
+        fetch(`${API_BASE}/jobs/my-vacancies`, {
+           headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+        })
+        .then(res => res.json())
+        .then(vData => {
+           let vacancyStates = {};
+           if(vData.success) {
+               vData.vacancies.forEach(v => vacancyStates[v.uniqueLink] = v.isEnabled);
+           }
+           
+           // Populate link rows inside each designation card
+           const allDesigRows = desigContainer.querySelectorAll('.designation-row');
+           allDesigRows.forEach(row => {
+             const desigInput = row.querySelector('[name="designation[]"]');
+             const linkRow = row.querySelector('.job-post-link-row');
+             const linkInput = row.querySelector('.job-post-link-input');
+             const btnRow = row.querySelector('.job-post-btn-row');
+             if (desigInput && linkRow && linkInput && btnRow) {
+               const desigName = desigInput.value.trim();
+               const linkPath = linksMap[desigName] || linksMap["_all"] || "";
+               if (linkPath) {
+                 linkInput.value = window.location.origin + linkPath;
+                 linkRow.style.display = "block";
+                 btnRow.style.display = "none";
+                 
+                 const toggleBtn = linkRow.querySelector('.active-toggle-btn');
+                 if(toggleBtn) {
+                     const tokenMatch = linkPath.match(/token=([^&]+)/);
+                     if(tokenMatch) {
+                         const token = tokenMatch[1];
+                         const isActive = vacancyStates[token] !== false; // default true if missing
+                         updateToggleButtonUI(toggleBtn, isActive);
+                     }
+                 }
+               } else {
+                 linkRow.style.display = "none";
+                 // Only show Post Job button if this is an existing project (it has an ID) and a designation name exists
+                 btnRow.style.display = (data._id && desigName) ? "block" : "none";
+               }
+             }
+           });
+        }).catch(err => {
+            console.error("Error fetching vacancies", err);
+            // Fallback rendering
+            const allDesigRows = desigContainer.querySelectorAll('.designation-row');
+            allDesigRows.forEach(row => {
+              const desigInput = row.querySelector('[name="designation[]"]');
+              const linkRow = row.querySelector('.job-post-link-row');
+              const linkInput = row.querySelector('.job-post-link-input');
+              const btnRow = row.querySelector('.job-post-btn-row');
+              if (desigInput && linkRow && linkInput && btnRow) {
+                const desigName = desigInput.value.trim();
+                const linkPath = linksMap[desigName] || linksMap["_all"] || "";
+                if (linkPath) {
+                  linkInput.value = window.location.origin + linkPath;
+                  linkRow.style.display = "block";
+                  btnRow.style.display = "none";
+                } else {
+                  linkRow.style.display = "none";
+                  btnRow.style.display = (data._id && desigName) ? "block" : "none";
+                }
+              }
+            });
         });
       } else {
         roFields.forEach(id => document.getElementById(id).readOnly = false);
@@ -757,6 +803,12 @@
           const linkInput = row.querySelector('.job-post-link-input');
           linkInput.value = publicUrl;
           linkRow.style.display = 'block';
+
+          // Initialize active toggle button state
+          const toggleBtn = linkRow.querySelector('.active-toggle-btn');
+          if(toggleBtn) {
+              updateToggleButtonUI(toggleBtn, true);
+          }
 
           alert("Job successfully posted!");
         } else {
@@ -855,6 +907,67 @@
         alert("Connection error! Failed to save to backend.");
       }
     });
+
+    function updateToggleButtonUI(btn, isActive) {
+      const linkDisplay = btn.closest('.link-display');
+      const linkInput = linkDisplay.querySelector('.job-post-link-input');
+      const copyBtn = linkDisplay.querySelector('.copy-link-btn');
+      
+      if (isActive) {
+          btn.textContent = "Deactive";
+          btn.style.background = "#d32f2f"; // Red for deactivate action
+          linkInput.style.display = 'block';
+          if(copyBtn) copyBtn.style.display = 'inline-block';
+      } else {
+          btn.textContent = "Active";
+          btn.style.background = "#006db7"; // Blue for activate action
+          linkInput.style.display = 'none';
+          if(copyBtn) copyBtn.style.display = 'none';
+      }
+    }
+
+    async function toggleJobActive(btn) {
+      const linkDisplay = btn.closest('.link-display');
+      const url = linkDisplay.querySelector('.job-post-link-input').value;
+      const tokenMatch = url.match(/token=([^&]+)/);
+      if (!tokenMatch) return;
+      const token = tokenMatch[1];
+      
+      btn.textContent = "Wait...";
+      btn.disabled = true;
+
+      try {
+          const res = await fetch(`${API_BASE}/jobs/my-vacancies`, {
+             headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+          });
+          const data = await res.json();
+          if (data.success) {
+              const vacancy = data.vacancies.find(v => v.uniqueLink === token);
+              if (vacancy) {
+                  const toggleRes = await fetch(`${API_BASE}/jobs/${vacancy._id}/toggle`, {
+                      method: 'PATCH',
+                      headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                  });
+                  const toggleData = await toggleRes.json();
+                  if (toggleData.success) {
+                      updateToggleButtonUI(btn, toggleData.isEnabled);
+                  } else {
+                      alert(toggleData.message);
+                      updateToggleButtonUI(btn, btn.textContent === 'Wait...' ? (btn.style.background === 'rgb(0, 109, 183)' ? false : true) : true);
+                  }
+              } else {
+                  alert("Vacancy not found in your list.");
+                  updateToggleButtonUI(btn, btn.style.background === 'rgb(0, 109, 183)' ? false : true);
+              }
+          }
+      } catch(err) {
+          console.error(err);
+          alert("Error toggling vacancy state");
+          updateToggleButtonUI(btn, btn.style.background === 'rgb(0, 109, 183)' ? false : true);
+      } finally {
+          btn.disabled = false;
+      }
+    }
 
     /* ================= INIT ================= */
     window.onload = function () {
