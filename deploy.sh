@@ -1,7 +1,7 @@
 #!/bin/bash
 echo "🔄 Pulling latest changes..."
 cd /var/www/html/node
-git pull
+git pull origin server
 
 echo "🔄 Restarting backend..."
 pm2 restart saral
