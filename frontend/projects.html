@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>All Projects</title>
+  <title>List of Onboarded Projects</title>
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
 
@@ -85,7 +85,7 @@
 
     <!-- MAIN -->
     <div class="main">
-      <h1>All Projects</h1>
+      <h1>List of Onboarded Projects</h1>
       <div class="filters"
         style="margin-bottom: 20px; display: flex; gap: 15px; align-items: center; justify-content: flex-end;">
         <input type="text" id="searchProject" placeholder="Search by Project Name or Code"
@@ -384,6 +384,22 @@
             </div>
           </div>
         </div>
+
+        <div class="job-post-link-row" style="display:none; margin-top:12px; background:#f1f8e9; border:1px solid #c5e1a5; border-radius:6px; padding:8px 10px;">
+          <div class="link-display" style="display:flex; gap:6px; align-items:center;">
+            <span style="font-size:11px; color:#558b2f; font-weight:600; white-space:nowrap;">🔗 Posted:</span>
+            <input type="text" class="job-post-link-input" readonly
+              style="flex:1; padding:4px 8px; border:1px solid #c5e1a5; border-radius:4px; font-size:11px; background:#fff; color:#333;">
+            <button type="button" onclick="copyDesigLink(this)"
+              style="background:#558b2f; color:#fff; border:none; border-radius:4px; padding:4px 10px; font-size:11px; font-weight:600; cursor:pointer; white-space:nowrap;">📋 Copy</button>
+          </div>
+        </div>
+        <div class="job-post-btn-row" style="display:none; margin-top:10px;">
+          <button type="button" onclick="postDesigJob(this)"
+            style="background:#1565c0; color:#fff; border:none; border-radius:5px; padding:6px 14px; font-size:12px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:5px;">
+            🌐 Post this Job to Website
+          </button>
+        </div>
       `;
       container.appendChild(row);
     }
@@ -638,8 +654,120 @@
 
         // Make specified fields read-only
         roFields.forEach(id => document.getElementById(id).readOnly = true);
+
+        // Job Post Links (per designation)
+        let linksMap = {};
+        if (data.jobPostLink) {
+          try { linksMap = JSON.parse(data.jobPostLink); } catch (e) {
+            // Legacy single-link fallback
+            linksMap = { "_all": data.jobPostLink };
+          }
+        }
+        // Populate link rows inside each designation card
+        const allDesigRows = desigContainer.querySelectorAll('.designation-row');
+        allDesigRows.forEach(row => {
+          const desigInput = row.querySelector('[name="designation[]"]');
+          const linkRow = row.querySelector('.job-post-link-row');
+          const linkInput = row.querySelector('.job-post-link-input');
+          const btnRow = row.querySelector('.job-post-btn-row');
+          if (desigInput && linkRow && linkInput && btnRow) {
+            const desigName = desigInput.value.trim();
+            const linkPath = linksMap[desigName] || linksMap["_all"] || "";
+            if (linkPath) {
+              linkInput.value = window.location.origin + linkPath;
+              linkRow.style.display = "block";
+              btnRow.style.display = "none";
+            } else {
+              linkRow.style.display = "none";
+              // Only show Post Job button if this is an existing project (it has an ID) and a designation name exists
+              btnRow.style.display = (data._id && desigName) ? "block" : "none";
+            }
+          }
+        });
       } else {
         roFields.forEach(id => document.getElementById(id).readOnly = false);
+      }
+    }
+
+    function copyDesigLink(btn) {
+      const input = btn.previousElementSibling;
+      navigator.clipboard.writeText(input.value).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = "✅ Copied!";
+        btn.style.background = "#43a047";
+        setTimeout(() => { btn.textContent = orig; btn.style.background = "#558b2f"; }, 2000);
+      }).catch(() => {
+        input.select();
+        document.execCommand("copy");
+        alert("Link copied!");
+      });
+    }
+
+    async function postDesigJob(btn) {
+      if (!editProjectId) return; // Cannot post if it's a new, unsaved project
+      const row = btn.closest('.designation-row');
+      const desig = row.querySelector('[name="designation[]"]')?.value.trim();
+      const jobDesc = row.querySelector('[name="jobResponsibilities[]"]')?.value.trim();
+      const quals = row.querySelector('[name="educationalQualificationRequired[]"]')?.value.trim();
+      const exp = row.querySelector('[name="relevantExperienceRequired[]"]')?.value.trim();
+
+      const projectName = document.getElementById("projectName").value;
+      const projectCode = document.getElementById("projectCode").value;
+      const location = document.getElementById("location").value;
+
+      // Get all hr spocs
+      const hrSpocSelects = document.querySelectorAll('#hrSpocContainer .hrSpocSelect');
+      const hrSpocValues = [];
+      hrSpocSelects.forEach(sel => { if (sel.value) hrSpocValues.push(sel.value); });
+      const hrSpoc = hrSpocValues.join(', ');
+
+      if (!projectName || !desig) {
+        alert("Project Name and Designation are required to post a job.");
+        return;
+      }
+
+      btn.textContent = "Posting...";
+      btn.disabled = true;
+
+      try {
+        const token = localStorage.getItem('token');
+        const res = await fetch(`${API_BASE}/jobs/post`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            projectName, projectCode, hrSpoc,
+            designations: [desig],
+            jobDescription: jobDesc,
+            qualifications: quals,
+            location,
+            experience: exp
+          }),
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          const publicUrl = window.location.origin + data.vacancy.publicUrl;
+
+          // Update UI: Hide button, show link
+          row.querySelector('.job-post-btn-row').style.display = 'none';
+          const linkRow = row.querySelector('.job-post-link-row');
+          const linkInput = row.querySelector('.job-post-link-input');
+          linkInput.value = publicUrl;
+          linkRow.style.display = 'block';
+
+          alert("Job successfully posted!");
+        } else {
+          alert('Error: ' + (data.message || 'Could not post job.'));
+          btn.textContent = "🌐 Post this Job to Website";
+          btn.disabled = false;
+        }
+      } catch (err) {
+        alert('Network error: ' + err.message);
+        btn.textContent = "🌐 Post this Job to Website";
+        btn.disabled = false;
       }
     }
 

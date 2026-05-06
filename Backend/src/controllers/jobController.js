@@ -3,6 +3,7 @@ const path        = require("path");
 const fs          = require("fs");
 const JobVacancy  = require("../models/JobVacancy");
 const JobApplication = require("../models/JobApplication");
+const Project     = require("../models/Project");
 
 // ─── POST VACANCY ──────────────────────────────────────────────────────────────
 // Called when HR clicks "Post to Website" in onboarding form
@@ -33,13 +34,30 @@ const postVacancy = async (req, res) => {
       isEnabled: true,
     });
 
+    // Save the job post link back to the Project record (per designation)
+    const publicPath = `/job-description.html?token=${vacancy.uniqueLink}`;
+    const postedDesignations = Array.isArray(designations) ? designations : [designations];
+    const query = projectCode ? { projectCode } : (projectName ? { projectName } : null);
+
+    if (query) {
+      const existingProject = await Project.findOne(query);
+      if (existingProject) {
+        // Parse existing links map or start fresh
+        let linksMap = {};
+        try { linksMap = JSON.parse(existingProject.jobPostLink || "{}"); } catch (e) { linksMap = {}; }
+        // Add/update link for each posted designation
+        postedDesignations.forEach(d => { linksMap[d] = publicPath; });
+        await Project.findOneAndUpdate(query, { jobPostLink: JSON.stringify(linksMap) });
+      }
+    }
+
     res.json({
       success: true,
       message: "Job successfully posted to website!",
       vacancy: {
         _id:        vacancy._id,
         uniqueLink: vacancy.uniqueLink,
-        publicUrl:  `/job-description.html?token=${vacancy.uniqueLink}`,
+        publicUrl:  publicPath,
       },
     });
   } catch (err) {

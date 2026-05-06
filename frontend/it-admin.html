@@ -9,7 +9,6 @@
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="global-ui.css" />
   <style>
-
     body {
       background: #f7f9fc;
     }
@@ -153,10 +152,12 @@
       font-weight: 700;
       margin: 2px;
     }
+
     .act-view {
       background: #17a2b8;
       color: #fff;
     }
+
     .act-view:hover {
       background: #138496;
     }
@@ -172,9 +173,11 @@
       justify-content: center;
       padding: 18px;
     }
+
     #reqDetailModal.open {
       display: flex;
     }
+
     #reqDetailInner {
       background: #fff;
       border-radius: 14px;
@@ -186,26 +189,31 @@
       position: relative;
       box-shadow: 0 10px 40px rgba(0, 0, 0, .22);
     }
+
     #reqDetailInner h3 {
       color: #006db7;
       margin: 0 0 16px;
     }
+
     .detail-row {
       display: flex;
       gap: 14px;
       margin: 7px 0;
       font-size: 13px;
     }
+
     .detail-label {
       min-width: 180px;
       font-weight: 700;
       color: #006db7;
     }
+
     .detail-value {
       color: #222;
       flex: 1;
       word-break: break-word;
     }
+
     .modal-close-btn {
       position: absolute;
       right: 16px;
@@ -217,6 +225,7 @@
       color: #555;
       line-height: 1;
     }
+
     .modal-close-btn:hover {
       color: #000;
     }
@@ -238,41 +247,6 @@
           </a>
         </li>
 
-        <li class="hr-only">
-          <a href="offerletter.html">
-            <span class="icon">🔒</span> My Work Space
-          </a>
-        </li>
-
-        <li class="hr-only">
-          <a href="dashbboard.html?section=candidates">
-            <span class="icon">👥</span> Applications Received
-          </a>
-        </li>
-
-        <li>
-          <a href="onboardingform.html">
-            <span class="icon">➕</span> Employee Information Form
-          </a>
-        </li>
-
-        <li class="hr-only">
-          <a href="monthlyPayrollInput.html">
-            <span class="icon">📅</span> Monthly Payroll Input
-          </a>
-        </li>
-
-        <li id="createHrUserMenu" class="hr-only" style="display: none;">
-          <a href="dashbboard.html?section=createHrUser">
-            <span class="icon">➕</span> Create HR User
-          </a>
-        </li>
-
-        <li>
-          <a href="profile.html">
-            <span class="icon">👤</span> Profile
-          </a>
-        </li>
       </ul>
 
       <!-- Role Switcher -->
@@ -291,12 +265,18 @@
     <div class="main">
       <div style="padding: 24px;">
         <h1 style="color: #1a3f9e; margin-bottom: 24px;">List of all projects</h1>
-        <div id="panelApproved" style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
-          <div class="filters" style="margin-bottom: 20px; display: flex; gap: 15px; align-items: center; justify-content: flex-end;">
-            <button class="act-btn" onclick="downloadProjectCodes()" style="background: #27ae60; color: white; margin-right: auto; padding: 13px 12px; font-size: 12px;">📥 Download All Codes</button>
-            <input type="text" id="searchProjectCode" placeholder="Search by Project Name or Code" style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; width: 300px;">
+        <div id="panelApproved"
+          style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+          <div class="filters"
+            style="margin-bottom: 20px; display: flex; gap: 15px; align-items: center; justify-content: flex-end;">
+            <button class="act-btn" onclick="downloadProjectCodes()"
+              style="background: #27ae60; color: white; margin-right: auto; padding: 13px 12px; font-size: 12px;">📥
+              Download All Project Codes</button>
+            <input type="text" id="searchProjectCode" placeholder="Search by Project Name or Code"
+              style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; width: 300px;">
           </div>
-          <table id="projectCodeTable" border="1" cellpadding="10" style="width: 100%; border-collapse: collapse; text-align: left;">
+          <table id="projectCodeTable" border="1" cellpadding="10"
+            style="width: 100%; border-collapse: collapse; text-align: left;">
             <thead>
               <tr style="background-color: #f8f9fa;">
                 <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Ministry/State</th>
@@ -326,41 +306,41 @@
   <script src="form.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-  const token = localStorage.getItem("token");
-  if (!token) { window.location.href = "index.html"; return; }
+      const token = localStorage.getItem("token");
+      if (!token) { window.location.href = "index.html"; return; }
 
-  // Role guard
-  const activeRole = localStorage.getItem("employeeType");
-  const userRoles = JSON.parse(localStorage.getItem("userRoles") || "[]");
-  const allowedRoles = ["IT Admin", "Admin", "System Admin"];
-  
-  const hasAccess = allowedRoles.includes(activeRole) || userRoles.some(r => allowedRoles.includes(r));
-  
-  if (!hasAccess) {
-    switchRole(activeRole || "Employee");
-    return;
-  }
+      // Role guard
+      const activeRole = localStorage.getItem("employeeType");
+      const userRoles = JSON.parse(localStorage.getItem("userRoles") || "[]");
+      const allowedRoles = ["IT Admin", "Admin", "System Admin"];
 
-  // Sync active role if needed
-  if (activeRole !== "IT Admin" && userRoles.includes("IT Admin")) {
-    localStorage.setItem("employeeType", "IT Admin");
-  }
+      const hasAccess = allowedRoles.includes(activeRole) || userRoles.some(r => allowedRoles.includes(r));
 
-  const name = localStorage.getItem("employeeName") || "Admin";
-  const el = document.querySelector(".admin-name");
-  if (el) el.textContent = name;
+      if (!hasAccess) {
+        switchRole(activeRole || "Employee");
+        return;
+      }
 
-  setupRoleSwitcher();
-  populateRoleSwitcher();
-});
+      // Sync active role if needed
+      if (activeRole !== "IT Admin" && userRoles.includes("IT Admin")) {
+        localStorage.setItem("employeeType", "IT Admin");
+      }
+
+      const name = localStorage.getItem("employeeName") || "Admin";
+      const el = document.querySelector(".admin-name");
+      if (el) el.textContent = name;
+
+      setupRoleSwitcher();
+      populateRoleSwitcher();
+    });
 
     function logout() { localStorage.clear(); window.location.href = "index.html"; }
 
     function getAuthHeaders() {
-        return {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${localStorage.getItem("token")}`
-        };
+      return {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${localStorage.getItem("token")}`
+      };
     }
 
     window.viewRequest = async function (id, fallbackCode) {

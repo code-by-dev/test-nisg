@@ -142,6 +142,43 @@ function switchRole(newRole) {
   }
 }
 
+/* ================= DETAIL VIEWING MODAL (GLOBAL) ================= */
+window.viewFieldDetail = function (title, content) {
+  if (!content || content === 'N/A') {
+    alert("No details available for this field.");
+    return;
+  }
+
+  // Try to find or create the detail modal
+  let modal = document.getElementById("detailViewModal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "detailViewModal";
+    modal.className = "modal";
+    modal.style.cssText = "display:none; position:fixed; z-index:9999; inset:0; background:rgba(0,0,0,0.5); align-items:center; justify-content:center;";
+    modal.innerHTML = `
+      <div class="modal-content" style="background:#fff; border-radius:12px; max-width:600px; width:90%; position:relative; padding:25px; box-shadow:0 10px 40px rgba(0,0,0,0.2); margin: 50px auto; border-top: 5px solid #006db7;">
+        <span onclick="closeDetailModal()" style="cursor:pointer; position:absolute; right:20px; top:15px; font-size:28px; font-weight:bold; color:#888;">&times;</span>
+        <h2 id="detailModalTitle" style="color:#006db7; margin:0 0 15px; font-size:20px;">Detail</h2>
+        <div id="detailModalBody" style="font-size:14px; line-height:1.6; color:#333; max-height:400px; overflow-y:auto; white-space:pre-wrap; padding:15px; background:#f8f9fa; border-radius:8px; border:1px solid #eee;"></div>
+        <div style="text-align:right; margin-top:20px;">
+          <button onclick="closeDetailModal()" style="padding:10px 25px; background:#006db7; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:700;">Close</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
+
+  document.getElementById("detailModalTitle").textContent = title;
+  document.getElementById("detailModalBody").innerHTML = content.replace(/\\n/g, '<br>');
+  modal.style.display = "flex";
+}
+
+window.closeDetailModal = function () {
+  const modal = document.getElementById("detailViewModal");
+  if (modal) modal.style.display = "none";
+}
+
 /**
  * populateRoleSwitcher - Fills the role switcher dropdown with the user's available roles.
  */
@@ -402,7 +439,7 @@ document.addEventListener("DOMContentLoaded", () => {
     projectForm.addEventListener('submit', async (e) => {
       // Let projects.html handle its own form submission
       if (window.location.pathname.includes('projects.html')) return;
-      
+
       e.preventDefault();
       const rawPayload = Object.fromEntries(new FormData(projectForm).entries());
 
@@ -430,14 +467,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const jobInputs = projectForm.querySelectorAll('[name="jobResponsibilities[]"]');
       const eduInputs = projectForm.querySelectorAll('[name="educationalQualificationRequired[]"]');
       const expInputs = projectForm.querySelectorAll('[name="relevantExperienceRequired[]"]');
-      
+
       if (desigInputs.length > 0) {
         const desigs = [], jobs = [], edus = [], exps = [];
         desigInputs.forEach(inp => { if (inp.value.trim()) desigs.push(inp.value.trim()); });
         jobInputs.forEach(inp => { jobs.push(inp.value.trim()); });
         eduInputs.forEach(inp => { edus.push(inp.value.trim()); });
         expInputs.forEach(inp => { exps.push(inp.value.trim()); });
-        
+
         payload.designation = desigs.join('|||');
         payload.jobResponsibilities = jobs.join('|||');
         payload.educationalQualificationRequired = edus.join('|||');
@@ -3459,7 +3496,7 @@ function addRow() {
 
   div.innerHTML = `
     <div class="resource-header">
-      <span class="resource-title">Resource #${resourceCount}</span>
+      <span class="resource-title">Project Role #${resourceCount}</span>
       <button type="button" class="remove-btn" onclick="removeRow(this)" style="width: 24px; height: 24px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; border-radius: 4px;">-</button>
     </div>
 
@@ -3519,7 +3556,7 @@ function toggleRemoveButtons() {
   blocks.forEach((block, index) => {
     const btn = block.querySelector(".remove-btn");
     const title = block.querySelector(".resource-title");
-    
+
     if (title) title.textContent = `Resource #${index + 1}`;
 
     if (index === 0) {
@@ -3605,8 +3642,8 @@ if (_interviewFormEl) {
     const interviewLink = document.getElementById("interviewLink")?.value?.trim() || "";
     const date = document.getElementById("interviewDate")?.value || "";
     const mobileNumber = document.getElementById("mobileNumber")?.value?.trim() || "";
-    const aboutProject = document.getElementById("projectDescription")?.value?.trim() 
-                      || document.getElementById("aboutProject")?.value?.trim() || "";
+    const aboutProject = document.getElementById("projectDescription")?.value?.trim()
+      || document.getElementById("aboutProject")?.value?.trim() || "";
 
     if (!projectName) { alert("Please fill in the Project Name."); return; }
     if (!date) { alert("Please select the Date of Interview."); return; }
@@ -3617,7 +3654,7 @@ if (_interviewFormEl) {
       // Filter out display-only inputs so index mapping remains intact
       const inputs = Array.from(c.querySelectorAll("input")).filter(inp => !inp.classList.contains('edu-qual-display') && !inp.classList.contains('rel-exp-display'));
       const designationSelect = c.querySelector(".designation-select");
-      
+
       candidates.push({
         name: inputs[0]?.value || "",
         designation: designationSelect?.value || "",
@@ -3767,31 +3804,33 @@ function addCandidate(data = {}) {
       <button type="button" onclick="removeCandidate(this)" class="remove-btn" style="padding: 4px 12px; font-size: 11px;">-</button>
     </h4>
 
-    <div class="candidate-grid">
-      <div class="form-group">
-        <label>Name</label>
-        <input type="text" placeholder="Full Name" required value="${name}">
-      </div>
-
       <div class="form-group">
         <label>Designation</label>
         <select class="designation-select" required>
           <option value="">Select Designation</option>
           ${designation ? `<option value="${designation}" selected>${designation}</option>` : ''}
         </select>
-        <div style="margin-top: 5px; display: flex; gap: 10px;">
+        <div style="margin-top: 5px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
           <div style="flex: 1;">
-            <label style="font-size: 11px; color: #666;">Edu Qual Required</label>
-            <input type="text" class="edu-qual-display" readonly style="background:#f8f9fa; font-size: 12px; padding: 5px; width: 100%; border: 1px solid #ddd; border-radius: 4px;">
+            <label style="font-size: 11px; color: #666;">Educationcal Qualification Required</label>
+            <input type="text" class="edu-qual-display" readonly onclick="viewFieldDetail('Educational Qualification', this.value)" style="background:#f8f9fa; font-size: 12px; padding: 5px; width: 100%; border: 1px solid #ddd; border-radius: 4px; cursor: pointer;">
           </div>
           <div style="flex: 1;">
-            <label style="font-size: 11px; color: #666;">Rel Exp Required</label>
-            <input type="text" class="rel-exp-display" readonly style="background:#f8f9fa; font-size: 12px; padding: 5px; width: 100%; border: 1px solid #ddd; border-radius: 4px;">
+            <label style="font-size: 11px; color: #666;">Relevant Experience Required</label>
+            <input type="text" class="rel-exp-display" readonly onclick="viewFieldDetail('Relevant Experience', this.value)" style="background:#f8f9fa; font-size: 12px; padding: 5px; width: 100%; border: 1px solid #ddd; border-radius: 4px; cursor: pointer;">
           </div>
         </div>
+        <div style="margin-top: 5px;">
+          <label style="font-size: 11px; color: #666; font-weight: 600;">Job Responsibilities</label>
+          <input type="text" class="job-resp-display" readonly onclick="viewFieldDetail('Job Responsibilities', this.value)" style="background:#f0f7ff; font-size: 12px; padding: 5px; width: 100%; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;">
+        </div>
+
+
+    <div class="candidate-grid">
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" placeholder="Full Name" required value="${name}">
       </div>
-
-
 
       <div class="form-group">
         <label>Email ID</label>
@@ -3863,6 +3902,7 @@ function addCandidate(data = {}) {
         <input type="time" required value="${time}">
       </div>
     </div>
+    </div>
   `;
 
   container.appendChild(div);
@@ -3873,8 +3913,10 @@ function addCandidate(data = {}) {
       const req = (window._designationRequirements || {})[this.value] || {};
       const eduEl = div.querySelector('.edu-qual-display');
       const expEl = div.querySelector('.rel-exp-display');
+      const jobEl = div.querySelector('.job-resp-display');
       if (eduEl) eduEl.value = req.educationQual || "";
       if (expEl) expEl.value = req.relevantExp || "";
+      if (jobEl) jobEl.value = req.jobResp || "";
     });
 
     // Populate designation dropdown if designations already loaded

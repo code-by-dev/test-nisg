@@ -574,35 +574,32 @@
 
   <p>We are pleased to inform you that you have been shortlisted for the next round of the selection process. The next round will be a face-to-face interview with ${clientName}.</p>
 
-  <p><strong>Interview Details:</strong><br>
-  <strong>Job Designation:</strong> ${data.designation || 'N/A'}<br>
-  <strong>Date:</strong> ${data.date || 'N/A'}<br>
-  <strong>Reporting Time:</strong> ${data.reportingTime || 'N/A'}<br>
-  <strong>Venue:</strong> ${data.venue || 'N/A'}<br>
-  <strong>About Project:</strong> ${data.aboutProject || 'N/A'}</p>
+Interview Details:
+<p>
+  <b>Job Designation:</b> ${data.designation || 'N/A'}<br>
+  <b>Date:</b> ${data.date || 'N/A'}<br>
+  <b>Reporting Time:</b> ${data.reportingTime || 'N/A'}<br>
+  <b>Venue:</b> ${data.venue || 'N/A'}<br>
+  <b>About Project:</b> ${data.aboutProject || 'N/A'}<br>
+  <b>Interview Link (if applicable):</b> ${data.interviewLink || 'N/A'}
+</p>
 
-  <p>Kindly find below the Job Description for the position of <strong>${data.designation || 'N/A'}</strong> at <strong>${data.project || 'our client'}</strong>:</p>
-
-  <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; text-align: left;">
-    <thead>
-      <tr style="background-color: #ccc; border: 1px solid #000;">
-        <th style="padding: 10px; border: 1px solid #000;">S. No.</th>
-        <th style="padding: 10px; border: 1px solid #000;">Role</th>
-        <th style="padding: 10px; border: 1px solid #000;">Educational Qualification</th>
-        <th style="padding: 10px; border: 1px solid #000;">Relevant Experience</th>
-        <th style="padding: 10px; border: 1px solid #000;">Indicative Job Responsibilities</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td style="padding: 10px; border: 1px solid #000;">1.</td>
-        <td style="padding: 10px; border: 1px solid #000;">${data.designation || 'N/A'}</td>
-        <td style="padding: 10px; border: 1px solid #000; white-space: pre-wrap;">${eduQual}</td>
-        <td style="padding: 10px; border: 1px solid #000; white-space: pre-wrap;">${relExp}</td>
-        <td style="padding: 10px; border: 1px solid #000; white-space: pre-wrap;">${jobResp}</td>
-      </tr>
-    </tbody>
-  </table>
+<table style="width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; text-align: left;">
+  <tbody>
+    <tr>
+      <th style="padding: 10px; border: 1px solid #000; background-color: #f2f2f2; width: 30%;">Indicative Job Responsibilities</th>
+      <td style="padding: 10px; border: 1px solid #000; white-space: pre-wrap;">${jobResp}</td>
+    </tr>
+    <tr>
+      <th style="padding: 10px; border: 1px solid #000; background-color: #f2f2f2;">Educational Qualification Required</th>
+      <td style="padding: 10px; border: 1px solid #000; white-space: pre-wrap;">${eduQual}</td>
+    </tr>
+    <tr>
+      <th style="padding: 10px; border: 1px solid #000; background-color: #f2f2f2;">About Project</th>
+      <td style="padding: 10px; border: 1px solid #000;">${data.aboutProject || 'N/A'}</td>
+    </tr>
+  </tbody>
+</table>
 
   <p>We request you to kindly confirm your availability for the interview.</p>
 
