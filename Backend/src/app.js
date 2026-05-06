@@ -30,7 +30,8 @@ function createApp() {
   const uploadsDir = path.join(__dirname, "..", "uploads");
   const workOrdersDir = path.join(uploadsDir, "work_orders");
   const profileDir = path.join(uploadsDir, "profile");
-  [uploadsDir, workOrdersDir, profileDir].forEach(d => {
+  const resumesDir = path.join(uploadsDir, "resumes");
+  [uploadsDir, workOrdersDir, profileDir, resumesDir].forEach(d => {
     if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true });
   });
 
@@ -131,23 +132,26 @@ function createApp() {
 
       if (project) {
         // Split all three parallel |||‑delimited fields
-        const splitField = (val) =>
-          (typeof val === "string" ? val : "")
+        const splitField = (val) => {
+          if (Array.isArray(val)) return val.map(s => String(s || "").trim());
+          return (typeof val === "string" ? val : "")
             .split("|||")
-            .map(s => s.trim())
-            .filter(Boolean);
+            .map(s => s.trim());
+        };
 
-        const designationsArr = splitField(project.designation);
-        const eduArr = splitField(project.educationalQualificationRequired);
-        const expArr = splitField(project.relevantExperienceRequired);
+        const designationsArr = splitField(project.designation || project["designation[]"]).filter(Boolean);
+        const eduArr = splitField(project.educationalQualificationRequired || project["educationalQualificationRequired[]"]);
+        const expArr = splitField(project.relevantExperienceRequired || project["relevantExperienceRequired[]"]);
+        const jobArr = splitField(project.jobResponsibilities || project["jobResponsibilities[]"]);
 
         projectDesignations = designationsArr;
 
-        // Zip them together: each designation gets the edu/exp at the same index
+        // Zip them together: each designation gets the edu/exp/job at the same index
         designationsArr.forEach((d, i) => {
           requirementsByDesignation[d] = {
             educationQual: eduArr[i] || "",
-            relevantExp:   expArr[i] || ""
+            relevantExp:   expArr[i] || "",
+            jobResp:       jobArr[i] || ""
           };
         });
       }
@@ -171,7 +175,8 @@ function createApp() {
           const existing = requirementsByDesignation[r.employeeDesignation] || {};
           requirementsByDesignation[r.employeeDesignation] = {
             educationQual: r.educationQualRequired || existing.educationQual || "",
-            relevantExp:   r.relevantExpRequired   || existing.relevantExp   || ""
+            relevantExp:   r.relevantExpRequired   || existing.relevantExp   || "",
+            jobResp:       existing.jobResp || ""
           };
         }
       });

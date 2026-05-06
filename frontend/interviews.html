@@ -792,12 +792,16 @@
         <div style="display: flex; gap: 10px; margin-top: 5px; background: #f9f9f9; padding: 10px; border-radius: 6px; border: 1px dashed #ccc;">
           <div style="flex: 1;">
             <label style="font-size: 11px; color: #666; display: block; margin-bottom: 2px;">Edu Qualification Required</label>
-            <input type="text" class="edu-qual-display" readonly style="background:transparent; border:none; font-size: 12px; width: 100%; font-weight: 600; color: #333;" placeholder="N/A">
+            <input type="text" class="edu-qual-display" readonly onclick="viewFieldDetail('Educational Qualification', this.value)" style="background:transparent; border:none; font-size: 12px; width: 100%; font-weight: 600; color: #333; cursor: pointer;" placeholder="N/A">
           </div>
           <div style="flex: 1;">
             <label style="font-size: 11px; color: #666; display: block; margin-bottom: 2px;">Relevant Exp Required</label>
-            <input type="text" class="rel-exp-display" readonly style="background:transparent; border:none; font-size: 12px; width: 100%; font-weight: 600; color: #333;" placeholder="N/A">
+            <input type="text" class="rel-exp-display" readonly onclick="viewFieldDetail('Relevant Experience', this.value)" style="background:transparent; border:none; font-size: 12px; width: 100%; font-weight: 600; color: #333; cursor: pointer;" placeholder="N/A">
           </div>
+        </div>
+        <div style="margin-top: 5px; background: #f0f4f8; padding: 10px; border-radius: 6px; border: 1px dashed #006db7;">
+          <label style="font-size: 11px; color: #006db7; display: block; margin-bottom: 2px; font-weight: 600;">Job Responsibilities</label>
+          <input type="text" class="job-resp-display" readonly onclick="viewFieldDetail('Job Responsibilities', this.value)" style="background:transparent; border:none; font-size: 12px; width: 100%; font-weight: 600; color: #333; cursor: pointer; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;" placeholder="N/A">
         </div>
         <button type="button" onclick="this.parentElement.remove()" style="margin-top: 10px; padding: 5px 10px; font-size: 11px; color: #d9534f; border: 1px solid #d9534f; background: transparent; border-radius: 4px; cursor: pointer;">Remove Candidate</button>
       `;
@@ -809,8 +813,10 @@
           const req = (window._designationRequirements || {})[this.value] || {};
           const eduEl = div.querySelector('.edu-qual-display');
           const expEl = div.querySelector('.rel-exp-display');
+          const jobEl = div.querySelector('.job-resp-display');
           if (eduEl) eduEl.value = req.educationQual || "";
           if (expEl) expEl.value = req.relevantExp || "";
+          if (jobEl) jobEl.value = req.jobResp || "";
         });
 
         // Populate designations if available
@@ -896,32 +902,28 @@
 We are pleased to inform you that you have been shortlisted for the next round of the selection process. The next round will be a face-to-face interview with ${project.clientName || data.project || 'our client'}.
 
 Interview Details:
-<b>Job Designation:</b> ${data.designation || 'N/A'}
-<b>Date:</b> ${data.date || 'N/A'}
-<b>Reporting Time:</b> ${data.reportingTime || 'N/A'}
-<b>Venue:</b> ${data.venue || 'N/A'}
-<b>About Project:</b> ${data.aboutProject || 'N/A'}
-<b>Interview Link (if applicable):</b> ${data.interviewLink || 'N/A'}
-
-Kindly find below the Job Description for the position of <strong>${data.designation || 'N/A'}</strong> at <strong>${data.project || 'our client'}</strong>:
+<p>
+  <b>Job Designation:</b> ${data.designation || 'N/A'}<br>
+  <b>Date:</b> ${data.date || 'N/A'}<br>
+  <b>Reporting Time:</b> ${data.reportingTime || 'N/A'}<br>
+  <b>Venue:</b> ${data.venue || 'N/A'}<br>
+  <b>About Project:</b> ${data.aboutProject || 'N/A'}<br>
+  <b>Interview Link (if applicable):</b> ${data.interviewLink || 'N/A'}
+</p>
 
 <table style="width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; text-align: left;">
-  <thead>
-    <tr style="background-color: #ccc; border: 1px solid #000;">
-      <th style="padding: 10px; border: 1px solid #000;">S. No.</th>
-      <th style="padding: 10px; border: 1px solid #000;">Role</th>
-      <th style="padding: 10px; border: 1px solid #000;">Educational Qualification</th>
-      <th style="padding: 10px; border: 1px solid #000;">Relevant Experience</th>
-      <th style="padding: 10px; border: 1px solid #000;">Indicative Job Responsibilities</th>
-    </tr>
-  </thead>
   <tbody>
     <tr>
-      <td style="padding: 10px; border: 1px solid #000;">1.</td>
-      <td style="padding: 10px; border: 1px solid #000;">${data.designation || 'N/A'}</td>
-      <td style="padding: 10px; border: 1px solid #000; white-space: pre-wrap;">${project.educationalQualificationRequired || 'N/A'}</td>
-      <td style="padding: 10px; border: 1px solid #000; white-space: pre-wrap;">${project.relevantExperienceRequired || 'N/A'}</td>
+      <th style="padding: 10px; border: 1px solid #000; background-color: #f2f2f2; width: 30%;">Indicative Job Responsibilities</th>
       <td style="padding: 10px; border: 1px solid #000; white-space: pre-wrap;">${project.jobResponsibilities || 'N/A'}</td>
+    </tr>
+    <tr>
+      <th style="padding: 10px; border: 1px solid #000; background-color: #f2f2f2;">Educational Qualification Required</th>
+      <td style="padding: 10px; border: 1px solid #000; white-space: pre-wrap;">${project.educationalQualificationRequired || 'N/A'}</td>
+    </tr>
+    <tr>
+      <th style="padding: 10px; border: 1px solid #000; background-color: #f2f2f2;">About Project</th>
+      <td style="padding: 10px; border: 1px solid #000;">${data.aboutProject || 'N/A'}</td>
     </tr>
   </tbody>
 </table>
@@ -1046,7 +1048,35 @@ ${data.mobileNumber || "N/A"}
       localStorage.clear();
       window.location.href = "index.html";
     }
+
+    /* ================= DETAIL VIEWING MODAL ================= */
+    function viewFieldDetail(title, content) {
+      if (!content || content === 'N/A') {
+        alert("No details available for this field.");
+        return;
+      }
+      document.getElementById("detailModalTitle").textContent = title;
+      document.getElementById("detailModalBody").innerHTML = content.replace(/\n/g, '<br>');
+      document.getElementById("detailViewModal").style.display = "block";
+    }
+
+    function closeDetailModal() {
+      document.getElementById("detailViewModal").style.display = "none";
+    }
   </script>
+
+  <!-- Detail Viewing Modal -->
+  <div id="detailViewModal" class="modal" style="display:none; z-index: 2000;">
+    <div class="modal-content" style="max-width: 600px; border-top: 5px solid #006db7;">
+      <span onclick="closeDetailModal()" style="cursor:pointer; float: right; font-size: 28px; font-weight: bold;">&times;</span>
+      <h2 id="detailModalTitle" style="color: #006db7; margin-top: 0;">Detail</h2>
+      <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+      <div id="detailModalBody" style="font-size: 14px; line-height: 1.6; color: #333; max-height: 400px; overflow-y: auto; white-space: pre-wrap; padding: 10px; background: #fafafa; border-radius: 8px;"></div>
+      <div style="text-align: right; margin-top: 20px;">
+        <button onclick="closeDetailModal()" style="padding: 10px 20px; background: #006db7; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Close</button>
+      </div>
+    </div>
+  </div>
 
 </body>
 

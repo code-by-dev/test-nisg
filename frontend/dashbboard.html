@@ -1012,7 +1012,7 @@
         <div class="cand-table-wrap">
           <div
             style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
-            <h2>📋 Received Applications</h2>
+            <h2>📋 Applications Received</h2>
             <input type="text" id="candidateSearch" class="cand-search" placeholder="Search by name, email, project..."
               oninput="filterCandidates()">
           </div>
@@ -1087,7 +1087,10 @@
 
             container.innerHTML = data.vacancies.map(v => {
               const baseUrl = window.location.origin;
-              const pubLink = `${baseUrl}/job-description.html?token=${v.uniqueLink}`;
+              // Detect if running locally or on server
+              const isLocal = baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1');
+              const pathPrefix = isLocal ? '/frontend' : '';
+              const pubLink = `${baseUrl}${pathPrefix}/job-description.html?token=${v.uniqueLink}`;
               const isOn = v.isEnabled;
               const date = new Date(v.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
               return `
@@ -1207,7 +1210,7 @@
         ${row('Preferred Location', a.preferredLocation)}
         ${a.gradBranch ? row('Graduate Branch', a.gradBranch + (a.gradGpa ? ' | GPA: ' + a.gradGpa : '')) : ''}
         ${a.pgBranch ? row('Post Grad Branch', a.pgBranch + (a.pgGpa ? ' | GPA: ' + a.pgGpa : '')) : ''}
-        ${a.resumeFileName ? row('Resume', `<a href="/uploads/resumes/${a.resumeFileName}" target="_blank" style="color:#006db7;">📄 ${a.resumeFileName}</a>`) : ''}
+        ${a.resumeFileName ? row('Resume', `<a href="${API_BASE}/jobs/applications/${a._id}/resume/download" target="_blank" download style="color:#006db7;">📄 ${a.resumeFileName}</a>`) : ''}
         ${row('Applied On', new Date(a.createdAt).toLocaleString('en-IN'))}
       </div>`;
           } catch (err) {

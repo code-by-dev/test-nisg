@@ -3,6 +3,7 @@ const path        = require("path");
 const fs          = require("fs");
 const JobVacancy  = require("../models/JobVacancy");
 const JobApplication = require("../models/JobApplication");
+const Project     = require("../models/Project");
 
 // ─── POST VACANCY ──────────────────────────────────────────────────────────────
 // Called when HR clicks "Post to Website" in onboarding form
@@ -33,13 +34,30 @@ const postVacancy = async (req, res) => {
       isEnabled: true,
     });
 
+    // Save the job post link back to the Project record (per designation)
+    const publicPath = `/job-description.html?token=${vacancy.uniqueLink}`;
+    const postedDesignations = Array.isArray(designations) ? designations : [designations];
+    const query = projectCode ? { projectCode } : (projectName ? { projectName } : null);
+
+    if (query) {
+      const existingProject = await Project.findOne(query);
+      if (existingProject) {
+        // Parse existing links map or start fresh
+        let linksMap = {};
+        try { linksMap = JSON.parse(existingProject.jobPostLink || "{}"); } catch (e) { linksMap = {}; }
+        // Add/update link for each posted designation
+        postedDesignations.forEach(d => { linksMap[d] = publicPath; });
+        await Project.findOneAndUpdate(query, { jobPostLink: JSON.stringify(linksMap) });
+      }
+    }
+
     res.json({
       success: true,
       message: "Job successfully posted to website!",
       vacancy: {
         _id:        vacancy._id,
         uniqueLink: vacancy.uniqueLink,
-        publicUrl:  `/job-description.html?token=${vacancy.uniqueLink}`,
+        publicUrl:  publicPath,
       },
     });
   } catch (err) {
@@ -166,7 +184,8 @@ const submitApplication = async (req, res) => {
     let resumePath = "";
     if (req.file) {
       resumeFileName = req.file.originalname;
-      resumePath = req.file.path;
+      // Store only the filename, not the full path
+      resumePath = `resumes/${req.file.filename}`;
     }
 
     const application = await JobApplication.create({
@@ -230,6 +249,93 @@ const getApplication = async (req, res) => {
   }
 };
 
+// ─── DOWNLOAD RESUME ──────────────────────────────────────────────────────────────
+const downloadResume = async (req, res) => {
+  try {
+    const { applicationId } = req.params;
+    const app = await JobApplication.findById(applicationId);
+    
+    if (!app) return res.status(404).json({ success: false, message: "Application not found" });
+    if (!app.resumePath && !app.resumeFileName) {
+      return res.status(404).json({ success: false, message: "Resume not found in records" });
+    }
+
+    // Try multiple possible paths in order of preference
+    let filePath = null;
+    const possiblePaths = [];
+    let extractedFilename = app.resumeFileName || "";
+
+    // Extract filename from old format path like "/var/www/html/node/Backend/uploads/resumes/timestamp-id.pdf"
+    if (app.resumePath && app.resumePath.includes("/resumes/")) {
+      const match = app.resumePath.match(/\/resumes\/([^\/]+)$/);
+      if (match && match[1]) {
+        extractedFilename = match[1];
+      }
+    } else if (app.resumePath && !app.resumePath.includes("/uploads/") && !extractedFilename) {
+      // If resumePath is just a timestamp, use it as filename
+      extractedFilename = app.resumePath;
+    }
+
+    // Path 1: New format - relative path like "resumes/filename.pdf"
+    if (app.resumePath && !app.resumePath.includes("/var/www")) {
+      const newPath = path.join(__dirname, "..", "..", "uploads", app.resumePath);
+      possiblePaths.push(newPath);
+    }
+
+    // Path 2: New format with just extracted filename
+    if (extractedFilename) {
+      possiblePaths.push(path.join(__dirname, "..", "..", "uploads", "resumes", extractedFilename));
+    }
+
+    // Path 3: Try old format as-is (in case it works on some systems)
+    if (app.resumePath && app.resumePath.includes("/var/www")) {
+      possiblePaths.push(app.resumePath);
+    }
+
+    // Find the first path that exists
+    for (const tryPath of possiblePaths) {
+      if (fs.existsSync(tryPath)) {
+        filePath = tryPath;
+        break;
+      }
+    }
+
+    if (!filePath) {
+      console.error("Resume not found at any possible location:", {
+        resumePath: app.resumePath,
+        resumeFileName: app.resumeFileName,
+        extractedFilename,
+        possiblePaths
+      });
+      return res.status(404).json({ 
+        success: false, 
+        message: "Resume file not found on server. It may have been deleted.",
+        debug: {
+          storedPath: app.resumePath,
+          storedFileName: app.resumeFileName,
+          extractedFilename,
+          checkedPaths: possiblePaths
+        }
+      });
+    }
+
+    // Use download with proper error handling
+    const filename = extractedFilename || path.basename(filePath) || "resume.pdf";
+    res.download(filePath, filename, (err) => {
+      if (err) {
+        console.error("File download error:", err);
+        // Don't send error response if headers already sent
+        if (!res.headersSent) {
+          res.status(500).json({ success: false, message: "Error downloading file" });
+        }
+      }
+    });
+  } catch (err) {
+    console.error("downloadResume error:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 module.exports = {
   postVacancy,
   listVacancies,
@@ -239,4 +345,5 @@ module.exports = {
   submitApplication,
   listApplications,
   getApplication,
+  downloadResume,
 };

@@ -111,18 +111,35 @@ async function getInterviewActionPage(req, res) {
     <body>
       <div class="card" id="cardContent">
         <h1>Interview Invitation</h1>
-        <p>Dear ${candidate.name || 'Candidate'},</p>
-        <p>We are pleased to inform you that you have been shortlisted for the next round of the selection process. The next round will be a face-to-face interview with ${project.clientName || interview.projectName || 'our client'}.</p>
+        <p>Dear Candidate,</p>
+        <p>Greetings from National Institute for Smart Government (NISG). You are requested to appear in the interview as per the following details:-</p>
         
-        <div class="details">
-          <p><strong>Interview Details:</strong></p>
-          <p><strong>Job Designation:</strong> ${interview.designation || 'N/A'}</p>
-          <p><strong>Date:</strong> ${interview.date || 'N/A'}</p>
-          <p><strong>Reporting Time:</strong> ${candidate.reportingTime || interview.reportingTime || 'N/A'}</p>
-          <p><strong>Venue:</strong> ${interview.venue || 'N/A'}</p>
-          <p><strong>About Project:</strong> ${interview.aboutProject || 'N/A'}</p>
-          <p><strong>Interview Link (if applicable):</strong> ${interview.interviewLink || 'N/A'}</p>
+        <div style="text-align: left; margin: 20px 0;">
+          <p>
+            <b>Job Designation:</b> ${interview.designation || 'N/A'}<br>
+            <b>Date of Interview:</b> ${interview.date || 'N/A'}<br>
+            <b>Reporting Time:</b> ${candidate.reportingTime || interview.reportingTime || 'N/A'}<br>
+            <b>Interview Venue:</b> ${interview.venue || 'N/A'}<br>
+            <b>Interview Link (if applicable):</b> ${interview.interviewLink || 'N/A'}
+          </p>
         </div>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; text-align: left;">
+          <tbody>
+            <tr>
+              <th style="padding: 10px; border: 1px solid #ddd; background-color: #f2f2f2; width: 35%;">Job Responsibilities</th>
+              <td style="padding: 10px; border: 1px solid #ddd; white-space: pre-wrap;">${project.jobResponsibilities || 'N/A'}</td>
+            </tr>
+            <tr>
+              <th style="padding: 10px; border: 1px solid #ddd; background-color: #f2f2f2;">Educational Qualification Required</th>
+              <td style="padding: 10px; border: 1px solid #ddd; white-space: pre-wrap;">${project.educationalQualificationRequired || 'N/A'}</td>
+            </tr>
+            <tr>
+              <th style="padding: 10px; border: 1px solid #ddd; background-color: #f2f2f2;">About Project</th>
+              <td style="padding: 10px; border: 1px solid #ddd;">${interview.aboutProject || 'N/A'}</td>
+            </tr>
+          </tbody>
+        </table>
 
         <p>We request you to kindly confirm your availability for the interview.</p>
 

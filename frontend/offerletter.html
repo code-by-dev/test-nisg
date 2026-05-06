@@ -881,7 +881,7 @@
 
           <div class="designation-header"
             style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-            <label style="margin-top: 0;">Project Resources (Designations, Qualifications & Experience)</label>
+            <label style="margin-top: 0;">Project Roles (Designations, Qualifications & Experience)</label>
             <button type="button" class="add-btn" onclick="addRow()"
               style="margin-top: 0; width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; border-radius: 50%;">+</button>
           </div>
@@ -891,7 +891,7 @@
             <!-- RESOURCE BLOCK -->
             <div class="resource-block">
               <div class="resource-header">
-                <span class="resource-title">Resource #1</span>
+                <span class="resource-title">Project Role #1</span>
                 <button type="button" class="remove-btn" onclick="removeRow(this)"
                   style="display:none; width: 24px; height: 24px; padding: 0; align-items: center; justify-content: center; font-size: 16px; border-radius: 4px;">-</button>
               </div>
@@ -966,7 +966,7 @@
           <option>As per Client Policy</option>
           <option>As per NISG Policy</option>
         </select>
-        <button type="submit" id="saveProjectBtn">💾 Save Project & Post to Website</button>
+        <button type="submit" id="saveProjectBtn">💾 Save Project / Post to Website</button>
       </form>
     </div>
   </div>
@@ -1600,6 +1600,14 @@
           designation</p>
       </div>
 
+      <!-- Auto-filled Job Responsibilities -->
+      <div style="margin-bottom:16px;">
+        <label style="font-weight:600; display:block; margin-bottom:6px;">Job Responsibilities</label>
+        <textarea id="postResponsibilities" rows="3"
+          style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; font-size:14px; resize:vertical; box-sizing:border-box;"
+          placeholder="No responsibilities data saved for this designation"></textarea>
+      </div>
+
       <!-- Auto-filled Educational Qualification -->
       <div style="margin-bottom:16px;">
         <label style="font-weight:600; display:block; margin-bottom:6px;">Educational Qualification Required</label>
@@ -1693,11 +1701,13 @@
       const designations = split(saved.designation);
       const qualifications = split(saved.educationalQualificationRequired);
       const experiences = split(saved.relevantExperienceRequired);
+      const responsibilities = split(saved.jobResponsibilities);
 
       // Store arrays globally for the change handler
       window._postDesignations = designations;
       window._postQualifications = qualifications;
       window._postExperiences = experiences;
+      window._postResponsibilities = responsibilities;
 
       // Populate modal header info
       document.getElementById('postModalProjectName').textContent = projectName;
@@ -1718,6 +1728,7 @@
         // No designations saved — show editable blank fields
         singleEl.style.display = 'none';
         dropdownEl.style.display = 'none';
+        document.getElementById('postResponsibilities').value = '';
         document.getElementById('postQualification').value = '';
         document.getElementById('postJobDesc').value = '';
       } else if (designations.length === 1) {
@@ -1725,6 +1736,7 @@
         singleEl.textContent = designations[0];
         singleEl.style.display = 'inline-block';
         dropdownEl.style.display = 'none';
+        document.getElementById('postResponsibilities').value = responsibilities[0] || '';
         document.getElementById('postQualification').value = qualifications[0] || '';
         document.getElementById('postJobDesc').value = experiences[0] || '';
       } else {
@@ -1736,6 +1748,7 @@
         ).join('');
         dropdownEl.selectedIndex = 0;
         // Pre-fill first designation data
+        document.getElementById('postResponsibilities').value = responsibilities[0] || '';
         document.getElementById('postQualification').value = qualifications[0] || '';
         document.getElementById('postJobDesc').value = experiences[0] || '';
       }
@@ -1746,6 +1759,7 @@
     // Called when user switches designation in the dropdown
     function onPostDesigChange() {
       const idx = parseInt(document.getElementById('postDesignationDropdown').value, 10);
+      document.getElementById('postResponsibilities').value = (window._postResponsibilities || [])[idx] || '';
       document.getElementById('postQualification').value = (window._postQualifications || [])[idx] || '';
       document.getElementById('postJobDesc').value = (window._postExperiences || [])[idx] || '';
     }
@@ -1758,10 +1772,10 @@
       const projectName = window._postProjectName || document.getElementById('postModalProjectName').textContent;
       const projectCode = window._postProjectCode || '';
       const hrSpoc = window._postHrSpoc || document.getElementById('postModalHrSpoc').textContent;
-      const jobDescription = document.getElementById('postJobDesc').value.trim();
+      const jobDescription = document.getElementById('postResponsibilities').value.trim();
       const qualifications = document.getElementById('postQualification').value.trim();
       const location = document.getElementById('postLocation').value.trim();
-      const experience = ''; // Removed from UI
+      const experience = document.getElementById('postJobDesc').value.trim();
 
       // Get designations from the new dropdown / single-pill UI
       let designations = [];
