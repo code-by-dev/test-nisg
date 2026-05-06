@@ -24,14 +24,19 @@ const storage = multer.diskStorage({
     const resumesDir = path.join(__dirname, "..", "..", "uploads", "resumes");
     // Ensure directory exists
     if (!fs.existsSync(resumesDir)) {
+      console.log(`[Multer] Creating resumes directory: ${resumesDir}`);
       fs.mkdirSync(resumesDir, { recursive: true });
+    } else {
+      console.log(`[Multer] Resumes directory exists: ${resumesDir}`);
     }
     cb(null, resumesDir);
   },
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname) || ".pdf";
     const unique = Date.now() + "-" + Math.round(Math.random() * 1e6);
-    cb(null, unique + ext);
+    const filename = unique + ext;
+    console.log(`[Multer] Saving file as: ${filename}`);
+    cb(null, filename);
   },
 });
 const upload = multer({ 
@@ -40,9 +45,11 @@ const upload = multer({
   fileFilter: (req, file, cb) => {
     const allowed = [".pdf", ".doc", ".docx"];
     const ext = path.extname(file.originalname).toLowerCase();
+    console.log(`[Multer] File received: ${file.originalname}, ext: ${ext}`);
     if (allowed.includes(ext)) {
       cb(null, true);
     } else {
+      console.log(`[Multer] File rejected - invalid extension: ${ext}`);
       cb(new Error("Only PDF, DOC, DOCX files allowed"), false);
     }
   }
@@ -69,5 +76,7 @@ router.post("/post",             protect, postVacancy);              // Post to 
 router.get("/my-vacancies",      protect, listVacancies);            // HR dashboard vacancies
 router.patch("/:id/toggle",      protect, toggleVacancy);            // Enable/disable toggle
 router.get("/applications",      protect, listApplications);         // Candidates table
-router.get("/applications/:id",  protect, getApplication);           // Single candidate viewrouter.get("/applications/:applicationId/resume/download", protect, downloadResume); // Download resume
+router.get("/applications/:id",  protect, getApplication);           // Single candidate view
+router.get("/applications/:applicationId/resume/download", protect, downloadResume); // Download resume
+
 module.exports = router;

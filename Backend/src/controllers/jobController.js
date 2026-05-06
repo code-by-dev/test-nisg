@@ -186,6 +186,16 @@ const submitApplication = async (req, res) => {
       resumeFileName = req.file.originalname;
       // Store only the filename, not the full path
       resumePath = `resumes/${req.file.filename}`;
+      console.log(`[SubmitApplication] File received and saved: ${resumePath}`);
+      console.log(`[SubmitApplication] Full path: ${req.file.path}`);
+      // Verify file exists
+      if (fs.existsSync(req.file.path)) {
+        console.log(`[SubmitApplication] ✓ File verified on disk`);
+      } else {
+        console.warn(`[SubmitApplication] ⚠ File not found on disk after multer: ${req.file.path}`);
+      }
+    } else {
+      console.log(`[SubmitApplication] No file received for application "${fullName}"`);
     }
 
     const application = await JobApplication.create({
