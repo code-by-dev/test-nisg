@@ -2,7 +2,7 @@ const express = require("express");
 const path = require("path");
 const fs = require("fs");
 const cors = require("cors");
-const jobRoutes = require("./routes/jobRoutes");
+
 // Routes
 const onboardingRoutes = require("./routes/onboardingRoutes");
 const projectRoutes = require("./routes/projectRoutes");
@@ -18,9 +18,6 @@ const projectCodeRoutes = require("./routes/projectCodeRoutes");
 const emailAccountRoutes = require("./routes/emailAccountRoutes");
 const noteRoutes = require("./routes/noteRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
-const ProjectCode = require("./models/ProjectCode");
-const OnboardingSubmission = require("./models/OnboardingSubmission");
-
 
 
 function createApp() {
@@ -39,7 +36,7 @@ function createApp() {
   "http://127.0.0.1:5500",
   "http://localhost:5500",
   "http://127.0.0.1:5501",
-  "http://localhost:5501",      
+  "http://localhost:5501",
   "http://43.231.249.169:9461",
   "https://saral.nisg.org",
   "http://saral.nisg.org"
@@ -103,92 +100,6 @@ function createApp() {
   app.use("/api/notifications", notificationRoutes);
 
   app.use("/api/dashboard", dashboardRoutes);
-  app.use("/api/jobs", jobRoutes);
-
-  // ── GET /api/designations/:projectCode ──
-  app.get("/api/designations/:projectCode", async (req, res) => {
-    try {
-      const Project = require("./models/Project");
-      // Try finding by projectCode first, then fall back to project name
-      let project = await Project.findOne({ projectCode: req.params.projectCode }).lean();
-      
-      // If not found by code, try searching by project name (passed as query param)
-      if (!project && req.query.name) {
-        project = await Project.findOne({ 
-          projectName: new RegExp("^" + req.query.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$", "i") 
-        }).lean();
-      }
-      
-      // If still not found by exact name, try partial match
-      if (!project && req.query.name) {
-        project = await Project.findOne({ 
-          projectName: new RegExp(req.query.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") 
-        }).lean();
-      }
-
-      const requirementsByDesignation = {};
-      let projectDesignations = [];
-
-      if (project) {
-        // Split all three parallel |||‑delimited fields
-        const splitField = (val) => {
-          if (Array.isArray(val)) return val.map(s => String(s || "").trim());
-          return (typeof val === "string" ? val : "")
-            .split("|||")
-            .map(s => s.trim());
-        };
-
-        const designationsArr = splitField(project.designation || project["designation[]"]).filter(Boolean);
-        const eduArr = splitField(project.educationalQualificationRequired || project["educationalQualificationRequired[]"]);
-        const expArr = splitField(project.relevantExperienceRequired || project["relevantExperienceRequired[]"]);
-        const jobArr = splitField(project.jobResponsibilities || project["jobResponsibilities[]"]);
-
-        projectDesignations = designationsArr;
-
-        // Zip them together: each designation gets the edu/exp/job at the same index
-        designationsArr.forEach((d, i) => {
-          requirementsByDesignation[d] = {
-            educationQual: eduArr[i] || "",
-            relevantExp:   expArr[i] || "",
-            jobResp:       jobArr[i] || ""
-          };
-        });
-      }
-
-      // Also pull designations from onboarding submissions for the same project code
-      const records = await OnboardingSubmission.find(
-        { projectCode: req.params.projectCode },
-        { employeeDesignation: 1, educationQualRequired: 1, relevantExpRequired: 1 }
-      ).lean();
-
-      const allDesignations = [...new Set([
-        ...projectDesignations,
-        ...records
-          .map(r => r.employeeDesignation)
-          .filter(d => d && String(d).trim())
-      ])];
-
-      // Overwrite with specific onboarding submission requirements if they exist
-      records.forEach(r => {
-        if (r.employeeDesignation && (r.educationQualRequired || r.relevantExpRequired)) {
-          const existing = requirementsByDesignation[r.employeeDesignation] || {};
-          requirementsByDesignation[r.employeeDesignation] = {
-            educationQual: r.educationQualRequired || existing.educationQual || "",
-            relevantExp:   r.relevantExpRequired   || existing.relevantExp   || "",
-            jobResp:       existing.jobResp || ""
-          };
-        }
-      });
-
-      res.json({ success: true, designations: allDesignations, requirementsByDesignation });
-    } catch (err) {
-      console.error("[designations]", err);
-      res.status(500).json({ success: false, message: err.message });
-    }
-  });
-
-
-
 
 
   // =========================

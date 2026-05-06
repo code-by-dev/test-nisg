@@ -7,7 +7,8 @@
   <title>Profile - NISG HR Dashboard</title>
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
-  <script>
+   <script src="config.js"></script>
+   <script>
     (function () {
       const role = localStorage.getItem("employeeType");
       const actor = localStorage.getItem("nisg_actor");
@@ -497,12 +498,6 @@
           </a>
         </li>
 
-        <li class="hr-only">
-          <a href="dashbboard.html?section=candidates">
-            <span class="icon">👥</span> Applications Received
-          </a>
-        </li>
-
         <li>
           <a href="onboardingform.html">
             <span class="icon">➕</span> Employee Information Form
@@ -516,7 +511,7 @@
         </li>
 
         <li id="createHrUserMenu" class="hr-only" style="display: none;">
-          <a href="dashbboard.html?section=createHrUser">
+          <a href="#" onclick="showSection('createHrUser')">
             <span class="icon">➕</span> Create HR User
           </a>
         </li>
@@ -1109,8 +1104,8 @@
 
       const roleVisibility = {
         'HR Admin': [true, true, true, true, true, true],
-        'HR User': [true, true, true, true, true, true],
-        'HR': [true, true, true, true, true, true],
+        'HR User': [true, true, true, true, false, true],
+        'HR': [true, true, true, true, false, true],
         'Office Admin': [true, true, false, false, false, true],
         'IT Admin': [true, true, false, false, false, true],
         'Employee': [true, false, true, false, false, true],
@@ -1139,7 +1134,7 @@
       }
 
       if (hrMenu) {
-        if (employeeType === "HR Admin" || employeeType === "HR User" || employeeType === "HR" || isSuperUser) {
+        if (employeeType === "HR Admin" || isSuperUser) {
           hrMenu.style.display = "block";
         } else {
           hrMenu.style.display = "none";
