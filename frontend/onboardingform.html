@@ -7,7 +7,6 @@
   <link rel="icon" type="image/png" href="logo.png">
 
   <link rel="stylesheet" href="style.css">
-  <script src="config.js"></script>
   <script>
     (function () {
       const role = localStorage.getItem("employeeType");
@@ -63,6 +62,12 @@
         <li class="hr-only">
           <a href="offerletter.html">
             <span class="icon">🔒</span> My Work Space
+          </a>
+        </li>
+
+        <li class="hr-only">
+          <a href="dashbboard.html?section=candidates">
+            <span class="icon">👥</span> Applications Received
           </a>
         </li>
 
@@ -254,9 +259,23 @@
                   </div>
                 </div>
 
+                <div class="grid-2">
+                  <div>
+                    <label>Educational Qualification Required</label>
+                    <input type="text" id="educationQualRequired" name="educationQualRequired"
+                      placeholder="e.g., B.Tech, MBA, CA">
+                  </div>
+                  <div>
+                    <label>Relevant Experience Required</label>
+                    <input type="text" id="relevantExpRequired" name="relevantExpRequired"
+                      placeholder="e.g., 3-5 years in IT">
+                  </div>
+                </div>
+
+
                 <div>
                   <label>Employee Type</label>
-                  <select id="EmployeeType" required onchange="updateEmployeeOptions()">
+                  <select id="EmployeeType" name="EmployeeType" onchange="updateEmployeeOptions()">
                     <option value="">Select Type</option>
                     <option value="core">Core</option>
                     <option value="non-core">Non-Core</option>
@@ -265,24 +284,34 @@
 
                 <div>
                   <label>Sub-Employee Type</label>
-                  <select id="subemployeeCategory" required>
+                  <select id="subemployeeCategory" name="subemployeeCategory">
                     <option value="">Select Category</option>
                   </select>
                 </div>
 
                 <div>
                   <label>Vertical User</label>
-                  <select id="employeeType" required>
+                  <select id="employeeType" name="employeeType">
                     <option value="">Select Type</option>
-                    <option value="HR Admin">Consulting - Ajay Agarwal</option>
-                    <option value="HR Admin">Consulting - Shreenath</option>
-                    <option value="HR Admin">Consulting - Veer Raju</option>
-                    <option value="HR Admin">Consulting - Murali</option>
-                    <option value="HR Admin">Consulting - Manish</option>
-                    <option value="HR Admin">Consulting - BHR - Delhi(Vinay)</option>
+                    <option value="HR Admin">Accounts & Finance - Ajay Agarwal</option>
+                    <option value="HR Admin">Admin - Delhi</option>
+                    <option value="HR Admin">Admin - Hyderabad</option>
+                    <option value="HR Admin">CBKM - Chamu</option>
+                    <option value="HR Admin">Consulting - BHR - Delhi(Bipin)</option>
                     <option value="HR Admin">Consulting - BHR - Hyderabad</option>
+                    <option value="HR Admin">Consulting - Manish Kumar</option>
+                    <option value="HR Admin">Consulting - Murali</option>
+                    <option value="HR Admin">Consulting - Shrinath</option>
+                    <option value="HR Admin">Consulting - Veerraju</option>
+                    <option value="HR Admin">Consulting - Vinay Kumar</option>
+                    <option value="HR Admin">HR - Shrawan</option>
+                    <option value="HR Admin">IT - Delhi</option>
+                    <option value="HR Admin">IT - Hyderabad</option>
                   </select>
                 </div>
+
+                <label>Work Location</label>
+                <input type="text" name="workLocation">
 
                 <label>HR Spoc</label>
                 <div class="autocomplete">
@@ -293,7 +322,7 @@
                 <label>Employee Name </label>
                 <input type="employeeName" name="employeeName">
 
-                <label>Mobile Number<span class="required">*</span></label>
+                <label>Mobile Number</label>
                 <input type="text" name="mobileNumber">
 
                 <div class="grid-2">
@@ -317,8 +346,8 @@
                   </div>
 
                   <div class="form-field">
-                    <label>Gender <span class="required">*</span></label>
-                    <select name="gender" required>
+                    <label>Gender </label>
+                    <select name="gender">
                       <option value="">Select</option>
                       <option>Male</option>
                       <option>Female</option>
@@ -336,7 +365,7 @@
                   </div>
                   <div>
                     <label>Pan Number </label>
-                    <input type="number" name="panNumber">
+                    <input type="alphanumeric" name="panNumber">
                   </div>
                 </div>
                 <div class="grid-2">
@@ -344,17 +373,13 @@
                     <label>Aadhaar Number </label>
                     <input type="number" name="aadhaarNumber">
                   </div>
-                  <div>
-                    <label>UAN Number </label>
-                    <input type="number" name="uanNumber">
-                  </div>
                 </div>
 
                 <div class="grid-2">
                   <div>
                     <div class="form-field">
-                      <label>Marital Status <span class="required">*</span></label>
-                      <select name="maritalStatus" required>
+                      <label>Marital Status </label>
+                      <select name="maritalStatus">
                         <option value="">Select</option>
                         <option>Unmarried</option>
                         <option>Married</option>
@@ -364,7 +389,7 @@
                   </div>
                   <div>
                     <label>Spouse Name</label>
-                    <input type="text" name="fatherName">
+                    <input type="text" name="spouseName">
                   </div>
                 </div>
 
@@ -481,30 +506,33 @@
                 <label>UAN Number </label>
                 <input type="number" name="uanNumber">
 
+                <div
+                  style="margin-top: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                  <h4 style="margin: 0;">Nominees</h4>
+                  <button type="button" class="add-btn" onclick="addNomineeRow()" title="Add Nominee"
+                    style="padding: 4px 12px; font-size: 14px;">+ Add Nominee</button>
+                </div>
+
                 <div id="nomineeContainer">
                   <!-- Row 1 (Default) -->
                   <div class="nominee-row grid-2" style="position: relative; margin-bottom: 15px; padding-right: 45px;">
                     <div>
-                      <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <label style="margin: 0;">Nominee Name </label>
-                        <button type="button" class="add-btn" onclick="addNomineeRow()" title="Add Nominee"
-                          style="padding: 2px 8px; font-size: 14px;">+</button>
-                      </div>
+                      <label>Nominee Name </label>
                       <input type="text" name="nominees[0][nomineeName]">
+                    </div>
+                    <div>
+                      <label>Relationship with Employee </label>
+                      <input type="text" name="nominees[0][relationshipWithEmployee]">
                     </div>
                     <button type="button" class="remove-btn" onclick="removeNomineeRow(this)"
                       style="position: absolute; right: 0; bottom: 8px; display: none;">−</button>
-                    <div>
-                      <label>Relationship with Employee </label>
-                      <input type="text" name="relationshipWithEmployee">
-                    </div>
                   </div>
                 </div>
 
                 <div class="grid-2">
                   <div>
-                    <label>EPS Membership <span class="required">*</span></label>
-                    <select name="epsMembership" required>
+                    <label>EPS Membership </label>
+                    <select name="epsMembership">
                       <option value="">Select</option>
                       <option>Yes</option>
                       <option>No</option>
@@ -552,28 +580,37 @@
 
             </section>
 
-            <!-- ================= Documents ================= -->
-
+            <!-- ================= E. Upload Documents ================= -->
             <section class="accordion-section">
-
               <div class="accordion-header">
-                <span>E. Required Documents (PDF Only)</span>
+                <span>E. Upload Documents</span>
                 <span class="arrow">&#9662;</span>
               </div>
               <div class="accordion-content">
-
-                <p style="font-size: 13px; color: #666; margin-bottom: 16px;">
-                  Upload required PDF documents (e.g., ID proof, certificates, etc.)
-                </p>
-
-                <div id="documentContainer" style="margin-bottom: 16px;">
-                  <!-- Document rows added dynamically -->
+                <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+                  <button type="button" class="add-btn" onclick="addDocumentRow()" title="Add Document"
+                    style="padding: 4px 12px; font-size: 14px;">+ Add Document</button>
                 </div>
-
-                <button type="button" class="add-btn" onclick="addDocumentRow()">+ Add Document</button>
-
+                <div id="documentContainer">
+                  <!-- Row 1 (Default) -->
+                  <div class="document-row grid-2"
+                    style="position: relative; margin-bottom: 15px; padding-right: 45px;">
+                    <div>
+                      <label>Document Name </label>
+                      <input type="text" name="documents[0][fileName]" placeholder="e.g. Offer Letter">
+                    </div>
+                    <div>
+                      <label>Upload PDF </label>
+                      <input type="file" name="documentFile_0" accept=".pdf">
+                      <!-- Hidden input to store existing file URL for prefilling -->
+                      <input type="hidden" name="documents[0][fileUrl]">
+                      <div class="file-link" style="margin-top: 5px; font-size: 12px;"></div>
+                    </div>
+                    <button type="button" class="remove-btn" onclick="removeDocumentRow(this)"
+                      style="position: absolute; right: 0; bottom: 8px; display: none;">−</button>
+                  </div>
+                </div>
               </div>
-
             </section>
 
             <!-- ================= BUTTONS ================= -->
@@ -592,921 +629,325 @@
                 SUBMIT APPLICATION
               </button>
 
+
             </div>
 
           </form>
 
-          <div id="profileSection" data-section="profile" style="display:none;">
-            <div class="profile-panel">
-              <div class="profile-header">
-                <div class="profile-pic-wrapper">
-                  <img id="displayProfilePic" src="image.png" alt="Profile" class="profile-pic">
-                  <label for="profilePicInput" class="pic-upload-label" title="Change profile picture">📷</label>
-                  <input type="file" id="profilePicInput" accept="image/*" style="display:none;">
-                </div>
-                <div>
-                  <div id="displayName" class="profile-name">Your Name</div>
-                  <div id="displayEmail" class="profile-email">you@example.com</div>
-                </div>
-              </div>
 
-              <div class="profile-panel-section">
-                <h2>Update Name</h2>
-                <div id="nameMessage"></div>
-                <form id="nameForm">
-                  <div class="form-group">
-                    <label for="newName">New Name</label>
-                    <input type="text" id="newName" name="newName" placeholder="Enter your new name" required>
-                  </div>
-                  <div class="button-group">
-                    <button type="submit" class="btn btn-primary">Save</button>
-                    <button type="reset" class="btn btn-cancel">Cancel</button>
-                  </div>
-                </form>
-              </div>
 
-              <div class="profile-panel-section">
-                <h2>Change Password</h2>
-                <div id="passwordMessage"></div>
-                <form id="passwordForm">
-                  <div class="form-group">
-                    <label for="currentPassword">Current Password</label>
-                    <input type="password" id="currentPassword" name="currentPassword"
-                      placeholder="Enter your current password" required>
-                  </div>
-                  <div class="form-group">
-                    <label for="newPassword">New Password</label>
-                    <input type="password" id="newPassword" name="newPassword" placeholder="Enter your new password"
-                      required>
-                  </div>
-                  <div class="form-group">
-                    <label for="confirmPassword">Confirm Password</label>
-                    <input type="password" id="confirmPassword" name="confirmPassword"
-                      placeholder="Confirm your new password" required>
-                  </div>
-                  <div class="button-group">
-                    <button type="submit" class="btn btn-primary">Change</button>
-                    <button type="reset" class="btn btn-cancel">Cancel</button>
-                  </div>
-                </form>
-              </div>
+          <script>
+            function updateUserProfile() {
+              const employeeName = localStorage.getItem("employeeName") || "Staff";
+              const email = localStorage.getItem("email") || "";
+              const profilePic = localStorage.getItem("profilePic") || "image.png";
 
-              <button class="btn btn-logout" onclick="logout()">Logout</button>
-            </div>
-          </div>
+              // Sidebar
+              const adminNameEl = document.querySelector(".admin-name");
+              const adminImgEl = document.querySelector(".admin-img");
+
+              if (adminNameEl) adminNameEl.textContent = employeeName;
+              if (adminImgEl) adminImgEl.src = profilePic;
+
+              // Profile Panel (if open)
+              const dispName = document.getElementById("displayName");
+              const dispEmail = document.getElementById("displayEmail");
+              const dispPic = document.getElementById("displayProfilePic");
+
+              if (dispName) dispName.textContent = employeeName;
+              if (dispEmail) dispEmail.textContent = email;
+              if (dispPic) dispPic.src = profilePic;
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+              updateUserProfile();
+            });
+          </script>
 
         </div>
+
       </div>
 
-      <!-- READONLY VIEW MODAL (outside onboardingFormContainer so it can show independently) -->
-      <div id="viewOnboardingModal"
-        style="display:none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
-        <div
-          style="background: white; width: 800px; max-height: 80vh; overflow-y: auto; padding: 30px; border-radius: 10px; position: relative;">
-          <button onclick="document.getElementById('viewOnboardingModal').style.display='none'"
-            style="position: absolute; top: 15px; right: 20px; font-size: 32px; color: #000; font-weight: bold; line-height: 1; background: none; border: none; cursor: pointer;">&times;</button>
-          <h2 style="color: #006db7; margin-top: 0;">Employee Onboarding Details</h2>
-          <div id="viewModalContent"
-            style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
-            <!-- Content populated by JS -->
-          </div>
-        </div>
-      </div>
+      <script src="form.js"></script>
 
       <script>
-        async function openViewModal(employeeName) {
-          const modal = document.getElementById('viewOnboardingModal');
-          const content = document.getElementById('viewModalContent');
+        function updateEmployeeOptions() {
+          const type = document.getElementById("EmployeeType").value;
+          const categoryDropdown = document.getElementById("subemployeeCategory");
 
-          // Helper: render a key-value row (show even if empty)
-          const kvRow = (label, value) => {
-            const v = (value === undefined || value === null) ? '' : String(value).trim();
-            return `
-                  <div style="display:flex;gap:14px;margin:6px 0;">
-                    <div style="min-width:200px;font-weight:700;color:#006db7;">${label}</div>
-                    <div style="color:#222;flex:1;word-break:break-word;">${v || '<span style="color:#aaa;">—</span>'}</div>
-                  </div>`;
-          };
+          // Clear previous options
+          categoryDropdown.innerHTML = '<option value="">Select Category</option>';
 
-          let emp = null;
+          let options = [];
 
-          // Try fetching from backend
-          try {
-            const res = await fetch(`${API_BASE}/onboarding?employeeName=${encodeURIComponent(employeeName)}`);
-            const data = await res.json();
-            if (Array.isArray(data) && data.length > 0) {
-              emp = data.find(e => (e.employeeName || '').toLowerCase() === employeeName.toLowerCase()) || data[0];
-            }
-          } catch (err) {
-            console.warn('Backend fetch failed, checking localStorage:', err);
+          if (type === "core") {
+            options = [
+              "Core Regular Employee",
+              "Core Invoiced Consultant"
+            ];
+          } else if (type === "non-core") {
+            options = [
+              "BHR Regular Employee",
+              "BHR Invoiced Consultant"
+            ];
           }
 
-          // Fallback to localStorage onboarding records
-          if (!emp) {
-            try {
-              const localRecords = JSON.parse(localStorage.getItem('nisg_onboardings') || '[]');
-              emp = localRecords.find(r => (r.employeeName || '').toLowerCase() === employeeName.toLowerCase());
-              if (emp && emp.submittedData) {
-                // Merge submittedData into emp for display
-                Object.assign(emp, emp.submittedData);
-              }
-            } catch (e) { }
-          }
-
-          // If still no data, show a basic fallback
-          if (!emp) emp = { employeeName: employeeName };
-
-          const n = emp;
-
-          const sectionA = `
-                <div style="margin-top:12px;">
-                  <div style="font-weight:900;color:#006db7;margin:10px 0 8px;font-size:15px;border-bottom:2px solid #006db7;padding-bottom:4px;">A. Employee Information</div>
-                  ${kvRow('Project Name', n.projectName)}
-                  ${kvRow('Project Code', n.projectCode)}
-                  ${kvRow('Employee Name', n.employeeName)}
-                  ${kvRow('Employee Designation', n.employeeDesignation)}
-                  ${kvRow('Employee Code', n.employeeCode)}
-                  ${kvRow('HR Spoc', n.hrSpoc)}
-                  ${kvRow('Mobile Number', n.mobileNumber)}
-                  ${kvRow('Email', n.email)}
-                  ${kvRow('Official Email', n.officialEmail)}
-                  ${kvRow('Date of Birth', n.dateOfBirth)}
-                  ${kvRow('Date of Joining', n.dateOfJoining)}
-                  ${kvRow('Gender', n.gender)}
-                  ${kvRow('State', n.state)}
-                  ${kvRow('City/District', n.cityDistrict)}
-                  ${kvRow('PAN Number', n.panNumber)}
-                  ${kvRow('Aadhaar Number', n.aadhaarNumber)}
-                  ${kvRow('UAN Number', n.uanNumber)}
-                  ${kvRow('Marital Status', n.maritalStatus)}
-                  ${kvRow('Spouse Name', n.spouseName)}
-                  ${kvRow("Father's Name", n.fatherName)}
-                  ${kvRow("Mother's Name", n.motherName)}
-                </div>`;
-
-          const sectionB = `
-                <div style="margin-top:12px;">
-                  <div style="font-weight:900;color:#006db7;margin:10px 0 8px;font-size:15px;border-bottom:2px solid #006db7;padding-bottom:4px;">B. Payroll Information</div>
-                  ${kvRow('Bank Name', n.bankName)}
-                  ${kvRow('Bank Account Number', n.bankAccountNumber)}
-                  ${kvRow('IFSC Code', n.ifscCode)}
-                  ${kvRow('Basic Pay', n.basic)}
-                  ${kvRow('DA Allowance', n.daAllowance)}
-                  ${kvRow('CCA', n.cca)}
-                  ${kvRow('Child Hostel Allowance', n.childHostel)}
-                  ${kvRow('HRA', n.hra)}
-                  ${kvRow('Special Allowance', n.specialAllowance)}
-                  ${kvRow('Books & Magazine Allowance', n.booksAndMagazineAllowance)}
-                  ${kvRow('EDUALL', n.eduall)}
-                  ${kvRow('Uniform Allowance', n.uniformAllowance)}
-                  ${kvRow('Communication Allowance', n.communicationAllowance)}
-                  ${kvRow('DRVALL', n.drvall)}
-                  ${kvRow('FULALL', n.fulall)}
-                  ${kvRow('SODEXO', n.sodexo)}
-                  ${kvRow('GIFT', n.gift)}
-                  ${kvRow('LTARIM', n.ltarim)}
-                </div>`;
-
-          const sectionC = `
-                <div style="margin-top:12px;">
-                  <div style="font-weight:900;color:#006db7;margin:10px 0 8px;font-size:15px;border-bottom:2px solid #006db7;padding-bottom:4px;">C. PF Information</div>
-                  ${kvRow('UAN Number', n.uanNumber)}
-                  ${n.nominees && Array.isArray(n.nominees) && n.nominees.length > 0
-              ? n.nominees.map((nom, i) => `
-                        <div style="border:1px solid #eaeaea;border-radius:10px;padding:10px 12px;margin:8px 0;background:#f9f9f9;">
-                          <div style="font-weight:800;color:#006db7;margin-bottom:4px;">Nominee ${i + 1}: ${nom.nomineeName || ''}</div>
-                          ${kvRow('Relation', nom.relationshipWithEmployee)}
-                        </div>`).join('')
-              : (n.nomineeName ? `
-                        <div style="border:1px solid #eaeaea;border-radius:10px;padding:10px 12px;margin:8px 0;background:#f9f9f9;">
-                          ${kvRow('Nominee Name', n.nomineeName)}
-                          ${kvRow('Relationship', n.relationshipWithEmployee)}
-                        </div>` : '<div style="color:#aaa;margin:8px 0;">No nominee found.</div>')
-            }
-                  ${kvRow('EPS Membership', n.epsMembership)}
-                  ${kvRow('Date of Leaving Previous Employment', n.dateOfLeavingPreviousEmployment)}
-                </div>`;
-
-          const sectionD = `
-                <div style="margin-top:12px;">
-                  <div style="font-weight:900;color:#006db7;margin:10px 0 8px;font-size:15px;border-bottom:2px solid #006db7;padding-bottom:4px;">D. Insurance Information</div>
-                  ${n.insuranceMembers && Array.isArray(n.insuranceMembers) && n.insuranceMembers.length > 0
-              ? n.insuranceMembers.map((m, i) => `
-                      <div style="border:1px solid #eaeaea;border-radius:10px;padding:10px 12px;margin:8px 0;background:#f9f9f9;">
-                        <div style="font-weight:800;color:#006db7;margin-bottom:4px;">Member ${i + 1}: ${m.name || ''}</div>
-                        ${kvRow('Relation', m.relation)}
-                        ${kvRow('Gender', m.gender)}
-                        ${kvRow('DOB', m.dob)}
-                        ${kvRow('Age', m.age)}
-                      </div>`).join('')
-              : '<div style="color:#aaa;margin:8px 0;">No insurance members found.</div>'
-            }
-                </div>`;
-
-          // Sent to Payroll button
-          const payrollBtn = `
-                <div style="text-align:center;margin-top:24px;border-top:2px solid #eee;padding-top:16px;">
-                  <button onclick="sentToPayroll('${(n.employeeName || '').replace(/'/g, "\\'")}', '${(n.projectName || '').replace(/'/g, "\\'")}', '${(n.employeeCode || '').replace(/'/g, "\\'")}')"
-                    style="background:linear-gradient(135deg, #006db7, #004a8c); color:white; border:none; padding:12px 28px; font-size:15px; font-weight:700; border-radius:8px; cursor:pointer; transition:all 0.3s;"
-                    onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,109,183,0.4)'"
-                    onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
-                    📤 Sent to Payroll
-                  </button>
-                </div>`;
-
-          content.innerHTML = sectionA + sectionB + sectionC + sectionD + payrollBtn;
-          // Change to single column layout for better readability
-          content.style.gridTemplateColumns = '1fr';
-          modal.style.display = 'flex';
-        }
-
-        // Sent to Payroll - pushes employee data to localStorage for Monthly Payroll Input page
-        function sentToPayroll(employeeName, project, employeeCode) {
-          const entries = JSON.parse(localStorage.getItem('payrollEntries') || '[]');
-
-          // Check if already added
-          const exists = entries.find(e =>
-            e.employeeName === employeeName && e.project === project && e.employeeCode === employeeCode
-          );
-          if (exists) {
-            alert('This employee is already added to the Payroll Input table.');
-            return;
-          }
-
-          entries.push({
-            employeeName: employeeName,
-            project: project,
-            employeeCode: employeeCode,
-            payDay: '',
-            leavesWithoutPay: '',
-            lastWorkingDay: ''
+          // Add new options
+          options.forEach(opt => {
+            const option = document.createElement("option");
+            option.value = opt.toLowerCase().replace(/\s+/g, "-");
+            option.textContent = opt;
+            categoryDropdown.appendChild(option);
           });
-
-          localStorage.setItem('payrollEntries', JSON.stringify(entries));
-          alert('✅ Employee sent to Monthly Payroll Input successfully!');
         }
 
-        function updateUserProfile() {
-          const employeeName = localStorage.getItem("employeeName") || "Staff";
-          const email = localStorage.getItem("email") || "";
-          const profilePic = localStorage.getItem("profilePic") || "image.png";
+        function addNomineeRow() {
+          const container = document.getElementById("nomineeContainer");
+          if (!container) return;
+          const rowCount = container.querySelectorAll(".nominee-row").length;
 
-          // Sidebar
-          const adminNameEl = document.querySelector(".admin-name");
-          const adminImgEl = document.querySelector(".admin-img");
+          const div = document.createElement("div");
+          div.className = "nominee-row grid-2";
+          div.style.cssText = "position: relative; margin-bottom: 15px; padding-right: 45px;";
 
-          if (adminNameEl) adminNameEl.textContent = employeeName;
-          if (adminImgEl) adminImgEl.src = profilePic;
-
-          // Profile Panel (if open)
-          const dispName = document.getElementById("displayName");
-          const dispEmail = document.getElementById("displayEmail");
-          const dispPic = document.getElementById("displayProfilePic");
-
-          if (dispName) dispName.textContent = employeeName;
-          if (dispEmail) dispEmail.textContent = email;
-          if (dispPic) dispPic.src = profilePic;
-        }
-
-        // Filter Table Logic
-        document.addEventListener('DOMContentLoaded', () => {
-          updateUserProfile();
-          const searchProjectInput = document.getElementById('searchProject');
-          const searchInput = document.getElementById('searchEmployee');
-          const statusFilter = document.getElementById('statusFilter');
-          const tableBody = document.getElementById('onboardingTableBody');
-
-          function applyFilters() {
-            const projectTerm = searchProjectInput.value.toLowerCase();
-            const searchTerm = searchInput.value.toLowerCase();
-            const statusValue = statusFilter.value;
-            const rows = tableBody.querySelectorAll('tr');
-
-            rows.forEach(row => {
-              const name = row.cells[0].textContent.toLowerCase();
-              const pName = (row.dataset.projectName || '').toLowerCase();
-              const pCode = (row.dataset.projectCode || '').toLowerCase();
-              const textVal = row.cells[4].textContent.trim();
-
-              let mappedVal = '';
-              if (textVal === 'Waiting for Response') mappedVal = 'waiting';
-              else if (textVal === 'Submitted') mappedVal = 'submitted';
-              else if (textVal === 'Sent to Respective Department') mappedVal = 'department';
-              else if (textVal === 'Form Sent') mappedVal = 'sent';
-              else if (textVal === 'Under Review') mappedVal = 'review';
-              else if (textVal === 'Completed') mappedVal = 'completed';
-
-              const matchesProject = !projectTerm || pName.includes(projectTerm) || pCode.includes(projectTerm);
-              const matchesSearch = name.includes(searchTerm);
-              const matchesStatus = (statusValue === 'all' || mappedVal === statusValue);
-
-              if (matchesProject && matchesSearch && matchesStatus) {
-                row.style.display = '';
-              } else {
-                row.style.display = 'none';
-              }
-            });
-          }
-
-          searchProjectInput.addEventListener('keyup', applyFilters);
-          searchInput.addEventListener('keyup', applyFilters);
-          statusFilter.addEventListener('change', applyFilters);
-        });
-
-        // Function to send onboarding email
-        function sendOnboardingEmail(btn) {
-          btn.textContent = "Sending...";
-          btn.disabled = true;
-          btn.style.opacity = "0.7";
-          btn.style.cursor = "wait";
-
-          // Simulate real network delay for sending email
-          setTimeout(() => {
-            btn.textContent = "Email Sent";
-            btn.style.opacity = "1";
-            btn.style.background = "#28a745";
-            btn.style.cursor = "not-allowed";
-
-            const row = btn.closest('tr');
-            // Set Date Sent
-            const dateOpts = { day: 'numeric', month: 'short', year: 'numeric' };
-            row.cells[3].textContent = new Date().toLocaleDateString('en-GB', dateOpts);
-
-            // Upgrade Status to 'Waiting for Response'
-            row.cells[4].className = 'status waiting';
-            row.cells[4].textContent = 'Form Sent';
-          }, 800);
-        }
-      </script>
-
-    </div>
-
-  </div>
-
-  <script src="form.js"></script>
-
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const employeeType = localStorage.getItem("employeeType");
-      const hrMenu = document.getElementById("createHrUserMenu");
-      if (hrMenu) {
-        if (employeeType === "HR Admin") {
-          hrMenu.style.display = "block";
-        } else {
-          hrMenu.style.display = "none";
-        }
-      }
-    });
-
-    function updateEmployeeOptions() {
-      const type = document.getElementById("EmployeeType").value;
-      const categoryDropdown = document.getElementById("subemployeeCategory");
-
-      // Clear previous options
-      categoryDropdown.innerHTML = '<option value="">Select Category</option>';
-
-      let options = [];
-
-      if (type === "core") {
-        options = [
-          "Core Regular Employee",
-          "Core Invoiced Consultant"
-        ];
-      } else if (type === "non-core") {
-        options = [
-          "BHR Regular Employee",
-          "BHR Invoiced Consultant"
-        ];
-      }
-
-      // Add new options
-      options.forEach(opt => {
-        const option = document.createElement("option");
-        option.value = opt.toLowerCase().replace(/\s+/g, "-");
-        option.textContent = opt;
-        categoryDropdown.appendChild(option);
-      });
-    }
-
-    function addNomineeRow() {
-      const container = document.getElementById("nomineeContainer");
-      if (!container) return;
-      const rowCount = container.querySelectorAll(".nominee-row").length;
-
-      const div = document.createElement("div");
-      div.className = "nominee-row grid-2";
-      div.style.cssText = "position: relative; margin-bottom: 15px; padding-right: 45px;";
-
-      div.innerHTML = `
+          div.innerHTML = `
         <div>
           <label>Nominee Name </label>
           <input type="text" name="nominees[${rowCount}][nomineeName]">
         </div>
+        <div>
+          <label>Relationship with Employee </label>
+          <input type="text" name="nominees[${rowCount}][relationshipWithEmployee]">
+        </div>
         <button type="button" class="remove-btn" onclick="removeNomineeRow(this)"
           style="position: absolute; right: 0; bottom: 8px; display: block;">−</button>
       `;
-      container.appendChild(div);
+          container.appendChild(div);
 
-      const activeContent = div.closest(".accordion-content");
-      if (activeContent) {
-        activeContent.style.maxHeight = "none";
-        activeContent.style.maxHeight = activeContent.scrollHeight + "px";
-      }
-    }
+          // Show all remove buttons if there's more than 1 row
+          container.querySelectorAll(".remove-btn").forEach(btn => btn.style.display = "block");
 
-    function removeNomineeRow(btn) {
-      const row = btn.closest(".nominee-row");
-      const container = document.getElementById("nomineeContainer");
-      if (!row || !container) return;
-
-      const allRows = container.querySelectorAll(".nominee-row");
-      if (allRows.length > 1) {
-        row.remove();
-
-        // If only one row left, hide its remove button
-        const remainingRows = container.querySelectorAll(".nominee-row");
-        if (remainingRows.length === 1) {
-          remainingRows[0].querySelector(".remove-btn").style.display = "none";
+          const activeContent = container.closest(".accordion-content");
+          if (activeContent) {
+            activeContent.style.maxHeight = "none";
+            activeContent.style.maxHeight = activeContent.scrollHeight + "px";
+          }
         }
 
-        // Re-index inputs
-        container.querySelectorAll(".nominee-row").forEach((r, i) => {
-          const nameInput = r.querySelector('input[name*="[nomineeName]"]');
-          const relInput = r.querySelector('input[name*="[relationshipWithEmployee]"]');
-          if (nameInput) nameInput.name = `nominees[${i}][nomineeName]`;
-          if (relInput) relInput.name = `nominees[${i}][relationshipWithEmployee]`;
-        });
+        function removeNomineeRow(btn) {
+          const row = btn.closest(".nominee-row");
+          const container = document.getElementById("nomineeContainer");
+          if (!row || !container) return;
 
-        // Adjust height of accordion
-        const activeContent = container.closest(".accordion-content");
-        if (activeContent) {
-          activeContent.style.maxHeight = "none";
-          activeContent.style.maxHeight = activeContent.scrollHeight + "px";
+          const allRows = container.querySelectorAll(".nominee-row");
+          if (allRows.length > 1) {
+            row.remove();
+
+            // If only one row left, hide its remove button
+            const remainingRows = container.querySelectorAll(".nominee-row");
+            if (remainingRows.length === 1) {
+              remainingRows[0].querySelector(".remove-btn").style.display = "none";
+            }
+
+            // Re-index inputs
+            container.querySelectorAll(".nominee-row").forEach((r, i) => {
+              const nameInput = r.querySelector('input[name*="[nomineeName]"]');
+              const relInput = r.querySelector('input[name*="[relationshipWithEmployee]"]');
+              if (nameInput) nameInput.name = `nominees[${i}][nomineeName]`;
+              if (relInput) relInput.name = `nominees[${i}][relationshipWithEmployee]`;
+            });
+
+            // Adjust height of accordion
+            const activeContent = container.closest(".accordion-content");
+            if (activeContent) {
+              activeContent.style.maxHeight = "none";
+              activeContent.style.maxHeight = activeContent.scrollHeight + "px";
+            }
+          } else {
+            alert("At least one nominee is required.");
+          }
         }
-      } else {
-        alert("At least one nominee is required.");
-      }
-    }
+        function addDocumentRow() {
+          const container = document.getElementById("documentContainer");
+          if (!container) return;
+          const rowCount = container.querySelectorAll(".document-row").length;
 
-    // ═══════════════════════════════════════════════════════════════
-    // DOCUMENT MANAGEMENT FUNCTIONS
-    // ═══════════════════════════════════════════════════════════════
+          const div = document.createElement("div");
+          div.className = "document-row grid-2";
+          div.style.cssText = "position: relative; margin-bottom: 15px; padding-right: 45px;";
 
-    function addDocumentRow() {
-      const container = document.getElementById("documentContainer");
-      if (!container) return;
-      
-      const rowCount = container.querySelectorAll(".document-row").length;
-      
-      const div = document.createElement("div");
-      div.className = "document-row";
-      div.style.cssText = "position: relative; margin-bottom: 20px; padding: 16px; border: 1px solid #e0e0e0; border-radius: 8px; background: #f9f9f9;";
-      
-      div.innerHTML = `
-        <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: flex-end;">
-          <div>
-            <label style="font-weight: 600; color: #333; display: block; margin-bottom: 6px;">Document Name</label>
-            <input type="text" name="documents[${rowCount}][fileName]" placeholder="e.g., ID Proof, Certificate" 
-              style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;">
-          </div>
-          
-          <div>
-            <label style="font-weight: 600; color: #333; display: block; margin-bottom: 6px;">Upload PDF</label>
-            <input type="file" name="documentFile_${rowCount}" accept=".pdf" 
-              style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;">
-          </div>
-          
-          <button type="button" class="remove-btn" onclick="removeDocumentRow(this)" 
-            style="background: #dc3545; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600;">
-            Remove
-          </button>
+          div.innerHTML = `
+        <div>
+          <label>Document Name </label>
+          <input type="text" name="documents[${rowCount}][fileName]" placeholder="e.g. Offer Letter">
         </div>
-        
-        <div class="file-link" style="margin-top: 8px; font-size: 12px;">
-          <!-- Current file link if editing -->
+        <div>
+          <label>Upload PDF </label>
+          <input type="file" name="documentFile_${rowCount}" accept=".pdf">
+          <input type="hidden" name="documents[${rowCount}][fileUrl]">
+          <div class="file-link" style="margin-top: 5px; font-size: 12px;"></div>
         </div>
+        <button type="button" class="remove-btn" onclick="removeDocumentRow(this)" style="position: absolute; right: 0; bottom: 8px;">−</button>
       `;
-      
-      container.appendChild(div);
-      
-      // Adjust accordion height
-      const activeContent = container.closest(".accordion-content");
-      if (activeContent) {
-        activeContent.style.maxHeight = "none";
-        activeContent.style.maxHeight = activeContent.scrollHeight + "px";
-      }
-    }
 
-    function removeDocumentRow(btn) {
-      const row = btn.closest(".document-row");
-      const container = document.getElementById("documentContainer");
-      if (!row || !container) return;
-      
-      row.remove();
-      
-      // Re-index inputs
-      container.querySelectorAll(".document-row").forEach((r, i) => {
-        const nameInput = r.querySelector('input[name*="[fileName]"]');
-        const fileInput = r.querySelector('input[type="file"]');
-        if (nameInput) nameInput.name = `documents[${i}][fileName]`;
-        if (fileInput) fileInput.name = `documentFile_${i}`;
-      });
-      
-      // Adjust accordion height
-      const activeContent = container.closest(".accordion-content");
-      if (activeContent) {
-        activeContent.style.maxHeight = "none";
-        activeContent.style.maxHeight = activeContent.scrollHeight + "px";
-      }
-    }
+          container.appendChild(div);
 
-    // Initialize first document row on page load
-    document.addEventListener("DOMContentLoaded", () => {
-      const docContainer = document.getElementById("documentContainer");
-      if (docContainer && docContainer.children.length === 0) {
-        addDocumentRow();
-      }
-    }, { once: true });
-  </script>
+          // Show remove buttons if more than one row
+          container.querySelectorAll(".remove-btn").forEach(btn => btn.style.display = "block");
 
-  <!-- ══════════════════════════════════════════════════════════════
+          const activeContent = container.closest(".accordion-content");
+          if (activeContent) {
+            activeContent.style.maxHeight = "none";
+            activeContent.style.maxHeight = activeContent.scrollHeight + "px";
+          }
+        }
+
+        function removeDocumentRow(btn) {
+          const row = btn.closest(".document-row");
+          const container = document.getElementById("documentContainer");
+          if (!row || !container) return;
+
+          const allRows = container.querySelectorAll(".document-row");
+          if (allRows.length > 1) {
+            row.remove();
+
+            // Update indices
+            container.querySelectorAll(".document-row").forEach((r, i) => {
+              const nameInput = r.querySelector('input[name*="[fileName]"]');
+              const fileInput = r.querySelector('input[type="file"]');
+              const urlInput = r.querySelector('input[type="hidden"]');
+              if (nameInput) nameInput.name = `documents[${i}][fileName]`;
+              if (fileInput) fileInput.name = `documentFile_${i}`;
+              if (urlInput) urlInput.name = `documents[${i}][fileUrl]`;
+            });
+
+            // Hide remove button if only one row left
+            const remainingRows = container.querySelectorAll(".document-row");
+            if (remainingRows.length === 1) {
+              remainingRows[0].querySelector(".remove-btn").style.display = "none";
+            }
+
+            const activeContent = container.closest(".accordion-content");
+            if (activeContent) {
+              activeContent.style.maxHeight = "none";
+              activeContent.style.maxHeight = activeContent.scrollHeight + "px";
+            }
+          }
+        }
+      </script>
+
+      <!-- ══════════════════════════════════════════════════════════════
        Project Code Autocomplete — fetches approved codes from backend
   ══════════════════════════════════════════════════════════════════ -->
-  <style>
-    /* Autocomplete dropdown styles */
-    .autocomplete {
-      position: relative;
-    }
+      <style>
+        /* Autocomplete dropdown styles */
+        .autocomplete {
+          position: relative;
+        }
 
-    .suggestions-list {
-      display: none;
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
-      background: #fff;
-      border: 1.5px solid #006db7;
-      border-top: none;
-      border-radius: 0 0 8px 8px;
-      max-height: 220px;
-      overflow-y: auto;
-      z-index: 9999;
-      box-shadow: 0 6px 20px rgba(0, 109, 183, 0.15);
-    }
+        .suggestions-list {
+          display: none;
+          position: absolute;
+          top: 100%;
+          left: 0;
+          right: 0;
+          background: #fff;
+          border: 1.5px solid #006db7;
+          border-top: none;
+          border-radius: 0 0 8px 8px;
+          max-height: 220px;
+          overflow-y: auto;
+          z-index: 9999;
+          box-shadow: 0 6px 20px rgba(0, 109, 183, 0.15);
+        }
 
-    .suggestions-list .suggestion-item {
-      padding: 10px 14px;
-      cursor: pointer;
-      font-size: 13px;
-      color: #222;
-      border-bottom: 1px solid #eef2f8;
-      transition: background 0.15s;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
+        .suggestions-list .suggestion-item {
+          padding: 10px 14px;
+          cursor: pointer;
+          font-size: 13px;
+          color: #222;
+          border-bottom: 1px solid #eef2f8;
+          transition: background 0.15s;
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+        }
 
-    .suggestions-list .suggestion-item:last-child {
-      border-bottom: none;
-    }
+        .suggestions-list .suggestion-item:last-child {
+          border-bottom: none;
+        }
 
-    .suggestions-list .suggestion-item:hover,
-    .suggestions-list .suggestion-item.active {
-      background: #eef4fb;
-      color: #006db7;
-    }
+        .suggestions-list .suggestion-item:hover,
+        .suggestions-list .suggestion-item.active {
+          background: #eef4fb;
+          color: #006db7;
+        }
 
-    .suggestions-list .suggestion-item .suggestion-code {
-      font-size: 11px;
-      color: #006db7;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-    }
+        .suggestions-list .suggestion-item .suggestion-code {
+          font-size: 11px;
+          color: #006db7;
+          font-weight: 700;
+          letter-spacing: 0.5px;
+        }
 
-    .suggestions-list .suggestion-item .suggestion-name {
-      font-weight: 600;
-    }
+        .suggestions-list .suggestion-item .suggestion-name {
+          font-weight: 600;
+        }
 
-    .suggestion-empty {
-      padding: 10px 14px;
-      font-size: 13px;
-      color: #888;
-      font-style: italic;
-    }
+        .suggestion-empty {
+          padding: 10px 14px;
+          font-size: 13px;
+          color: #888;
+          font-style: italic;
+        }
 
-    /* Highlight the input border when suggestions are showing */
-    #onboardingProjectName:focus,
-    #onboardingProjectCode:focus {
-      border-color: #006db7 !important;
-      box-shadow: 0 0 0 2px rgba(0, 109, 183, 0.12);
-    }
-  </style>
+        /* Highlight the input border when suggestions are showing */
+        #onboardingProjectName:focus,
+        #onboardingProjectCode:focus {
+          border-color: #006db7 !important;
+          box-shadow: 0 0 0 2px rgba(0, 109, 183, 0.12);
+        }
+      </style>
 
-  <script>
-    (function () {
-      // API is inherited from form.js
+      <script>
+        (function () {
+          function applySidebarVisibility(role) {
+            const menuItems = document.querySelectorAll('.sidebar-menu li');
+            const actor = localStorage.getItem("nisg_actor");
+            const isEmployee = (role === 'Employee' || actor === 'employee');
 
-      function getAuthHeaders() {
-        const token = localStorage.getItem("token");
-        return {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
-        };
-      }
-      let _approvedProjects = []; // cache: { projectName, generatedCode, client, baseLocation, ... }
+            const roleVisibility = {
+              'HR Admin': [true, true, true, true, true, true],
+              'HR User': [true, true, true, true, false, true],
+              'HR': [true, true, true, true, false, true],
+              'Office Admin': [true, true, false, false, false, true],
+              'IT Admin': [true, true, false, false, false, true],
+              'Employee': [true, false, true, false, false, true],
+              'Office User': [true, true, false, false, false, true],
+              'Vertical Admin': [true, true, true, true, false, true],
+              'Vertical Head': [true, true, true, true, false, true],
+            };
 
-      /* ── 1. Fetch approved project codes from backend (+ localStorage fallback) ── */
-      async function loadApprovedProjectCodes() {
-        try {
-          const res = await fetch(`${API_BASE}/project-codes`, {
-            headers: getAuthHeaders()
-          });
+            const visibility = roleVisibility[role] || (isEmployee ? roleVisibility['Employee'] : [true, true, true, true, false, true]);
 
-          const data = await res.json();
-
-          if (data.success && Array.isArray(data.requests)) {
-            _approvedProjects = data.requests.map(r => ({
-              projectName: r.projectName || '',
-              generatedCode: r.generatedCode || '',
-              client: r.client || '',
-              baseLocation: r.baseLocation || '',
-              ministryState: r.ministryState || '',
-              accountManager: r.accountManager || '',
-              reportingManager: r.reportingManager || '',
-              billingState: r.billingState || '',
-              buCode: r.buCode || '',
-              startYear: r.startYear || ''
-            }));
-
-            localStorage.setItem('projectCodes', JSON.stringify(_approvedProjects));
-            return;
+            menuItems.forEach((item, index) => {
+              if (index < visibility.length) {
+                item.style.display = visibility[index] ? 'block' : 'none';
+              }
+            });
           }
-        } catch (error) {
-          console.warn("Backend unavailable, using localStorage fallback.");
-        }
 
-        // Fallback to localStorage
-        try {
-          const local = JSON.parse(localStorage.getItem('projectCodes') || '[]');
-          _approvedProjects = local.filter(p => p.projectName || p.generatedCode);
-        } catch {
-          _approvedProjects = [];
-        }
-      }
+          document.addEventListener('DOMContentLoaded', async () => {
+            const role = localStorage.getItem("employeeType");
+            applySidebarVisibility(role);
 
-      /* ── 2. Generic suggestion renderer ── */
-      function showSuggestions(listEl, items) {
-        listEl.innerHTML = '';
-        if (items.length === 0) {
-          listEl.innerHTML = '<div class="suggestion-empty">No matching project codes found</div>';
-          listEl.style.display = 'block';
-          return;
-        }
-        items.forEach((p, idx) => {
-          const div = document.createElement('div');
-          div.className = 'suggestion-item';
-          div.dataset.idx = idx;
-          div.innerHTML = `
-          <span class="suggestion-name">${escHtml(p.projectName)}</span>
-          <span class="suggestion-code">${escHtml(p.generatedCode)}</span>
-        `;
-          div.addEventListener('mousedown', (e) => {
-            e.preventDefault(); // prevent blur before click
-            selectProject(p);
+            const hrMenu = document.getElementById("createHrUserMenu");
+            if (hrMenu) {
+              hrMenu.style.display = (role === "HR Admin" || role === "HR User" || role === "HR") ? "block" : "none";
+            }
           });
-          listEl.appendChild(div);
-        });
-        listEl.style.display = 'block';
-      }
-
-      function hideSuggestions(listEl) {
-        listEl.style.display = 'none';
-      }
-
-      /* ── 3. Fill both fields when a project is selected ── */
-      function selectProject(p) {
-        const nameInput = document.getElementById('onboardingProjectName');
-        const codeInput = document.getElementById('onboardingProjectCode');
-        const nameSug = document.getElementById('onboardingProjectSuggestions');
-        const codeSug = document.getElementById('onboardingProjectCodeSuggestions');
-
-        if (nameInput) nameInput.value = p.projectName;
-        if (codeInput) codeInput.value = p.generatedCode;
-
-        // Auto-fill the new project detail fields
-        const fClient = document.getElementById('obClient');
-        const fMinistry = document.getElementById('obMinistryState');
-        const fBaseLoc = document.getElementById('obBaseLocation');
-        const fBillState = document.getElementById('obBillingState');
-        const fBuCode = document.getElementById('obBuCode');
-        const fAccMgr = document.getElementById('obAccountManager');
-        const fRepMgr = document.getElementById('obReportingManager');
-        const fYear = document.getElementById('obStartYear');
-
-        if (fClient) fClient.value = p.client || p['Client'] || p['Client Name'] || '';
-        if (fMinistry) fMinistry.value = p.ministryState || p['Ministry/State'] || p['Ministry / State'] || '';
-        if (fBaseLoc) fBaseLoc.value = p.baseLocation || p['Base Location'] || '';
-        if (fBillState) fBillState.value = p.billingState || p['Billing State'] || '';
-        if (fBuCode) fBuCode.value = p.buCode || p['BU Code'] || '';
-        if (fAccMgr) fAccMgr.value = p.accountManager || p['Account Manager'] || '';
-        if (fRepMgr) fRepMgr.value = p.reportingManager || p['Reporting Manager'] || '';
-        if (fYear) fYear.value = p.startYear || p['Start Year'] || '';
-
-        hideSuggestions(nameSug);
-        hideSuggestions(codeSug);
-
-        // Flash a brief green border to confirm auto-fill
-        [nameInput, codeInput, fClient, fMinistry, fBaseLoc, fBillState, fBuCode, fAccMgr, fRepMgr, fYear].forEach(el => {
-          if (!el) return;
-          el.style.borderColor = '#28a745';
-          el.style.transition = 'border-color 0.4s';
-          setTimeout(() => { el.style.borderColor = ''; }, 1500);
-        });
-      }
-
-      /* ── 4. Wire up the Project Name input ── */
-      function initProjectNameAutocomplete() {
-        const input = document.getElementById('onboardingProjectName');
-        const listEl = document.getElementById('onboardingProjectSuggestions');
-        if (!input || !listEl) return;
-
-        input.addEventListener('input', () => {
-          const term = input.value.trim().toLowerCase();
-          if (!term) { hideSuggestions(listEl); return; }
-          const matches = _approvedProjects.filter(p =>
-            String(p.projectName || '').toLowerCase().includes(term) ||
-            String(p.generatedCode || '').toLowerCase().includes(term)
-          );
-          showSuggestions(listEl, matches);
-        });
-
-        input.addEventListener('focus', () => {
-          // Show all on focus if already has value
-          if (input.value.trim()) input.dispatchEvent(new Event('input'));
-        });
-
-        input.addEventListener('blur', () => {
-          setTimeout(() => hideSuggestions(listEl), 200);
-        });
-
-        // Keyboard navigation
-        input.addEventListener('keydown', (e) => handleKeyNav(e, listEl, input));
-      }
-
-      /* ── 5. Wire up the Project Code input ── */
-      function initProjectCodeAutocomplete() {
-        const input = document.getElementById('onboardingProjectCode');
-        const listEl = document.getElementById('onboardingProjectCodeSuggestions');
-        if (!input || !listEl) return;
-
-        input.addEventListener('input', () => {
-          const term = input.value.trim().toLowerCase();
-          if (!term) { hideSuggestions(listEl); return; }
-          const matches = _approvedProjects.filter(p =>
-            String(p.generatedCode || '').toLowerCase().includes(term) ||
-            String(p.projectName || '').toLowerCase().includes(term)
-          );
-          showSuggestions(listEl, matches);
-        });
-
-        input.addEventListener('focus', () => {
-          if (input.value.trim()) input.dispatchEvent(new Event('input'));
-        });
-
-        input.addEventListener('blur', () => {
-          setTimeout(() => hideSuggestions(listEl), 200);
-        });
-
-        input.addEventListener('keydown', (e) => handleKeyNav(e, listEl, input));
-      }
-
-      /* ── 6. Keyboard navigation helper (↑ ↓ Enter Esc) ── */
-      function handleKeyNav(e, listEl, input) {
-        const items = listEl.querySelectorAll('.suggestion-item');
-        if (!items.length) return;
-        const active = listEl.querySelector('.suggestion-item.active');
-        let idx = active ? parseInt(active.dataset.idx) : -1;
-
-        if (e.key === 'ArrowDown') {
-          e.preventDefault();
-          idx = Math.min(idx + 1, items.length - 1);
-        } else if (e.key === 'ArrowUp') {
-          e.preventDefault();
-          idx = Math.max(idx - 1, 0);
-        } else if (e.key === 'Enter' && active) {
-          e.preventDefault();
-          const p = _approvedProjects[parseInt(active.dataset.idx)];
-          if (p) selectProject(p);
-          return;
-        } else if (e.key === 'Escape') {
-          hideSuggestions(listEl);
-          return;
-        } else {
-          return;
-        }
-
-        items.forEach(it => it.classList.remove('active'));
-        if (items[idx]) {
-          items[idx].classList.add('active');
-          items[idx].scrollIntoView({ block: 'nearest' });
-        }
-      }
-
-      function escHtml(s) {
-        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      }
-
-      // Sidebar Visibility Based on Role
-      function applySidebarVisibility(role) {
-        const menuItems = document.querySelectorAll('.sidebar-menu li');
-        const actor = localStorage.getItem("nisg_actor");
-        const isEmployee = (role === 'Employee' || actor === 'employee');
-        const visibility = roleVisibility[role] || (isEmployee ? roleVisibility['Employee'] : [true, true, true, true, false, true]);
-
-        menuItems.forEach((item, index) => {
-          if (index < visibility.length) {
-            item.style.display = visibility[index] ? 'block' : 'none';
-          }
-        });
-      }
-
-      /* ── 7. Bootstrap on DOMContentLoaded ── */
-      document.addEventListener('DOMContentLoaded', async () => {
-        await loadApprovedProjectCodes();
-        initProjectNameAutocomplete();
-        initProjectCodeAutocomplete();
-
-        const role = localStorage.getItem("employeeType");
-        const actor = localStorage.getItem("nisg_actor");
-        const isEmployee = (role === 'Employee' || actor === 'employee');
-
-        applySidebarVisibility(role);
-      });
-
-    })();
-
-    async function loadOnboardingTable() {
-      const tableBody = document.getElementById("onboardingTableBody");
-      if (!tableBody) return;
-
-      tableBody.innerHTML = "";
-
-      let records = [];
-
-      try {
-        // Backend se data fetch karne ki koshish
-        const res = await fetch(`${API_BASE}/onboarding`);
-        if (res.ok) {
-          records = await res.json();
-        }
-      } catch (error) {
-        console.warn("Backend unavailable, using localStorage:", error);
-      }
-
-      // Fallback: LocalStorage
-      if (!Array.isArray(records) || records.length === 0) {
-        records = JSON.parse(localStorage.getItem("nisg_onboardings") || "[]");
-      }
-
-      if (!records.length) {
-        tableBody.innerHTML = `
-      <tr>
-        <td colspan="7" style="text-align:center;color:#888;">
-          No onboarding records found
-        </td>
-      </tr>`;
-        return;
-      }
-
-      records.forEach(record => {
-        const row = document.createElement("tr");
-
-        row.dataset.projectName = record.projectName || "";
-        row.dataset.projectCode = record.projectCode || "";
-
-        row.innerHTML = `
-      <td>${record.employeeName || ""}</td>
-      <td>${record.projectName || ""} (${record.projectCode || ""})</td>
-      <td>${record.email || ""}</td>
-      <td>${record.dateSent || "-"}</td>
-      <td class="status submitted">${record.status || "Submitted"}</td>
-      <td>
-        <button class="btn btn-primary"
-          onclick="sendOnboardingEmail(this)">Send Email</button>
-      </td>
-      <td>
-        <button class="btn btn-secondary"
-          onclick="openViewModal('${(record.employeeName || "").replace(/'/g, "\\'")}')">
-          View
-        </button>
-      </td>
-    `;
-
-        tableBody.appendChild(row);
-      });
-    }
-
-  </script>
+        })();
+      </script>
 
 </body>
 

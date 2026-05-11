@@ -8,7 +8,6 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <script src="config.js"></script>
   <script>
     (function () {
       const role = localStorage.getItem("employeeType");
@@ -312,43 +311,6 @@
         <p class="admin-name">Admin Name</p>
       </div>
 
-      <ul class="sidebar-menu">
-        <li>
-          <a href="dashbboard.html">
-            <span class="icon">🏠</span> Dashboard
-          </a>
-        </li>
-
-        <li class="hr-only">
-          <a href="offerletter.html">
-            <span class="icon">🔒</span> My Work Space
-          </a>
-        </li>
-
-        <li>
-          <a href="onboardingform.html">
-            <span class="icon">➕</span> Employee Information Form
-          </a>
-        </li>
-
-        <li class="hr-only">
-          <a href="monthlyPayrollInput.html">
-            <span class="icon">📅</span> Monthly Payroll Input
-          </a>
-        </li>
-
-        <li id="createHrUserMenu" class="hr-only" style="display: none;">
-          <a href="dashbboard.html?section=createHrUser">
-            <span class="icon">➕</span> Create HR User
-          </a>
-        </li>
-
-        <li>
-          <a href="profile.html">
-            <span class="icon">👤</span> Profile
-          </a>
-        </li>
-      </ul>
 
       <button class="logout-btn" onclick="logout()">Logout</button>
 
@@ -917,7 +879,7 @@
         tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 60px; color: #7f8c8d; background: white; border-radius: 12px;">Loading employees in project...</td></tr>';
 
         try {
-          const res = await fetch(`${API_BASE}/onboarding?project=${encodeURIComponent(projectName)}`);
+          const res = await fetch(`${API_BASE}/onboarding/list?project=${encodeURIComponent(projectName)}`);
           const data = await res.json();
           projectEmployees = data.items || data || [];
           displayEmployeeSelection(projectEmployees);

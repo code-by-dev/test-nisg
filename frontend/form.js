@@ -99,10 +99,8 @@ function applySidebarVisibility(role) {
 function toggleRoleDropdown() {
   console.log("toggleRoleDropdown called");
   const dropdown = document.getElementById("roleSwitchDropdown");
-  const btn = document.getElementById("roleSwitchBtn");
   if (dropdown) {
     dropdown.classList.toggle("show");
-    if (btn) btn.classList.toggle("open");
     console.log("Dropdown 'show' class toggled. Currently has:", dropdown.classList.contains("show"));
   } else {
     console.error("roleSwitchDropdown element not found");
@@ -225,7 +223,7 @@ function populateRoleSwitcher() {
   console.log("Populating dropdown with roles:", roles);
   dropdown.innerHTML = roles.map(role => `
     <div class="role-switch-item ${role === currentRole ? 'active' : ''}" onclick="switchRole('${role}')">
-      <span class="role-dot"></span>
+      <span class="dot"></span>
       <span>${role}</span>
     </div>
   `).join('');
@@ -671,11 +669,12 @@ const applyServerOnboardingToForm = (formEl, doc) => {
           const row = rows[rows.length - 1];
           if (row) {
             const nameInput = row.querySelector('input[name*="[fileName]"]');
+            const urlInput = row.querySelector('input[name*="[fileUrl]"]');
             const fileLink = row.querySelector('.file-link');
             if (nameInput) nameInput.value = d.fileName || '';
+            if (urlInput) urlInput.value = d.fileUrl || '';
             if (fileLink && d.fileUrl) {
-              const url = d.fileUrl.startsWith('http') ? d.fileUrl : `${window.API_BASE || '/api'}${d.fileUrl}`;
-              fileLink.innerHTML = `<a href="${url}" target="_blank" style="color:#006db7;text-decoration:underline;font-weight:600;">📄 View Current PDF</a>`;
+              fileLink.innerHTML = `<a href="${d.fileUrl}" target="_blank" style="color:#006db7;text-decoration:underline;">View Current PDF</a>`;
             }
           }
         });
@@ -824,11 +823,10 @@ const renderUploadedDocuments = (docs) => {
 
   return docs.map((doc, idx) => {
     if (!doc.fileName && !doc.fileUrl) return '';
-    const url = doc.fileUrl && !doc.fileUrl.startsWith('http') ? `${window.API_BASE || '/api'}${doc.fileUrl}` : doc.fileUrl;
     return `
-      <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:10px; background:#f8fafc; transition: all 0.2s;">
-        <div style="font-weight:700; color:#1e293b; font-size:14px;">📄 ${escapeHtml(doc.fileName || 'Unnamed Document')}</div>
-        ${url ? `<a href="${url}" target="_blank" style="background:#006db7; color:#fff; text-decoration:none; padding:6px 14px; border-radius:6px; font-size:13px; font-weight:700; box-shadow: 0 2px 4px rgba(0,109,183,0.2);">View PDF</a>` : '<span style="color:#94a3b8; font-size:13px;">No file uploaded</span>'}
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:10px; background:#f8fafc; transition: all 0.2s hover:border-blue-200;">
+        <div style="font-weight:700; color:#1e293b; font-size:14px;">${escapeHtml(doc.fileName || 'Unnamed Document')}</div>
+        ${doc.fileUrl ? `<a href="${doc.fileUrl}" target="_blank" style="background:#006db7; color:#fff; text-decoration:none; padding:6px 14px; border-radius:6px; font-size:13px; font-weight:700; box-shadow: 0 2px 4px rgba(0,109,183,0.2);">View PDF</a>` : '<span style="color:#94a3b8; font-size:13px;">No file uploaded</span>'}
       </div>
     `;
   }).join('');
@@ -1859,11 +1857,12 @@ window.nisgStartHREditOnboarding = async function (mongoId) {
         const row = docContainer.querySelectorAll('.document-row')[i];
         if (row) {
           const nameInput = row.querySelector('input[name*="[fileName]"]');
+          const urlInput = row.querySelector('input[type="hidden"]');
           const fileLink = row.querySelector('.file-link');
           if (nameInput) nameInput.value = d.fileName || '';
+          if (urlInput) urlInput.value = d.fileUrl || '';
           if (fileLink && d.fileUrl) {
-            const url = d.fileUrl.startsWith('http') ? d.fileUrl : `${window.API_BASE || '/api'}${d.fileUrl}`;
-            fileLink.innerHTML = `<a href="${url}" target="_blank" style="color:#006db7;text-decoration:underline;font-weight:600;">📄 View Current PDF</a>`;
+            fileLink.innerHTML = `<a href="${d.fileUrl}" target="_blank">View Current PDF</a>`;
           }
         }
       });

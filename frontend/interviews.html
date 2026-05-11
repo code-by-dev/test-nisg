@@ -5,7 +5,7 @@
   <title>Interview Letters Sent</title>
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
-  <script src="config.js"></script>
+
   <style>
     body {
       background: #f7f9fc;
@@ -278,10 +278,25 @@
       <form id="interviewForm">
 
         <label>Project Name</label>
-        <input type="text" id="projectName" required>
+        <div class="autocomplete" style="position: relative;">
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <input type="text" id="projectName" required style="flex: 1;" placeholder="Search or Enter Project Name" autocomplete="off">
+            <span style="font-weight: bold; color: #555; white-space: nowrap;">(</span>
+            <input type="text" id="interviewProjectCode" required placeholder="Project Code" style="width: 160px;">
+            <span style="font-weight: bold; color: #555;">)</span>
+          </div>
+          <div id="interviewProjectSuggestions" class="suggestions-list" style="display: none;"></div>
+        </div>
 
-        <label>Project Code</label>
-        <input type="text" id="interviewProjectCode" required>
+        <label>About Project <span style="color:#888;font-size:12px;">(optional)</span></label>
+        <textarea id="aboutProject" rows="3" placeholder="Brief description of the project..." style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-family: inherit; margin-bottom: 10px;"></textarea>
+
+
+        <label>Designation</label>
+        <select id="designation" required>
+          <option value="">Select Designation</option>
+        </select>
+
 
         <label>Department</label>
         <input type="text" id="department" required>
@@ -314,6 +329,7 @@
     // Constants are inherited from form.js
     let editIndex = null;
     let allInterviews = [];
+    let projectsLoaded = false;
 
     // Current drill-down state
     let currentProject = null;   // { projectName, projectCode }
@@ -333,7 +349,7 @@
         const res = await fetch(`${API_BASE}/interviews`, {
           headers: getAuthHeaders()
         });
-
+ 
         const data = await res.json();
         if (data.success) {
           allInterviews = [];
@@ -343,6 +359,7 @@
                 _id: interview._id,
                 project: interview.projectName,
                 projectCode: interview.projectCode,
+                designation: candidate.designation || interview.designation || "",
                 department: interview.department,
                 venue: interview.venue,
                 date: interview.date,
@@ -352,14 +369,70 @@
                 mobileNumber: interview.mobileNumber,
                 candidateId: candidate._id,
                 status: candidate.status || "Pending",
-                interviewMode: candidate.interviewMode || ""
+                interviewMode: candidate.interviewMode || "",
+                hrSpoc: interview.hrSpoc || "",
+                aboutProject: interview.aboutProject || "",
+                interviewLink: interview.interviewLink || ""
               });
+
+
             });
           });
           renderCurrentView();
         }
       } catch (err) {
         console.error("Error loading interviews:", err);
+      }
+    }
+
+    async function fetchProjects() {
+      try {
+        const res = await fetch(`${API_BASE}/onboarding/get-projects`, {
+          headers: getAuthHeaders()
+        });
+        const data = await res.json();
+        if (data.success) {
+          const select = document.getElementById("projectName");
+          // Keep the first "Select Project" option
+          select.innerHTML = '<option value="">Select Project</option>';
+          data.projects.forEach(p => {
+            const opt = document.createElement("option");
+            opt.value = p;
+            opt.textContent = p;
+            select.appendChild(opt);
+          });
+          projectsLoaded = true;
+        }
+      } catch (err) {
+        console.error("Error fetching projects:", err);
+      }
+    }
+
+    async function fetchDesignations(selectedDesignation = "") {
+      const projectName = document.getElementById("projectName").value;
+      const designationSelect = document.getElementById("designation");
+      designationSelect.innerHTML = '<option value="">Select Designation</option>';
+      
+      if (!projectName) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/onboarding/get-designations?projectName=${encodeURIComponent(projectName)}`, {
+          headers: getAuthHeaders()
+        });
+        const data = await res.json();
+        if (data.success) {
+          data.designations.forEach(d => {
+            const opt = document.createElement("option");
+            opt.value = d;
+            opt.textContent = d;
+            designationSelect.appendChild(opt);
+          });
+          if (selectedDesignation) {
+            designationSelect.value = selectedDesignation;
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching designations:", err);
       }
     }
 
@@ -482,10 +555,11 @@
     function renderDateCards() {
       const container = document.getElementById('viewDates');
       // Filter interviews for this project
-      const filtered = allInterviews.filter(i =>
-        i.projectCode === currentProject.projectCode &&
-        i.project === currentProject.projectName
-      );
+      const currentKey = currentProject.projectCode || currentProject.projectName;
+      const filtered = allInterviews.filter(i => {
+        const key = i.projectCode || i.project;
+        return key === currentKey;
+      });
 
       // Group by date
       const dateMap = {};
@@ -540,11 +614,11 @@
 
     /* ================= VIEW 3: CANDIDATES TABLE ================= */
     function renderCandidatesTable() {
-      const filtered = allInterviews.filter(i =>
-        i.projectCode === currentProject.projectCode &&
-        i.project === currentProject.projectName &&
-        i.date === currentDate
-      );
+      const currentKey = currentProject.projectCode || currentProject.projectName;
+      const filtered = allInterviews.filter(i => {
+        const key = i.projectCode || i.project;
+        return key === currentKey && i.date === currentDate;
+      });
       updateInterviewTable(filtered);
     }
 
@@ -576,13 +650,23 @@
         <td>${i.email}</td>
         <td>${i.venue}</td>
         <td>
-          <select onchange="handleAction(this.value, ${origIdx})">
-            <option value="">Select</option>
-            <option value="update">Update</option>
-            <option value="delete">Delete Interview Log</option>
-            <option value="send">Send Email</option>
-          </select>
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <select onchange="handleAction(this.value, ${origIdx})" style="padding: 4px; font-size: 12px; border-radius: 4px; border: 1px solid #ccc;">
+              <option value="">Actions</option>
+              <option value="update">Update</option>
+              <option value="delete">Delete</option>
+            </select>
+            ${(() => {
+              const currentUserEmail = localStorage.getItem("email") || "";
+              const spocs = (i.hrSpoc || "").split(",").map(s => s.trim().toLowerCase());
+              const canSend = !i.hrSpoc || spocs.includes(currentUserEmail.toLowerCase());
+              return canSend ? 
+                `<button onclick="handleAction('send', ${origIdx})" style="padding: 4px 8px; font-size: 11px; cursor: pointer; background: #006db7; color: #fff; border: none; border-radius: 4px;">📧 Send Email</button>` : 
+                `<span style="color:#aaa;font-size:11px; text-align: center; border: 1px dashed #ddd; border-radius: 4px; padding: 2px;">No access</span>`;
+            })()}
+          </div>
         </td>
+
         <td style="color: ${statusColor}; font-weight: bold;">${i.status}</td>
       </tr>
     `;
@@ -614,58 +698,150 @@
     }
 
     /* ================= MODAL ================= */
-    function openInterviewForm(data = null, index = null) {
+    async function openInterviewForm(data = null, index = null) {
       document.getElementById("interviewModal").style.display = "block";
       document.getElementById("candidateContainer").innerHTML = "";
+
+      if (!projectsLoaded) {
+        await fetchProjects();
+      }
 
       editIndex = index;
 
       if (data) {
         document.getElementById("projectName").value = data.project;
+        await fetchDesignations(data.designation);
         document.getElementById("interviewProjectCode").value = data.projectCode;
         document.getElementById("department").value = data.department;
         document.getElementById("venue").value = data.venue;
         document.getElementById("interviewDate").value = data.date;
         document.getElementById("reportingTime").value = data.reportingTime;
         document.getElementById("mobileNumber").value = data.mobileNumber || "";
+        document.getElementById("aboutProject").value = data.aboutProject || "";
 
-        addCandidate(data.name, data.email, data.interviewMode, data.reportingTime);
+
+        addCandidate(data.name, data.email, data.interviewMode, data.reportingTime, data.designation);
       } else {
         document.getElementById("interviewForm").reset();
+        document.getElementById("designation").innerHTML = '<option value="">Select Designation</option>';
+        document.getElementById("aboutProject").value = "";
         addCandidate();
+
       }
     }
 
     function closeInterviewForm() {
       document.getElementById("interviewModal").style.display = "none";
+      // Restore project code field visibility
+      const codeInput = document.getElementById("interviewProjectCode");
+      if (codeInput) {
+        codeInput.style.display = "";
+        const codeLabel = codeInput.previousElementSibling;
+        if (codeLabel && codeLabel.tagName === "LABEL") {
+          codeLabel.style.display = "";
+        }
+      }
     }
 
+
     /* ================= CANDIDATE ================= */
-    function addCandidate(name = "", email = "", mode = "", time = "") {
+    function addCandidate(name = "", email = "", mode = "", time = "", designation = "") {
       const div = document.createElement("div");
-      div.style.display = "flex";
-      div.style.gap = "10px";
-      div.style.marginBottom = "10px";
-      div.style.flexWrap = "wrap";
+      div.className = "candidate-box";
+      div.style.padding = "15px";
+      div.style.border = "1px solid #ddd";
+      div.style.borderRadius = "8px";
+      div.style.marginBottom = "15px";
+      div.style.background = "#fff";
+
       div.innerHTML = `
-        <input type="text" class="candidate-name" placeholder="Name" value="${name}" style="flex: 1; min-width: 150px;">
-        <input type="email" class="candidate-email" placeholder="Email" value="${email}" style="flex: 1; min-width: 150px;">
-        <select class="candidate-mode" style="flex: 1; min-width: 150px; padding: 10px; border-radius: 6px; border: 1px solid #ccc;">
-          <option value="">Select Mode</option>
-          <option value="Virtual" ${mode === "Virtual" ? "selected" : ""}>Virtual</option>
-          <option value="Physical" ${mode === "Physical" ? "selected" : ""}>Physical</option>
-          <option value="Telephonic" ${mode === "Telephonic" ? "selected" : ""}>Telephonic</option>
-        </select>
-        <input type="time" class="candidate-time" value="${time}" style="flex: 1; min-width: 120px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+          <div>
+            <label style="font-size: 12px; font-weight: bold;">Name</label>
+            <input type="text" class="candidate-name" placeholder="Name" value="${name}" style="width: 100%;">
+          </div>
+          <div>
+            <label style="font-size: 12px; font-weight: bold;">Email</label>
+            <input type="email" class="candidate-email" placeholder="Email" value="${email}" style="width: 100%;">
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+          <div>
+            <label style="font-size: 12px; font-weight: bold;">Designation</label>
+            <select class="designation-select" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc;">
+              <option value="">Select Designation</option>
+              ${designation ? `<option value="${designation}" selected>${designation}</option>` : ""}
+            </select>
+          </div>
+          <div>
+            <label style="font-size: 12px; font-weight: bold;">Interview Mode</label>
+            <select class="candidate-mode" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc;">
+              <option value="">Select Mode</option>
+              <option value="Virtual" ${mode === "Virtual" ? "selected" : ""}>Virtual</option>
+              <option value="Physical" ${mode === "Physical" ? "selected" : ""}>Physical</option>
+              <option value="Telephonic" ${mode === "Telephonic" ? "selected" : ""}>Telephonic</option>
+            </select>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+          <div>
+            <label style="font-size: 12px; font-weight: bold;">Reporting Time</label>
+            <input type="time" class="candidate-time" value="${time}" style="width: 100%;">
+          </div>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 5px; background: #f9f9f9; padding: 10px; border-radius: 6px; border: 1px dashed #ccc;">
+          <div style="flex: 1;">
+            <label style="font-size: 11px; color: #666; display: block; margin-bottom: 2px;">Edu Qualification Required</label>
+            <input type="text" class="edu-qual-display" readonly onclick="viewFieldDetail('Educational Qualification', this.value)" style="background:transparent; border:none; font-size: 12px; width: 100%; font-weight: 600; color: #333; cursor: pointer;" placeholder="N/A">
+          </div>
+          <div style="flex: 1;">
+            <label style="font-size: 11px; color: #666; display: block; margin-bottom: 2px;">Relevant Exp Required</label>
+            <input type="text" class="rel-exp-display" readonly onclick="viewFieldDetail('Relevant Experience', this.value)" style="background:transparent; border:none; font-size: 12px; width: 100%; font-weight: 600; color: #333; cursor: pointer;" placeholder="N/A">
+          </div>
+        </div>
+        <div style="margin-top: 5px; background: #f0f4f8; padding: 10px; border-radius: 6px; border: 1px dashed #006db7;">
+          <label style="font-size: 11px; color: #006db7; display: block; margin-bottom: 2px; font-weight: 600;">Job Responsibilities</label>
+          <input type="text" class="job-resp-display" readonly onclick="viewFieldDetail('Job Responsibilities', this.value)" style="background:transparent; border:none; font-size: 12px; width: 100%; font-weight: 600; color: #333; cursor: pointer; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;" placeholder="N/A">
+        </div>
+        <button type="button" onclick="this.parentElement.remove()" style="margin-top: 10px; padding: 5px 10px; font-size: 11px; color: #d9534f; border: 1px solid #d9534f; background: transparent; border-radius: 4px; cursor: pointer;">Remove Candidate</button>
       `;
       document.getElementById("candidateContainer").appendChild(div);
+
+      const select = div.querySelector('.designation-select');
+      if (select) {
+        select.addEventListener('change', function() {
+          const req = (window._designationRequirements || {})[this.value] || {};
+          const eduEl = div.querySelector('.edu-qual-display');
+          const expEl = div.querySelector('.rel-exp-display');
+          const jobEl = div.querySelector('.job-resp-display');
+          if (eduEl) eduEl.value = req.educationQual || "";
+          if (expEl) expEl.value = req.relevantExp || "";
+          if (jobEl) jobEl.value = req.jobResp || "";
+        });
+
+        // Populate designations if available
+        if (window._interviewDesignations && window._interviewDesignations.length) {
+          const currentVal = select.value;
+          select.innerHTML = '<option value="">Select Designation</option>';
+          window._interviewDesignations.forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d;
+            opt.textContent = d;
+            if (d === currentVal) opt.selected = true;
+            select.appendChild(opt);
+          });
+          select.dispatchEvent(new Event('change'));
+        }
+      }
     }
+
 
     /* ================= SAVE ================= */
     document.getElementById("interviewForm").addEventListener("submit", async function (e) {
       e.preventDefault();
 
       const projectName = document.getElementById("projectName").value;
+      const designation = document.getElementById("designation").value;
       const projectCode = document.getElementById("interviewProjectCode").value;
       const department = document.getElementById("department").value;
       const venue = document.getElementById("venue").value;
@@ -683,30 +859,34 @@
         candidates.push({
           name: candidateNames[i].value,
           email: candidateEmails[i].value,
+          designation: document.querySelectorAll(".designation-select")[i]?.value || "",
           interviewMode: candidateModes[i] ? candidateModes[i].value : "",
           reportingTime: candidateTimes[i] && candidateTimes[i].value ? candidateTimes[i].value : reportingTime,
           status: editIndex !== null ? allInterviews[editIndex].status : "Pending"
         });
       }
 
+      const payload = {
+        projectName, projectCode, designation, department, venue,
+        date, reportingTime, mobileNumber, candidates,
+        hrSpoc: window._selectedInterviewProject?.hrSpoc || "",
+        aboutProject: document.getElementById("aboutProject")?.value || ""
+      };
+
+
+
       if (editIndex !== null) {
         const item = allInterviews[editIndex];
         await fetch(`${API_BASE}/interviews/${item._id}`, {
           method: "PUT",
           headers: getAuthHeaders(),
-          body: JSON.stringify({
-            projectName, projectCode, department, venue,
-            date, reportingTime, mobileNumber, candidates
-          })
+          body: JSON.stringify(payload)
         });
       } else {
         await fetch(`${API_BASE}/interviews`, {
           method: "POST",
           headers: getAuthHeaders(),
-          body: JSON.stringify({
-            projectName, projectCode, department, venue,
-            date, reportingTime, mobileNumber, candidates
-          })
+          body: JSON.stringify(payload)
         });
       }
 
@@ -715,46 +895,74 @@
     });
 
     /* ================= EMAIL TEMPLATE ================= */
-    function generateEmailTemplate(data) {
-      return `
-Dear ${data.name},
+    function generateEmailTemplate(data, project = {}) {
+      // Remove excessive spacing by relying on backend newline-to-br conversion
+      return `Dear Candidate,
 
-With reference to your recent telephonic interview with NISG, we are pleased to inform you that you have been shortlisted for the next round of the selection process.
-
-The next round will be a <b>face-to-face interview with the ${data.department}</b>.
+We are pleased to inform you that you have been shortlisted for the next round of the selection process. The next round will be a face-to-face interview with ${project.clientName || data.project || 'our client'}.
 
 Interview Details:
-<b>Job Designation:</b> ${data.project}
-<b>Job Responsibilities:</b> ${data.department}
-<b>Date:</b> ${data.date}
-<b>Reporting Time:</b> ${data.reportingTime}
-<b>Venue:</b> ${data.venue}
+<p>
+  <b>Job Designation:</b> ${data.designation || 'N/A'}<br>
+  <b>Date:</b> ${data.date || 'N/A'}<br>
+  <b>Reporting Time:</b> ${data.reportingTime || 'N/A'}<br>
+  <b>Venue:</b> ${data.venue || 'N/A'}<br>
+  <b>About Project:</b> ${data.aboutProject || 'N/A'}<br>
+  <b>Interview Link (if applicable):</b> ${data.interviewLink || 'N/A'}
+</p>
 
-Please bring a valid Govt. ID proof.
+<table style="width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; text-align: left;">
+  <tbody>
+    <tr>
+      <th style="padding: 10px; border: 1px solid #000; background-color: #f2f2f2; width: 30%;">Indicative Job Responsibilities</th>
+      <td style="padding: 10px; border: 1px solid #000; white-space: pre-wrap;">${project.jobResponsibilities || 'N/A'}</td>
+    </tr>
+    <tr>
+      <th style="padding: 10px; border: 1px solid #000; background-color: #f2f2f2;">Educational Qualification Required</th>
+      <td style="padding: 10px; border: 1px solid #000; white-space: pre-wrap;">${project.educationalQualificationRequired || 'N/A'}</td>
+    </tr>
+    <tr>
+      <th style="padding: 10px; border: 1px solid #000; background-color: #f2f2f2;">About Project</th>
+      <td style="padding: 10px; border: 1px solid #000;">${data.aboutProject || 'N/A'}</td>
+    </tr>
+  </tbody>
+</table>
+
+We request you to kindly confirm your availability for the interview.
 
 -------------------------------------------------------------------------------------------------------------------------
-<b><a href="${API_BASE}/interviews/${data._id}/action-page?email=${data.email}" style="color: white; background-color: #006db7; padding: 10px 15px; text-decoration: none; border-radius: 5px; font-weight: bold;">Click Here to Respond (Accept / Decline)</a></b>
+<b><a href="${API_BASE}/interviews/${data._id}/action-page?email=${data.email}" style="color: white; background-color: #006db7; padding: 10px 15px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">Click Here to Respond (Accept / Decline)</a></b>
 -------------------------------------------------------------------------------------------------------------------------
 
-Regards,
-HR Team
-Mob: ${data.mobileNumber || "N/A"}
+Thanks & Regards,
+${data.mobileNumber || "N/A"}
 `;
     }
 
     /* ================= SEND EMAIL ================= */
     async function sendEmail(data) {
-      const subject = "Interview Invitation - NISG";
-      const body = generateEmailTemplate(data);
-
-      const fromEmail = localStorage.getItem("email") || "";
-      const hrName = localStorage.getItem("employeeName") || "HR Admin";
       const token = localStorage.getItem("token");
-
       if (!token) {
         alert("Please log in to send emails.");
         return;
       }
+
+      let project = {};
+      try {
+        const res = await fetch(`${API_BASE}/projects`, { headers: getAuthHeaders() });
+        const pData = await res.json();
+        if (pData && pData.items) {
+           project = pData.items.find(p => p.projectCode === data.projectCode && p.designation === data.designation) ||
+                     pData.items.find(p => p.projectName === data.project && p.designation === data.designation) ||
+                     pData.items.find(p => p.projectCode === data.projectCode) || {};
+        }
+      } catch (e) { console.error("Error fetching project details for email", e); }
+
+      const subject = "Interview Invitation - NISG";
+      const body = generateEmailTemplate(data, project);
+
+      const fromEmail = localStorage.getItem("email") || "";
+      const hrName = localStorage.getItem("employeeName") || "HR Admin";
 
       try {
         const res = await fetch(`${API_BASE}/email/send-email`, {
@@ -795,7 +1003,7 @@ Mob: ${data.mobileNumber || "N/A"}
       const employeeType = localStorage.getItem("employeeType") || "";
       const hrMenu = document.getElementById("createHrUserMenu");
       if (hrMenu) {
-        if (employeeType === "HR Admin") {
+        if (employeeType === "HR Admin" || employeeType === "HR User" || employeeType === "HR") {
           hrMenu.style.display = "block";
         } else {
           hrMenu.style.display = "none";
@@ -811,8 +1019,9 @@ Mob: ${data.mobileNumber || "N/A"}
 
       const filtered = allInterviews.filter(i => {
         // Must match current project + date
-        const matchProject = i.projectCode === currentProject.projectCode &&
-          i.project === currentProject.projectName;
+        const key = i.projectCode || i.project;
+        const currentKey = currentProject.projectCode || currentProject.projectName;
+        const matchProject = key === currentKey;
         const matchDate = i.date === currentDate;
 
         const matchesSearch =
@@ -839,7 +1048,35 @@ Mob: ${data.mobileNumber || "N/A"}
       localStorage.clear();
       window.location.href = "index.html";
     }
+
+    /* ================= DETAIL VIEWING MODAL ================= */
+    function viewFieldDetail(title, content) {
+      if (!content || content === 'N/A') {
+        alert("No details available for this field.");
+        return;
+      }
+      document.getElementById("detailModalTitle").textContent = title;
+      document.getElementById("detailModalBody").innerHTML = content.replace(/\n/g, '<br>');
+      document.getElementById("detailViewModal").style.display = "block";
+    }
+
+    function closeDetailModal() {
+      document.getElementById("detailViewModal").style.display = "none";
+    }
   </script>
+
+  <!-- Detail Viewing Modal -->
+  <div id="detailViewModal" class="modal" style="display:none; z-index: 2000;">
+    <div class="modal-content" style="max-width: 600px; border-top: 5px solid #006db7;">
+      <span onclick="closeDetailModal()" style="cursor:pointer; float: right; font-size: 28px; font-weight: bold;">&times;</span>
+      <h2 id="detailModalTitle" style="color: #006db7; margin-top: 0;">Detail</h2>
+      <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+      <div id="detailModalBody" style="font-size: 14px; line-height: 1.6; color: #333; max-height: 400px; overflow-y: auto; white-space: pre-wrap; padding: 10px; background: #fafafa; border-radius: 8px;"></div>
+      <div style="text-align: right; margin-top: 20px;">
+        <button onclick="closeDetailModal()" style="padding: 10px 20px; background: #006db7; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Close</button>
+      </div>
+    </div>
+  </div>
 
 </body>
 
