@@ -18,6 +18,7 @@ const projectCodeRoutes = require("./routes/projectCodeRoutes");
 const emailAccountRoutes = require("./routes/emailAccountRoutes");
 const noteRoutes = require("./routes/noteRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
+const invoiceRoutes = require("./routes/invoiceRoutes");
 const ProjectCode = require("./models/ProjectCode");
 const OnboardingSubmission = require("./models/OnboardingSubmission");
 
@@ -31,7 +32,8 @@ function createApp() {
   const workOrdersDir = path.join(uploadsDir, "work_orders");
   const profileDir = path.join(uploadsDir, "profile");
   const resumesDir = path.join(uploadsDir, "resumes");
-  [uploadsDir, workOrdersDir, profileDir, resumesDir].forEach(d => {
+  const invoicesDir = path.join(uploadsDir, "invoices");
+  [uploadsDir, workOrdersDir, profileDir, resumesDir, invoicesDir].forEach(d => {
     if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true });
   });
 
@@ -105,6 +107,7 @@ function createApp() {
 
   app.use("/api/dashboard", dashboardRoutes);
   app.use("/api/jobs", jobRoutes);
+  app.use("/api/invoices", invoiceRoutes);
 
   // ── GET /api/designations/:projectCode ──
   app.get("/api/designations/:projectCode", async (req, res) => {

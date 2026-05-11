@@ -9,7 +9,6 @@
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="global-ui.css" />
   <style>
-
     body {
       background: #f7f9fc;
     }
@@ -20,6 +19,13 @@
 
     .main {
       background: #f7f9fc;
+      padding: 24px 40px;
+      margin-left: 310px;
+    }
+
+    .profile-panel {
+      max-width: 100% !important;
+      margin: 0 !important;
     }
 
     .blank-page {
@@ -153,10 +159,12 @@
       font-weight: 700;
       margin: 2px;
     }
+
     .act-view {
       background: #17a2b8;
       color: #fff;
     }
+
     .act-view:hover {
       background: #138496;
     }
@@ -172,9 +180,11 @@
       justify-content: center;
       padding: 18px;
     }
+
     #reqDetailModal.open {
       display: flex;
     }
+
     #reqDetailInner {
       background: #fff;
       border-radius: 14px;
@@ -186,26 +196,31 @@
       position: relative;
       box-shadow: 0 10px 40px rgba(0, 0, 0, .22);
     }
+
     #reqDetailInner h3 {
       color: #006db7;
       margin: 0 0 16px;
     }
+
     .detail-row {
       display: flex;
       gap: 14px;
       margin: 7px 0;
       font-size: 13px;
     }
+
     .detail-label {
       min-width: 180px;
       font-weight: 700;
       color: #006db7;
     }
+
     .detail-value {
       color: #222;
       flex: 1;
       word-break: break-word;
     }
+
     .modal-close-btn {
       position: absolute;
       right: 16px;
@@ -217,6 +232,7 @@
       color: #555;
       line-height: 1;
     }
+
     .modal-close-btn:hover {
       color: #000;
     }
@@ -233,8 +249,13 @@
 
       <ul class="sidebar-menu">
         <li>
-          <a href="#" class="active">
+          <a href="#" class="active" onclick="showSection('dashboard')" id="nav-dashboard">
             <span class="icon">🏠</span> Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="#" onclick="showSection('invoice-approval')" id="nav-invoice-approval">
+            <span class="icon">📄</span> Invoice Approval
           </a>
         </li>
       </ul>
@@ -253,14 +274,21 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <div class="main">
-      <div style="padding: 24px;">
+      <!-- Section: Dashboard -->
+      <div id="section-dashboard" style="padding: 24px;">
         <h1 style="color: #1a3f9e; margin-bottom: 24px;">List of all projects</h1>
-        <div id="panelApproved" style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
-          <div class="filters" style="margin-bottom: 20px; display: flex; gap: 15px; align-items: center; justify-content: flex-end;">
-            <button class="act-btn" onclick="downloadProjectCodes()" style="background: #27ae60; color: white; margin-right: auto; padding: 13px 12px; font-size: 12px;">📥 Download All Project Codes</button>
-            <input type="text" id="searchProjectCode" placeholder="Search by Project Name or Code" style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; width: 300px;">
+        <div id="panelApproved"
+          style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+          <div class="filters"
+            style="margin-bottom: 20px; display: flex; gap: 15px; align-items: center; justify-content: flex-end;">
+            <button class="act-btn" onclick="downloadProjectCodes()"
+              style="background: #27ae60; color: white; margin-right: auto; padding: 13px 12px; font-size: 12px;">📥
+              Download All Project Codes</button>
+            <input type="text" id="searchProjectCode" placeholder="Search by Project Name or Code"
+              style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; width: 300px;">
           </div>
-          <table id="projectCodeTable" border="1" cellpadding="10" style="width: 100%; border-collapse: collapse; text-align: left;">
+          <table id="projectCodeTable" border="1" cellpadding="10"
+            style="width: 100%; border-collapse: collapse; text-align: left;">
             <thead>
               <tr style="background-color: #f8f9fa;">
                 <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Ministry/State</th>
@@ -271,8 +299,175 @@
                 <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Action</th>
               </tr>
             </thead>
-            <tbody></tbody>
+            <tbody id="projectCodeBody"></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- Section: Invoice Approval & Processing -->
+      <div id="section-invoice-approval" style="padding: 24px; display: none;">
+        <h1 style="color: #1a3f9e; margin-bottom: 24px;">Invoice Approval & Processing</h1>
+
+        <div class="profile-panel"
+          style="background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #e8edf5;">
+          <div style="margin-bottom: 24px; display: flex; gap: 20px; align-items: flex-end;">
+            <div style="flex: 1;">
+              <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Select
+                Month</label>
+              <select id="accInvMonthFilter" onchange="filterInvoices()"
+                style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;">
+                <option value="">All Months</option>
+                <option value="January">January</option>
+                <option value="February">February</option>
+                <option value="March">March</option>
+                <option value="April">April</option>
+                <option value="May">May</option>
+                <option value="June">June</option>
+                <option value="July">July</option>
+                <option value="August">August</option>
+                <option value="September">September</option>
+                <option value="October">October</option>
+                <option value="November">November</option>
+                <option value="December">December</option>
+              </select>
+            </div>
+            <div style="flex: 1;">
+              <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Select
+                Project</label>
+              <select id="accInvProjectFilter" onchange="filterInvoices()"
+                style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;">
+                <option value="">All Projects</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="invoiceListTableWrapper">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+              <thead>
+                <tr style="background: #f1f5f9; border-bottom: 2px solid #e2e8f0;">
+                  <th style="padding:12px;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">
+                    S.No</th>
+                  <th style="padding:12px;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">
+                    Month</th>
+                  <th style="padding:12px;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">
+                    Project Name</th>
+                  <th style="padding:12px;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">
+                    Salary Billed (₹)</th>
+                  <th style="padding:12px;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">
+                    Total Amount (₹)</th>
+                  <th style="padding:12px;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">
+                    Status</th>
+                  <th style="padding:12px;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">
+                    Action</th>
+                </tr>
+              </thead>
+              <tbody id="accInvoiceTbody">
+                <tr>
+                  <td colspan="7" style="text-align:center;padding:20px;color:#777;">Loading submitted invoices...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Detail Processing Section (Hidden initially) -->
+        <div id="invoiceProcessPanel"
+          style="display:none; margin-top: 24px; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #e8edf5;">
+          <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 id="processInvTitle" style="margin:0; color: #006db7;">Process Invoice Request</h3>
+            <button onclick="backToInvoiceList()"
+              style="padding:6px 12px; background:#080808; border:1px solid #cbd5e1; border-radius:6px; cursor:pointer; font-size:13px;">&larr;
+              Back to List</button>
+          </div>
+
+          <!-- Summary Stats -->
+          <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;">
+            <div style="background:#f8fafc; padding:16px; border-radius:10px; border:1px solid #e2e8f0;">
+              <div style="font-size:12px; color:#64748b; font-weight:600; text-transform:uppercase;">Salary Billed</div>
+              <div id="statSalary" style="font-size:18px; font-weight:700; color:#1e293b;">₹ 0.00</div>
+            </div>
+            <div style="background:#f8fafc; padding:16px; border-radius:10px; border:1px solid #e2e8f0;">
+              <div style="font-size:12px; color:#64748b; font-weight:600; text-transform:uppercase;">Admin Fee</div>
+              <div id="statAdmin" style="font-size:18px; font-weight:700; color:#1e293b;">₹ 0.00</div>
+            </div>
+            <div style="background:#f8fafc; padding:16px; border-radius:10px; border:1px solid #e2e8f0;">
+              <div style="font-size:12px; color:#64748b; font-weight:600; text-transform:uppercase;">GST (18%)</div>
+              <div id="statGST" style="font-size:18px; font-weight:700; color:#1e293b;">₹ 0.00</div>
+            </div>
+            <div
+              style="background:#f8fafc; padding:16px; border-radius:10px; border:1px solid #e2e8f0; border-left: 4px solid #006db7;">
+              <div style="font-size:12px; color:#006db7; font-weight:600; text-transform:uppercase;">Total Amount</div>
+              <div id="statTotal" style="font-size:18px; font-weight:700; color:#006db7;">₹ 0.00</div>
+            </div>
+          </div>
+
+          <div
+            style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; margin-bottom: 24px;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+              <thead style="background:#f8fafc; border-bottom: 1px solid #e2e8f0;">
+                <tr>
+                  <th style="padding:12px; font-weight:600;">Field</th>
+                  <th style="padding:12px; font-weight:600;">Value</th>
+                </tr>
+              </thead>
+              <tbody id="invoiceDetailTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Actions -->
+          <div id="invoiceActionArea">
+            <div style="display:flex; gap:12px;">
+              <button onclick="showReturnModal()"
+                style="padding:10px 20px; background:#ef4444; color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Return
+                with Remarks</button>
+              <button onclick="showAcceptFields()"
+                style="padding:10px 20px; background:#22c55e; color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Accept</button>
+            </div>
+          </div>
+
+          <!-- Return Modal (Inline for simplicity) -->
+          <div id="returnArea"
+            style="display:none; margin-top: 20px; padding: 20px; background: #fef2f2; border: 1px solid #fee2e2; border-radius:10px;">
+            <label style="display:block; font-weight:600; margin-bottom:8px;">Remarks / Corrections</label>
+            <textarea id="returnRemarks"
+              style="width:100%; height:80px; padding:10px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:12px;"
+              placeholder="Enter reason for returning..."></textarea>
+            <div style="display:flex; gap:10px;">
+              <button onclick="submitReturn()"
+                style="padding:8px 16px; background:#ef4444; color:white; border:none; border-radius:6px; cursor:pointer;">Confirm
+                Return</button>
+              <button onclick="hideReturnArea()"
+                style="padding:8px 16px; background:#64748b; color:white; border:none; border-radius:6px; cursor:pointer;">Cancel</button>
+            </div>
+          </div>
+
+          <!-- Accept Area -->
+          <div id="acceptArea"
+            style="display:none; margin-top: 20px; padding: 20px; background: #f0fdf4; border: 1px solid #dcfce7; border-radius:10px;">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom: 16px;">
+              <div>
+                <label style="display:block; font-weight:600; margin-bottom:6px;">Invoice Number *</label>
+                <input type="text" id="finalInvNumber"
+                  style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px;"
+                  placeholder="e.g. INV/2026/001">
+              </div>
+              <div>
+                <label style="display:block; font-weight:600; margin-bottom:6px;">Upload Invoice PDF *</label>
+                <input type="file" id="finalInvFile" accept=".pdf"
+                  style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:8px; background: #fff;">
+              </div>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button onclick="submitAccept()"
+                style="padding:10px 20px; background:#22c55e; color:white; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Approve
+                & Save Invoice</button>
+              <button onclick="hideAcceptArea()"
+                style="padding:10px 20px; background:#64748b; color:white; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Cancel</button>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -290,41 +485,291 @@
   <script src="form.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-  const token = localStorage.getItem("token");
-  if (!token) { window.location.href = "index.html"; return; }
+      const token = localStorage.getItem("token");
+      if (!token) { window.location.href = "index.html"; return; }
 
-  // Role guard
-  const activeRole = localStorage.getItem("employeeType");
-  const userRoles = JSON.parse(localStorage.getItem("userRoles") || "[]");
-  const allowedRoles = ["Accounts", "Admin", "System Admin"];
-  
-  const hasAccess = allowedRoles.includes(activeRole) || userRoles.some(r => allowedRoles.includes(r));
-  
-  if (!hasAccess) {
-    switchRole(activeRole || "Employee");
-    return;
-  }
+      // Role guard
+      const activeRole = localStorage.getItem("employeeType");
+      const userRoles = JSON.parse(localStorage.getItem("userRoles") || "[]");
+      const allowedRoles = ["Accounts", "Admin", "System Admin"];
 
-  // If we have access but active role is not Accounts, we should sync it
-  if (activeRole !== "Accounts" && userRoles.includes("Accounts")) {
-    localStorage.setItem("employeeType", "Accounts");
-  }
+      const hasAccess = allowedRoles.includes(activeRole) || userRoles.some(r => allowedRoles.includes(r));
 
-  const name = localStorage.getItem("employeeName") || "Admin";
-  const el = document.querySelector(".admin-name");
-  if (el) el.textContent = name;
+      if (!hasAccess) {
+        switchRole(activeRole || "Employee");
+        return;
+      }
 
-  setupRoleSwitcher();
-  populateRoleSwitcher();
-});
+      // If we have access but active role is not Accounts, we should sync it
+      if (activeRole !== "Accounts" && userRoles.includes("Accounts")) {
+        localStorage.setItem("employeeType", "Accounts");
+      }
+
+      const name = localStorage.getItem("employeeName") || "Admin";
+      const el = document.querySelector(".admin-name");
+      if (el) el.textContent = name;
+
+      setupRoleSwitcher();
+      populateRoleSwitcher();
+
+      // Initial load
+      loadApprovedProjects();
+      loadInvoices();
+    });
+
+    let _allInvoices = [];
+    let _activeInvoice = null;
+
+    function showSection(id) {
+      // Update sidebar links
+      document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+      document.getElementById(`nav-${id}`).classList.add('active');
+
+      // Update content sections
+      document.getElementById('section-dashboard').style.display = (id === 'dashboard' ? 'block' : 'none');
+      document.getElementById('section-invoice-approval').style.display = (id === 'invoice-approval' ? 'block' : 'none');
+    }
+
+    async function loadApprovedProjects() {
+      const tbody = document.getElementById('projectCodeBody');
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Loading...</td></tr>';
+      try {
+        const res = await fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() });
+        const data = await res.json();
+        if (data.success) {
+          const projects = data.requests || [];
+          renderProjects(projects);
+
+          // Also populate project filter in invoice section
+          const projFilter = document.getElementById('accInvProjectFilter');
+          const uniqueProjects = [...new Set(projects.map(p => p.projectName))];
+          projFilter.innerHTML = '<option value="">All Projects</option>' +
+            uniqueProjects.map(p => `<option value="${p}">${p}</option>`).join('');
+        }
+      } catch (err) {
+        console.error(err);
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:red;">Error loading projects</td></tr>';
+      }
+    }
+
+    function renderProjects(projects) {
+      const tbody = document.getElementById('projectCodeBody');
+      if (projects.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No projects found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = projects.map(p => `
+    <tr>
+      <td style="padding:12px;border:1px solid #dee2e6;">${esc(p.ministryState)}</td>
+      <td style="padding:12px;border:1px solid #dee2e6;">${esc(p.projectName)}</td>
+      <td style="padding:12px;border:1px solid #dee2e6;">${esc(p.generatedCode)}</td>
+      <td style="padding:12px;border:1px solid #dee2e6;">${esc(p.client)}</td>
+      <td style="padding:12px;border:1px solid #dee2e6;">
+        ${p.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/api/${p.workOrderPath}" target="_blank" style="color:#006db7;">📂 View</a>` : '—'}
+      </td>
+      <td style="padding:12px;border:1px solid #dee2e6;">
+        <button class="act-btn act-view" onclick="viewRequest('${p._id}', '${p.generatedCode}')">Details</button>
+      </td>
+    </tr>
+  `).join('');
+    }
+
+    async function loadInvoices() {
+      const tbody = document.getElementById('accInvoiceTbody');
+      try {
+        const res = await fetch(`${API_BASE}/invoices`, { headers: getAuthHeaders() });
+        const data = await res.json();
+        if (data.success) {
+          _allInvoices = data.invoices;
+          renderInvoices(_allInvoices);
+        }
+      } catch (err) {
+        console.error(err);
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:red;">Error loading invoices</td></tr>';
+      }
+    }
+
+    function renderInvoices(invoices) {
+      const tbody = document.getElementById('accInvoiceTbody');
+      if (invoices.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:#777;">No invoices found matching criteria.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = invoices.map((inv, index) => `
+    <tr style="border-bottom:1px solid #eef2f7;">
+      <td style="padding:12px;font-size:13px;">${index + 1}</td>
+      <td style="padding:12px;font-size:13px;">${inv.month}</td>
+      <td style="padding:12px;font-size:13px;font-weight:600;">${inv.projectName}</td>
+      <td style="padding:12px;font-size:13px;">₹ ${inv.salaryBilled.toLocaleString()}</td>
+      <td style="padding:12px;font-size:13px;font-weight:700;color:#006db7;">₹ ${inv.totalAmount.toLocaleString()}</td>
+      <td style="padding:12px;">
+        <span style="padding:4px 8px; border-radius:12px; font-size:11px; font-weight:700; text-transform:uppercase; 
+          background:${getStatusBg(inv.status)}; color:${getStatusColor(inv.status)};">
+          ${inv.status}
+        </span>
+      </td>
+      <td style="padding:12px;">
+        <button onclick="viewInvoice('${inv._id}')" style="padding:6px 12px; background:#006db7; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;">Process</button>
+      </td>
+    </tr>
+  `).join('');
+    }
+
+    function getStatusBg(status) {
+      if (status === 'Approved') return '#dcfce7';
+      if (status === 'Returned') return '#fee2e2';
+      return '#fef9c3';
+    }
+    function getStatusColor(status) {
+      if (status === 'Approved') return '#166534';
+      if (status === 'Returned') return '#991b1b';
+      return '#854d0e';
+    }
+
+    function filterInvoices() {
+      const month = document.getElementById('accInvMonthFilter').value;
+      const project = document.getElementById('accInvProjectFilter').value;
+
+      const filtered = _allInvoices.filter(inv => {
+        return (!month || inv.month === month) && (!project || inv.projectName === project);
+      });
+      renderInvoices(filtered);
+    }
+
+    function viewInvoice(id) {
+      const inv = _allInvoices.find(x => x._id === id);
+      if (!inv) return;
+      _activeInvoice = inv;
+
+      document.getElementById('invoiceListTableWrapper').parentElement.style.display = 'none';
+      document.getElementById('invoiceProcessPanel').style.display = 'block';
+
+      document.getElementById('processInvTitle').textContent = `Process Invoice: ${inv.projectName} (${inv.month})`;
+
+      document.getElementById('statSalary').textContent = `₹ ${inv.salaryBilled.toLocaleString()}`;
+      document.getElementById('statAdmin').textContent = `₹ ${inv.adminFee.toLocaleString()}`;
+      document.getElementById('statGST').textContent = `₹ ${inv.gst.toLocaleString()}`;
+      document.getElementById('statTotal').textContent = `₹ ${inv.totalAmount.toLocaleString()}`;
+
+      const rows = [
+        ['Month', inv.month],
+        ['Project Name', inv.projectName],
+        ['CTC (Base)', `₹ ${inv.ctc.toLocaleString()}`],
+        ['Working Days', inv.workingDays],
+        ['Paydays', inv.payDays],
+        ['Admin Fee (%)', `${inv.adminFeePercent}%`],
+        ['Salary Billed', `₹ ${inv.salaryBilled.toLocaleString()}`],
+        ['Admin Fee (Amount)', `₹ ${inv.adminFee.toLocaleString()}`],
+        ['GST (18%)', `₹ ${inv.gst.toLocaleString()}`],
+        ['Total Amount', `₹ ${inv.totalAmount.toLocaleString()}`],
+        ['Current Status', inv.status],
+        ['Last Remarks', inv.remarks || '—']
+      ];
+
+      document.getElementById('invoiceDetailTableBody').innerHTML = rows.map(([label, val]) => `
+    <tr>
+      <td style="padding:12px; border-bottom:1px solid #f1f5f9; color:#64748b; font-weight:500;">${label}</td>
+      <td style="padding:12px; border-bottom:1px solid #f1f5f9; font-weight:600;">${val}</td>
+    </tr>
+  `).join('');
+
+      // Reset areas
+      hideReturnArea();
+      hideAcceptArea();
+    }
+
+    function backToInvoiceList() {
+      document.getElementById('invoiceProcessPanel').style.display = 'none';
+      document.getElementById('invoiceListTableWrapper').parentElement.style.display = 'block';
+      _activeInvoice = null;
+      loadInvoices(); // Refresh
+    }
+
+    function showReturnModal() {
+      document.getElementById('returnArea').style.display = 'block';
+      document.getElementById('acceptArea').style.display = 'none';
+    }
+    function hideReturnArea() {
+      document.getElementById('returnArea').style.display = 'none';
+      document.getElementById('returnRemarks').value = '';
+    }
+
+    async function submitReturn() {
+      const remarks = document.getElementById('returnRemarks').value.trim();
+      if (!remarks) return alert("Please enter remarks for returning.");
+
+      if (!confirm("Are you sure you want to return this invoice?")) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/invoices/${_activeInvoice._id}/status`, {
+          method: 'PATCH',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ status: 'Returned', remarks })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert("Invoice returned successfully.");
+          backToInvoiceList();
+        } else {
+          alert(data.message || "Failed to return invoice.");
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Error updating invoice status.");
+      }
+    }
+
+    function showAcceptFields() {
+      document.getElementById('acceptArea').style.display = 'block';
+      document.getElementById('returnArea').style.display = 'none';
+    }
+    function hideAcceptArea() {
+      document.getElementById('acceptArea').style.display = 'none';
+      document.getElementById('finalInvNumber').value = '';
+      document.getElementById('finalInvFile').value = '';
+    }
+
+    async function submitAccept() {
+      const invNumber = document.getElementById('finalInvNumber').value.trim();
+      const fileInput = document.getElementById('finalInvFile');
+
+      if (!invNumber) return alert("Please enter Invoice Number.");
+      if (fileInput.files.length === 0) return alert("Please upload the Invoice PDF.");
+
+      if (!confirm("Approve this invoice and save?")) return;
+
+      const formData = new FormData();
+      formData.append('invoiceNumber', invNumber);
+      formData.append('invoiceFile', fileInput.files[0]);
+
+      try {
+        const res = await fetch(`${API_BASE}/invoices/${_activeInvoice._id}/approve`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          },
+          body: formData
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert("Invoice approved and saved successfully!");
+          backToInvoiceList();
+        } else {
+          alert(data.message || "Failed to approve invoice.");
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Error approving invoice.");
+      }
+    }
 
     function logout() { localStorage.clear(); window.location.href = "index.html"; }
 
     function getAuthHeaders() {
-        return {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${localStorage.getItem("token")}`
-        };
+      return {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${localStorage.getItem("token")}`
+      };
     }
 
     window.viewRequest = async function (id, fallbackCode) {
