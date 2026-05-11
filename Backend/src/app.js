@@ -18,47 +18,83 @@ const projectCodeRoutes = require("./routes/projectCodeRoutes");
 const emailAccountRoutes = require("./routes/emailAccountRoutes");
 const noteRoutes = require("./routes/noteRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
+const fileRoutes = require("./routes/fileRoutes");
 const ProjectCode = require("./models/ProjectCode");
 const OnboardingSubmission = require("./models/OnboardingSubmission");
+
+// Security middleware
+const {
+  helmetConfig,
+  corsOptions,
+  generalLimiter,
+  authLimiter,
+  uploadLimiter,
+  downloadLimiter,
+  validateRequest,
+  sanitizeHeaders,
+  securityLogger,
+  securityErrorHandler
+} = require("./middleware/security");
 
 
 
 function createApp() {
   const app = express();
 
-  // Ensure uploads directories exist
+  // ===========================
+  // 🛡️ SECURITY MIDDLEWARE (APPLIED EARLY)
+  // ===========================
+  
+  // 1. Security headers
+  app.use(helmetConfig);
+  
+  // 2. CORS
+  app.use(cors(corsOptions));
+
+  // 3. General rate limiting (applied globally, before auth check)
+  app.use(generalLimiter);
+
+  // 4. Request validation
+  app.use(validateRequest);
+
+  // 5. Sanitize headers
+  app.use(sanitizeHeaders);
+
+  // 6. Security logger
+  app.use(securityLogger);
+
+  // ===========================
+  // 📁 ENSURE UPLOADS DIRECTORIES EXIST
+  // ===========================
   const uploadsDir = path.join(__dirname, "..", "uploads");
   const workOrdersDir = path.join(uploadsDir, "work_orders");
   const profileDir = path.join(uploadsDir, "profile");
   const resumesDir = path.join(uploadsDir, "resumes");
-  [uploadsDir, workOrdersDir, profileDir, resumesDir].forEach(d => {
+  const onboardingDir = path.join(uploadsDir, "onboarding");
+  const projectDocDir = path.join(uploadsDir, "project_document");
+  const offerLetterDir = path.join(uploadsDir, "offer_letter");
+  
+  [uploadsDir, workOrdersDir, profileDir, resumesDir, onboardingDir, projectDocDir, offerLetterDir].forEach(d => {
     if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true });
   });
-
-  app.use(cors({
-   origin: [
-  "http://127.0.0.1:5500",
-  "http://localhost:5500",
-  "http://127.0.0.1:5501",
-  "http://localhost:5501",      
-  "http://43.231.249.169:9461",
-  "https://saral.nisg.org",
-  "http://saral.nisg.org"
-],
-    credentials: true
-
-  }));
 
   // ✅ Body parsers (CRITICAL)
   app.use(express.json({ limit: "2mb" }));
   app.use(express.urlencoded({ extended: true }));
 
-  // ✅ Static uploads
+  // ✅ Static uploads with security headers
   const backendUploads = path.join(__dirname, "..", "uploads");
   const rootUploads = path.join(__dirname, "..", "..", "uploads");
 
   console.log(`[Static] Serving uploads from: ${backendUploads}`);
   console.log(`[Static] Serving root uploads from: ${rootUploads}`);
+
+  // Serve static files with security headers
+  app.use((req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Security-Policy", "default-src 'none'; img-src 'self' data:; font-src 'self'");
+    next();
+  });
 
   app.use("/uploads", express.static(backendUploads));
   app.use("/api/uploads", express.static(backendUploads));
@@ -82,7 +118,14 @@ function createApp() {
   // =========================
   // 🔐 AUTH ROUTES
   // =========================
-  app.use("/api/auth", authRoutes);
+  app.use("/api/auth", authLimiter, authRoutes);
+
+  // =========================
+  // 📁 FILE UPLOAD ROUTES
+  // =========================
+  app.post("/api/files/upload", uploadLimiter);
+  app.get("/api/files/download/:fileId", downloadLimiter);
+  app.use("/api/files", fileRoutes);
 
   // =========================
   // 📦 MAIN ROUTES
@@ -191,6 +234,11 @@ function createApp() {
 
 
 
+
+  // =========================
+  // ❗ SECURITY ERROR HANDLER
+  // =========================
+  app.use(securityErrorHandler);
 
   // =========================
   // ❗ 404 HANDLER

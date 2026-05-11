@@ -1061,15 +1061,25 @@
       <script>
         let allCandidates = [];
 
-        // Load vacancies and candidates when candidates section opens
-        const _origShowSection = window.showSection;
-        window.showSection = function (section) {
-          _origShowSection && _origShowSection(section);
-          if (section === 'candidates') {
-            loadVacancies();
-            loadCandidates();
-          }
-        };
+        // Store original function reference (will be overridden)
+        let _origShowSection = null;
+        
+        // This will be set after the original showSection is defined
+        function initializeCandidatesOverride() {
+          _origShowSection = window.showSection;
+          window.showSection = function (section) {
+            _origShowSection && _origShowSection(section);
+            if (section === 'candidates') {
+              // Make sure section is visible
+              const candidatesSection = document.getElementById('candidatesSection');
+              if (candidatesSection) {
+                candidatesSection.style.display = 'block';
+              }
+              loadVacancies();
+              loadCandidates();
+            }
+          };
+        }
 
         async function loadVacancies() {
           const container = document.getElementById('vacancyCards');
@@ -1116,22 +1126,39 @@
           const tbody = document.getElementById('candidatesBody');
           try {
             const token = localStorage.getItem('token');
-            const res = await fetch(`${API_BASE}/jobs/applications`, {
-              headers: { 'Authorization': `Bearer ${token}` }
-            });
-            const data = await res.json();
-
-            if (!data.success || data.applications.length === 0) {
-              tbody.innerHTML = '';
-              document.getElementById('noCandidates').style.display = 'block';
+            if (!token) {
+              tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#c62828;">Please login again</td></tr>';
               return;
             }
 
-            document.getElementById('noCandidates').style.display = 'none';
+            const res = await fetch(`${API_BASE}/jobs/applications`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            
+            if (!res.ok) {
+              console.error('API Error:', res.status, res.statusText);
+              tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:30px;color:#c62828;">Error loading candidates (HTTP ${res.status})</td></tr>`;
+              return;
+            }
+
+            const data = await res.json();
+            console.log('Applications data:', data);
+
+            if (!data.success) {
+              tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:30px;color:#c62828;">${data.message || 'Error loading candidates'}</td></tr>`;
+              return;
+            }
+
+            if (!data.applications || data.applications.length === 0) {
+              tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#8fa2d8;">No applications received</td></tr>';
+              return;
+            }
+
             allCandidates = data.applications;
             renderCandidates(allCandidates);
           } catch (err) {
-            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#c62828;">Error loading candidates</td></tr>';
+            console.error('Candidates load error:', err);
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:30px;color:#c62828;">Error: ${err.message || 'Failed to load candidates'}</td></tr>`;
           }
         }
 
@@ -1187,39 +1214,95 @@
             const a = data.application;
 
             const row = (label, val) => val
-              ? `<div style="display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #f0f0f0;">
-           <div style="min-width:180px;font-weight:600;color:#006db7;font-size:13px;">${label}</div>
-           <div style="color:#333;font-size:13px;">${val}</div>
+              ? `<div style="display:flex;gap:12px;padding:12px;border-bottom:1px solid #f0f0f0;">
+           <div style="min-width:140px;font-weight:600;color:#006db7;font-size:14px;">${label}</div>
+           <div style="color:#333;font-size:14px;flex:1;">${val}</div>
          </div>`
               : '';
 
+            const resumeSection = a.resumeFileName ? `
+      <div style="padding:12px;border-bottom:2px solid #006db7;margin-top:10px;background:#e3f0fc;">
+        <div style="font-weight:600;color:#006db7;margin-bottom:8px;font-size:14px;">📄 Resume</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="${API_BASE}/jobs/applications/${a._id}/resume/download" target="_blank" download 
+             style="padding:6px 12px;background:#006db7;color:#fff;border:none;border-radius:4px;cursor:pointer;text-decoration:none;font-size:13px;font-weight:500;">
+            ⬇️ Download
+          </a>
+          <button onclick="viewResumeInModal('${API_BASE}', '${a._id}', '${a.resumeFileName}')" 
+             style="padding:6px 12px;background:#4CAF50;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:13px;font-weight:500;">
+            👁️ View PDF
+          </button>
+        </div>
+        <div style="margin-top:6px;font-size:12px;color:#555;">${a.resumeFileName}</div>
+      </div>` : '';
+
             content.innerHTML = `
-      <div style="display:grid; grid-template-columns:1fr; gap:2px;">
-        ${row('Full Name', a.fullName)}
-        ${row('Email', a.email)}
-        ${row('Phone', a.phone)}
-        ${row('Gender', a.gender)}
-        ${row('Date of Birth', a.dob)}
-        ${row('Applying For', a.designation)}
-        ${row('Project', a.projectName)}
-        ${row('Qualification', a.qualification)}
-        ${row('Experience', a.experience ? a.experience + ' years' : '')}
-        ${row('Current Employer', a.currentEmployer)}
-        ${row('Current Designation', a.currentDesignation)}
-        ${row('Current CTC', a.currentCtc ? '₹' + a.currentCtc + ' L' : '')}
-        ${row('Preferred Location', a.preferredLocation)}
-        ${a.gradBranch ? row('Graduate Branch', a.gradBranch + (a.gradGpa ? ' | GPA: ' + a.gradGpa : '')) : ''}
-        ${a.pgBranch ? row('Post Grad Branch', a.pgBranch + (a.pgGpa ? ' | GPA: ' + a.pgGpa : '')) : ''}
-        ${a.resumeFileName ? row('Resume', `<a href="${API_BASE}/jobs/applications/${a._id}/resume/download" target="_blank" download style="color:#006db7;">📄 ${a.resumeFileName}</a>`) : ''}
-        ${row('Applied On', new Date(a.createdAt).toLocaleString('en-IN'))}
+      <div style="display:grid; grid-template-columns:1fr; gap:0;">
+        <div style="background:#e3f0fc;padding:16px;margin-bottom:4px;">
+          <div style="font-weight:700;font-size:16px;color:#006db7;">${a.fullName || '—'}</div>
+          <div style="font-size:13px;color:#555;margin-top:4px;">${a.email || '—'}</div>
+        </div>
+        
+        <div style="background:#fff;padding:0;">
+          <div style="font-weight:600;color:#006db7;padding:12px;background:#f8f9fb;font-size:14px;">📋 Basic Details</div>
+          ${row('Email', a.email)}
+          ${row('Phone', a.phone)}
+          ${row('Gender', a.gender)}
+          ${row('Date of Birth', a.dob)}
+        </div>
+
+        <div style="background:#fff;padding:0;border-top:2px solid #f0f0f0;">
+          <div style="font-weight:600;color:#006db7;padding:12px;background:#f8f9fb;font-size:14px;">💼 Position Details</div>
+          ${row('Applying For', a.designation)}
+          ${row('Project', a.projectName)}
+          ${row('Applied On', new Date(a.createdAt).toLocaleString('en-IN'))}
+        </div>
+
+        <div style="background:#fff;padding:0;border-top:2px solid #f0f0f0;">
+          <div style="font-weight:600;color:#006db7;padding:12px;background:#f8f9fb;font-size:14px;">🎓 Education</div>
+          ${row('Qualification', a.qualification)}
+          ${a.gradBranch ? row('Graduate', a.gradBranch + (a.gradGpa ? ' | GPA: ' + a.gradGpa : '')) : ''}
+          ${a.pgBranch ? row('Post Graduate', a.pgBranch + (a.pgGpa ? ' | GPA: ' + a.pgGpa : '')) : ''}
+        </div>
+
+        <div style="background:#fff;padding:0;border-top:2px solid #f0f0f0;">
+          <div style="font-weight:600;color:#006db7;padding:12px;background:#f8f9fb;font-size:14px;">💰 Experience & Requirements</div>
+          ${row('Current Employer', a.currentEmployer)}
+          ${row('Current Designation', a.currentDesignation)}
+          ${row('Current CTC', a.currentCtc ? '₹' + a.currentCtc + ' L' : '')}
+          ${row('Experience', a.experience ? a.experience + ' years' : '')}
+          ${row('Preferred Location', a.preferredLocation)}
+        </div>
+
+        ${resumeSection}
       </div>`;
           } catch (err) {
             content.innerHTML = '<div style="color:#c62828;text-align:center;padding:20px;">Error loading details</div>';
           }
         }
 
+        function viewResumeInModal(apiBase, appId, resumeName) {
+          // Create a temporary iframe to view the PDF
+          const resumeUrl = `${apiBase}/jobs/applications/${appId}/resume/download`;
+          const modal = document.createElement('div');
+          modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:4000;display:flex;align-items:center;justify-content:center;';
+          modal.innerHTML = `
+    <div style="width:90%;height:90%;background:#fff;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.3);">
+      <div style="padding:16px;background:#006db7;color:#fff;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ddd;">
+        <div style="font-weight:600;font-size:16px;">📄 ${resumeName || 'Resume'}</div>
+        <button onclick="this.closest('div').parentElement.remove()" style="background:none;border:none;color:#fff;font-size:24px;cursor:pointer;">✕</button>
+      </div>
+      <iframe src="${resumeUrl}" style="flex:1;border:none;width:100%;"></iframe>
+    </div>
+  `;
+          document.body.appendChild(modal);
+        }
+
         function closeCandidateModal() {
-          document.getElementById('candidateDetailModal').style.display = 'none';
+          const modal = document.getElementById('candidateDetailModal');
+          if (modal) {
+            modal.style.display = 'none';
+          }
         }
 
         async function toggleVacancy(id, btn) {
@@ -2015,11 +2098,16 @@
         let _allMyHrUsers = [];
 
         window.switchHrTab = function (tab) {
-          document.getElementById('hrTabCreate').style.display = (tab === 'create') ? 'block' : 'none';
-          document.getElementById('hrTabList').style.display = (tab === 'list') ? 'block' : 'none';
+          const hrTabCreate = document.getElementById('hrTabCreate');
+          const hrTabList = document.getElementById('hrTabList');
+          const hrTabCreateBtn = document.getElementById('hrTabCreateBtn');
+          const hrTabListBtn = document.getElementById('hrTabListBtn');
 
-          document.getElementById('hrTabCreateBtn').classList.toggle('active', tab === 'create');
-          document.getElementById('hrTabListBtn').classList.toggle('active', tab === 'list');
+          if (hrTabCreate) hrTabCreate.style.display = (tab === 'create') ? 'block' : 'none';
+          if (hrTabList) hrTabList.style.display = (tab === 'list') ? 'block' : 'none';
+
+          if (hrTabCreateBtn) hrTabCreateBtn.classList.toggle('active', tab === 'create');
+          if (hrTabListBtn) hrTabListBtn.classList.toggle('active', tab === 'list');
 
           if (tab === 'list') {
             fetchMyHrUsers();
@@ -2317,6 +2405,11 @@
           handleUrlSection();
           setupRoleSwitcher();
           populateRoleSwitcher();
+          // Initialize candidates override after all functions are defined
+          if (typeof initializeCandidatesOverride !== 'undefined' && !window.candidatesOverrideInitialized) {
+            initializeCandidatesOverride();
+            window.candidatesOverrideInitialized = true;
+          }
         }
       });
     });
