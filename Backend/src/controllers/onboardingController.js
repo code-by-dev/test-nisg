@@ -24,7 +24,7 @@ async function submitOnboarding(req, res) {
   // req.body comes from either JSON or multipart (multer)
   console.log("[submitOnboarding] Raw req.body:", req.body);
   const normalized = normalizeMultipartBody(req.body);
-  
+
   // Safeguard: Flatten accidental arrays for fields that should be strings
   Object.keys(normalized).forEach(key => {
     if (Array.isArray(normalized[key]) && key !== 'insuranceMembers' && key !== 'nominees' && key !== 'documents') {
@@ -85,11 +85,6 @@ async function submitOnboarding(req, res) {
   const documents = [];
   // Existing documents (names) from body
   const bodyDocs = normalized.documents || [];
-  
-  const publicUploadUrl = (req, relativePath) => {
-    const base = process.env.PUBLIC_API_BASE || `${req.protocol}://${req.get("host")}`;
-    return `${base.replace(/\/$/, "")}${relativePath.startsWith("/") ? "" : "/"}${relativePath}`;
-  };
 
   if (req.files && Array.isArray(req.files)) {
     req.files.forEach(file => {
@@ -97,12 +92,13 @@ async function submitOnboarding(req, res) {
       if (match) {
         const index = parseInt(match[1]);
         const docName = (bodyDocs[index] && bodyDocs[index].fileName) || file.originalname;
-        const relative = `/uploads/onboarding/${file.filename}`;
-        const dataUrl = publicUploadUrl(req, relative);
+        
+        // Use relative file path for backend serving
+        const fileUrl = `/uploads/onboarding/${file.filename}`;
         
         documents[index] = {
           fileName: docName,
-          fileUrl: dataUrl
+          fileUrl: fileUrl
         };
       }
     });
@@ -122,7 +118,7 @@ async function submitOnboarding(req, res) {
     };
     if (insuranceMembers) payload.insuranceMembers = Array.isArray(insuranceMembers) ? insuranceMembers : [];
     if (nominees) payload.nominees = Array.isArray(nominees) ? nominees : [];
-    
+
     if (!payload.password || String(payload.password).trim() === "") {
       delete payload.password;
     }
@@ -501,20 +497,20 @@ async function getDesignationsByProject(req, res) {
     if (!projectName) {
       return res.status(400).json({ success: false, message: "projectName is required" });
     }
-    
-    const project = await Project.findOne({ 
-      projectName: new RegExp(`^${escapeRegExp(projectName)}$`, "i") 
+
+    const project = await Project.findOne({
+      projectName: new RegExp(`^${escapeRegExp(projectName)}$`, "i")
     });
-    
+
     if (!project) {
       return res.json({ success: true, designations: [] });
     }
-    
+
     let designations = [];
     if (project.designation) {
       designations = project.designation.split("|||").map(d => d.trim()).filter(Boolean);
     }
-    
+
     res.json({ success: true, designations });
   } catch (err) {
     res.status(500).json({ success: false, message: "Error fetching designations", error: err.message });

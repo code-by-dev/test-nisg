@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <title>Offer Letter</title>
   <link rel="icon" type="image/png" href="logo.png">
-
+   <script src="config.js"></script>
   <link rel="stylesheet" href="style.css">
   <script>
     (function () {
@@ -130,74 +130,6 @@
       border-color: #006db7;
       outline: none;
       box-shadow: 0 0 0 3px rgba(0, 109, 183, 0.12);
-    }
-
-    /* Resource Block Styling */
-    .resource-block {
-      border: 1.5px solid #eef2f8;
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 25px;
-      background: #ffffff;
-      position: relative;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-      transition: all 0.3s ease;
-    }
-
-    .resource-block:hover {
-      border-color: #d0d7de;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
-    }
-
-    .resource-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 15px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #f0f4f8;
-    }
-
-    .resource-title {
-      font-weight: 700;
-      color: #003a8f;
-      font-size: 14px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .resource-block .remove-btn {
-      background: #ffefef;
-      color: #d32f2f;
-      border: 1px solid #ffcdd2;
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .resource-block .remove-btn:hover {
-      background: #d32f2f;
-      color: white;
-    }
-
-    .resource-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 15px;
-    }
-
-    .resource-field-group {
-      margin-bottom: 10px;
-    }
-
-    .resource-field-group label {
-      font-size: 12px;
-      margin-top: 0;
-      margin-bottom: 4px;
-      color: #555;
     }
   </style>
 </head>
@@ -452,12 +384,6 @@
         <li class="hr-only">
           <a href="offerletter.html">
             <span class="icon">🔒</span> My Work Space
-          </a>
-        </li>
-
-        <li class="hr-only">
-          <a href="dashbboard.html?section=candidates">
-            <span class="icon">👥</span> Applications Received
           </a>
         </li>
 
@@ -879,61 +805,18 @@
         </div>
         <div class="designation-wrapper">
 
-          <div class="designation-header"
-            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-            <label style="margin-top: 0;">Project Roles (Designations, Qualifications & Experience)</label>
-            <button type="button" class="add-btn" onclick="addRow()"
-              style="margin-top: 0; width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; border-radius: 50%;">+</button>
+          <div class="designation-header">
+            <label>Designation & Job Responsibilities for Project Resources</label>
+            <button type="button" class="add-btn" onclick="addRow()">+</button>
           </div>
 
           <div id="designationContainer">
 
-            <!-- RESOURCE BLOCK -->
-            <div class="resource-block">
-              <div class="resource-header">
-                <span class="resource-title">Project Role #1</span>
-                <button type="button" class="remove-btn" onclick="removeRow(this)"
-                  style="display:none; width: 24px; height: 24px; padding: 0; align-items: center; justify-content: center; font-size: 16px; border-radius: 4px;">-</button>
-              </div>
-
-              <div class="designation-row" style="display:flex; gap:8px; align-items:center; margin-bottom:15px;">
-                <div style="flex:1;">
-                  <label style="font-size: 12px; margin-top:0;">Designation</label>
-                  <input type="text" name="designation[]" placeholder="e.g. Project Manager">
-                </div>
-                <div style="flex:1;">
-                  <label style="font-size: 12px; margin-top:0;">Job Responsibilities</label>
-                  <div style="display:flex; gap:5px; align-items: center;">
-                    <input type="text" name="jobResponsibilities[]" placeholder="Job Responsibilities"
-                      style="flex:1; cursor:pointer;" readonly
-                      onclick="viewResourceField(this, 'Job Responsibilities')">
-                    <button type="button" onclick="viewResourceField(this, 'Job Responsibilities')"
-                      style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="resource-grid">
-                <div class="resource-field-group">
-                  <label>Educational Qualification Required</label>
-                  <div style="display:flex; gap:5px; align-items: center;">
-                    <input type="text" name="educationalQualificationRequired[]" placeholder="e.g. B.Tech / MBA"
-                      style="flex:1; cursor:pointer;" readonly
-                      onclick="viewResourceField(this, 'Educational Qualification')">
-                    <button type="button" onclick="viewResourceField(this, 'Educational Qualification')"
-                      style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
-                  </div>
-                </div>
-                <div class="resource-field-group">
-                  <label>Relevant Experience Required</label>
-                  <div style="display:flex; gap:5px; align-items: center;">
-                    <input type="text" name="relevantExperienceRequired[]" placeholder="e.g. 5+ Years"
-                      style="flex:1; cursor:pointer;" readonly onclick="viewResourceField(this, 'Relevant Experience')">
-                    <button type="button" onclick="viewResourceField(this, 'Relevant Experience')"
-                      style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
-                  </div>
-                </div>
-              </div>
+            <!-- ROW -->
+            <div class="designation-row">
+              <input type="text" name="designation[]" placeholder="Designation">
+              <input type="text" name="jobResponsibilities[]" placeholder="Job Responsibilities">
+              <button type="button" class="remove-btn" style="display:none;" onclick="removeRow(this)">−</button>
             </div>
 
           </div>
@@ -966,7 +849,7 @@
           <option>As per Client Policy</option>
           <option>As per NISG Policy</option>
         </select>
-        <button type="submit" id="saveProjectBtn">💾 Save Project / Post to Website</button>
+        <button type="submit">Save Project</button>
       </form>
     </div>
   </div>
@@ -1123,9 +1006,6 @@
         <label>Client Name</label>
         <input type="text" id="clientName" required>
 
-        <label>About Project</label>
-        <textarea id="projectDescription"></textarea>
-
         <!-- Venue -->
         <label>Interview Venue</label>
         <textarea id="venue" required></textarea>
@@ -1137,8 +1017,10 @@
         <label>Date of Interview</label>
         <input type="date" id="interviewDate" required>
 
-        <label>Signature & Mobile Number of Recruiter</label>
-        <textarea type="text" id="mobileNumber" required></textarea>
+        <label>Mobile Number of Recruiter</label>
+        <input type="number" id="mobileNumber" required>
+
+        <hr>
 
         <div class="candidate-header-row">
           <h3 style="margin: 0; color: #003a8f; border: none; background: none; padding: 0;">Candidate Details</h3>
@@ -1162,55 +1044,7 @@
     </div>
   </div>
 
-  <!-- RESOURCE FIELD MODAL -->
-  <div id="resourceFieldModal" class="modal-overlay" style="display:none; z-index:3000;">
-    <div class="modal-content" style="max-width:500px;">
-      <h3 id="resourceModalTitle">Field Details</h3>
-      <textarea id="resourceTextarea" rows="8"
-        style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; margin-top:10px;"
-        placeholder="Enter details here..."></textarea>
-      <div style="margin-top:15px; text-align:right;">
-        <button type="button" onclick="saveResourceModal()"
-          style="background:#28a745; color:#fff; padding:6px 12px; border:none; border-radius:4px; cursor:pointer;">Save
-          & Close</button>
-        <button type="button" onclick="closeResourceModal()"
-          style="background:#6c757d; color:#fff; padding:6px 12px; border:none; border-radius:4px; cursor:pointer; margin-left:8px;">Cancel</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    let currentFieldInput = null;
-
-    function viewResourceField(element, title) {
-      const container = element.closest('div');
-      currentFieldInput = container.querySelector('input');
-      document.getElementById('resourceModalTitle').textContent = title;
-      document.getElementById('resourceTextarea').value = currentFieldInput.value;
-      document.getElementById('resourceFieldModal').style.display = 'flex';
-    }
-
-    // Keep legacy name for addRow() compatibility if needed, but point to new logic
-    function viewJobResponsibility(element) {
-      viewResourceField(element, 'Job Responsibilities');
-    }
-
-    function saveResourceModal() {
-      if (currentFieldInput) {
-        currentFieldInput.value = document.getElementById('resourceTextarea').value;
-      }
-      closeResourceModal();
-    }
-
-    function saveJobRespModal() { saveResourceModal(); }
-
-    function closeResourceModal() {
-      document.getElementById('resourceFieldModal').style.display = 'none';
-      currentFieldInput = null;
-    }
-
-    function closeJobRespModal() { closeResourceModal(); }
-
     function updateUserProfile() {
       const employeeName = localStorage.getItem("employeeName") || "Staff";
       const email = localStorage.getItem("email") || "";
@@ -1343,12 +1177,7 @@
       const pcMinistrySug = document.getElementById("pcMinistryStateSuggestions");
       const pcClientSug = document.getElementById("pcClientSuggestions");
       const pcShortSug = document.getElementById("pcProjectShortFormSuggestions");
-      const pcNameSug = document.getElementById("pcNameSuggestions") || document.getElementById("pcProjectNameSuggestions");
-
-      // Interview Invite fields
-      const interviewProjectInput = document.getElementById("projectName");
-      const interviewProjectSug = document.getElementById("interviewProjectSuggestions");
-      const interviewCodeInput = document.getElementById("interviewProjectCode");
+      const pcNameSug = document.getElementById("pcProjectNameSuggestions");
 
       function showSuggestions(listEl, items, onSelectCallback) {
         listEl.innerHTML = "";
@@ -1386,7 +1215,7 @@
         const cli = document.getElementById("poClientName");
         const acc = document.getElementById("poAccountManager");
 
-        if (loc) loc.value = ""; // Leave blank for manual entry as requested
+        if (loc) loc.value = p.baseLocation || p["Base Location"] || "";
         if (cli) cli.value = p.client || p["Client"] || p["Client Name"] || "";
         if (acc) acc.value = p.accountManager || p["Account Manager"] || "";
 
@@ -1397,24 +1226,6 @@
           el.style.borderColor = "#28a745";
           setTimeout(() => el.style.borderColor = "", 1500);
         });
-      }
-
-      function selectInterviewProject(p) {
-        const pName = p.projectName || p["Project Name"] || p.client || "";
-        const pCodeRaw = p.generatedCode || p["Project Code"] || p.projectCode || p.ministryState || "";
-        // Extract only the code if it contains a separator (e.g., "CODE · Client Name")
-        const pCode = pCodeRaw.includes('·') ? pCodeRaw.split('·')[0].trim() : pCodeRaw;
-
-        if (interviewProjectInput) {
-          interviewProjectInput.value = pCode ? `${pName} (${pCode})` : pName;
-        }
-        if (interviewCodeInput) interviewCodeInput.value = pCode;
-        if (interviewProjectSug) interviewProjectSug.style.display = "none";
-
-        // Trigger designation fetch - pass only the project name to maintain backward compatibility
-        document.dispatchEvent(new CustomEvent("projectNameUpdated", {
-          detail: { projectName: pName }
-        }));
       }
 
       function setupSpecificField(input, list, fieldAliases) {
@@ -1504,8 +1315,6 @@
       setupSpecificField(pcClient, pcClientSug, ["client", "Client Name", "Client"]);
       setupSpecificField(pcShort, pcShortSug, ["projectShortForm"]);
       setupSpecificField(pcName, pcNameSug, ["projectName", "Project Name"]);
-
-      setup(interviewProjectInput, interviewProjectSug, selectInterviewProject);
     }
 
     function updateEmployeeOptions() {
@@ -1546,308 +1355,6 @@
       }
     }
   </script>
-  <!-- POST TO WEBSITE CONFIRMATION POPUP -->
-  <div id="postToWebsiteConfirmPopup"
-    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); z-index:10000; align-items:center; justify-content:center;">
-    <div
-      style="background:#fff; width:420px; border-radius:14px; padding:32px 28px; position:relative; box-shadow:0 12px 40px rgba(0,0,0,0.22); text-align:center;">
-      <div style="font-size:42px; margin-bottom:12px;">🌐</div>
-      <h3 style="color:#006db7; margin:0 0 10px; font-size:20px;">Post to Website?</h3>
-      <p style="color:#555; font-size:14px; margin:0 0 24px; line-height:1.6;">Project has been saved
-        successfully!<br>Would you like to post this job opening on the website?</p>
-      <div style="display:flex; gap:12px; justify-content:center;">
-        <button onclick="declinePostToWebsite()"
-          style="padding:10px 28px; border:1.5px solid #ccc; background:#fff; border-radius:8px; cursor:pointer; font-size:14px; font-weight:600; color:#555; transition:background 0.2s;"
-          onmouseover="this.style.background='#f5f5f5'" onmouseout="this.style.background='#fff'">
-          No, Maybe Later
-        </button>
-        <button onclick="acceptPostToWebsite()"
-          style="padding:10px 28px; background:linear-gradient(135deg,#006db7,#0095e8); color:#fff; border:none; border-radius:8px; cursor:pointer; font-size:14px; font-weight:700; box-shadow:0 4px 14px rgba(0,109,183,0.3); transition:transform 0.15s;"
-          onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform='translateY(0)'">
-          ✅ Yes, Post It!
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- POST TO WEBSITE MODAL -->
-  <div id="postToWebsiteModal"
-    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
-    <div
-      style="background:#fff; width:500px; max-height:85vh; overflow-y:auto; padding:30px; border-radius:12px; position:relative; box-shadow:0 8px 32px rgba(0,0,0,0.2);">
-      <button onclick="closePostModal()"
-        style="position:absolute; top:14px; right:18px; font-size:28px; background:none; border:none; cursor:pointer; color:#666;">&times;</button>
-      <h2 style="color:#006db7; margin-top:0; font-size:20px;">🌐 Post to Website</h2>
-
-      <div
-        style="background:#f0f7ff; border:1px solid #b3d4f5; border-radius:8px; padding:12px; margin-bottom:18px; font-size:13px; color:#0056a3;">
-        <strong>Project:</strong> <span id="postModalProjectName">—</span><br>
-        <strong>HR SPOC:</strong> <span id="postModalHrSpoc">—</span>
-      </div>
-
-      <!-- Designation selector -->
-      <div style="margin-bottom:16px;">
-        <label style="font-weight:600; display:block; margin-bottom:8px;">Select Designation <span
-            style="color:red">*</span></label>
-        <!-- Single designation: shown as a pill -->
-        <div id="postDesignationSingle"
-          style="display:none; padding:6px 14px; background:#f0f7ff; border:1px solid #b3d4f5; border-radius:20px; font-size:13px; font-weight:600; color:#0056a3; display:inline-block;">
-        </div>
-        <!-- Multiple designations: dropdown -->
-        <select id="postDesignationDropdown" onchange="onPostDesigChange()"
-          style="display:none; width:100%; padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:14px; box-sizing:border-box; background:#fff;"></select>
-        <p id="postDesigError" style="color:red; font-size:12px; margin-top:4px; display:none;">Please select a
-          designation</p>
-      </div>
-
-      <!-- Auto-filled Job Responsibilities -->
-      <div style="margin-bottom:16px;">
-        <label style="font-weight:600; display:block; margin-bottom:6px;">Job Responsibilities</label>
-        <textarea id="postResponsibilities" rows="3"
-          style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; font-size:14px; resize:vertical; box-sizing:border-box;"
-          placeholder="No responsibilities data saved for this designation"></textarea>
-      </div>
-
-      <!-- Auto-filled Educational Qualification -->
-      <div style="margin-bottom:16px;">
-        <label style="font-weight:600; display:block; margin-bottom:6px;">Educational Qualification Required</label>
-        <textarea id="postQualification" rows="3"
-          style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; font-size:14px; resize:vertical; box-sizing:border-box;"
-          placeholder="No qualification data saved for this designation"></textarea>
-      </div>
-
-      <!-- Auto-filled Relevant Experience -->
-      <div style="margin-bottom:16px;">
-        <label style="font-weight:600; display:block; margin-bottom:6px;">Relevant Experience Required</label>
-        <textarea id="postJobDesc" rows="2"
-          style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; font-size:14px; resize:vertical; box-sizing:border-box;"
-          placeholder="No experience data saved for this designation"></textarea>
-      </div>
-
-      <div>
-        <label style="font-weight:600; display:block; margin-bottom:6px;">Location</label>
-        <input type="text" id="postLocation"
-          style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; font-size:14px; box-sizing:border-box;"
-          placeholder="e.g. Delhi">
-      </div>
-      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:20px;">
-        <button onclick="closePostModal()"
-          style="padding:10px 20px; border:1px solid #ccc; background:#fff; border-radius:6px; cursor:pointer; font-size:14px; color:#d32f2f; font-weight:600;">Cancel</button>
-        <button onclick="confirmPost()" id="confirmPostBtn"
-          style="padding:10px 24px; background:#006db7; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:14px; font-weight:600;">✅
-          Confirm & Post</button>
-      </div>
-
-      <div id="postSuccessBox"
-        style="display:none; margin-top:16px; background:#e8f5e9; border:1px solid #81c784; border-radius:8px; padding:14px;">
-        <div style="font-weight:600; color:#2e7d32; margin-bottom:8px;">✅ Successfully posted!</div>
-        <div style="font-size:13px; color:#333; margin-bottom:8px;">Job Post Link:</div>
-        <div style="display:flex; gap:8px; align-items:center;">
-          <input type="text" id="postPublicLink" readonly
-            style="flex:1; padding:7px 10px; border:1px solid #ccc; border-radius:6px; font-size:12px; background:#f9f9f9;">
-          <button onclick="copyPostLink()"
-            style="padding:7px 14px; background:#006db7; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:13px;">Copy</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // Called after Save Project succeeds — shows the Yes/No confirmation popup
-    function showPostToWebsiteConfirm() {
-      document.getElementById('postToWebsiteConfirmPopup').style.display = 'flex';
-    }
-
-    function declinePostToWebsite() {
-      document.getElementById('postToWebsiteConfirmPopup').style.display = 'none';
-    }
-
-    function acceptPostToWebsite() {
-      document.getElementById('postToWebsiteConfirmPopup').style.display = 'none';
-      openPostModalFromProject();
-    }
-
-    // Project Onboarding popup se data uthao
-    // After a successful save the form is reset, so we read from the stored payload first.
-    function openPostModalFromProject() {
-      // Prefer data from the last-saved payload (form is already reset at this point)
-      const saved = window._lastSavedProjectPayload || {};
-
-      const projectName = saved.projectName
-        || document.getElementById('poProjectName')?.value?.trim()
-        || '';
-      const projectCode = saved.projectCode
-        || document.getElementById('poProjectCode')?.value?.trim()
-        || '';
-
-      if (!projectName) {
-        alert('Project name not found. Please save the project first.');
-        return;
-      }
-
-      // HR SPOC — from saved payload or live dropdown
-      let hrSpoc = saved.hrSpoc || '';
-      if (!hrSpoc) {
-        const spocSelects = document.querySelectorAll('.hrSpocSelect');
-        const spocValues = [];
-        spocSelects.forEach(sel => {
-          if (sel.value) spocValues.push(sel.options[sel.selectedIndex]?.text || sel.value);
-        });
-        hrSpoc = spocValues.join(', ') || '—';
-      }
-
-      // Parse all |||‑delimited resource arrays
-      const split = (v) => v ? v.split('|||').map(s => s.trim()) : [];
-      const designations = split(saved.designation);
-      const qualifications = split(saved.educationalQualificationRequired);
-      const experiences = split(saved.relevantExperienceRequired);
-      const responsibilities = split(saved.jobResponsibilities);
-
-      // Store arrays globally for the change handler
-      window._postDesignations = designations;
-      window._postQualifications = qualifications;
-      window._postExperiences = experiences;
-      window._postResponsibilities = responsibilities;
-
-      // Populate modal header info
-      document.getElementById('postModalProjectName').textContent = projectName;
-      document.getElementById('postModalHrSpoc').textContent = hrSpoc;
-      document.getElementById('postSuccessBox').style.display = 'none';
-      document.getElementById('postDesigError').style.display = 'none';
-      document.getElementById('postLocation').value = saved.location || document.getElementById('poLocation')?.value || '';
-
-      // Store for confirmPost
-      window._postProjectName = projectName;
-      window._postProjectCode = projectCode;
-      window._postHrSpoc = hrSpoc;
-
-      const singleEl = document.getElementById('postDesignationSingle');
-      const dropdownEl = document.getElementById('postDesignationDropdown');
-
-      if (designations.length === 0) {
-        // No designations saved — show editable blank fields
-        singleEl.style.display = 'none';
-        dropdownEl.style.display = 'none';
-        document.getElementById('postResponsibilities').value = '';
-        document.getElementById('postQualification').value = '';
-        document.getElementById('postJobDesc').value = '';
-      } else if (designations.length === 1) {
-        // Single designation — show as pill
-        singleEl.textContent = designations[0];
-        singleEl.style.display = 'inline-block';
-        dropdownEl.style.display = 'none';
-        document.getElementById('postResponsibilities').value = responsibilities[0] || '';
-        document.getElementById('postQualification').value = qualifications[0] || '';
-        document.getElementById('postJobDesc').value = experiences[0] || '';
-      } else {
-        // Multiple — show dropdown
-        singleEl.style.display = 'none';
-        dropdownEl.style.display = 'block';
-        dropdownEl.innerHTML = designations.map((d, i) =>
-          `<option value="${i}">${d}</option>`
-        ).join('');
-        dropdownEl.selectedIndex = 0;
-        // Pre-fill first designation data
-        document.getElementById('postResponsibilities').value = responsibilities[0] || '';
-        document.getElementById('postQualification').value = qualifications[0] || '';
-        document.getElementById('postJobDesc').value = experiences[0] || '';
-      }
-
-      document.getElementById('postToWebsiteModal').style.display = 'flex';
-    }
-
-    // Called when user switches designation in the dropdown
-    function onPostDesigChange() {
-      const idx = parseInt(document.getElementById('postDesignationDropdown').value, 10);
-      document.getElementById('postResponsibilities').value = (window._postResponsibilities || [])[idx] || '';
-      document.getElementById('postQualification').value = (window._postQualifications || [])[idx] || '';
-      document.getElementById('postJobDesc').value = (window._postExperiences || [])[idx] || '';
-    }
-
-    function closePostModal() {
-      document.getElementById('postToWebsiteModal').style.display = 'none';
-    }
-
-    async function confirmPost() {
-      const projectName = window._postProjectName || document.getElementById('postModalProjectName').textContent;
-      const projectCode = window._postProjectCode || '';
-      const hrSpoc = window._postHrSpoc || document.getElementById('postModalHrSpoc').textContent;
-      const jobDescription = document.getElementById('postResponsibilities').value.trim();
-      const qualifications = document.getElementById('postQualification').value.trim();
-      const location = document.getElementById('postLocation').value.trim();
-      const experience = document.getElementById('postJobDesc').value.trim();
-
-      // Get designations from the new dropdown / single-pill UI
-      let designations = [];
-      const dropdownEl = document.getElementById('postDesignationDropdown');
-      const singleEl = document.getElementById('postDesignationSingle');
-
-      if (dropdownEl && dropdownEl.style.display !== 'none') {
-        // Multiple designations — send the currently selected one
-        const idx = parseInt(dropdownEl.value, 10);
-        const desig = (window._postDesignations || [])[idx];
-        if (desig) designations = [desig];
-      } else if (singleEl && singleEl.style.display !== 'none' && singleEl.textContent.trim()) {
-        designations = [singleEl.textContent.trim()];
-      } else {
-        // Fallback: use all saved designations
-        designations = window._postDesignations || [];
-      }
-
-      if (designations.length === 0) {
-        document.getElementById('postDesigError').style.display = 'block';
-        return;
-      }
-      document.getElementById('postDesigError').style.display = 'none';
-
-      const btn = document.getElementById('confirmPostBtn');
-      btn.textContent = 'Posting...';
-      btn.disabled = true;
-
-      try {
-        const token = localStorage.getItem('token');
-        const res = await fetch(`${API_BASE}/jobs/post`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`,
-          },
-          body: JSON.stringify({ projectName, projectCode, hrSpoc, designations, jobDescription, qualifications, location, experience }),
-        });
-        const data = await res.json();
-
-        if (data.success) {
-          const baseUrl = window.location.origin;
-          const publicUrl = `${baseUrl}/job-description.html?token=${data.vacancy.uniqueLink}`;
-          document.getElementById('postPublicLink').value = publicUrl;
-          document.getElementById('postSuccessBox').style.display = 'block';
-        } else {
-          alert('Error: ' + (data.message || 'Post nahi ho saka'));
-        }
-      } catch (err) {
-        alert('Network error: ' + err.message);
-      }
-
-      btn.textContent = '✅ Confirm & Post';
-      btn.disabled = false;
-    }
-
-    function copyPostLink() {
-      const input = document.getElementById('postPublicLink');
-      navigator.clipboard.writeText(input.value).then(() => {
-        alert('Link copied!');
-      }).catch(() => {
-        input.select();
-        document.execCommand('copy');
-        alert('Link copied!');
-      });
-    }
-
-    document.getElementById('postToWebsiteModal')?.addEventListener('click', function (e) {
-      if (e.target === this) closePostModal();
-    });
-  </script>
-
   <script src="form.js"></script>
 </body>
 <!--bg-->

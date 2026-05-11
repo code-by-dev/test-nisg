@@ -2,7 +2,7 @@ const express = require("express");
 const path = require("path");
 const fs = require("fs");
 const cors = require("cors");
-const jobRoutes = require("./routes/jobRoutes");
+
 // Routes
 const onboardingRoutes = require("./routes/onboardingRoutes");
 const projectRoutes = require("./routes/projectRoutes");
@@ -18,6 +18,7 @@ const projectCodeRoutes = require("./routes/projectCodeRoutes");
 const emailAccountRoutes = require("./routes/emailAccountRoutes");
 const noteRoutes = require("./routes/noteRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
+<<<<<<< HEAD
 const fileRoutes = require("./routes/fileRoutes");
 const ProjectCode = require("./models/ProjectCode");
 const OnboardingSubmission = require("./models/OnboardingSubmission");
@@ -36,6 +37,15 @@ const {
   securityErrorHandler
 } = require("./middleware/security");
 
+=======
+<<<<<<< HEAD
+const invoiceRoutes = require("./routes/invoiceRoutes");
+const ProjectCode = require("./models/ProjectCode");
+const OnboardingSubmission = require("./models/OnboardingSubmission");
+
+=======
+>>>>>>> d3e205c082630f40a02a6ceb030eaa8825dd2e93
+>>>>>>> 3a15b949ad27c94a77f5b82359e02e101d75e182
 
 
 function createApp() {
@@ -70,6 +80,7 @@ function createApp() {
   const workOrdersDir = path.join(uploadsDir, "work_orders");
   const profileDir = path.join(uploadsDir, "profile");
   const resumesDir = path.join(uploadsDir, "resumes");
+<<<<<<< HEAD
   const onboardingDir = path.join(uploadsDir, "onboarding");
   const projectDocDir = path.join(uploadsDir, "project_document");
   const offerLetterDir = path.join(uploadsDir, "offer_letter");
@@ -78,6 +89,27 @@ function createApp() {
     if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true });
   });
 
+=======
+  const invoicesDir = path.join(uploadsDir, "invoices");
+  [uploadsDir, workOrdersDir, profileDir, resumesDir, invoicesDir].forEach(d => {
+    if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true });
+  });
+
+  app.use(cors({
+   origin: [
+  "http://127.0.0.1:5500",
+  "http://localhost:5500",
+  "http://127.0.0.1:5501",
+  "http://localhost:5501",
+  "http://43.231.249.169:9461",
+  "https://saral.nisg.org",
+  "http://saral.nisg.org"
+],
+    credentials: true
+
+  }));
+
+>>>>>>> 3a15b949ad27c94a77f5b82359e02e101d75e182
   // ✅ Body parsers (CRITICAL)
   app.use(express.json({ limit: "2mb" }));
   app.use(express.urlencoded({ extended: true }));
@@ -147,7 +179,9 @@ function createApp() {
   app.use("/api/notifications", notificationRoutes);
 
   app.use("/api/dashboard", dashboardRoutes);
+<<<<<<< HEAD
   app.use("/api/jobs", jobRoutes);
+  app.use("/api/invoices", invoiceRoutes);
 
   // ── GET /api/designations/:projectCode ──
   app.get("/api/designations/:projectCode", async (req, res) => {
@@ -233,6 +267,8 @@ function createApp() {
 
 
 
+=======
+>>>>>>> d3e205c082630f40a02a6ceb030eaa8825dd2e93
 
 
   // =========================

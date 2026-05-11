@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="global-ui.css" />
-  <script src="config.js"></script>
+  <script src="form.js"></script>
   <style>
     /* Page background only (leave sidebar as-is) */
     body {
@@ -441,6 +441,11 @@
             <span class="icon">🔒</span> My Work Space
           </a>
         </li>
+        <li>
+          <a href="#" id="sidebarRaiseInvoice" onclick="showSection('invoice')">
+            <span class="icon">📄</span> Raise Invoice
+          </a>
+        </li>
       </ul>
 
       <!-- Role Switcher -->
@@ -737,7 +742,9 @@
           </div>
 
           <div style="margin-bottom:14px; display:flex; justify-content:flex-end; align-items: center; gap: 15px;">
-            <button class="act-btn" onclick="downloadProjectCodes()" style="background: #27ae60; color: white; margin-right: auto; padding: 13px 12px; font-size: 12px;">📥 Download All Project Codes</button>
+            <button class="act-btn" onclick="downloadProjectCodes()"
+              style="background: #27ae60; color: white; margin-right: auto; padding: 13px 12px; font-size: 12px;">📥
+              Download All Project Codes</button>
             <input type="text" id="wsSearchCode" placeholder="Search by Project Name or Code"
               oninput="renderApprovedCodesTable()"
               style="padding:9px 12px;border-radius:6px;border:1px solid #ccc;width:280px;font-size:14px;">
@@ -757,6 +764,178 @@
         </div><!-- /wsPanelList -->
 
       </div><!-- /sectionWorkspace -->
+
+      <!-- Raise Invoice Section -->
+      <div id="sectionInvoice" style="display:none; padding: 0px 0px 0;">
+        <!-- Inner tab bar -->
+        <div style="display:flex; gap:6px; border-bottom:2px solid #e0e5f0; margin-bottom:24px;">
+          <button id="invTabForm" onclick="switchInvTab('form')" style="padding:9px 20px;border:none;background:none;font-size:14px;font-weight:600;
+                     color:#006db7;border-bottom:3px solid #006db7;margin-bottom:-2px;
+                     border-radius:6px 6px 0 0;background:#eef4fb;cursor:pointer;">
+            ➕ Raise Invoice
+          </button>
+          <button id="invTabList" onclick="switchInvTab('list')" style="padding:9px 20px;border:none;background:none;font-size:14px;font-weight:600;
+                     color:#666;border-bottom:3px solid transparent;margin-bottom:-2px;
+                     border-radius:6px 6px 0 0;cursor:pointer;">
+            🧾 Submitted Invoices
+          </button>
+        </div>
+
+        <!-- Tab: Raise Invoice Form -->
+        <div id="invPanelForm">
+          <div class="profile-panel vertical-form"
+            style="max-width: 800px; margin: 0; background: #fff; border-radius: 14px; padding: 28px 32px; box-shadow: 0 2px 12px rgba(0,0,0,.08); border: 1px solid #e8edf5;">
+            <h2 style="margin: 0 0 18px; color: #006db7">Raise Invoice Request</h2>
+
+            <div id="invMessage"
+              style="display:none;margin-bottom:16px;padding:10px 14px;border-radius:8px;font-weight:700;"></div>
+
+            <form id="raiseInvoiceForm" onsubmit="return false;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;">
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Month
+                    *</label>
+                  <select id="invMonth" required onchange="updateWorkingDays()"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                    <option value="">Select Month</option>
+                    <option value="January">January</option>
+                    <option value="February">February</option>
+                    <option value="March">March</option>
+                    <option value="April">April</option>
+                    <option value="May">May</option>
+                    <option value="June">June</option>
+                    <option value="July">July</option>
+                    <option value="August">August</option>
+                    <option value="September">September</option>
+                    <option value="October">October</option>
+                    <option value="November">November</option>
+                    <option value="December">December</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Project
+                    Name *</label>
+                  <input type="text" id="invProjectName" list="list_inv_projectName" required
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                  <datalist id="list_inv_projectName"></datalist>
+                </div>
+
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">CTC (₹)
+                    *</label>
+                  <input type="number" id="invCTC" required min="0" step="0.01" oninput="calculateInvoice()"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Total
+                    Working Days *</label>
+                  <input type="number" id="invWorkingDays" required min="1" max="31" oninput="calculateInvoice()"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+                <div>
+                  <label
+                    style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Attendance
+                    (No. of Paydays) *</label>
+                  <input type="number" id="invPaydays" required min="0" max="31" step="0.5" oninput="calculateInvoice()"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">NISG
+                    Administration Fee (%) *</label>
+                  <input type="number" id="invAdminFeePercent" required min="0" max="100" step="0.01"
+                    oninput="calculateInvoice()"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+              </div>
+
+              <h3
+                style="margin: 24px 0 16px; color: #2c3e50; font-size: 16px; border-bottom: 1px solid #e0e5f0; padding-bottom: 8px;">
+                Calculated Amounts</h3>
+              <div
+                style="display:grid;grid-template-columns:1fr 1fr;gap:14px 22px; background: #f8f9fa; padding: 16px; border-radius: 8px; border: 1px solid #e9ecef;">
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#555;margin-bottom:4px;">Salary to be
+                    Billed (₹)</label>
+                  <input type="text" id="invCalcSalary" readonly
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;background:#e9ecef;color:#333;font-weight:bold;">
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#555;margin-bottom:4px;">Admin Fee
+                    (₹)</label>
+                  <input type="text" id="invCalcAdminFee" readonly
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;background:#e9ecef;color:#333;font-weight:bold;">
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#555;margin-bottom:4px;">GST (18%)
+                    (₹)</label>
+                  <input type="text" id="invCalcGST" readonly
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;background:#e9ecef;color:#333;font-weight:bold;">
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#555;margin-bottom:4px;">Total Amount
+                    (₹)</label>
+                  <input type="text" id="invCalcTotal" readonly
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;background:#e9ecef;color:#006db7;font-weight:bold;">
+                </div>
+              </div>
+
+              <div style="margin-top:24px;display:flex;gap:12px;">
+                <button type="button" onclick="submitInvoiceRequest()" class="btn-primary" id="invSubmitBtn">Submit
+                  Invoice Request</button>
+                <button type="button" class="btn-secondary" style="border-radius:6px;"
+                  onclick="document.getElementById('raiseInvoiceForm').reset(); calculateInvoice(); document.getElementById('invMessage').style.display='none';">Reset</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Tab: Submitted Invoices -->
+        <div id="invPanelList" style="display:none;">
+          <div
+            style="background:#fff;border-radius:14px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.08);border:1px solid #e8edf5;">
+            <h3 style="margin: 0 0 16px; color: #006db7;">Submitted Invoices</h3>
+            <div style="overflow-x: auto;">
+              <table border="1" cellpadding="10"
+                style="width:100%; border-collapse: collapse; text-align: left; background: #fff;">
+                <thead>
+                  <tr style="background: #f1f5f9;">
+                    <th
+                      style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;">
+                      Month</th>
+                    <th
+                      style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;">
+                      Project Name</th>
+                    <th
+                      style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;">
+                      Salary (₹)</th>
+                    <th
+                      style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;">
+                      Admin Fee (₹)</th>
+                    <th
+                      style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;">
+                      GST (₹)</th>
+                    <th
+                      style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;">
+                      Total (₹)</th>
+                    <th
+                      style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;">
+                      Status</th>
+                    <th
+                      style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;">
+                      Invoice Doc</th>
+                  </tr>
+                </thead>
+                <tbody id="submittedInvoicesBody">
+                  <tr>
+                    <td colspan="7" style="text-align:center;color:#777;">No invoices submitted yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /sectionInvoice -->
 
     </div><!-- /main -->
   </div><!-- /dashboard -->
@@ -814,9 +993,9 @@
         const activeRole = localStorage.getItem("employeeType");
         const userRoles = JSON.parse(localStorage.getItem("userRoles") || "[]");
         const allowedRoles = ["Vertical Admin", "Vertical Head", "Admin", "System Admin"];
-        
+
         const hasAccess = allowedRoles.includes(activeRole) || userRoles.some(r => allowedRoles.includes(r));
-        
+
         if (!hasAccess) {
           switchRole(activeRole || "Employee");
           return false;
@@ -1011,11 +1190,16 @@
         const ministries = new Set();
         const clients = new Set();
         const projects = new Set();
+        const invoiceProjects = new Set();
 
         allItems.forEach(item => {
           if (item.ministryState) ministries.add(item.ministryState.trim());
           if (item.client) clients.add(item.client.trim());
-          if (item.projectName) projects.add(item.projectName.trim());
+          if (item.projectName) {
+            projects.add(item.projectName.trim());
+            const code = item.generatedCode ? item.generatedCode.trim() + ' - ' : '';
+            invoiceProjects.add(code + item.projectName.trim());
+          }
         });
 
         const populateDatalist = (id, set) => {
@@ -1035,6 +1219,7 @@
         populateDatalist('list_req_ministryState', ministries);
         populateDatalist('list_req_client', clients);
         populateDatalist('list_req_projectName', projects);
+        populateDatalist('list_inv_projectName', invoiceProjects);
 
       } catch (err) {
         console.error("Error fetching suggestions:", err);
@@ -1048,8 +1233,15 @@
     function showSection(name) {
       document.getElementById('sectionCreate').style.display = (name === 'create') ? '' : 'none';
       document.getElementById('sectionWorkspace').style.display = (name === 'workspace') ? '' : 'none';
+
+      const invSection = document.getElementById('sectionInvoice');
+      if (invSection) invSection.style.display = (name === 'invoice') ? '' : 'none';
+
       document.getElementById('sidebarCreateUser').classList.toggle('active', name === 'create');
       document.getElementById('sidebarWorkspace').classList.toggle('active', name === 'workspace');
+
+      const invSidebar = document.getElementById('sidebarRaiseInvoice');
+      if (invSidebar) invSidebar.classList.toggle('active', name === 'invoice');
     }
 
     // ── Request popup ────────────────────────────────────────────────
@@ -1371,6 +1563,206 @@
 
     function handleModalBgClick(e) {
       if (e.target.id === 'reqDetailModal') closeDetailModal();
+    }
+
+    // ── Raise Invoice Logic ──────────────────────────────────────────────
+
+
+    function switchInvTab(tab) {
+      const isForm = tab === 'form';
+      document.getElementById('invPanelForm').style.display = isForm ? '' : 'none';
+      document.getElementById('invPanelList').style.display = isForm ? 'none' : '';
+
+      const fBtn = document.getElementById('invTabForm');
+      const lBtn = document.getElementById('invTabList');
+
+      if (isForm) {
+        fBtn.style.color = '#006db7';
+        fBtn.style.borderBottom = '3px solid #006db7';
+        fBtn.style.background = '#eef4fb';
+        lBtn.style.color = '#666';
+        lBtn.style.borderBottom = '3px solid transparent';
+        lBtn.style.background = 'none';
+      } else {
+        lBtn.style.color = '#006db7';
+        lBtn.style.borderBottom = '3px solid #006db7';
+        lBtn.style.background = '#eef4fb';
+        fBtn.style.color = '#666';
+        fBtn.style.borderBottom = '3px solid transparent';
+        fBtn.style.background = 'none';
+
+        renderSubmittedInvoices();
+      }
+    }
+
+    function updateWorkingDays() {
+      const monthStr = document.getElementById('invMonth').value;
+      if (!monthStr) {
+        document.getElementById('invWorkingDays').value = '';
+        calculateInvoice();
+        return;
+      }
+      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const monthIndex = monthNames.indexOf(monthStr);
+      if (monthIndex === -1) return;
+
+      const year = new Date().getFullYear();
+      // Get the number of days in the selected month
+      const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+
+      document.getElementById('invWorkingDays').value = daysInMonth;
+      calculateInvoice();
+    }
+
+    function calculateInvoice() {
+      const ctc = parseFloat(document.getElementById('invCTC').value) || 0;
+      const workingDays = parseFloat(document.getElementById('invWorkingDays').value) || 0;
+      const payDays = parseFloat(document.getElementById('invPaydays').value) || 0;
+      const adminFeePercent = parseFloat(document.getElementById('invAdminFeePercent').value) || 0;
+
+      let salaryBilled = ctc;
+
+      const adminFee = (adminFeePercent / 100) * salaryBilled;
+      const gst = 0.18 * (salaryBilled + adminFee);
+      const totalAmount = salaryBilled + adminFee + gst;
+
+      document.getElementById('invCalcSalary').value = salaryBilled ? salaryBilled.toFixed(2) : '0.00';
+      document.getElementById('invCalcAdminFee').value = adminFee ? adminFee.toFixed(2) : '0.00';
+      document.getElementById('invCalcGST').value = gst ? gst.toFixed(2) : '0.00';
+      document.getElementById('invCalcTotal').value = totalAmount ? totalAmount.toFixed(2) : '0.00';
+    }
+
+    function showInvMessage(text, type) {
+      const el = document.getElementById('invMessage');
+      el.textContent = text;
+      el.className = type;
+      el.style.display = 'block';
+      if (type === "error") {
+        el.style.background = "#f8d7da";
+        el.style.border = "1px solid #f5c6cb";
+        el.style.color = "#721c24";
+      } else {
+        el.style.background = "#d4edda";
+        el.style.border = "1px solid #c3e6cb";
+        el.style.color = "#155724";
+      }
+    }
+
+    async function submitInvoiceRequest() {
+      const month = document.getElementById('invMonth').value;
+      const projectName = document.getElementById('invProjectName').value.trim();
+      const ctc = parseFloat(document.getElementById('invCTC').value);
+      const workingDays = parseInt(document.getElementById('invWorkingDays').value);
+      const payDays = parseFloat(document.getElementById('invPaydays').value);
+      const adminFeePercent = parseFloat(document.getElementById('invAdminFeePercent').value);
+
+      if (!month || !projectName || isNaN(ctc) || isNaN(workingDays) || isNaN(payDays) || isNaN(adminFeePercent)) {
+        alert('Please fill all required fields.');
+        return;
+      }
+
+      const salaryBilled = parseFloat(document.getElementById('invCalcSalary').value);
+      const adminFee = parseFloat(document.getElementById('invCalcAdminFee').value);
+      const gst = parseFloat(document.getElementById('invCalcGST').value);
+      const totalAmount = parseFloat(document.getElementById('invCalcTotal').value);
+
+      const payload = {
+        month,
+        projectName,
+        ctc,
+        workingDays,
+        payDays,
+        adminFeePercent,
+        salaryBilled,
+        adminFee,
+        gst,
+        totalAmount
+      };
+
+      const btn = document.getElementById('invSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      try {
+        const res = await fetch(`${API_BASE}/invoices`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          alert('Invoice request submitted successfully!');
+          document.getElementById('raiseInvoiceForm').reset();
+          calculateInvoice();
+
+          setTimeout(() => {
+            switchInvTab('list');
+          }, 500);
+        } else {
+          alert(data.message || 'Failed to submit invoice.');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Connection error. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Invoice Request';
+      }
+    }
+
+    function getStatusBg(status) {
+      if (status === 'Approved') return '#dcfce7';
+      if (status === 'Returned') return '#fee2e2';
+      return '#fef9c3';
+    }
+    function getStatusColor(status) {
+      if (status === 'Approved') return '#166534';
+      if (status === 'Returned') return '#991b1b';
+      return '#854d0e';
+    }
+
+    async function renderSubmittedInvoices() {
+      const tbody = document.getElementById('submittedInvoicesBody');
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Loading...</td></tr>';
+
+      try {
+        const res = await fetch(`${API_BASE}/invoices`, {
+          headers: getAuthHeaders()
+        });
+        const data = await res.json();
+
+        if (data.success && data.invoices.length > 0) {
+          let html = '';
+          data.invoices.forEach(inv => {
+            html += `
+              <tr style="border-bottom: 1px solid #e0e5f0;">
+                <td>${inv.month}</td>
+                <td>${inv.projectName}</td>
+                <td>${inv.salaryBilled.toFixed(2)}</td>
+                <td>${inv.adminFee.toFixed(2)}</td>
+                <td>${inv.gst.toFixed(2)}</td>
+                <td style="font-weight:bold;color:#006db7;">${inv.totalAmount.toFixed(2)}</td>
+                <td>
+                  <span class="pill pill-pending" style="background:${getStatusBg(inv.status)}; color:${getStatusColor(inv.status)}; border:none;">
+                    ${inv.status}
+                  </span>
+                  ${inv.remarks ? `<div style="font-size:10px; color:#ef4444; margin-top:4px;">Remarks: ${inv.remarks}</div>` : ''}
+                </td>
+                <td>
+                  ${inv.invoiceFilePath ? `<a href="${window.NISG_API_ORIGIN}/api/${inv.invoiceFilePath}" target="_blank" style="color:#006db7; font-weight:bold; font-size:12px;">📂 View Invoice</a>` : '—'}
+                </td>
+              </tr>
+            `;
+          });
+          tbody.innerHTML = html;
+        } else {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#777;">No invoices submitted yet.</td></tr>';
+        }
+      } catch (err) {
+        console.error(err);
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:red;">Failed to load invoices.</td></tr>';
+      }
     }
 
   </script>
