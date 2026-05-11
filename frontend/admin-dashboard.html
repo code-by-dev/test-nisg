@@ -4,7 +4,9 @@
 <head>
   <title>NISG HR - Admin Dashboard</title>
   <link rel="stylesheet" href="global-ui.css">
+  <script src="config.js"></script>
   <style>
+
     * {
       margin: 0;
       padding: 0;
@@ -25,16 +27,17 @@
 
     .sidebar {
       width: 260px;
-      height: calc(100vh - 40px);
+      height: 100vh;
       position: fixed;
-      top: 20px;
-      left: 20px;
+      top: 0;
+      left: 0;
       z-index: 100;
       padding: 28px 18px 22px;
-      border-radius: 26px;
+      border-radius: 0 26px 26px 0;
       overflow: hidden;
       box-sizing: border-box;
 
+      /* Layout fix: pushes logout to the bottom */
       display: flex;
       flex-direction: column;
 
@@ -104,27 +107,7 @@
       margin: 0;
       padding: 0;
       list-style: none;
-      flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding-right: 5px;
-
-      /* Custom Scrollbar */
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
-    }
-
-    .sidebar-menu::-webkit-scrollbar {
-      width: 5px;
-    }
-
-    .sidebar-menu::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    .sidebar-menu::-webkit-scrollbar-thumb {
-      background-color: rgba(255, 255, 255, 0.3);
-      border-radius: 10px;
+      /* Removes bullet points */
     }
 
     .sidebar-menu li {
@@ -186,8 +169,8 @@
     /* MAIN CONTENT FIX */
     .main-content {
       flex: 1;
-      margin-left: 300px;
-      /* Crucial: Content starts after the sidebar width + left gap */
+      margin-left: 260px;
+      /* Crucial: Content starts after the sidebar width */
       padding: 40px;
       min-height: 100vh;
       box-sizing: border-box;
@@ -629,11 +612,11 @@
                 <div class="multi-select-btn" id="rolesBtn" onclick="toggleRolesDropdown()">Select Roles</div>
                 <div class="multi-select-dropdown" id="rolesDropdown">
                   <label><input type="checkbox" value="Employee" checked disabled>Employee</label>
-                  <label><input type="checkbox" value="Accounts">Accounts</label>
                   <label><input type="checkbox" value="HR Admin">HR Admin</label>
                   <label><input type="checkbox" value="HR">HR User</label>
                   <label><input type="checkbox" value="IT Admin">IT Admin</label>
                   <label><input type="checkbox" value="Office Admin">Office Admin</label>
+                  <label><input type="checkbox" value="System Admin">System Admin</label>
                   <label><input type="checkbox" value="Vertical Admin">Vertical Admin</label>
                   <label><input type="checkbox" value="Vertical Head">Vertical Head</label>
                   <label><input type="checkbox" value="Project Admin">Project Admin</label>
@@ -690,17 +673,18 @@
               <label>Name of Vertical<span class="required">*</span></label>
               <select id="employeeType" required>
                 <option value="">Select Type</option>
+                <option value="Vertical Admin">Vertical Admin (General)</option>
+                <option value="Vertical Head">Vertical Head (General)</option>
                 <option value="HR Admin">Accounts & Finance - Ajay Agarwal</option>
                 <option value="HR Admin">Admin - Delhi</option>
                 <option value="HR Admin">Admin - Hyderabad</option>
-                <option value="HR Admin">CBKM - Chamu</option>
+                <option value="HR Admin">Consulting - Ajay Agarwal</option>
                 <option value="HR Admin">Consulting - BHR - Delhi(Bipin)</option>
                 <option value="HR Admin">Consulting - BHR - Hyderabad</option>
                 <option value="HR Admin">Consulting - Manish Kumar</option>
                 <option value="HR Admin">Consulting - Murali</option>
                 <option value="HR Admin">Consulting - Shrinath</option>
                 <option value="HR Admin">Consulting - Veerraju</option>
-                <option value="HR Admin">Consulting - Vinay Kumar</option>
                 <option value="HR Admin">HR - Shrawan</option>
                 <option value="HR Admin">IT - Delhi</option>
                 <option value="HR Admin">IT - Hyderabad</option>
@@ -837,8 +821,8 @@
               <label><input type="checkbox" value="HR Admin"> HR Admin</label>
               <label><input type="checkbox" value="HR"> HR</label>
               <label><input type="checkbox" value="IT Admin"> IT Admin</label>
-              <label><input type="checkbox" value="Accounts"> Accounts</label>
               <label><input type="checkbox" value="Office Admin"> Office Admin</label>
+              <label><input type="checkbox" value="System Admin"> System Admin</label>
               <label><input type="checkbox" value="Vertical Admin"> Vertical Admin</label>
               <label><input type="checkbox" value="Vertical Head"> Vertical Head</label>
               <label><input type="checkbox" value="Project Admin"> Project Admin</label>
@@ -1107,13 +1091,7 @@
     });
 
     function getSelectedRoles() {
-      const roles = Array.from(document.querySelectorAll('#rolesDropdown input:checked')).map(cb => cb.value);
-      // Move 'Employee' to the end of the array if it exists and there are other roles
-      if (roles.length > 1 && roles.includes('Employee')) {
-        const otherRoles = roles.filter(r => r !== 'Employee');
-        return [...otherRoles, 'Employee'];
-      }
-      return roles;
+      return Array.from(document.querySelectorAll('#rolesDropdown input:checked')).map(cb => cb.value);
     }
 
     // CREATE USER
@@ -1287,11 +1265,7 @@
     document.getElementById("editUserForm").addEventListener("submit", async (e) => {
       e.preventDefault();
 
-      let selectedRoles = Array.from(document.querySelectorAll('#editRolesDropdown input:checked')).map(cb => cb.value);
-      // Move 'Employee' to the end of the array if it exists and there are other roles
-      if (selectedRoles.length > 1 && selectedRoles.includes('Employee')) {
-        selectedRoles = [...selectedRoles.filter(r => r !== 'Employee'), 'Employee'];
-      }
+      const selectedRoles = Array.from(document.querySelectorAll('#editRolesDropdown input:checked')).map(cb => cb.value);
       if (selectedRoles.length === 0) {
         showMessage("Please select at least one role", "error");
         return;

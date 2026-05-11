@@ -8,6 +8,7 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="global-ui.css">
+  <script src="config.js"></script>
   <script src="form.js"></script>
 
   <script>
@@ -26,201 +27,6 @@
     })();
   </script>
   <style>
-    /* ── Candidates Section ────────────────────────── */
-    #candidatesSection {
-      padding: 24px;
-    }
-
-    #candidatesSection h2 {
-      margin: 0;
-      color: #121b45;
-      font-size: 20px;
-    }
-
-    /* Vacancy Cards Grid */
-    #vacancyCards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 16px;
-    }
-
-    .vacancy-card {
-      background: linear-gradient(165deg, rgba(96, 124, 250, 0.9), rgba(26, 52, 156, 0.92));
-      border: 1px solid rgba(124, 149, 255, 0.18);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 10px 24px rgba(4, 8, 23, 0.3);
-    }
-
-    .vacancy-card-title {
-      font-weight: 700;
-      color: #f2f5ff;
-      font-size: 15px;
-      flex: 1;
-    }
-
-    .vacancy-card-desig {
-      font-size: 12px;
-      color: #90a0d3;
-      margin: 6px 0;
-    }
-
-    .vacancy-card-meta {
-      font-size: 12px;
-      color: #8fa2d8;
-      margin-bottom: 12px;
-    }
-
-    .vacancy-badge-active {
-      padding: 3px 10px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(73, 205, 131, 0.18);
-      color: #a6f2c5;
-      border: 1px solid rgba(82, 224, 145, 0.26);
-    }
-
-    .vacancy-badge-closed {
-      padding: 3px 10px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(244, 94, 94, 0.18);
-      color: #ffc2c2;
-      border: 1px solid rgba(244, 98, 98, 0.25);
-    }
-
-    .vacancy-btn-link {
-      flex: 1;
-      padding: 7px;
-      background: rgba(117, 142, 248, 0.15);
-      color: #9eb1ff;
-      border: 1px solid rgba(134, 158, 255, 0.25);
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-      transition: all 0.2s;
-    }
-
-    .vacancy-btn-link:hover {
-      background: rgba(117, 142, 248, 0.28);
-    }
-
-    .vacancy-btn-disable {
-      flex: 1;
-      padding: 7px;
-      background: rgba(244, 94, 94, 0.15);
-      color: #ffc2c2;
-      border: 1px solid rgba(244, 98, 98, 0.25);
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-      transition: all 0.2s;
-    }
-
-    .vacancy-btn-enable {
-      flex: 1;
-      padding: 7px;
-      background: rgba(73, 205, 131, 0.15);
-      color: #a6f2c5;
-      border: 1px solid rgba(82, 224, 145, 0.26);
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-      transition: all 0.2s;
-    }
-
-    /* Candidates Table */
-    #candidatesSection .cand-table-wrap {
-      background: linear-gradient(165deg, rgba(96, 124, 250, 0.9), rgba(26, 52, 156, 0.92));
-      border: 1px solid rgba(124, 149, 255, 0.18);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 10px 24px rgba(4, 8, 23, 0.3);
-      margin-top: 8px;
-    }
-
-    #candidatesTable {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
-    }
-
-    #candidatesTable thead tr {
-      background: rgba(15, 24, 61, 0.55);
-    }
-
-    #candidatesTable th {
-      padding: 10px 12px;
-      text-align: left;
-      font-weight: 600;
-      font-size: 13px;
-      color: #121b45;
-      border-bottom: 1px solid rgba(137, 156, 238, 0.18);
-    }
-
-    #candidatesTable td {
-      padding: 10px 12px;
-      color: #121b45;
-      border-bottom: 1px solid rgba(137, 156, 238, 0.12);
-      font-size: 13px;
-      background: rgba(255, 255, 255, 0.7);
-    }
-
-    #candidatesTable tr:hover td {
-      background: rgba(42, 54, 107, 0.3);
-    }
-
-    .cand-desig-pill {
-      background: rgba(117, 142, 248, 0.2);
-      color: #9eb1ff;
-      padding: 2px 10px;
-      border-radius: 12px;
-      font-size: 12px;
-      border: 1px solid rgba(134, 158, 255, 0.25);
-    }
-
-    .cand-search {
-      padding: 8px 14px;
-      border: 1px solid rgba(124, 149, 255, 0.3);
-      border-radius: 8px;
-      font-size: 14px;
-      width: 260px;
-      background: rgba(15, 24, 61, 0.55);
-      color: #e9edff;
-    }
-
-    .cand-search::placeholder {
-      color: #8fa2d8;
-    }
-
-    .cand-view-btn {
-      padding: 5px 14px;
-      background: linear-gradient(90deg, #4e68ff, #6f56ff);
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-      transition: opacity 0.2s;
-    }
-
-    .cand-view-btn:hover {
-      opacity: 0.85;
-    }
-
-    #noCandidates {
-      text-align: center;
-      padding: 40px;
-      color: #8fa2d8;
-      font-size: 15px;
-    }
-
     body {
       background: #f7f9fc;
       color: #102a43;
@@ -659,17 +465,17 @@
       box-shadow: 0 4px 14px rgba(27, 42, 100, 0.3);
     }
 
-    .role-switcher-btn:hover {
+    .role-switch-btn:hover {
       box-shadow: 0 6px 20px rgba(27, 42, 100, 0.45);
       transform: translateY(-1px);
     }
 
-    .role-switcher-btn .arrow {
+    .role-switch-btn .arrow {
       font-size: 10px;
       transition: transform 0.2s;
     }
 
-    .role-switcher-btn.open .arrow {
+    .role-switch-btn.open .arrow {
       transform: rotate(180deg);
     }
 
@@ -776,41 +582,6 @@
     .forgot-password-panel.is-open {
       display: block;
     }
-
-    /* Tabs Styling - Matching Reference Image */
-    .tabs-container {
-      display: flex;
-      gap: 5px;
-      margin-bottom: 25px;
-      border-bottom: 1px solid #e0e5f0;
-      padding-bottom: 0;
-    }
-
-    .tab-btn {
-      padding: 12px 24px;
-      border: none;
-      background: transparent;
-      font-size: 14px;
-      font-weight: 700;
-      color: #64748b;
-      cursor: pointer;
-      border-radius: 8px 8px 0 0;
-      transition: all 0.2s ease;
-      position: relative;
-      border-bottom: 3px solid transparent;
-      margin-bottom: -1px;
-    }
-
-    .tab-btn:hover {
-      color: #006db7;
-      background: rgba(0, 109, 183, 0.05);
-    }
-
-    .tab-btn.active {
-      color: #006db7;
-      background: #eff6ff;
-      border-bottom: 3px solid #006db7;
-    }
   </style>
 
 </head>
@@ -832,41 +603,37 @@
 
       <ul class="sidebar-menu">
         <li>
-          <a href="#" data-section="home" class="active" onclick="showSection('home')">
+          <a href="#" class="active" onclick="showSection('home')">
             <span class="icon">🏠</span> Dashboard
           </a>
         </li>
 
         <li class="hr-only">
-          <a href="offerletter.html" data-section="workspace">
+          <a href="offerletter.html">
             <span class="icon">🔒</span> My Work Space
           </a>
         </li>
-        <li class="hr-only">
-          <a href="#" onclick="showSection('candidates')">
-            <span class="icon">👥</span> Applications Received
-          </a>
-        </li>
+
         <li>
-          <a href="onboardingform.html" data-section="onboarding">
+          <a href="onboardingform.html">
             <span class="icon">➕</span> Employee Information Form
           </a>
         </li>
 
         <li class="hr-only">
-          <a href="monthlyPayrollInput.html" data-section="payroll">
+          <a href="monthlyPayrollInput.html">
             <span class="icon">📅</span> Monthly Payroll Input
           </a>
         </li>
 
         <li id="createHrUserMenu" class="hr-only" style="display: none;">
-          <a href="#" data-section="createHrUser" onclick="showSection('createHrUser')">
+          <a href="#" onclick="showSection('createHrUser')">
             <span class="icon">➕</span> Create HR User
           </a>
         </li>
 
         <li>
-          <a href="profile.html" data-section="profile">
+          <a href="profile.html">
             <span class="icon">👤</span> Profile
           </a>
         </li>
@@ -896,15 +663,15 @@
             <p>Welcome back, <span id="heroUserName">Admin</span></p>
           </div>
           <div class="role-switcher-sidebar" id="roleSwitcherSidebar">
-            <button class="role-switch-btn" id="roleSwitchBtn" onclick="toggleRoleDropdown()">
-              <span>🔄</span>
-              <span id="currentRoleText">Current Role</span>
-              <span class="arrow">▼</span>
-            </button>
-            <div class="role-switch-dropdown" id="roleSwitchDropdown">
-              <!-- Populated dynamically -->
-            </div>
-          </div>
+  <button class="role-switch-btn" id="roleSwitchBtn" onclick="toggleRoleDropdown()">
+    <span>🔄</span>
+    <span id="currentRoleText">Current Role</span>
+    <span class="arrow">▼</span>
+  </button>
+  <div class="role-switch-dropdown" id="roleSwitchDropdown">
+    <!-- Populated dynamically -->
+  </div>
+</div>
         </div>
 
         <div class="stats-cards">
@@ -994,6 +761,7 @@
         </div>
       </div> <!-- End of homeSection -->
 
+<<<<<<< HEAD
 
       <div id="candidatesSection" style="display:none;">
 
@@ -1255,579 +1023,556 @@
         });
       </script>
 
+=======
+>>>>>>> d3e205c082630f40a02a6ceb030eaa8825dd2e93
       <!-- Create HR User Section -->
       <div id="createHrUserSection" style="display: none;">
         <div class="profile-panel">
-
-          <div class="tabs-container">
-            <button class="tab-btn active" onclick="switchHrTab('create')" id="hrTabCreateBtn">Create User</button>
-            <button class="tab-btn" onclick="switchHrTab('list')" id="hrTabListBtn">My HR Users</button>
-          </div>
           <h2 style="color: #006db7; margin-bottom: 20px; text-align: left; padding: 0; background: transparent;">
             Create HR User</h2>
-          <div id="hrTabCreate">
-            <form id="hrUserForm" style="display: flex; flex-direction: column; gap: 15px;">
+          <div id="hrUserMessage"
+            style="display:none; margin-bottom: 14px; padding: 10px; border-radius: 8px; font-weight: 600;"></div>
 
+          <form id="hrUserForm" style="display: flex; flex-direction: column; gap: 15px;">
+
+            <div class="form-group">
+              <label for="hrName">Name</label>
+              <input type="text" id="hrName" required placeholder="Enter name">
+            </div>
+
+            <div class="form-group">
+              <label>Reporting Manager</label>
+              <input type="text" id="reportingManager" required>
+            </div>
+
+            <div class="form-group">
+              <label for="hrEmployeeType">Employee Type</label>
+              <input type="text" id="hrEmployeeType" required value="HR" readonly
+                style="background: #e9ecef; cursor: not-allowed; color: #495057;">
+            </div>
+
+            <div class="form-group">
+              <label for="hrEmail">Email *</label>
+              <input type="email" id="hrEmail" required placeholder="Enter email address">
+            </div>
+
+            <div class="form-group">
+              <label for="hrPhone">Phone Number *</label>
+              <input type="text" id="hrPhone" required placeholder="e.g., 9876543210">
+            </div>
+
+            <div class="form-group">
+              <label for="hrEmployeeCode">Employee Code *</label>
+              <input type="text" id="hrEmployeeCode" required placeholder="Enter employee code">
+            </div>
+
+            <div class="form-group">
+              <label>Employee Type</label>
+              <select id="subEmployeeType" required onchange="updateEmployeeOptions()">
+                <option value="">Select Type</option>
+                <option value="core">Core</option>
+                <option value="non-core">Non-Core</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Sub-Employee Type</label>
+              <select id="employeeCategory" required>
+                <option value="">Select Category</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Vertical User</label>
+              <select id="employeeType" required>
+                <option value="">Select Type</option>
+                <option value="HR Admin">Accounts & Finance - Ajay Agarwal</option>
+                <option value="HR Admin">Admin - Delhi</option>
+                <option value="HR Admin">Admin - Hyderabad</option>
+                <option value="HR Admin">Consulting - Ajay Agarwal</option>
+                <option value="HR Admin">Consulting - BHR - Delhi(Bipin)</option>
+                <option value="HR Admin">Consulting - BHR - Hyderabad</option>
+                <option value="HR Admin">Consulting - Manish</option>
+                <option value="HR Admin">Consulting - Murali</option>
+                <option value="HR Admin">Consulting - Shrinath</option>
+                <option value="HR Admin">Consulting - Veerraju</option>
+                <option value="HR Admin">HR - Shrawan</option>
+                <option value="HR Admin">IT - Delhi</option>
+                <option value="HR Admin">IT - Hyderabad</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="hrDesignation">Designation *</label>
+              <input type="text" id="hrDesignation" required placeholder="Enter designation">
+            </div>
+
+            <div class="form-group">
+              <label for="hrPassword">Password *</label>
+              <input type="text" id="hrPassword" required readonly placeholder="Autogenerated password"
+                style="background: #e9ecef; color: #495057;">
+            </div>
+
+            <div class="button-group" style="margin-top: 10px;">
+              <button type="submit" class="btn btn-primary">Create HR User</button>
+              <button type="button" class="btn btn-cancel"
+                onclick="document.getElementById('hrUserForm').reset()">Reset</button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+      <!-- Profile Section (shown when Profile is selected) -->
+      <div id="profileSection" style="display: none;">
+        <div class="profile-panel">
+          <div class="profile-header">
+            <div class="profile-pic-wrapper">
+              <img id="displayProfilePic" src="image.png" alt="Profile" class="profile-pic">
+              <label for="profilePicInput" class="pic-upload-label" title="Change profile picture">📷</label>
+              <input type="file" id="profilePicInput" accept="image/*" style="display:none;">
+            </div>
+            <div>
+              <div id="displayName" class="profile-name">Your Name</div>
+              <div id="displayEmail" class="profile-email">you@example.com</div>
+            </div>
+          </div>
+
+          <div class="profile-panel-section">
+            <h2>Update Name</h2>
+            <div id="nameMessage"></div>
+            <form id="nameForm">
               <div class="form-group">
-                <label for="hrName">Name</label>
-                <input type="text" id="hrName" required placeholder="Enter name">
+                <label for="newName">New Name</label>
+                <input type="text" id="newName" name="newName" placeholder="Enter your new name" required>
               </div>
-
-              <div class="form-group">
-                <label>Reporting Manager</label>
-                <input type="text" id="reportingManager" required>
-              </div>
-
-              <div class="form-group">
-                <label for="hrEmployeeType">Employee Type</label>
-                <input type="text" id="hrEmployeeType" required value="HR" readonly
-                  style="background: #e9ecef; cursor: not-allowed; color: #495057;">
-              </div>
-
-              <div class="form-group">
-                <label for="hrEmail">Email *</label>
-                <input type="email" id="hrEmail" required placeholder="Enter email address">
-              </div>
-
-              <div class="form-group">
-                <label for="hrPhone">Phone Number *</label>
-                <input type="text" id="hrPhone" required placeholder="e.g., 9876543210">
-              </div>
-
-              <div class="form-group">
-                <label for="hrEmployeeCode">Employee Code *</label>
-                <input type="text" id="hrEmployeeCode" required placeholder="Enter employee code">
-              </div>
-
-              <div class="form-group">
-                <label>Employee Type</label>
-                <select id="subEmployeeType" required onchange="updateEmployeeOptions()">
-                  <option value="">Select Type</option>
-                  <option value="core">Core</option>
-                  <option value="non-core">Non-Core</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label>Sub-Employee Type</label>
-                <select id="employeeCategory" required>
-                  <option value="">Select Category</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label>Vertical User</label>
-                <select id="employeeType" required>
-                  <option value="">Select Type</option>
-                  <option value="HR Admin">Accounts & Finance - Ajay Agarwal</option>
-                  <option value="HR Admin">Admin - Delhi</option>
-                  <option value="HR Admin">Admin - Hyderabad</option>
-                  <option value="HR Admin">CBKM - Chamu</option>
-                  <option value="HR Admin">Consulting - BHR - Delhi(Bipin)</option>
-                  <option value="HR Admin">Consulting - BHR - Hyderabad</option>
-                  <option value="HR Admin">Consulting - Manish Kumar</option>
-                  <option value="HR Admin">Consulting - Murali</option>
-                  <option value="HR Admin">Consulting - Shrinath</option>
-                  <option value="HR Admin">Consulting - Veerraju</option>
-                  <option value="HR Admin">Consulting - Vinay Kumar</option>
-                  <option value="HR Admin">HR - Shrawan</option>
-                  <option value="HR Admin">IT - Delhi</option>
-                  <option value="HR Admin">IT - Hyderabad</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label for="hrDesignation">Designation *</label>
-                <input type="text" id="hrDesignation" required placeholder="Enter designation">
-              </div>
-
-              <div class="form-group">
-                <label for="hrPassword">Password *</label>
-                <input type="text" id="hrPassword" required readonly placeholder="Autogenerated password"
-                  style="background: #e9ecef; color: #495057;">
-              </div>
-
-              <div class="button-group" style="margin-top: 20px;">
-                <button type="submit" class="btn-primary">Create HR User</button>
-                <button type="button" class="btn-secondary"
-                  onclick="document.getElementById('hrUserForm').reset()">Reset</button>
+              <div class="button-group">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="reset" class="btn btn-cancel">Cancel</button>
               </div>
             </form>
           </div>
 
-          <div id="hrTabList" style="display: none;">
-            <div style="margin-bottom: 14px; display: flex; justify-content: flex-end;">
-              <input type="text" id="hrSearch" placeholder="Search by Name" oninput="renderMyHrUsers()"
-                style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; width: 250px;">
-            </div>
-            <div class="table-responsive">
-              <table style="width: 100%; border-collapse: collapse;" id="myHrUsersTable">
-                <thead>
-                  <tr style="background: #f8f9fa; border-bottom: 2px solid #dee2e6;">
-                    <th style="padding: 12px; text-align: left;">Name</th>
-                    <th style="padding: 12px; text-align: left;">Email</th>
-                    <th style="padding: 12px; text-align: left;">Employee Code</th>
-                    <th style="padding: 12px; text-align: left;">Status</th>
-                  </tr>
-                </thead>
-                <tbody id="myHrUsersBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Profile Section (shown when Profile is selected) -->
-    <div id="profileSection" style="display: none;">
-      <div class="profile-panel">
-        <div class="profile-header">
-          <div class="profile-pic-wrapper">
-            <img id="displayProfilePic" src="image.png" alt="Profile" class="profile-pic">
-            <label for="profilePicInput" class="pic-upload-label" title="Change profile picture">📷</label>
-            <input type="file" id="profilePicInput" accept="image/*" style="display:none;">
-          </div>
-          <div>
-            <div id="displayName" class="profile-name">Your Name</div>
-            <div id="displayEmail" class="profile-email">you@example.com</div>
-          </div>
-        </div>
-
-        <div class="profile-panel-section">
-          <h2>Update Name</h2>
-          <div id="nameMessage"></div>
-          <form id="nameForm">
-            <div class="form-group">
-              <label for="newName">New Name</label>
-              <input type="text" id="newName" name="newName" placeholder="Enter your new name" required>
-            </div>
-            <div class="button-group">
-              <button type="submit" class="btn btn-primary">Save</button>
-              <button type="reset" class="btn btn-cancel">Cancel</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="profile-panel-section">
-          <h2>Change Password</h2>
-          <div id="passwordMessage"></div>
-          <form id="passwordForm">
-            <div class="form-group">
-              <label for="currentPassword">Current Password</label>
-              <input type="password" id="currentPassword" name="currentPassword"
-                placeholder="Enter your current password" required>
-              <div class="forgot-pw-row">
-                <button type="button" class="forgot-pw-link" id="toggleForgotPanel" aria-expanded="false"
-                  aria-controls="forgotPasswordPanel">Forgot password?</button>
-              </div>
-              <div id="forgotPasswordPanel" class="forgot-password-panel" aria-hidden="true">
-                <p style="font-size:13px;color:#8fa2d8;margin:0 0 12px;">OTP is sent only to emails already registered
-                  in the system.</p>
-                <div id="forgotMessage"></div>
-                <div id="forgotPasswordFields">
-                  <div class="form-group">
-                    <label for="forgotEmail">Registered email</label>
-                    <input type="email" id="forgotEmail" autocomplete="email" placeholder="Your login email">
-                  </div>
-                  <div class="button-group">
-                    <button type="button" class="btn btn-cancel" id="forgotSendOtpBtn">Send OTP</button>
-                  </div>
-                  <div class="form-group">
-                    <label for="forgotOtp">OTP from email</label>
-                    <input type="text" id="forgotOtp" inputmode="numeric" maxlength="8" placeholder="6-digit OTP"
-                      autocomplete="one-time-code">
-                  </div>
-                  <div class="form-group">
-                    <label for="forgotNewPw">New password</label>
-                    <input type="password" id="forgotNewPw" minlength="6" placeholder="At least 6 characters"
-                      autocomplete="new-password">
-                  </div>
-                  <div class="form-group">
-                    <label for="forgotConfirmPw">Confirm new password</label>
-                    <input type="password" id="forgotConfirmPw" minlength="6" placeholder="Repeat new password"
-                      autocomplete="new-password">
-                  </div>
-                  <div class="button-group">
-                    <button type="button" class="btn btn-primary" id="forgotSubmitBtn">Set new password</button>
+          <div class="profile-panel-section">
+            <h2>Change Password</h2>
+            <div id="passwordMessage"></div>
+            <form id="passwordForm">
+              <div class="form-group">
+                <label for="currentPassword">Current Password</label>
+                <input type="password" id="currentPassword" name="currentPassword"
+                  placeholder="Enter your current password" required>
+                <div class="forgot-pw-row">
+                  <button type="button" class="forgot-pw-link" id="toggleForgotPanel" aria-expanded="false"
+                    aria-controls="forgotPasswordPanel">Forgot password?</button>
+                </div>
+                <div id="forgotPasswordPanel" class="forgot-password-panel" aria-hidden="true">
+                  <p style="font-size:13px;color:#8fa2d8;margin:0 0 12px;">OTP is sent only to emails already registered
+                    in the system.</p>
+                  <div id="forgotMessage"></div>
+                  <div id="forgotPasswordFields">
+                    <div class="form-group">
+                      <label for="forgotEmail">Registered email</label>
+                      <input type="email" id="forgotEmail" autocomplete="email" placeholder="Your login email">
+                    </div>
+                    <div class="button-group">
+                      <button type="button" class="btn btn-cancel" id="forgotSendOtpBtn">Send OTP</button>
+                    </div>
+                    <div class="form-group">
+                      <label for="forgotOtp">OTP from email</label>
+                      <input type="text" id="forgotOtp" inputmode="numeric" maxlength="8" placeholder="6-digit OTP"
+                        autocomplete="one-time-code">
+                    </div>
+                    <div class="form-group">
+                      <label for="forgotNewPw">New password</label>
+                      <input type="password" id="forgotNewPw" minlength="6" placeholder="At least 6 characters"
+                        autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                      <label for="forgotConfirmPw">Confirm new password</label>
+                      <input type="password" id="forgotConfirmPw" minlength="6" placeholder="Repeat new password"
+                        autocomplete="new-password">
+                    </div>
+                    <div class="button-group">
+                      <button type="button" class="btn btn-primary" id="forgotSubmitBtn">Set new password</button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-            <div class="form-group">
-              <label for="newPassword">New Password</label>
-              <input type="password" id="newPassword" name="newPassword" placeholder="Enter your new password" required>
-            </div>
-            <div class="form-group">
-              <label for="confirmPassword">Confirm Password</label>
-              <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm your new password"
-                required>
-            </div>
-            <div class="button-group">
-              <button type="submit" class="btn btn-primary">Change</button>
-              <button type="reset" class="btn btn-cancel">Cancel</button>
-            </div>
-          </form>
-        </div>
+              <div class="form-group">
+                <label for="newPassword">New Password</label>
+                <input type="password" id="newPassword" name="newPassword" placeholder="Enter your new password"
+                  required>
+              </div>
+              <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" name="confirmPassword"
+                  placeholder="Confirm your new password" required>
+              </div>
+              <div class="button-group">
+                <button type="submit" class="btn btn-primary">Change</button>
+                <button type="reset" class="btn btn-cancel">Cancel</button>
+              </div>
+            </form>
+          </div>
 
-        <button class="btn btn-logout" onclick="logout()">Logout</button>
+          <button class="btn btn-logout" onclick="logout()">Logout</button>
+        </div>
       </div>
+
     </div>
 
-  </div>
+    <script>
+      // Inherits API from form.js
 
-  <script>
-    // Inherits API from form.js
+      // Authentication check with backend verification
+      async function checkAuth() {
+        console.log("checkAuth called, token:", localStorage.getItem("token"), "API_BASE:", typeof API_BASE !== "undefined" ? API_BASE : "UNDEFINED");
+        const token = localStorage.getItem("token");
+        const isSuperUser = localStorage.getItem("isSuperUser") === "true";
 
-    // Authentication check with backend verification
-    async function checkAuth() {
-      console.log("checkAuth called, token:", localStorage.getItem("token"), "API_BASE:", typeof API_BASE !== "undefined" ? API_BASE : "UNDEFINED");
-      const token = localStorage.getItem("token");
-      const isSuperUser = localStorage.getItem("isSuperUser") === "true";
-
-      if (!token) {
-        window.location.href = "index.html";
-        return false;
-      }
-
-      try {
-        const response = await fetch(`${API_BASE}/profile`, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
-          }
-        });
-
-        const data = await response.json();
-
-        console.log("data.success:", data.success, "full data:", JSON.stringify(data));
-        if (!data.success) {
-          localStorage.clear();
+        if (!token) {
           window.location.href = "index.html";
           return false;
         }
 
-        // Optional: Display employee name if element exists
-        const nameEl = document.getElementById("employeeName");
-        if (nameEl) {
-          nameEl.textContent = data.name || "User";
-        }
+        try {
+          const response = await fetch(`${API_BASE}/profile`, {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            }
+          });
 
-        // Removed hardcoded admin redirect
+          const data = await response.json();
 
-        // Role guard — agar HR/Employee nahi hai toh sahi dashboard pe bhejo
+          console.log("data.success:", data.success, "full data:", JSON.stringify(data));
+          if (!data.success) {
+            localStorage.clear();
+            window.location.href = "index.html";
+            return false;
+          }
+
+          // Optional: Display employee name if element exists
+          const nameEl = document.getElementById("employeeName");
+          if (nameEl) {
+            nameEl.textContent = data.name || "User";
+          }
+
+        // Redirect ONLY System Admin/Admin to admin-dashboard (NOT HR Admin)
         const activeRole = localStorage.getItem("employeeType");
-        const allowedRoles = ["HR", "HR Admin", "HR User", "Employee"];
-        if (!allowedRoles.includes(activeRole)) {
-          switchRole(activeRole);
+        if (activeRole === "System Admin" || activeRole === "Admin") {
+          window.location.href = "admin-dashboard.html";
           return false;
         }
 
-        return true;
-      } catch (error) {
-        console.error("Authentication error:", error);
-        window.location.href = "index.html";
-        return false;
-      }
-    }
+          // Role guard — agar HR/Employee nahi hai toh sahi dashboard pe bhejo
+          const allowedRoles = ["HR", "HR Admin", "HR User", "Employee"];
+          if (!allowedRoles.includes(activeRole)) {
+            switchRole(activeRole);
+            return false;
+          }
 
-    function setActiveMenu(section) {
-      document.querySelectorAll(".sidebar-menu a").forEach((link) => {
-        link.classList.toggle("active", link.getAttribute("onclick") === `showSection('${section}')`);
-      });
-    }
-
-    function showSection(section) {
-      const home = document.getElementById("homeSection");
-      const profile = document.getElementById("profileSection");
-      const createHr = document.getElementById("createHrUserSection");
-      const candidates = document.getElementById("candidatesSection");
-
-      if (home) home.style.display = section === "home" ? "block" : "none";
-      if (profile) profile.style.display = section === "profile" ? "block" : "none";
-      if (createHr) createHr.style.display = section === "createHrUser" ? "block" : "none";
-      if (candidates) candidates.style.display = section === "candidates" ? "block" : "none";
-
-      if (section === "profile") {
-        loadProfileSection();
+          return true;
+        } catch (error) {
+          console.error("Authentication error:", error);
+          window.location.href = "index.html";
+          return false;
+        }
       }
 
-      setActiveMenu(section);
-    }
-
-    // Update user profile with logged-in user info
-    function updateUserProfile() {
-      const employeeName = localStorage.getItem("employeeName") || "Staff";
-      const email = localStorage.getItem("email") || "";
-      const profilePic = localStorage.getItem("profilePic") || "image.png";
-
-      // Sidebar elements
-      const adminNameElement = document.querySelector(".admin-name");
-      const adminEmailElement = document.querySelector(".admin-email");
-      const adminImgElement = document.querySelector(".admin-img");
-
-      // Header elements
-      const headerNameEl = document.getElementById("headerUserName");
-      const headerEmailEl = document.getElementById("headerUserEmail");
-      const headerPicEl = document.getElementById("headerUserPic");
-
-      // Hero/Dashboard elements
-      const heroUserName = document.getElementById("heroUserName");
-
-      if (adminNameElement) adminNameElement.textContent = employeeName;
-      if (adminEmailElement) adminEmailElement.textContent = email;
-      if (adminImgElement) adminImgElement.src = profilePic;
-
-      if (headerNameEl) headerNameEl.textContent = employeeName;
-      if (headerEmailEl) headerEmailEl.textContent = email;
-      if (headerPicEl) headerPicEl.src = profilePic;
-
-      if (heroUserName) heroUserName.textContent = employeeName;
-
-      // Sync with profile section elements if they exist
-      const profilePicEl = document.getElementById("displayProfilePic");
-      const profileNameEl = document.getElementById("displayName");
-      const profileEmailEl = document.getElementById("displayEmail");
-      if (profilePicEl) profilePicEl.src = profilePic;
-      if (profileNameEl) profileNameEl.textContent = employeeName;
-      if (profileEmailEl) profileEmailEl.textContent = email;
-    }
-
-    async function loadProfileSection() {
-      const token = localStorage.getItem("token");
-      const profileNameEl = document.getElementById("displayName");
-      const profileEmailEl = document.getElementById("displayEmail");
-      const profileImgEl = document.getElementById("displayProfilePic");
-      const newNameInput = document.getElementById("newName");
-      const forgotEmailInput = document.getElementById("forgotEmail");
-
-      const fallbackName = localStorage.getItem("employeeName") || "HR Staff";
-      const fallbackEmail = localStorage.getItem("email") || "you@example.com";
-      const fallbackPic = localStorage.getItem("profilePic");
-
-      if (profilePicEl && fallbackPic) profileImgEl.src = fallbackPic;
-      if (profileNameEl) profileNameEl.textContent = fallbackName;
-      if (profileEmailEl) profileEmailEl.textContent = fallbackEmail;
-      if (newNameInput) newNameInput.value = fallbackName;
-      if (forgotEmailInput) forgotEmailInput.value = fallbackEmail;
-
-      if (!token) return;
-
-      try {
-        const res = await fetch(`${API_BASE}/profile`, {
-          headers: { "Authorization": `Bearer ${token}` },
+      function setActiveMenu(section) {
+        document.querySelectorAll(".sidebar-menu a").forEach((link) => {
+          link.classList.toggle("active", link.getAttribute("onclick") === `showSection('${section}')`);
         });
-        const data = await res.json();
-        if (!data || data.success === false) return;
-        if (data.name && profileNameEl) {
-          profileNameEl.textContent = data.name;
-          localStorage.setItem("employeeName", data.name);
-          if (newNameInput) newNameInput.value = data.name;
-        }
-        if (data.email && profileEmailEl) {
-          profileEmailEl.textContent = data.email;
-          localStorage.setItem("email", data.email);
-          if (forgotEmailInput) forgotEmailInput.value = data.email;
-        }
-        if (data.profilePic && profileImgEl) {
-          profileImgEl.src = data.profilePic;
-          localStorage.setItem("profilePic", data.profilePic);
-          const adminImgElement = document.querySelector(".admin-img");
-          if (adminImgElement) adminImgElement.src = data.profilePic;
-        }
-      } catch (e) {
-        console.error("loadProfileSection:", e);
-      }
-    }
-
-    async function handleProfilePicUpload(file) {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        showMessage("nameMessage", "Not logged in.", "error");
-        return;
-      }
-      const formData = new FormData();
-      formData.append("profilePic", file);
-      try {
-        const response = await fetch(`${API_BASE}/profile/picture`, {
-          method: "POST",
-          headers: { "Authorization": `Bearer ${token}` },
-          body: formData,
-        });
-        const data = await response.json();
-        if (data.profilePic) {
-          const adminImgElement = document.querySelector(".admin-img");
-          const profileImgEl = document.getElementById("displayProfilePic");
-          if (profileImgEl) profileImgEl.src = data.profilePic;
-          if (adminImgElement) adminImgElement.src = data.profilePic;
-          localStorage.setItem("profilePic", data.profilePic);
-          showMessage("nameMessage", "Profile picture updated successfully!", "success");
-        } else {
-          showMessage("nameMessage", data.message || "Upload failed", "error");
-        }
-      } catch (err) {
-        console.error(err);
-        showMessage("nameMessage", "Error uploading picture.", "error");
-      }
-    }
-
-    // Name change handler
-    async function submitNameChange(event) {
-      event.preventDefault();
-      const newName = document.getElementById("newName").value.trim();
-      if (!newName) {
-        showMessage("nameMessage", "Please enter a valid name", "error");
-        return;
       }
 
-      try {
-        const token = localStorage.getItem("token");
-        const response = await fetch(`${API_BASE}/profile/name`, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
-          },
-          body: JSON.stringify({ name: newName })
-        });
+      function showSection(section) {
+        const home = document.getElementById("homeSection");
+        const profile = document.getElementById("profileSection");
+        const createHr = document.getElementById("createHrUserSection");
 
-        const data = await response.json();
-        if (response.ok) {
-          localStorage.setItem("employeeName", newName);
-          updateUserProfile();
+        if (home) home.style.display = section === "home" ? "block" : "none";
+        if (profile) profile.style.display = section === "profile" ? "block" : "none";
+        if (createHr) createHr.style.display = section === "createHrUser" ? "block" : "none";
+
+        if (section === "profile") {
           loadProfileSection();
-          showMessage("nameMessage", "Name updated successfully!", "success");
-        } else {
-          showMessage("nameMessage", data.message || "Failed to update name", "error");
         }
-      } catch (error) {
-        console.error("Error updating name:", error);
-        showMessage("nameMessage", "Error updating name. Please try again.", "error");
-      }
-    }
 
-    // Password change handler
-    async function submitPasswordChange(event) {
-      event.preventDefault();
-
-      const currentPassword = document.getElementById("currentPassword").value;
-      const newPassword = document.getElementById("newPassword").value;
-      const confirmPassword = document.getElementById("confirmPassword").value;
-
-      if (newPassword !== confirmPassword) {
-        showMessage("passwordMessage", "New passwords do not match", "error");
-        return;
+        setActiveMenu(section);
       }
 
-      if (newPassword.length < 6) {
-        showMessage("passwordMessage", "Password must be at least 6 characters long", "error");
-        return;
+      // Update user profile with logged-in user info
+      function updateUserProfile() {
+        const employeeName = localStorage.getItem("employeeName") || "Staff";
+        const email = localStorage.getItem("email") || "";
+        const profilePic = localStorage.getItem("profilePic") || "image.png";
+
+        // Sidebar elements
+        const adminNameElement = document.querySelector(".admin-name");
+        const adminEmailElement = document.querySelector(".admin-email");
+        const adminImgElement = document.querySelector(".admin-img");
+
+        // Header elements
+        const headerNameEl = document.getElementById("headerUserName");
+        const headerEmailEl = document.getElementById("headerUserEmail");
+        const headerPicEl = document.getElementById("headerUserPic");
+
+        // Hero/Dashboard elements
+        const heroUserName = document.getElementById("heroUserName");
+
+        if (adminNameElement) adminNameElement.textContent = employeeName;
+        if (adminEmailElement) adminEmailElement.textContent = email;
+        if (adminImgElement) adminImgElement.src = profilePic;
+
+        if (headerNameEl) headerNameEl.textContent = employeeName;
+        if (headerEmailEl) headerEmailEl.textContent = email;
+        if (headerPicEl) headerPicEl.src = profilePic;
+
+        if (heroUserName) heroUserName.textContent = employeeName;
+
+        // Sync with profile section elements if they exist
+        const profilePicEl = document.getElementById("displayProfilePic");
+        const profileNameEl = document.getElementById("displayName");
+        const profileEmailEl = document.getElementById("displayEmail");
+        if (profilePicEl) profilePicEl.src = profilePic;
+        if (profileNameEl) profileNameEl.textContent = employeeName;
+        if (profileEmailEl) profileEmailEl.textContent = email;
       }
 
-      try {
+      async function loadProfileSection() {
         const token = localStorage.getItem("token");
-        const response = await fetch(`${API_BASE}/profile/password`, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
-          },
-          body: JSON.stringify({ currentPassword, newPassword })
-        });
+        const profileNameEl = document.getElementById("displayName");
+        const profileEmailEl = document.getElementById("displayEmail");
+        const profileImgEl = document.getElementById("displayProfilePic");
+        const newNameInput = document.getElementById("newName");
+        const forgotEmailInput = document.getElementById("forgotEmail");
 
-        const data = await response.json();
-        if (response.ok) {
-          showMessage("passwordMessage", "Password changed successfully!", "success");
-          document.getElementById("passwordForm").reset();
-        } else {
-          showMessage("passwordMessage", data.message || "Failed to change password", "error");
+        const fallbackName = localStorage.getItem("employeeName") || "HR Staff";
+        const fallbackEmail = localStorage.getItem("email") || "you@example.com";
+        const fallbackPic = localStorage.getItem("profilePic");
+
+        if (profileNameEl) profileNameEl.textContent = fallbackName;
+        if (profileEmailEl) profileEmailEl.textContent = fallbackEmail;
+        if (profileImgEl && fallbackPic) profileImgEl.src = fallbackPic;
+        if (newNameInput) newNameInput.value = fallbackName;
+        if (forgotEmailInput) forgotEmailInput.value = fallbackEmail;
+
+        if (!token) return;
+
+        try {
+          const res = await fetch(`${API_BASE}/profile`, {
+            headers: { "Authorization": `Bearer ${token}` },
+          });
+          const data = await res.json();
+          if (!data || data.success === false) return;
+          if (data.name && profileNameEl) {
+            profileNameEl.textContent = data.name;
+            localStorage.setItem("employeeName", data.name);
+            if (newNameInput) newNameInput.value = data.name;
+          }
+          if (data.email && profileEmailEl) {
+            profileEmailEl.textContent = data.email;
+            localStorage.setItem("email", data.email);
+            if (forgotEmailInput) forgotEmailInput.value = data.email;
+          }
+          if (data.profilePic && profileImgEl) {
+            profileImgEl.src = data.profilePic;
+            localStorage.setItem("profilePic", data.profilePic);
+            const adminImgElement = document.querySelector(".admin-img");
+            if (adminImgElement) adminImgElement.src = data.profilePic;
+          }
+        } catch (e) {
+          console.error("loadProfileSection:", e);
         }
-      } catch (error) {
-        console.error("Error changing password:", error);
-        showMessage("passwordMessage", "Error changing password. Please try again.", "error");
-      }
-    }
-
-    function showMessage(elementId, message, type) {
-      const messageDiv = document.getElementById(elementId);
-      if (!messageDiv) return;
-
-      messageDiv.className = `alert alert-${type}`;
-      messageDiv.style.display = 'block';
-      messageDiv.style.padding = '10px';
-      messageDiv.style.borderRadius = '8px';
-      messageDiv.style.fontWeight = '600';
-
-      if (type === 'error') {
-        messageDiv.style.background = '#f8d7da';
-        messageDiv.style.color = '#721c24';
-        messageDiv.style.border = '1px solid #f5c6cb';
-      } else {
-        messageDiv.style.background = '#d4edda';
-        messageDiv.style.color = '#155724';
-        messageDiv.style.border = '1px solid #c3e6cb';
       }
 
-      messageDiv.textContent = message;
-
-      setTimeout(() => {
-        messageDiv.textContent = "";
-        messageDiv.className = "";
-        messageDiv.style.display = "none";
-      }, 4000);
-    }
-
-    // Make profile area open when user clicks the avatar/name in sidebar
-    function goToProfile() {
-      window.location.href = "profile.html";
-    }
-
-    function logout() {
-      localStorage.clear();
-      window.location.href = "index.html";
-    }
-
-    // Inherits API from form.js
-
-    // ── Dashboard data loaders ────────────────────────────────────────────
-    async function loadDashboardStats() {
-      try {
-        const res = await fetch(`${API_BASE}/dashboard/stats`, {
-          headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
-        });
-        if (!res.ok) return;
-        const data = await res.json();
-        const el = (id) => document.getElementById(id);
-        if (el("statProjects")) {
-          const count = data.totalProjects ?? 0;
-          el("statProjects").textContent = count > 0 ? count - 1 : 0;
-        }
-        if (el("statOnboarding")) el("statOnboarding").textContent = data.totalOnboarding ?? "—";
-        if (el("statOffers")) el("statOffers").textContent = data.totalOffers ?? "—";
-        if (el("statUsers")) el("statUsers").textContent = data.totalUsers ?? "—";
-      } catch (err) {
-        console.error("Stats fetch error:", err);
-      }
-    }
-
-    async function loadRecentEmployees() {
-      const container = document.getElementById("recentEmployeesContainer");
-      if (!container) return;
-      try {
-        const res = await fetch(`${API_BASE}/dashboard/recent-employees`, {
-          headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
-        });
-        if (!res.ok) throw new Error("fetch failed");
-        const { employees } = await res.json();
-        if (!employees || employees.length === 0) {
-          container.innerHTML = '<div style="color:#8fa2d8;font-size:13px;padding:10px 8px;">No employees with this status yet.</div>';
+      async function handleProfilePicUpload(file) {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          showMessage("nameMessage", "Not logged in.", "error");
           return;
         }
-        container.innerHTML = employees.map(emp => {
-          const name = emp.employeeName || "—";
-          const initials = name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase();
-          const role = `${emp.employeeDesignation || ""} ${emp.projectName ? "- " + emp.projectName : ""}`;
-          return `
+        const formData = new FormData();
+        formData.append("profilePic", file);
+        try {
+          const response = await fetch(`${API_BASE}/profile/picture`, {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${token}` },
+            body: formData,
+          });
+          const data = await response.json();
+          if (data.profilePic) {
+            const adminImgElement = document.querySelector(".admin-img");
+            const profileImgEl = document.getElementById("displayProfilePic");
+            if (profileImgEl) profileImgEl.src = data.profilePic;
+            if (adminImgElement) adminImgElement.src = data.profilePic;
+            localStorage.setItem("profilePic", data.profilePic);
+            showMessage("nameMessage", "Profile picture updated successfully!", "success");
+          } else {
+            showMessage("nameMessage", data.message || "Upload failed", "error");
+          }
+        } catch (err) {
+          console.error(err);
+          showMessage("nameMessage", "Error uploading picture.", "error");
+        }
+      }
+
+      // Name change handler
+      async function submitNameChange(event) {
+        event.preventDefault();
+        const newName = document.getElementById("newName").value.trim();
+        if (!newName) {
+          showMessage("nameMessage", "Please enter a valid name", "error");
+          return;
+        }
+
+        try {
+          const token = localStorage.getItem("token");
+          const response = await fetch(`${API_BASE}/profile/name`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({ name: newName })
+          });
+
+          const data = await response.json();
+          if (response.ok) {
+            localStorage.setItem("employeeName", newName);
+            updateUserProfile();
+            loadProfileSection();
+            showMessage("nameMessage", "Name updated successfully!", "success");
+          } else {
+            showMessage("nameMessage", data.message || "Failed to update name", "error");
+          }
+        } catch (error) {
+          console.error("Error updating name:", error);
+          showMessage("nameMessage", "Error updating name. Please try again.", "error");
+        }
+      }
+
+      // Password change handler
+      async function submitPasswordChange(event) {
+        event.preventDefault();
+
+        const currentPassword = document.getElementById("currentPassword").value;
+        const newPassword = document.getElementById("newPassword").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+
+        if (newPassword !== confirmPassword) {
+          showMessage("passwordMessage", "New passwords do not match", "error");
+          return;
+        }
+
+        if (newPassword.length < 6) {
+          showMessage("passwordMessage", "Password must be at least 6 characters long", "error");
+          return;
+        }
+
+        try {
+          const token = localStorage.getItem("token");
+          const response = await fetch(`${API_BASE}/profile/password`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({ currentPassword, newPassword })
+          });
+
+          const data = await response.json();
+          if (response.ok) {
+            showMessage("passwordMessage", "Password changed successfully!", "success");
+            document.getElementById("passwordForm").reset();
+          } else {
+            showMessage("passwordMessage", data.message || "Failed to change password", "error");
+          }
+        } catch (error) {
+          console.error("Error changing password:", error);
+          showMessage("passwordMessage", "Error changing password. Please try again.", "error");
+        }
+      }
+
+      function showMessage(elementId, message, type) {
+        const messageDiv = document.getElementById(elementId);
+        if (!messageDiv) return;
+
+        messageDiv.className = `alert alert-${type}`;
+        messageDiv.style.display = 'block';
+        messageDiv.style.padding = '10px';
+        messageDiv.style.borderRadius = '8px';
+        messageDiv.style.fontWeight = '600';
+
+        if (type === 'error') {
+          messageDiv.style.background = '#f8d7da';
+          messageDiv.style.color = '#721c24';
+          messageDiv.style.border = '1px solid #f5c6cb';
+        } else {
+          messageDiv.style.background = '#d4edda';
+          messageDiv.style.color = '#155724';
+          messageDiv.style.border = '1px solid #c3e6cb';
+        }
+
+        messageDiv.textContent = message;
+
+        setTimeout(() => {
+          messageDiv.textContent = "";
+          messageDiv.className = "";
+          messageDiv.style.display = "none";
+        }, 4000);
+      }
+
+      // Make profile area open when user clicks the avatar/name in sidebar
+      function goToProfile() {
+        window.location.href = "profile.html";
+      }
+
+      function logout() {
+        localStorage.clear();
+        window.location.href = "index.html";
+      }
+
+      // Inherits API from form.js
+
+      // ── Dashboard data loaders ────────────────────────────────────────────
+      async function loadDashboardStats() {
+        try {
+          const res = await fetch(`${API_BASE}/dashboard/stats`, {
+            headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
+          });
+          if (!res.ok) return;
+          const data = await res.json();
+          const el = (id) => document.getElementById(id);
+          if (el("statProjects")) el("statProjects").textContent = data.totalProjects ?? "—";
+          if (el("statOnboarding")) el("statOnboarding").textContent = data.totalOnboarding ?? "—";
+          if (el("statOffers")) el("statOffers").textContent = data.totalOffers ?? "—";
+          if (el("statUsers")) el("statUsers").textContent = data.totalUsers ?? "—";
+        } catch (err) {
+          console.error("Stats fetch error:", err);
+        }
+      }
+
+      async function loadRecentEmployees() {
+        const container = document.getElementById("recentEmployeesContainer");
+        if (!container) return;
+        try {
+          const res = await fetch(`${API_BASE}/dashboard/recent-employees`, {
+            headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
+          });
+          if (!res.ok) throw new Error("fetch failed");
+          const { employees } = await res.json();
+          if (!employees || employees.length === 0) {
+            container.innerHTML = '<div style="color:#8fa2d8;font-size:13px;padding:10px 8px;">No employees with this status yet.</div>';
+            return;
+          }
+          container.innerHTML = employees.map(emp => {
+            const name = emp.employeeName || "—";
+            const initials = name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase();
+            const role = `${emp.employeeDesignation || ""} ${emp.projectName ? "- " + emp.projectName : ""}`;
+            return `
               <div class="employee-item">
                 <div class="emp-main">
                   <span class="emp-avatar">${initials}</span>
@@ -1838,490 +1583,412 @@
                 </div>
                 <span class="emp-status">Sent</span>
               </div>`;
-        }).join("");
-      } catch (err) {
-        console.error("Recent employees error:", err);
-        if (container) container.innerHTML = '<div style="color:#f9a8a8;font-size:13px;padding:10px 8px;">Failed to load employees.</div>';
-      }
-    }
-
-    async function loadNeedToAct() {
-      const tbody = document.getElementById("needToActBody");
-      if (!tbody) return;
-      try {
-        // Fetch existing Need to Act entries
-        const res = await fetch(`${API_BASE}/dashboard/need-to-act`, {
-          headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
-        });
-        if (!res.ok) throw new Error("fetch failed");
-        const { employees: onboardingEmployees } = await res.json();
-
-        // Fetch all projects to check for contract expiry
-        const projectsRes = await fetch(`${API_BASE}/projects`, {
-          headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
-        });
-        if (!projectsRes.ok) throw new Error("projects fetch failed");
-        const { items: projects } = await projectsRes.json();
-
-        const today = new Date();
-        const expiredProjectAlerts = projects.filter(p => {
-          if (!p.employeeContractLastDate) return false;
-          const contractDate = new Date(p.employeeContractLastDate);
-          return contractDate < today;
-        }).map(p => ({
-          employeeName: p.employeeName || p.clientName || "—",
-          employeeDesignation: p.designation || "—",
-          projectName: p.projectName,
-          status: "Update Employee Contract Date",
-          isAlert: true
-        }));
-
-        const allNeedToAct = [
-          ...(onboardingEmployees || []),
-          ...expiredProjectAlerts
-        ];
-
-        if (allNeedToAct.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#8fa2d8;">No actions required at this time.</td></tr>';
-          return;
+          }).join("");
+        } catch (err) {
+          console.error("Recent employees error:", err);
+          if (container) container.innerHTML = '<div style="color:#f9a8a8;font-size:13px;padding:10px 8px;">Failed to load employees.</div>';
         }
+      }
 
-        const statusClass = (s) => {
-          if (!s) return "pending";
-          if (s === "Update Employee Contract Date") return "rejected";
-          if (s.includes("sent")) return "approved";
-          if (s.includes("reject")) return "rejected";
-          return "pending";
-        };
+      async function loadNeedToAct() {
+        const tbody = document.getElementById("needToActBody");
+        if (!tbody) return;
+        try {
+          // Fetch existing Need to Act entries
+          const res = await fetch(`${API_BASE}/dashboard/need-to-act`, {
+            headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
+          });
+          if (!res.ok) throw new Error("fetch failed");
+          const { employees: onboardingEmployees } = await res.json();
 
-        tbody.innerHTML = allNeedToAct.map(emp => {
-          const statusContent = emp.isAlert
-            ? `<a href="projects.html" style="color: inherit; text-decoration: underline;">${emp.status}</a>`
-            : (emp.status || "submitted");
+          // Fetch all projects to check for contract expiry
+          const projectsRes = await fetch(`${API_BASE}/projects`, {
+            headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
+          });
+          if (!projectsRes.ok) throw new Error("projects fetch failed");
+          const { items: projects } = await projectsRes.json();
 
-          return `
+          const today = new Date();
+          const expiredProjectAlerts = projects.filter(p => {
+            if (!p.employeeContractLastDate) return false;
+            const contractDate = new Date(p.employeeContractLastDate);
+            return contractDate < today;
+          }).map(p => ({
+            employeeName: p.employeeName || p.clientName || "—",
+            employeeDesignation: p.designation || "—",
+            projectName: p.projectName,
+            status: "Update Employee Contract Date",
+            isAlert: true
+          }));
+
+          const allNeedToAct = [
+            ...(onboardingEmployees || []),
+            ...expiredProjectAlerts
+          ];
+
+          if (allNeedToAct.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#8fa2d8;">No actions required at this time.</td></tr>';
+            return;
+          }
+
+          const statusClass = (s) => {
+            if (!s) return "pending";
+            if (s === "Update Employee Contract Date") return "rejected";
+            if (s.includes("sent")) return "approved";
+            if (s.includes("reject")) return "rejected";
+            return "pending";
+          };
+
+          tbody.innerHTML = allNeedToAct.map(emp => {
+            const statusContent = emp.isAlert
+              ? `<a href="projects.html" style="color: inherit; text-decoration: underline;">${emp.status}</a>`
+              : (emp.status || "submitted");
+
+            return `
               <tr>
                 <td>${emp.employeeName || "—"}</td>
                 <td>${emp.employeeDesignation || "—"}</td>
                 <td>${emp.projectName || "—"}</td>
                 <td><span class="tag ${statusClass(emp.status)}">${statusContent}</span></td>
               </tr>`;
-        }).join("");
-      } catch (err) {
-        console.error("Need to act error:", err);
-        if (tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#f9a8a8;">Failed to load data.</td></tr>';
+          }).join("");
+        } catch (err) {
+          console.error("Need to act error:", err);
+          if (tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#f9a8a8;">Failed to load data.</td></tr>';
+        }
       }
-    }
 
-    function startDashboardPolling() {
-      loadDashboardStats();
-      loadRecentEmployees();
-      loadNeedToAct();
-      // Auto-refresh every 30 seconds
-      setInterval(() => {
+      function startDashboardPolling() {
         loadDashboardStats();
         loadRecentEmployees();
         loadNeedToAct();
-      }, 30000);
-    }
-    // ─────────────────────────────────────────────────────────────────────
-
-    window.addEventListener("DOMContentLoaded", async () => {
-      if (await checkAuth()) {
-        updateUserProfile();
-        loadProfileSection();
-
-        // Load live dashboard data
-        startDashboardPolling();
-
-        const employeeType = localStorage.getItem("employeeType");
-        const hrMenu = document.getElementById("createHrUserMenu");
-        if (hrMenu) {
-          if (employeeType === "HR Admin" || employeeType === "HR User" || employeeType === "HR") {
-            hrMenu.style.display = "block";
-          } else {
-            hrMenu.style.display = "none";
-          }
-        }
-
-        // ── Role Switcher Setup ──────────────────────────────────────────
-        setupRoleSwitcher();
-
-        // ── Sidebar Visibility Based on Active Role ─────────────────────
-        applySidebarVisibility(employeeType);
-
-        const hrUserForm = document.getElementById("hrUserForm");
-        if (hrUserForm) {
-          const hrEmailInput = document.getElementById("hrEmail");
-          const hrPasswordInput = document.getElementById("hrPassword");
-
-          if (hrEmailInput && hrPasswordInput) {
-            hrEmailInput.addEventListener("input", () => {
-              const email = hrEmailInput.value.trim();
-              if (email && email.includes("@")) {
-                const parts = email.split("@");
-                hrPasswordInput.value = parts[0] + "123";
-              } else {
-                hrPasswordInput.value = "";
-              }
-            });
-          }
-
-          hrUserForm.addEventListener("submit", async (e) => {
-            e.preventDefault();
-
-            const data = {
-              employeeName: document.getElementById("hrName").value.trim(),
-              email: document.getElementById("hrEmail").value.trim(),
-              password: document.getElementById("hrPassword").value,
-              phone: document.getElementById("hrPhone").value.replace(/[^\d]/g, ""),
-              employeeCode: document.getElementById("hrEmployeeCode").value.trim(),
-              designation: document.getElementById("hrDesignation").value.trim(),
-              employeeType: document.getElementById("hrEmployeeType").value.trim() || "HR",
-              adminId: localStorage.getItem("userId")
-            };
-
-            if (!data.phone || data.phone.length < 8) {
-              showMessage("hrUserMessage", "Please enter a valid phone number.", "error");
-              return;
-            }
-
-            try {
-              const response = await fetch(`${API_BASE}/auth/register`, {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  "Authorization": `Bearer ${localStorage.getItem("token")}`
-                },
-                body: JSON.stringify(data)
-              });
-
-              const result = await response.json();
-              if (result.success) {
-                showMessage("hrUserMessage", "HR User created successfully!", "success");
-                hrUserForm.reset();
-                if (typeof fetchMyHrUsers === 'function') fetchMyHrUsers();
-              } else {
-                showMessage("hrUserMessage", result.message || "Error creating user", "error");
-              }
-            } catch (err) {
-              console.error(err);
-              showMessage("hrUserMessage", "Connection error", "error");
-            }
-          });
-        }
-
-        // --- HR User Tabs Logic ---
-        let _allMyHrUsers = [];
-
-        window.switchHrTab = function (tab) {
-          document.getElementById('hrTabCreate').style.display = (tab === 'create') ? 'block' : 'none';
-          document.getElementById('hrTabList').style.display = (tab === 'list') ? 'block' : 'none';
-
-          document.getElementById('hrTabCreateBtn').classList.toggle('active', tab === 'create');
-          document.getElementById('hrTabListBtn').classList.toggle('active', tab === 'list');
-
-          if (tab === 'list') {
-            fetchMyHrUsers();
-          }
-        };
-
-        async function fetchMyHrUsers() {
-          const adminId = localStorage.getItem("userId");
-          try {
-            const res = await fetch(`${API_BASE}/auth/users`, {
-              headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
-            });
-            const data = await res.json();
-            if (data.success && Array.isArray(data.users)) {
-              // Filter users created by THIS admin
-              _allMyHrUsers = data.users.filter(u => u.createdBy === adminId && ((u.roles || []).includes("HR Admin") || u.employeeType === "HR"));
-              renderMyHrUsers();
-            }
-          } catch (err) {
-            console.error("fetchMyHrUsers error:", err);
-          }
-        }
-
-        window.renderMyHrUsers = function () {
-          const tbody = document.getElementById('myHrUsersBody');
-          if (!tbody) return;
-
-          const term = (document.getElementById('hrSearch')?.value || '').toLowerCase();
-          const filtered = _allMyHrUsers.filter(u => {
-            const name = (u.employeeName || '').toLowerCase();
-            return !term || name.includes(term);
-          });
-
-          if (filtered.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#777; padding: 15px;">No HR users found.</td></tr>`;
-            return;
-          }
-
-          tbody.innerHTML = '';
-          filtered.forEach(u => {
-            const tr = document.createElement('tr');
-            tr.style.borderBottom = "1px solid #eee";
-            tr.innerHTML = `
-                <td style="padding: 12px;">${u.employeeName || '—'}</td>
-                <td style="padding: 12px;">${u.email || '—'}</td>
-                <td style="padding: 12px;">${u.employeeCode || '—'}</td>
-                <td style="padding: 12px;"><span class="pill pill-approved">${u.status || 'Active'}</span></td>
-              `;
-            tbody.appendChild(tr);
-          });
-        };
-
-        const picInput = document.getElementById("profilePicInput");
-        if (picInput) {
-          picInput.addEventListener("change", (e) => {
-            const file = e.target.files[0];
-            if (file) {
-              handleProfilePicUpload(file);
-            }
-          });
-        }
-
-        const nameForm = document.getElementById("nameForm");
-        if (nameForm) {
-          nameForm.addEventListener("submit", submitNameChange);
-        }
-
-        const passwordForm = document.getElementById("passwordForm");
-        if (passwordForm) {
-          passwordForm.addEventListener("submit", submitPasswordChange);
-        }
-
-        function setForgotMessage(text, isError) {
-          const el = document.getElementById("forgotMessage");
-          if (!el) return;
-          el.textContent = text || "";
-          el.style.display = text ? "block" : "none";
-          el.style.background = isError ? "#f8d7da" : "#d4edda";
-          el.style.color = isError ? "#721c24" : "#155724";
-          el.style.padding = "10px";
-          el.style.borderRadius = "8px";
-          el.style.fontSize = "13px";
-        }
-
-        const forgotBtn = document.getElementById("forgotSendOtpBtn");
-        if (forgotBtn) {
-          forgotBtn.addEventListener("click", async () => {
-            const email = document.getElementById("forgotEmail").value.trim();
-            if (!email) {
-              setForgotMessage("Enter your registered email.", true);
-              return;
-            }
-            setForgotMessage("Sending OTP…", false);
-            try {
-              const res = await fetch(`${API_BASE}/auth/forgot-password`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email }),
-              });
-              const data = await res.json();
-              setForgotMessage(data.message || (data.success ? "OTP sent." : "Failed."), !data.success);
-            } catch {
-              setForgotMessage("Server error.", true);
-            }
-          });
-        }
-
-        const toggleForgot = document.getElementById("toggleForgotPanel");
-        if (toggleForgot) {
-          toggleForgot.addEventListener("click", () => {
-            const panel = document.getElementById("forgotPasswordPanel");
-            const btn = document.getElementById("toggleForgotPanel");
-            if (!panel || !btn) return;
-            const open = panel.classList.toggle("is-open");
-            btn.setAttribute("aria-expanded", open ? "true" : "false");
-            panel.setAttribute("aria-hidden", open ? "false" : "true");
-          });
-        }
-
-        const forgotSubmitBtn = document.getElementById("forgotSubmitBtn");
-        if (forgotSubmitBtn) {
-          forgotSubmitBtn.addEventListener("click", async () => {
-            const email = document.getElementById("forgotEmail").value.trim();
-            const otp = document.getElementById("forgotOtp").value.trim();
-            const newPassword = document.getElementById("forgotNewPw").value;
-            const confirm = document.getElementById("forgotConfirmPw").value;
-            if (!otp || !newPassword) {
-              setForgotMessage("Enter OTP and new password.", true);
-              return;
-            }
-            if (newPassword !== confirm) {
-              setForgotMessage("New passwords do not match.", true);
-              return;
-            }
-            if (newPassword.length < 6) {
-              setForgotMessage("Password must be at least 6 characters.", true);
-              return;
-            }
-            setForgotMessage("Updating password…", false);
-            try {
-              const res = await fetch(`${API_BASE}/auth/reset-password`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email, otp, newPassword }),
-              });
-              const data = await res.json();
-              if (data.success) {
-                setForgotMessage(data.message || "Password updated.", false);
-                ["forgotOtp", "forgotNewPw", "forgotConfirmPw"].forEach((id) => {
-                  const el = document.getElementById(id);
-                  if (el) el.value = "";
-                });
-                const fe = document.getElementById("forgotEmail");
-                if (fe && localStorage.getItem("email")) fe.value = localStorage.getItem("email");
-              } else {
-                setForgotMessage(data.message || "Reset failed.", true);
-              }
-            } catch {
-              setForgotMessage("Server error.", true);
-            }
-          });
-        }
-
-        // Handle section from URL at the very end
-        const urlParams = new URLSearchParams(window.location.search);
-        const sectionData = urlParams.get('section');
-        if (sectionData) {
-          showSection(sectionData);
-        } else {
-          showSection("home");
-        }
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+          loadDashboardStats();
+          loadRecentEmployees();
+          loadNeedToAct();
+        }, 30000);
       }
-    });
+      // ─────────────────────────────────────────────────────────────────────
 
-
-    function updateEmployeeOptions() {
-      const type = document.getElementById("subEmployeeType").value;
-      const categoryDropdown = document.getElementById("employeeCategory");
-
-      // Clear previous options
-      categoryDropdown.innerHTML = '<option value="">Select Category</option>';
-
-      let options = [];
-
-      if (type === "core") {
-        options = [
-          "Core Regular Employee",
-          "Core Invoiced Consultant"
-        ];
-      } else if (type === "non-core") {
-        options = [
-          "BHR Regular Employee",
-          "BHR Invoiced Consultant"
-        ];
-      }
-
-      // Add new options
-      options.forEach(opt => {
-        const option = document.createElement("option");
-        option.value = opt.toLowerCase().replace(/\s+/g, "-");
-        option.textContent = opt;
-        categoryDropdown.appendChild(option);
-      });
-    }
-
-    // ── Role Switcher inherited from form.js ──────────────────────────────────────────
-
-
-    // ── Sidebar Visibility Based on Role ─────────────────────────────────
-    function applySidebarVisibility(role) {
-      const menuItems = document.querySelectorAll('.sidebar-menu li');
-      const actor = localStorage.getItem("nisg_actor");
-      const isEmployee = (role === 'Employee' || actor === 'employee');
-
-      // Sidebar items order:
-      // 0=Dashboard, 1=MyWorkspace, 2=ApplyingCandidates, 3=EmployeeInfoForm, 4=Payroll, 5=CreateHRUser, 6=Profile
-      const roleVisibility = {
-        'HR Admin': [true, true, true, true, true, true, true],
-        'HR User': [true, true, true, true, true, false, true],
-        'HR': [true, true, true, true, true, false, true],
-        'System Admin': [true, true, true, true, true, true, true],
-        'Admin': [true, true, true, true, true, true, true],
-        'Office Admin': [true, true, false, false, false, false, true],
-        'IT Admin': [true, true, false, false, false, false, true],
-        'Employee': [true, false, false, true, false, false, true],
-        'Office User': [true, true, false, false, false, false, true],
-        'Vertical Admin': [true, true, false, true, false, false, true],
-        'Vertical Head': [true, true, false, true, false, false, true],
-      };
-
-      const visibility = roleVisibility[role] || (isEmployee ? roleVisibility['Employee'] : [true, true, true, true, true, true]);
-      menuItems.forEach((item, index) => {
-        if (index < visibility.length) {
-          item.style.display = visibility[index] ? 'block' : 'none';
-        }
-      });
-
-      // Hide dashboard content for employees
-      if (isEmployee) {
-        const statsCards = document.querySelector('.stats-cards');
-        const dashGrid = document.querySelector('.dashboard-grid');
-        const tableSection = document.querySelector('.table-section');
-        if (statsCards) statsCards.style.display = 'none';
-        if (dashGrid) dashGrid.style.display = 'none';
-        if (tableSection) tableSection.style.display = 'none';
-        const welcomeCard = document.getElementById('employeeWelcomeCard');
-        if (welcomeCard) welcomeCard.style.display = 'block';
-      }
-    }
-
-    // ── Email Status Badge (sidebar) ─────────────────────────────────────
-    async function checkDashEmailStatus() {
-      const token = localStorage.getItem("token");
-      if (!token) return;
-      try {
-        const res = await fetch(`${API_BASE}/email-accounts/status`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = await res.json();
-        const badge = document.getElementById("dashEmailBadge");
-        const icon = document.getElementById("dashEmailIcon");
-        const label = document.getElementById("dashEmailLabel");
-        if (!badge) return;
-        badge.style.display = "block";
-        if (data.success && data.connected) {
-          badge.style.background = "rgba(40,167,69,0.15)";
-          badge.style.border = "1px solid rgba(40,167,69,0.3)";
-          badge.style.color = "#a6f2c5";
-          icon.textContent = "✅ ";
-          label.textContent = data.emailAddress;
-        } else {
-          badge.style.background = "rgba(255,193,7,0.15)";
-          badge.style.border = "1px solid rgba(255,193,7,0.3)";
-          badge.style.color = "#ffdca0";
-          icon.textContent = "⚠️ ";
-          label.textContent = "Email not connected";
-        }
-      } catch (_) { }
-    }
-    checkDashEmailStatus();
-
-    // Handle section parameter from URL
-    function handleUrlSection() {
-      const urlParams = new URLSearchParams(window.location.search);
-      const section = urlParams.get('section');
-      if (section) {
-        showSection(section);
-      }
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      checkAuth().then((authenticated) => {
-        if (authenticated) {
+      window.addEventListener("DOMContentLoaded", async () => {
+        if (await checkAuth()) {
           updateUserProfile();
-          handleUrlSection();
+          loadProfileSection();
+
+          const urlParams = new URLSearchParams(window.location.search);
+          const sectionData = urlParams.get('section');
+          if (sectionData) {
+            showSection(sectionData);
+          } else {
+            showSection("home");
+          }
+
+          // Load live dashboard data
+          startDashboardPolling();
+
+          const employeeType = localStorage.getItem("employeeType");
+          const hrMenu = document.getElementById("createHrUserMenu");
+          if (hrMenu) {
+            if (employeeType === "HR Admin") {
+              hrMenu.style.display = "block";
+            } else {
+              hrMenu.style.display = "none";
+            }
+          }
+
+          // ── Role Switcher Setup ──────────────────────────────────────────
           setupRoleSwitcher();
-          populateRoleSwitcher();
+
+          // ── Sidebar Visibility Based on Active Role ─────────────────────
+          applySidebarVisibility(employeeType);
+
+          const hrUserForm = document.getElementById("hrUserForm");
+          if (hrUserForm) {
+            const hrNameInput = document.getElementById("hrName");
+            const hrPasswordInput = document.getElementById("hrPassword");
+
+            if (hrNameInput && hrPasswordInput) {
+              hrNameInput.addEventListener("input", (e) => {
+                const val = e.target.value.trim();
+                if (val.length > 0) {
+                  const namePart = val.substring(0, 3);
+                  // Generate 6 random digits
+                  const randomNum = Math.floor(100000 + Math.random() * 900000);
+                  hrPasswordInput.value = namePart + randomNum;
+                } else {
+                  hrPasswordInput.value = "";
+                }
+              });
+            }
+
+            hrUserForm.addEventListener("submit", async (e) => {
+              e.preventDefault();
+
+              const data = {
+                employeeName: document.getElementById("hrName").value.trim(),
+                email: document.getElementById("hrEmail").value.trim(),
+                password: document.getElementById("hrPassword").value,
+                phone: document.getElementById("hrPhone").value.replace(/[^\d]/g, ""),
+                employeeCode: document.getElementById("hrEmployeeCode").value.trim(),
+                designation: document.getElementById("hrDesignation").value.trim(),
+                employeeType: document.getElementById("hrEmployeeType").value.trim() || "HR",
+                adminId: localStorage.getItem("userId")
+              };
+
+              if (!data.phone || data.phone.length < 8) {
+                showMessage("hrUserMessage", "Please enter a valid phone number.", "error");
+                return;
+              }
+
+              try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${localStorage.getItem("token")}`
+                  },
+                  body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                  showMessage("hrUserMessage", "HR User created successfully!", "success");
+                  hrUserForm.reset();
+                } else {
+                  showMessage("hrUserMessage", result.message || "Error creating user", "error");
+                }
+              } catch (err) {
+                console.error(err);
+                showMessage("hrUserMessage", "Connection error", "error");
+              }
+            });
+          }
+
+          const picInput = document.getElementById("profilePicInput");
+          if (picInput) {
+            picInput.addEventListener("change", (e) => {
+              const file = e.target.files[0];
+              if (file) {
+                handleProfilePicUpload(file);
+              }
+            });
+          }
+
+          const nameForm = document.getElementById("nameForm");
+          if (nameForm) {
+            nameForm.addEventListener("submit", submitNameChange);
+          }
+
+          const passwordForm = document.getElementById("passwordForm");
+          if (passwordForm) {
+            passwordForm.addEventListener("submit", submitPasswordChange);
+          }
+
+          function setForgotMessage(text, isError) {
+            const el = document.getElementById("forgotMessage");
+            if (!el) return;
+            el.textContent = text || "";
+            el.style.display = text ? "block" : "none";
+            el.style.background = isError ? "#f8d7da" : "#d4edda";
+            el.style.color = isError ? "#721c24" : "#155724";
+            el.style.padding = "10px";
+            el.style.borderRadius = "8px";
+            el.style.fontSize = "13px";
+          }
+
+          const forgotBtn = document.getElementById("forgotSendOtpBtn");
+          if (forgotBtn) {
+            forgotBtn.addEventListener("click", async () => {
+              const email = document.getElementById("forgotEmail").value.trim();
+              if (!email) {
+                setForgotMessage("Enter your registered email.", true);
+                return;
+              }
+              setForgotMessage("Sending OTP…", false);
+              try {
+                const res = await fetch(`${API_BASE}/auth/forgot-password`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ email }),
+                });
+                const data = await res.json();
+                setForgotMessage(data.message || (data.success ? "OTP sent." : "Failed."), !data.success);
+              } catch {
+                setForgotMessage("Server error.", true);
+              }
+            });
+          }
+
+          const toggleForgot = document.getElementById("toggleForgotPanel");
+          if (toggleForgot) {
+            toggleForgot.addEventListener("click", () => {
+              const panel = document.getElementById("forgotPasswordPanel");
+              const btn = document.getElementById("toggleForgotPanel");
+              if (!panel || !btn) return;
+              const open = panel.classList.toggle("is-open");
+              btn.setAttribute("aria-expanded", open ? "true" : "false");
+              panel.setAttribute("aria-hidden", open ? "false" : "true");
+            });
+          }
+
+          const forgotSubmitBtn = document.getElementById("forgotSubmitBtn");
+          if (forgotSubmitBtn) {
+            forgotSubmitBtn.addEventListener("click", async () => {
+              const email = document.getElementById("forgotEmail").value.trim();
+              const otp = document.getElementById("forgotOtp").value.trim();
+              const newPassword = document.getElementById("forgotNewPw").value;
+              const confirm = document.getElementById("forgotConfirmPw").value;
+              if (!otp || !newPassword) {
+                setForgotMessage("Enter OTP and new password.", true);
+                return;
+              }
+              if (newPassword !== confirm) {
+                setForgotMessage("New passwords do not match.", true);
+                return;
+              }
+              if (newPassword.length < 6) {
+                setForgotMessage("Password must be at least 6 characters.", true);
+                return;
+              }
+              setForgotMessage("Updating password…", false);
+              try {
+                const res = await fetch(`${API_BASE}/auth/reset-password`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ email, otp, newPassword }),
+                });
+                const data = await res.json();
+                if (data.success) {
+                  setForgotMessage(data.message || "Password updated.", false);
+                  ["forgotOtp", "forgotNewPw", "forgotConfirmPw"].forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = "";
+                  });
+                  const fe = document.getElementById("forgotEmail");
+                  if (fe && localStorage.getItem("email")) fe.value = localStorage.getItem("email");
+                } else {
+                  setForgotMessage(data.message || "Reset failed.", true);
+                }
+              } catch {
+                setForgotMessage("Server error.", true);
+              }
+            });
+          }
         }
       });
-    });
-  </script>
-  <script src="global-ui.js"></script>
+
+
+      function updateEmployeeOptions() {
+        const type = document.getElementById("subEmployeeType").value;
+        const categoryDropdown = document.getElementById("employeeCategory");
+
+        // Clear previous options
+        categoryDropdown.innerHTML = '<option value="">Select Category</option>';
+
+        let options = [];
+
+        if (type === "core") {
+          options = [
+            "Core Regular Employee",
+            "Core Invoiced Consultant"
+          ];
+        } else if (type === "non-core") {
+          options = [
+            "BHR Regular Employee",
+            "BHR Invoiced Consultant"
+          ];
+        }
+
+        // Add new options
+        options.forEach(opt => {
+          const option = document.createElement("option");
+          option.value = opt.toLowerCase().replace(/\s+/g, "-");
+          option.textContent = opt;
+          categoryDropdown.appendChild(option);
+        });
+      }
+
+      // ── Role Switcher inherited from form.js ──────────────────────────────────────────
+
+
+      // ── Sidebar Visibility Based on Role ─────────────────────────────────
+      function applySidebarVisibility(role) {
+        const menuItems = document.querySelectorAll('.sidebar-menu li');
+        const actor = localStorage.getItem("nisg_actor");
+        const isEmployee = (role === 'Employee' || actor === 'employee');
+
+        const roleVisibility = {
+          'HR Admin': [true, true, true, true, true, true],
+          'HR User': [true, true, true, true, false, true],
+          'HR': [true, true, true, true, false, true],
+          'Office Admin': [true, true, false, false, false, true],
+          'IT Admin': [true, true, false, false, false, true],
+          'Employee': [true, false, true, false, false, true],
+          'Office User': [true, true, false, false, false, true],
+          'Vertical Admin': [true, true, true, true, false, true],
+          'Vertical Head': [true, true, true, true, false, true],
+        };
+
+        const visibility = roleVisibility[role] || (isEmployee ? roleVisibility['Employee'] : [true, true, true, true, false, true]);
+        menuItems.forEach((item, index) => {
+          if (index < visibility.length) {
+            item.style.display = visibility[index] ? 'block' : 'none';
+          }
+        });
+
+        // Hide dashboard content for employees
+        if (isEmployee) {
+          const statsCards = document.querySelector('.stats-cards');
+          const dashGrid = document.querySelector('.dashboard-grid');
+          const tableSection = document.querySelector('.table-section');
+          if (statsCards) statsCards.style.display = 'none';
+          if (dashGrid) dashGrid.style.display = 'none';
+          if (tableSection) tableSection.style.display = 'none';
+          const welcomeCard = document.getElementById('employeeWelcomeCard');
+          if (welcomeCard) welcomeCard.style.display = 'block';
+        }
+      }
+
+      // ── Email Status Badge (sidebar) ─────────────────────────────────────
+      async function checkDashEmailStatus() {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+        try {
+          const res = await fetch(`${API_BASE}/email-accounts/status`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          const data = await res.json();
+          const badge = document.getElementById("dashEmailBadge");
+          const icon = document.getElementById("dashEmailIcon");
+          const label = document.getElementById("dashEmailLabel");
+          if (!badge) return;
+          badge.style.display = "block";
+          if (data.success && data.connected) {
+            badge.style.background = "rgba(40,167,69,0.15)";
+            badge.style.border = "1px solid rgba(40,167,69,0.3)";
+            badge.style.color = "#a6f2c5";
+            icon.textContent = "✅ ";
+            label.textContent = data.emailAddress;
+          } else {
+            badge.style.background = "rgba(255,193,7,0.15)";
+            badge.style.border = "1px solid rgba(255,193,7,0.3)";
+            badge.style.color = "#ffdca0";
+            icon.textContent = "⚠️ ";
+            label.textContent = "Email not connected";
+          }
+        } catch (_) { }
+      }
+      checkDashEmailStatus();
+    </script>
+
+    <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    setupRoleSwitcher();
+    populateRoleSwitcher();
+  });
+</script>
+    <script src="global-ui.js"></script>
 </body>
 
 </html>
