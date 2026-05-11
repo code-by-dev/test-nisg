@@ -228,23 +228,43 @@ const submitApplication = async (req, res) => {
 const listApplications = async (req, res) => {
   try {
     const user = req.user;
-    const userName = user.fullName || user.name || "";
+    if (!user) {
+      return res.status(401).json({ success: false, message: "User not found in request" });
+    }
+
+    const userName = user.fullName || user.name || user.employeeName || "";
+    const userEmail = (user.email || "").toLowerCase();
+
+    console.log(`[listApplications] User: ${userName} (${userEmail}), ID: ${user._id}, Role: ${user.employeeType}`);
 
     // Get all vacancies this user owns or is hrSpoc of
     const myVacancies = await JobVacancy.find({
       $or: [
-        { postedBy: user._id },
-        { hrSpoc: { $regex: new RegExp(userName, "i") } },
+        { postedBy: user._id },  // Vacancies posted by this user
+        { postedByName: { $regex: new RegExp(userName, "i") } },  // Posted by their name
+        { hrSpoc: { $regex: new RegExp(userName, "i") } },        // Named as hrSpoc
+        { hrSpoc: { $regex: new RegExp(userEmail, "i") } },       // Email as hrSpoc
       ],
-    }).select("_id");
+    }).select("_id _sid projectName designations");
 
     const vacancyIds = myVacancies.map(v => v._id);
-    const applications = await JobApplication.find({ vacancyId: { $in: vacancyIds } })
-      .sort({ createdAt: -1 });
+    console.log(`[listApplications] Found vacancies: ${vacancyIds.length}, IDs: ${vacancyIds.map(id => id.toString()).join(", ")}`);
 
-    res.json({ success: true, applications });
+    if (vacancyIds.length === 0) {
+      console.log(`[listApplications] No vacancies found for user`);
+      return res.json({ success: true, applications: [], vacancyCount: 0 });
+    }
+
+    const applications = await JobApplication.find({ vacancyId: { $in: vacancyIds } })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    console.log(`[listApplications] Found applications: ${applications.length}`);
+
+    res.json({ success: true, applications: applications || [], vacancyCount: vacancyIds.length });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    console.error("[listApplications] Error:", err);
+    res.status(500).json({ success: false, message: err.message || "Internal server error" });
   }
 };
 
@@ -253,8 +273,27 @@ const getApplication = async (req, res) => {
   try {
     const app = await JobApplication.findById(req.params.id);
     if (!app) return res.status(404).json({ success: false, message: "Application not found" });
+    
+    // Verify that the logged-in user can view this application
+    const user = req.user;
+    const vacancy = await JobVacancy.findById(app.vacancyId);
+    
+    if (vacancy) {
+      const userName = user.fullName || user.name || "";
+      const userEmail = (user.email || "").toLowerCase();
+      const isOwner = vacancy.postedBy?.toString() === user._id.toString();
+      const isHrSpoc = (vacancy.hrSpoc || "").toLowerCase().includes(userName.toLowerCase()) || 
+                       (vacancy.hrSpoc || "").toLowerCase().includes(userEmail);
+      const isPostedByName = (vacancy.postedByName || "").toLowerCase() === userName.toLowerCase();
+      
+      if (!isOwner && !isHrSpoc && !isPostedByName) {
+        return res.status(403).json({ success: false, message: "Permission denied" });
+      }
+    }
+    
     res.json({ success: true, application: app });
   } catch (err) {
+    console.error("[getApplication] Error:", err);
     res.status(500).json({ success: false, message: err.message });
   }
 };

@@ -19,22 +19,77 @@ const emailAccountRoutes = require("./routes/emailAccountRoutes");
 const noteRoutes = require("./routes/noteRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 <<<<<<< HEAD
+const fileRoutes = require("./routes/fileRoutes");
+const ProjectCode = require("./models/ProjectCode");
+const OnboardingSubmission = require("./models/OnboardingSubmission");
+
+// Security middleware
+const {
+  helmetConfig,
+  corsOptions,
+  generalLimiter,
+  authLimiter,
+  uploadLimiter,
+  downloadLimiter,
+  validateRequest,
+  sanitizeHeaders,
+  securityLogger,
+  securityErrorHandler
+} = require("./middleware/security");
+
+=======
+<<<<<<< HEAD
 const invoiceRoutes = require("./routes/invoiceRoutes");
 const ProjectCode = require("./models/ProjectCode");
 const OnboardingSubmission = require("./models/OnboardingSubmission");
 
 =======
 >>>>>>> d3e205c082630f40a02a6ceb030eaa8825dd2e93
+>>>>>>> 3a15b949ad27c94a77f5b82359e02e101d75e182
 
 
 function createApp() {
   const app = express();
 
-  // Ensure uploads directories exist
+  // ===========================
+  // 🛡️ SECURITY MIDDLEWARE (APPLIED EARLY)
+  // ===========================
+  
+  // 1. Security headers
+  app.use(helmetConfig);
+  
+  // 2. CORS
+  app.use(cors(corsOptions));
+
+  // 3. General rate limiting (applied globally, before auth check)
+  app.use(generalLimiter);
+
+  // 4. Request validation
+  app.use(validateRequest);
+
+  // 5. Sanitize headers
+  app.use(sanitizeHeaders);
+
+  // 6. Security logger
+  app.use(securityLogger);
+
+  // ===========================
+  // 📁 ENSURE UPLOADS DIRECTORIES EXIST
+  // ===========================
   const uploadsDir = path.join(__dirname, "..", "uploads");
   const workOrdersDir = path.join(uploadsDir, "work_orders");
   const profileDir = path.join(uploadsDir, "profile");
   const resumesDir = path.join(uploadsDir, "resumes");
+<<<<<<< HEAD
+  const onboardingDir = path.join(uploadsDir, "onboarding");
+  const projectDocDir = path.join(uploadsDir, "project_document");
+  const offerLetterDir = path.join(uploadsDir, "offer_letter");
+  
+  [uploadsDir, workOrdersDir, profileDir, resumesDir, onboardingDir, projectDocDir, offerLetterDir].forEach(d => {
+    if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true });
+  });
+
+=======
   const invoicesDir = path.join(uploadsDir, "invoices");
   [uploadsDir, workOrdersDir, profileDir, resumesDir, invoicesDir].forEach(d => {
     if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true });
@@ -54,16 +109,24 @@ function createApp() {
 
   }));
 
+>>>>>>> 3a15b949ad27c94a77f5b82359e02e101d75e182
   // ✅ Body parsers (CRITICAL)
   app.use(express.json({ limit: "2mb" }));
   app.use(express.urlencoded({ extended: true }));
 
-  // ✅ Static uploads
+  // ✅ Static uploads with security headers
   const backendUploads = path.join(__dirname, "..", "uploads");
   const rootUploads = path.join(__dirname, "..", "..", "uploads");
 
   console.log(`[Static] Serving uploads from: ${backendUploads}`);
   console.log(`[Static] Serving root uploads from: ${rootUploads}`);
+
+  // Serve static files with security headers
+  app.use((req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Security-Policy", "default-src 'none'; img-src 'self' data:; font-src 'self'");
+    next();
+  });
 
   app.use("/uploads", express.static(backendUploads));
   app.use("/api/uploads", express.static(backendUploads));
@@ -87,7 +150,14 @@ function createApp() {
   // =========================
   // 🔐 AUTH ROUTES
   // =========================
-  app.use("/api/auth", authRoutes);
+  app.use("/api/auth", authLimiter, authRoutes);
+
+  // =========================
+  // 📁 FILE UPLOAD ROUTES
+  // =========================
+  app.post("/api/files/upload", uploadLimiter);
+  app.get("/api/files/download/:fileId", downloadLimiter);
+  app.use("/api/files", fileRoutes);
 
   // =========================
   // 📦 MAIN ROUTES
@@ -200,6 +270,11 @@ function createApp() {
 =======
 >>>>>>> d3e205c082630f40a02a6ceb030eaa8825dd2e93
 
+
+  // =========================
+  // ❗ SECURITY ERROR HANDLER
+  // =========================
+  app.use(securityErrorHandler);
 
   // =========================
   // ❗ 404 HANDLER
