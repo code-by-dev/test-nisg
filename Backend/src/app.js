@@ -2,7 +2,7 @@ const express = require("express");
 const path = require("path");
 const fs = require("fs");
 const cors = require("cors");
-
+const jobRoutes = require("./routes/jobRoutes");
 // Routes
 const onboardingRoutes = require("./routes/onboardingRoutes");
 const projectRoutes = require("./routes/projectRoutes");
@@ -18,13 +18,10 @@ const projectCodeRoutes = require("./routes/projectCodeRoutes");
 const emailAccountRoutes = require("./routes/emailAccountRoutes");
 const noteRoutes = require("./routes/noteRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
-<<<<<<< HEAD
 const invoiceRoutes = require("./routes/invoiceRoutes");
 const ProjectCode = require("./models/ProjectCode");
 const OnboardingSubmission = require("./models/OnboardingSubmission");
 
-=======
->>>>>>> d3e205c082630f40a02a6ceb030eaa8825dd2e93
 
 
 function createApp() {
@@ -45,7 +42,7 @@ function createApp() {
   "http://127.0.0.1:5500",
   "http://localhost:5500",
   "http://127.0.0.1:5501",
-  "http://localhost:5501",
+  "http://localhost:5501",      
   "http://43.231.249.169:9461",
   "https://saral.nisg.org",
   "http://saral.nisg.org"
@@ -109,7 +106,6 @@ function createApp() {
   app.use("/api/notifications", notificationRoutes);
 
   app.use("/api/dashboard", dashboardRoutes);
-<<<<<<< HEAD
   app.use("/api/jobs", jobRoutes);
   app.use("/api/invoices", invoiceRoutes);
 
@@ -197,8 +193,6 @@ function createApp() {
 
 
 
-=======
->>>>>>> d3e205c082630f40a02a6ceb030eaa8825dd2e93
 
 
   // =========================
