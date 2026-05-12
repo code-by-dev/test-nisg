@@ -14,6 +14,11 @@ const {
 
 const router = express.Router();
 
+// Health check endpoint (no auth required)
+router.get("/health", (req, res) => {
+  res.status(200).json({ success: true, message: "Backend is running" });
+});
+
 // Auth routes
 router.post("/register", registerUser);
 router.post("/login", loginUser);

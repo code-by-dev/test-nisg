@@ -193,7 +193,7 @@ const downloadFile = async (req, res) => {
     );
     await fileUpload.save();
 
-    // Send file
+    // Set security headers
     res.setHeader(
       "Content-Disposition",
       `attachment; filename="${fileUpload.originalFileName}"`
@@ -201,8 +201,12 @@ const downloadFile = async (req, res) => {
     res.setHeader("Content-Type", fileUpload.mimeType);
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Content-Security-Policy", "default-src 'none'");
+    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
 
-    return res.downloadFile(filePath, fileUpload.originalFileName, (err) => {
+    // Send file
+    return res.sendFile(filePath, (err) => {
       if (err) {
         console.error("Download error:", err);
         if (!res.headersSent) {

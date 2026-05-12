@@ -16,14 +16,15 @@ const protect = async (req, res, next) => {
         return res.status(401).json({ success: false, message: "User not found" });
       }
       
+      // Set user role from employeeType or roles
+      req.userRole = req.user.employeeType || "HR User";
+      
       next();
     } catch (error) {
       console.error("Auth Error:", error.message);
       res.status(401).json({ success: false, message: "Not authorized, token failed" });
     }
-  }
-
-  if (!token) {
+  } else if (!token) {
     res.status(401).json({ success: false, message: "Not authorized, no token" });
   }
 };

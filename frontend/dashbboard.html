@@ -8,6 +8,7 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="global-ui.css">
+  <script src="config.js"></script>
   <script src="form.js"></script>
 
   <script>
@@ -1062,32 +1063,58 @@
         let allCandidates = [];
 
         // Load vacancies and candidates when candidates section opens
-        const _origShowSection = window.showSection;
-        window.showSection = function (section) {
-          _origShowSection && _origShowSection(section);
-          if (section === 'candidates') {
-            loadVacancies();
-            loadCandidates();
+
+
+        // Health check to verify backend is running
+        async function checkBackendHealth() {
+          try {
+            const res = await fetch(`${API_BASE}/auth/health`, {
+              method: 'GET',
+              headers: { 'Content-Type': 'application/json' }
+            });
+            return res.ok;
+          } catch (err) {
+            console.error('[Health Check] Backend not responding:', err.message);
+            return false;
           }
-        };
+        }
 
         async function loadVacancies() {
           const container = document.getElementById('vacancyCards');
           try {
+            console.log('[loadVacancies] Starting...', { API_BASE });
+
+            // Check if backend is running
+            const isHealthy = await checkBackendHealth();
+            if (!isHealthy) {
+              container.innerHTML = '<div style="text-align:center;padding:30px;color:#c62828;grid-column:1/-1;"><strong>⚠️ Backend Server Not Responding</strong><br><small>Please ensure backend is running on port 5000</small></div>';
+              return;
+            }
+
             const token = localStorage.getItem('token');
+            if (!token) {
+              container.innerHTML = '<div style="text-align:center;padding:30px;color:#c62828;grid-column:1/-1;">❌ Authentication token missing. Please login again.</div>';
+              return;
+            }
+
             const res = await fetch(`${API_BASE}/jobs/my-vacancies`, {
               headers: { 'Authorization': `Bearer ${token}` }
             });
-            const data = await res.json();
 
-            if (!data.success || data.vacancies.length === 0) {
-              container.innerHTML = '<div style="text-align:center;padding:30px;color:#888;grid-column:1/-1;">Koi posted vacancy nahi hai abhi</div>';
+            if (!res.ok) {
+              throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+            }
+
+            const data = await res.json();
+            console.log('[loadVacancies] Response:', data);
+
+            if (!data.success || !data.vacancies || data.vacancies.length === 0) {
+              container.innerHTML = '<div style="text-align:center;padding:30px;color:#888;grid-column:1/-1;">No posted vacancies yet</div>';
               return;
             }
 
             container.innerHTML = data.vacancies.map(v => {
               const baseUrl = window.location.origin;
-              // Detect if running locally or on server
               const isLocal = baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1');
               const pathPrefix = isLocal ? '/frontend' : '';
               const pubLink = `${baseUrl}${pathPrefix}/job-description.html?token=${v.uniqueLink}`;
@@ -1108,30 +1135,54 @@
   </div>`;
             }).join('');
           } catch (err) {
-            container.innerHTML = '<div style="text-align:center;padding:30px;color:#c62828;grid-column:1/-1;">Error loading vacancies</div>';
+            console.error('[loadVacancies] Error:', err);
+            container.innerHTML = `<div style="text-align:center;padding:30px;color:#c62828;grid-column:1/-1;"><strong>❌ Error loading vacancies</strong><br><small>${err.message}</small></div>`;
           }
         }
 
         async function loadCandidates() {
           const tbody = document.getElementById('candidatesBody');
           try {
-            const token = localStorage.getItem('token');
-            const res = await fetch(`${API_BASE}/jobs/applications`, {
-              headers: { 'Authorization': `Bearer ${token}` }
-            });
-            const data = await res.json();
+            console.log('[loadCandidates] Starting...', { API_BASE });
 
-            if (!data.success || data.applications.length === 0) {
-              tbody.innerHTML = '';
-              document.getElementById('noCandidates').style.display = 'block';
+            // Check if backend is running
+            const isHealthy = await checkBackendHealth();
+            if (!isHealthy) {
+              tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#c62828;"><strong>⚠️ Backend Server Not Responding</strong><br><small>Please ensure backend is running on port 5000</small></td></tr>';
               return;
             }
 
-            document.getElementById('noCandidates').style.display = 'none';
+            const token = localStorage.getItem('token');
+            if (!token) {
+              tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#c62828;">❌ Authentication token missing</td></tr>';
+              return;
+            }
+
+            const res = await fetch(`${API_BASE}/jobs/applications`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (!res.ok) {
+              throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+            }
+
+            const data = await res.json();
+            console.log('[loadCandidates] Response:', data);
+
+            if (!data.success) {
+              throw new Error(data.message || 'Failed to load applications');
+            }
+
+            if (!data.applications || data.applications.length === 0) {
+              tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#888;">No applications yet</td></tr>';
+              return;
+            }
+
             allCandidates = data.applications;
             renderCandidates(allCandidates);
           } catch (err) {
-            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#c62828;">Error loading candidates</td></tr>';
+            console.error('[loadCandidates] Error:', err);
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:30px;color:#c62828;"><strong>❌ Error loading candidates</strong><br><small>${err.message}</small></td></tr>`;
           }
         }
 
@@ -1547,6 +1598,11 @@
       if (profile) profile.style.display = section === "profile" ? "block" : "none";
       if (createHr) createHr.style.display = section === "createHrUser" ? "block" : "none";
       if (candidates) candidates.style.display = section === "candidates" ? "block" : "none";
+      // Candidates section load
+      if (section === 'candidates') {
+        loadVacancies();
+        loadCandidates();
+      }
 
       if (section === "profile") {
         loadProfileSection();
@@ -1554,7 +1610,6 @@
 
       setActiveMenu(section);
     }
-
     // Update user profile with logged-in user info
     function updateUserProfile() {
       const employeeName = localStorage.getItem("employeeName") || "Staff";
