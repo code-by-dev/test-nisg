@@ -311,8 +311,8 @@ const getApplication = async (req, res) => {
 // ─── DOWNLOAD RESUME ──────────────────────────────────────────────────────────────
 const downloadResume = async (req, res) => {
   try {
-    const { applicationId } = req.params;
-    const app = await JobApplication.findById(applicationId);
+    const { id } = req.params;
+    const app = await JobApplication.findById(id);
     
     if (!app) return res.status(404).json({ success: false, message: "Application not found" });
     if (!app.resumePath && !app.resumeFileName) {
