@@ -37,6 +37,15 @@ const JobApplicationSchema = new mongoose.Schema(
     resumeFileName: { type: String, trim: true },
     resumePath:     { type: String, trim: true },
 
+    // Additional Documents
+    extraDocuments: [
+      {
+        fileName: { type: String, trim: true },
+        path:     { type: String, trim: true },
+        title:    { type: String, trim: true },
+      },
+    ],
+
     status: { type: String, enum: ["new", "reviewed", "shortlisted", "rejected"], default: "new" },
   },
   { timestamps: true }

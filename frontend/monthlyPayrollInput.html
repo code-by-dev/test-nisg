@@ -308,12 +308,49 @@
     <div class="sidebar">
       <div class="admin-profile" onclick="goToProfile()">
         <img src="image.png" alt="Admin" class="admin-img">
-        <p class="admin-name">Admin Name</p>
+        <div class="admin-text">
+          <p class="admin-name">Loading...</p>
+          <p class="admin-email">...</p>
+        </div>
       </div>
 
+      <ul class="sidebar-menu">
+        <li>
+          <a href="dashbboard.html">
+            <span class="icon">🏠</span> Dashboard
+          </a>
+        </li>
+
+        <li class="hr-only">
+          <a href="offerletter.html">
+            <span class="icon">🔒</span> My Work Space
+          </a>
+        </li>
+        <li class="hr-only">
+          <a href="dashbboard.html">
+            <span class="icon">👥</span> Applications Received
+          </a>
+        </li>
+        <li>
+          <a href="onboardingform.html">
+            <span class="icon">➕</span> Employee Information Form
+          </a>
+        </li>
+
+        <li class="hr-only">
+          <a href="monthlyPayrollInput.html" class="active">
+            <span class="icon">📅</span> Monthly Payroll Input
+          </a>
+        </li>
+
+        <li>
+          <a href="profile.html">
+            <span class="icon">👤</span> Profile
+          </a>
+        </li>
+      </ul>
 
       <button class="logout-btn" onclick="logout()">Logout</button>
-
     </div>
 
     <!-- Main Content -->
@@ -745,9 +782,11 @@
 
         // Sidebar
         const adminNameEl = document.querySelector(".admin-name");
+        const adminEmailEl = document.querySelector(".admin-email");
         const adminImgEl = document.querySelector(".admin-img");
 
         if (adminNameEl) adminNameEl.textContent = employeeName;
+        if (adminEmailEl) adminEmailEl.textContent = email;
         if (adminImgEl) adminImgEl.src = profilePic;
       }
 

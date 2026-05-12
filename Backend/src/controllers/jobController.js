@@ -182,20 +182,29 @@ const submitApplication = async (req, res) => {
     // Handle resume file
     let resumeFileName = "";
     let resumePath = "";
-    if (req.file) {
-      resumeFileName = req.file.originalname;
-      // Store only the filename, not the full path
-      resumePath = `resumes/${req.file.filename}`;
-      console.log(`[SubmitApplication] File received and saved: ${resumePath}`);
-      console.log(`[SubmitApplication] Full path: ${req.file.path}`);
-      // Verify file exists
-      if (fs.existsSync(req.file.path)) {
-        console.log(`[SubmitApplication] ✓ File verified on disk`);
-      } else {
-        console.warn(`[SubmitApplication] ⚠ File not found on disk after multer: ${req.file.path}`);
-      }
-    } else {
-      console.log(`[SubmitApplication] No file received for application "${fullName}"`);
+    if (req.files && req.files.resume && req.files.resume[0]) {
+      const resumeFile = req.files.resume[0];
+      resumeFileName = resumeFile.originalname;
+      resumePath = `resumes/${resumeFile.filename}`;
+      console.log(`[SubmitApplication] Resume received and saved: ${resumePath}`);
+    }
+
+    // Handle extra documents
+    const extraDocuments = [];
+    if (req.files && req.files.extraDocs) {
+      const extraDocsFiles = req.files.extraDocs;
+      const extraDocsNames = Array.isArray(req.body.extraDocsNames) 
+        ? req.body.extraDocsNames 
+        : [req.body.extraDocsNames].filter(Boolean);
+
+      extraDocsFiles.forEach((file, index) => {
+        extraDocuments.push({
+          fileName: file.originalname,
+          path:     `resumes/${file.filename}`,
+          title:    extraDocsNames[index] || `Document ${index + 1}`,
+        });
+      });
+      console.log(`[SubmitApplication] ${extraDocuments.length} extra documents received`);
     }
 
     const application = await JobApplication.create({
@@ -212,6 +221,7 @@ const submitApplication = async (req, res) => {
       preferredLocation,
       resumeFileName,
       resumePath,
+      extraDocuments,
     });
 
     // Increment application count
@@ -385,6 +395,30 @@ const downloadResume = async (req, res) => {
   }
 };
 
+// ─── DOWNLOAD EXTRA DOC ────────────────────────────────────────────────────────
+const downloadExtraDoc = async (req, res) => {
+  try {
+    const { id, docId } = req.params;
+    const app = await JobApplication.findById(id);
+    
+    if (!app) return res.status(404).json({ success: false, message: "Application not found" });
+    
+    const doc = app.extraDocuments.id(docId);
+    if (!doc) return res.status(404).json({ success: false, message: "Document not found" });
+
+    const filePath = path.join(__dirname, "..", "..", "uploads", doc.path);
+    
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ success: false, message: "File not found on server" });
+    }
+
+    res.download(filePath, doc.fileName || "document");
+  } catch (err) {
+    console.error("downloadExtraDoc error:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 module.exports = {
   postVacancy,
   listVacancies,
@@ -395,4 +429,5 @@ module.exports = {
   listApplications,
   getApplication,
   downloadResume,
+  downloadExtraDoc,
 };

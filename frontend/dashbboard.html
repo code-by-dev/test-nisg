@@ -997,49 +997,74 @@
 
 
       <div id="candidatesSection" style="display:none;">
+        <div class="tabs-container" style="margin: 0 24px 20px;">
+          <button class="tab-btn active" onclick="switchCandidateTab('jobs')" id="candTabJobsBtn">🌐 Job Posts</button>
+          <button class="tab-btn" onclick="switchCandidateTab('apps')" id="candTabAppsBtn">📋 Applications
+            Received</button>
+        </div>
 
-        <!-- My Vacancies (Posted Jobs) -->
-        <div style="margin-bottom:32px;">
-          <div
-            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
-            <h2>🌐 Posted Vacancies</h2>
-          </div>
-          <div id="vacancyCards">
-            <div style="text-align:center; padding:30px; color:#8fa2d8; grid-column:1/-1;">Loading...</div>
+        <div id="candTabJobs" style="padding: 0 24px;">
+          <!-- My Vacancies (Posted Jobs) -->
+          <div style="margin-bottom:32px;">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+              <h2 style="color: #121b45; font-size: 20px; margin: 0;">🌐 Posted Vacancies</h2>
+            </div>
+
+            <div
+              style="overflow-x:auto; background: #fff; border-radius: 12px; border: 1px solid rgba(137, 156, 238, 0.18); box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+              <table id="vacanciesTable" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                  <tr style="background: rgba(15, 24, 61, 0.05); border-bottom: 1px solid rgba(137, 156, 238, 0.18);">
+                    <th style="padding: 14px; text-align: center; font-size: 16px; color: #121b45;">#</th>
+                    <th style="padding: 14px; text-align: center; font-size: 16px; color: #121b45;">Project Name</th>
+                    <th style="padding: 14px; text-align: center; font-size: 16px; color: #121b45;">Position</th>
+                    <th style="padding: 14px; text-align: center; font-size: 16px; color: #121b45;">View</th>
+                    <th style="padding: 14px; text-align: center; font-size: 16px; color: #121b45;">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="vacanciesBody">
+                  <tr>
+                    <td colspan="5" style="text-align:center; padding:30px; color:#8fa2d8;">Loading vacancies...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
-        <!-- Applications Table -->
-        <div class="cand-table-wrap">
-          <div
-            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
-            <h2>📋 Applications Received</h2>
-            <input type="text" id="candidateSearch" class="cand-search" placeholder="Search by name, email, project..."
-              oninput="filterCandidates()">
-          </div>
+        <div id="candTabApps" style="display:none; padding: 0 24px;">
+          <!-- Applications Table -->
+          <div class="cand-table-wrap">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+              <h2 style="color: #121b45; font-size: 20px; margin: 0;">📋 Applications Received</h2>
+              <input type="text" id="candidateSearch" class="cand-search"
+                placeholder="Search by name, email, project..." oninput="filterCandidates()">
+            </div>
 
-          <div style="overflow-x:auto;">
-            <table id="candidatesTable">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Phone</th>
-                  <th>Applying For</th>
-                  <th>Project</th>
-                  <th>Applied On</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="candidatesBody">
-                <tr>
-                  <td colspan="8" style="text-align:center; padding:30px;">Loading candidates...</td>
-                </tr>
-              </tbody>
-            </table>
+            <div style="overflow-x:auto;">
+              <table id="candidatesTable">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Applying For</th>
+                    <th>Project</th>
+                    <th>Applied On</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="candidatesBody">
+                  <tr>
+                    <td colspan="8" style="text-align:center; padding:30px;">Loading candidates...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-
         </div>
       </div>
 
@@ -1079,65 +1104,91 @@
           }
         }
 
+        let allVacancies = [];
+
         async function loadVacancies() {
-          const container = document.getElementById('vacancyCards');
+          const tbody = document.getElementById('vacanciesBody');
           try {
             console.log('[loadVacancies] Starting...', { API_BASE });
 
-            // Check if backend is running
             const isHealthy = await checkBackendHealth();
             if (!isHealthy) {
-              container.innerHTML = '<div style="text-align:center;padding:30px;color:#c62828;grid-column:1/-1;"><strong>⚠️ Backend Server Not Responding</strong><br><small>Please ensure backend is running on port 5000</small></div>';
+              tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;color:#c62828;"><strong>⚠️ Backend Server Not Responding</strong></td></tr>';
               return;
             }
 
             const token = localStorage.getItem('token');
-            if (!token) {
-              container.innerHTML = '<div style="text-align:center;padding:30px;color:#c62828;grid-column:1/-1;">❌ Authentication token missing. Please login again.</div>';
-              return;
-            }
-
             const res = await fetch(`${API_BASE}/jobs/my-vacancies`, {
               headers: { 'Authorization': `Bearer ${token}` }
             });
 
-            if (!res.ok) {
-              throw new Error(`HTTP ${res.status}: ${res.statusText}`);
-            }
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
             const data = await res.json();
-            console.log('[loadVacancies] Response:', data);
-
             if (!data.success || !data.vacancies || data.vacancies.length === 0) {
-              container.innerHTML = '<div style="text-align:center;padding:30px;color:#888;grid-column:1/-1;">No posted vacancies yet</div>';
+              tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;color:#888;">No posted vacancies yet</td></tr>';
               return;
             }
 
-            container.innerHTML = data.vacancies.map(v => {
-              const baseUrl = window.location.origin;
-              const isLocal = baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1');
-              const pathPrefix = isLocal ? '/frontend' : '';
-              const pubLink = `${baseUrl}${pathPrefix}/job-description.html?token=${v.uniqueLink}`;
+            allVacancies = data.vacancies;
+            tbody.innerHTML = data.vacancies.map((v, i) => {
               const isOn = v.isEnabled;
-              const date = new Date(v.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
               return `
-  <div class="vacancy-card">
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-      <div class="vacancy-card-title">${v.projectName}</div>
-      <span class="${isOn ? 'vacancy-badge-active' : 'vacancy-badge-closed'}">${isOn ? 'Active' : 'Closed'}</span>
-    </div>
-    <div class="vacancy-card-desig">${(v.designations || []).join(', ')}</div>
-    <div class="vacancy-card-meta">Posted: ${date} &nbsp;|&nbsp; ${v.applicationCount || 0} applications</div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button onclick="copyVacancyLink('${pubLink}')" class="vacancy-btn-link">📋 Copy Link</button>
-      <button onclick="toggleVacancy('${v._id}', this)" class="${isOn ? 'vacancy-btn-disable' : 'vacancy-btn-enable'}">${isOn ? '🔒 Disable' : '✅ Enable'}</button>
-    </div>
-  </div>`;
+                <tr style="border-bottom: 1px solid rgba(137, 156, 238, 0.12);">
+                  <td style="padding: 14px; font-size: 13px; text-align: center;">${i + 1}</td>
+                  <td style="padding: 14px; font-size: 13px; font-weight: 600; text-align: center;">${v.projectName}</td>
+                  <td style="padding: 14px; font-size: 13px; text-align: center;">
+                    <span class="cand-desig-pill">${(v.designations || []).join(', ')}</span>
+                  </td>
+                  <td style="padding: 14px; text-align: center;">
+                    <button onclick="viewJobDetails('${v._id}')" class="cand-view-btn">View Details</button>
+                  </td>
+                  <td style="padding: 14px; text-align: center;">
+                    <button onclick="toggleVacancy('${v._id}', this)" class="${isOn ? 'vacancy-btn-disable' : 'vacancy-btn-enable'}" style="width: 100px; padding: 6px; font-size: 11px;">
+                      ${isOn ? '🔒 Disable' : '✅ Enable'}
+                    </button>
+                  </td>
+                </tr>`;
             }).join('');
           } catch (err) {
             console.error('[loadVacancies] Error:', err);
-            container.innerHTML = `<div style="text-align:center;padding:30px;color:#c62828;grid-column:1/-1;"><strong>❌ Error loading vacancies</strong><br><small>${err.message}</small></div>`;
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:30px;color:#c62828;">Error loading vacancies</td></tr>`;
           }
+        }
+
+        function viewJobDetails(id) {
+          const v = allVacancies.find(x => x._id === id);
+          if (!v) return;
+
+          const modal = document.getElementById('candidateDetailModal');
+          const title = modal.querySelector('h2');
+          const content = document.getElementById('candidateDetailContent');
+
+          title.innerHTML = '📋 Job Post Details';
+
+          const row = (label, val) => val
+            ? `<div style="display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #f0f0f0;">
+                 <div style="min-width:180px;font-weight:600;color:#006db7;font-size:13px;">${label}</div>
+                 <div style="color:#333;font-size:13px;flex:1;white-space:pre-wrap;">${val}</div>
+               </div>`
+            : '';
+
+          content.innerHTML = `
+            <div style="display:grid; grid-template-columns:1fr; gap:2px;">
+              ${row('Project Name', v.projectName)}
+              ${row('Project Code', v.projectCode)}
+              ${row('Positions', (v.designations || []).join(', '))}
+              ${row('Job Description', v.jobDescription)}
+              ${row('Qualifications', v.qualifications)}
+              ${row('Experience Required', v.experience)}
+              ${row('Location', v.location)}
+              ${row('HR SPOC', v.hrSpoc)}
+              ${row('Status', v.isEnabled ? '<span style="color:green;font-weight:bold;">Active</span>' : '<span style="color:red;font-weight:bold;">Disabled</span>')}
+              ${row('Posted On', new Date(v.createdAt).toLocaleString('en-IN'))}
+              ${row('Total Applications', v.applicationCount || 0)}
+            </div>`;
+
+          modal.style.display = 'flex';
         }
 
         async function loadCandidates() {
@@ -1223,7 +1274,10 @@
 
         async function viewCandidate(id) {
           const modal = document.getElementById('candidateDetailModal');
+          const title = modal.querySelector('h2');
           const content = document.getElementById('candidateDetailContent');
+
+          title.innerHTML = '👤 Candidate Details';
           content.innerHTML = '<div style="text-align:center;padding:30px;color:#888;">Loading...</div>';
           modal.style.display = 'flex';
 
@@ -1262,6 +1316,17 @@
         ${a.gradBranch ? row('Graduate Branch', a.gradBranch + (a.gradGpa ? ' | GPA: ' + a.gradGpa : '')) : ''}
         ${a.pgBranch ? row('Post Grad Branch', a.pgBranch + (a.pgGpa ? ' | GPA: ' + a.pgGpa : '')) : ''}
         ${a.resumeFileName ? row('Resume', `<a href="${API_BASE}/jobs/applications/${a._id}/resume/download" target="_blank" download style="color:#006db7;">📄 ${a.resumeFileName}</a>`) : ''}
+        ${a.extraDocuments && a.extraDocuments.length > 0
+                ? row('Additional Docs', a.extraDocuments.map(doc => `
+              <div style="margin-bottom:6px;">
+                <a href="${API_BASE}/jobs/applications/${a._id}/extra-doc/${doc._id}" target="_blank" style="color:#006db7; text-decoration:none; display:flex; align-items:center; gap:6px;">
+                  <span>📄</span>
+                  <span style="text-decoration:underline;">${doc.title || doc.fileName}</span>
+                </a>
+              </div>
+            `).join(''))
+                : ''
+              }
         ${row('Applied On', new Date(a.createdAt).toLocaleString('en-IN'))}
       </div>`;
           } catch (err) {
@@ -1278,7 +1343,11 @@
             const token = localStorage.getItem('token');
             const res = await fetch(`${API_BASE}/jobs/${id}/toggle`, {
               method: 'PATCH',
-              headers: { 'Authorization': `Bearer ${token}` }
+              headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({})
             });
             const data = await res.json();
             if (data.success) {
@@ -1304,6 +1373,13 @@
         document.getElementById('candidateDetailModal')?.addEventListener('click', function (e) {
           if (e.target === this) closeCandidateModal();
         });
+        window.switchCandidateTab = function (tab) {
+          document.getElementById('candTabJobs').style.display = (tab === 'jobs') ? 'block' : 'none';
+          document.getElementById('candTabApps').style.display = (tab === 'apps') ? 'block' : 'none';
+
+          document.getElementById('candTabJobsBtn').classList.toggle('active', tab === 'jobs');
+          document.getElementById('candTabAppsBtn').classList.toggle('active', tab === 'apps');
+        };
       </script>
 
       <!-- Create HR User Section -->

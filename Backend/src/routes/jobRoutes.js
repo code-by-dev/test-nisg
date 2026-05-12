@@ -13,6 +13,7 @@ const {
   listApplications,
   getApplication,
   downloadResume,
+  downloadExtraDoc,
 } = require("../controllers/jobController");
 
 const router = express.Router();
@@ -58,7 +59,7 @@ const upload = multer({
 // ─── PUBLIC ROUTES (no auth) ────────────────────────────────────────────────────
 router.get("/public",            listPublicVacancies);               // job.html listing
 router.get("/public/:token",     getVacancyByToken);                 // job-description.html
-router.post("/apply/:token",     upload.single("resume"), (err, req, res, next) => {
+router.post("/apply/:token",     upload.fields([{ name: "resume", maxCount: 1 }, { name: "extraDocs" }]), (err, req, res, next) => {
   // Multer error handler
   if (err instanceof multer.MulterError) {
     if (err.code === 'LIMIT_FILE_SIZE') {
@@ -77,6 +78,7 @@ router.get("/my-vacancies",      protect, listVacancies);            // HR dashb
 router.patch("/:id/toggle",      protect, toggleVacancy);            // Enable/disable toggle
 router.get("/applications",      protect, listApplications);         // Candidates table
 router.get("/applications/:id",  protect, getApplication);           // Single candidate view
-router.get("/applications/:applicationId/resume/download", protect, downloadResume); // Download resume
+router.get("/applications/:id/resume/download", protect, downloadResume); // Download resume
+router.get("/applications/:id/extra-doc/:docId", protect, downloadExtraDoc); // Download extra doc
 
 module.exports = router;
