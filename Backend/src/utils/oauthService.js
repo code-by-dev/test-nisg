@@ -10,8 +10,7 @@
 
 
 // ─── Microsoft (Outlook) ───────────────────────────────────────────────────────
-
-const MS_AUTH_BASE = "https://login.microsoftonline.com/common/oauth2/v2.0";
+const MS_AUTH_BASE = "https://login.microsoftonline.com/9485bfd8-17cc-40af-bba8-8d29e12276bd/oauth2/v2.0";
 
 function _msRedirectUri() {
   const callbackBase = process.env.OAUTH_CALLBACK_BASE || "http://localhost:5000";

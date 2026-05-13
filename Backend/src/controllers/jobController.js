@@ -315,6 +315,23 @@ const downloadResume = async (req, res) => {
     const app = await JobApplication.findById(id);
     
     if (!app) return res.status(404).json({ success: false, message: "Application not found" });
+
+    // Authorization Check: Only allow owners or SPOCs to download
+    const user = req.user;
+    const vacancy = await JobVacancy.findById(app.vacancyId);
+    if (vacancy) {
+      const userName = user.fullName || user.name || user.employeeName || "";
+      const userEmail = (user.email || "").toLowerCase();
+      const isOwner = vacancy.postedBy?.toString() === user._id.toString();
+      const isHrSpoc = (vacancy.hrSpoc || "").toLowerCase().includes(userName.toLowerCase()) || 
+                       (vacancy.hrSpoc || "").toLowerCase().includes(userEmail);
+      const isPostedByName = (vacancy.postedByName || "").toLowerCase() === userName.toLowerCase();
+      
+      if (!isOwner && !isHrSpoc && !isPostedByName && user.employeeType !== 'Admin' && user.employeeType !== 'System Admin') {
+        return res.status(403).json({ success: false, message: "Permission denied to download this resume" });
+      }
+    }
+
     if (!app.resumePath && !app.resumeFileName) {
       return res.status(404).json({ success: false, message: "Resume not found in records" });
     }

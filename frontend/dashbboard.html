@@ -1092,6 +1092,40 @@
              yeh functions add karo:
    ===================================================================== -->
       <script>
+
+        async function downloadResume(applicationId, fileName) {
+          try {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_BASE}/jobs/applications/${applicationId}/resume/download`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (!res.ok) {
+              let msg = 'Resume download failed';
+              try {
+                const errData = await res.json();
+                if (errData && errData.message) msg += ': ' + errData.message;
+              } catch (e) {
+                msg += ' (Status: ' + res.status + ')';
+              }
+              alert(msg);
+              return;
+            }
+
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName || 'resume.pdf';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+          } catch (err) {
+            alert('Error: ' + err.message);
+          }
+        }
+
         let allCandidates = [];
 
         // Load vacancies and candidates when candidates section opens
@@ -1356,7 +1390,8 @@
         ${row('Preferred Location', a.preferredLocation)}
         ${a.gradBranch ? row('Graduate Branch', a.gradBranch + (a.gradGpa ? ' | GPA: ' + a.gradGpa : '')) : ''}
         ${a.pgBranch ? row('Post Grad Branch', a.pgBranch + (a.pgGpa ? ' | GPA: ' + a.pgGpa : '')) : ''}
-        ${a.resumeFileName ? row('Resume', `<a href="${API_BASE}/jobs/applications/${a._id}/resume/download" target="_blank" download style="color:#006db7;">📄 ${a.resumeFileName}</a>`) : ''}
+        ${a.resumeFileName ? row('Resume', `<button onclick="downloadResume('${a._id}', '${a.resumeFileName}')" style="padding:6px 14px; background:#006db7; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:13px;">📄 Download Resume</button>`) : ''}
+        ${row('Applied On', new Date(a.createdAt).toLocaleString('en-IN'))}
         ${a.extraDocuments && a.extraDocuments.length > 0
                 ? row('Additional Docs', a.extraDocuments.map(doc => `
               <div style="margin-bottom:6px;">
@@ -1368,7 +1403,6 @@
             `).join(''))
                 : ''
               }
-        ${row('Applied On', new Date(a.createdAt).toLocaleString('en-IN'))}
       </div>`;
           } catch (err) {
             content.innerHTML = '<div style="color:#c62828;text-align:center;padding:20px;">Error loading details</div>';
