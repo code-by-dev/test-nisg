@@ -18,8 +18,8 @@ function _msRedirectUri() {
 }
 
 function _msCredentials() {
-  const clientId = process.env.MICROSOFT_CLIENT_ID;
-  const clientSecret = process.env.MICROSOFT_CLIENT_SECRET;
+  const clientId = "2d5447d1-80c8-4420-9f00-e774ebd2ca7c";
+  const clientSecret = "Nlu8Q~DFgXH4sZcr6RTPk3h9LWszjLmVcIkqqb1Q";
   if (!clientId || !clientSecret) {
     throw new Error("MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET must be set in .env");
   }
