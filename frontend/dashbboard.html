@@ -1009,6 +1009,13 @@
             <div
               style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
               <h2 style="color: #121b45; font-size: 20px; margin: 0;">🌐 Posted Vacancies</h2>
+              <div style="position:relative;">
+                <span
+                  style="position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:14px; color:#8fa2d8;">🔍</span>
+                <input type="text" id="vacanciesSearch" placeholder="Search project or position..."
+                  oninput="filterVacancies()"
+                  style="padding:8px 14px 8px 32px; border:1px solid rgba(124,149,255,0.35); border-radius:8px; font-size:13px; width:240px; background:#fff; color:#121b45; outline:none; box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+              </div>
             </div>
 
             <div
@@ -1106,6 +1113,33 @@
 
         let allVacancies = [];
 
+        function copyJobLink(token, btn) {
+          const url = `${window.location.origin}/job-description.html?token=${token}`;
+          navigator.clipboard.writeText(url).then(() => {
+            const oldText = btn.innerHTML;
+            btn.innerHTML = '✅ Copied!';
+            const oldBg = btn.style.background;
+            btn.style.background = '#28a745';
+            setTimeout(() => {
+              btn.innerHTML = oldText;
+              btn.style.background = oldBg;
+            }, 2000);
+          }).catch(err => {
+            console.error('Copy failed:', err);
+            alert('Failed to copy link. Please copy manually.');
+          });
+        }
+
+        function filterVacancies() {
+          const query = (document.getElementById('vacanciesSearch').value || '').toLowerCase().trim();
+          const rows = document.querySelectorAll('#vacanciesBody tr[data-vacancy-id]');
+          rows.forEach(row => {
+            const project = (row.dataset.project || '').toLowerCase();
+            const position = (row.dataset.position || '').toLowerCase();
+            row.style.display = (!query || project.includes(query) || position.includes(query)) ? '' : 'none';
+          });
+        }
+
         async function loadVacancies() {
           const tbody = document.getElementById('vacanciesBody');
           try {
@@ -1133,12 +1167,13 @@
             allVacancies = data.vacancies;
             tbody.innerHTML = data.vacancies.map((v, i) => {
               const isOn = v.isEnabled;
+              const positionText = (v.designations || []).join(', ');
               return `
-                <tr style="border-bottom: 1px solid rgba(137, 156, 238, 0.12);">
+                <tr style="border-bottom: 1px solid rgba(137, 156, 238, 0.12);" data-vacancy-id="${v._id}" data-project="${v.projectName.toLowerCase()}" data-position="${positionText.toLowerCase()}">
                   <td style="padding: 14px; font-size: 13px; text-align: center;">${i + 1}</td>
                   <td style="padding: 14px; font-size: 13px; font-weight: 600; text-align: center;">${v.projectName}</td>
                   <td style="padding: 14px; font-size: 13px; text-align: center;">
-                    <span class="cand-desig-pill">${(v.designations || []).join(', ')}</span>
+                    <span class="cand-desig-pill">${positionText}</span>
                   </td>
                   <td style="padding: 14px; text-align: center;">
                     <button onclick="viewJobDetails('${v._id}')" class="cand-view-btn">View Details</button>
@@ -1184,6 +1219,12 @@
               ${row('Location', v.location)}
               ${row('HR SPOC', v.hrSpoc)}
               ${row('Status', v.isEnabled ? '<span style="color:green;font-weight:bold;">Active</span>' : '<span style="color:red;font-weight:bold;">Disabled</span>')}
+              ${row('Share Link', v.uniqueLink ? `
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="color:#666; font-size:11px; flex:1; word-break:break-all;">${window.location.origin}/job-description.html?token=${v.uniqueLink}</span>
+                  <button onclick="copyJobLink('${v.uniqueLink}', this)" class="cand-view-btn" style="padding:4px 8px; font-size:11px; white-space:nowrap;">📋 Copy Link</button>
+                </div>
+              ` : '<span style="color:#888;">Link not available</span>')}
               ${row('Posted On', new Date(v.createdAt).toLocaleString('en-IN'))}
               ${row('Total Applications', v.applicationCount || 0)}
             </div>`;
