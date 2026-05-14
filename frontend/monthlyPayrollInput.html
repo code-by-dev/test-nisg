@@ -475,13 +475,14 @@
           <table class="selection-table">
             <thead>
               <tr>
-                <th>Employee Name</th>
-                <th>Project</th>
-                <th>Employee Code</th>
+                <th>E.Code</th>
+                <th>Name</th>
+                <th>Payday</th>
+                <th>LOP</th>
                 <th>Month</th>
-                <th>Pay Day</th>
-                <th>Last Working Day</th>
-                <th>Number of Leaves w/o Pay</th>
+                <th>Project</th>
+                <th>HR SPOC</th>
+                <th>Remark</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -663,19 +664,14 @@
           <table class="selection-table">
             <thead>
               <tr>
-                <th>Employee Name</th>
                 <th>Employee Code</th>
+                <th>Employee Name</th>
                 <th>Date of Joining</th>
                 <th>Date of Resign</th>
                 <th>Date of Leaving</th>
-                <td>
-                  <select name="bankHold">
-                    <option value="">Select</option>
-                    <option value="Yes">Yes</option>
-                    <option value="No">No</option>
-                  </select>
-                </td>
+                <th>Bank Hold(Yes/No)</th>
                 <th>Remarks</th>
+                <th>HR SPOC</th>
               </tr>
             </thead>
             <tbody id="tab6Body">
@@ -984,17 +980,18 @@
           // --- TAB 1: Attendance ---
           const row1 = document.createElement("tr");
           row1.innerHTML = `
-            <td>${emp.employeeName || ''}</td>
-            <td>${emp.projectName || emp.projectCode || ''}</td>
             <td>${emp.employeeCode || ''}</td>
+            <td>${emp.employeeName || ''}</td>
+            <td><input type="number" name="payDays" value="${getDaysInMonth(currentMonthName)}" placeholder="0" style="padding: 6px; width: 60px;" /></td>
+            <td><input type="number" name="noofLeaveswopay" class="noofLeaveswopay" placeholder="0" style="padding: 6px; width: 60px;" /></td>
             <td>
               <select name="month" onchange="handleMonthChange(this)" style="padding: 6px; border-radius: 4px; border: 1px solid #ddd;">
                 ${months.map(m => `<option value="${m}" ${m === currentMonthName ? "selected" : ""}>${m}</option>`).join("")}
               </select>
             </td>
-            <td><input type="number" name="payDays" value="${getDaysInMonth(currentMonthName)}" placeholder="0" style="padding: 6px; width: 80px;" /></td>
-            <td><input type="date" name="lastWorkingDay" class="lastWorkingDay" style="padding: 6px;" /></td>
-            <td><input type="number" name="noofLeaveswopay" class="noofLeaveswopay" style="padding: 6px;" /></td>
+            <td>${emp.projectName || emp.projectCode || ''}</td>
+            <td><input type="text" name="hrSpoc" value="${emp.hrSpoc || ''}" placeholder="HR SPOC" style="padding: 6px; width: 100px;" /></td>
+            <td><input type="text" name="remark" placeholder="Remark" style="padding: 6px; width: 100px;" /></td>
             <td><button onclick="savePayrollRow(this)" style="background:#006db7;color:white;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:600;">Save</button></td>
           `;
           document.getElementById("tab1Body").appendChild(row1);
@@ -1087,13 +1084,20 @@
           // --- TAB 6: Resigned Details ---
           const row6 = document.createElement("tr");
           row6.innerHTML = `
-            <td>${emp.employeeName || ''}</td>
             <td>${emp.employeeCode || ''}</td>
+            <td>${emp.employeeName || ''}</td>
             <td><input type="date" value="${emp.dateOfJoining || ''}"></td>
             <td><input type="date"></td>
             <td><input type="date"></td>
-            <td><input type="text" style="width:70px;"></td>
-            <td><input type="text" style="width:120px;"></td>
+            <td>
+              <select name="bankHold" style="padding: 4px; border-radius: 4px; border: 1px solid #ddd;">
+                <option value="">Select</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </td>
+            <td><input type="text" name="remarks" placeholder="Remarks" style="padding: 6px; width: 100px;" /></td>
+            <td><input type="text" name="hrSpoc" value="${emp.hrSpoc || ''}" placeholder="HR SPOC" style="padding: 6px; width: 120px;" /></td>
           `;
           document.getElementById("tab6Body").appendChild(row6);
 
@@ -1188,13 +1192,16 @@
       // Save individual payroll row to backend
       async function savePayrollRow(btn) {
         const row = btn.closest('tr');
-        const name = row.children[0]?.innerText?.trim() || '';
-        const project = row.children[1]?.innerText?.trim() || '';
-        const employeeCode = row.children[2]?.innerText?.trim() || '';
-        const month = row.querySelector('input[name="month"]')?.value || row.querySelector('select[name="month"]')?.value || '';
-        const payDay = row.querySelector('input[name="payDay"]')?.value || row.querySelector('input[name="payDays"]')?.value || '';
-        const lwp = row.querySelector('input[name="leavesWithoutPay"]')?.value || row.querySelector('input[name="lwp"]')?.value || '0';
-        const lastWorkingDay = row.querySelector('input[name="lastWorkingDay"]')?.value || '';
+        // New order: E.Code(0), Name(1), Payday(2-input), LOP(3-input), Month(4-select), Project(5), HR SPOC(6), Remark(7-input)
+        const employeeCode = row.children[0]?.innerText?.trim() || '';
+        const name = row.children[1]?.innerText?.trim() || '';
+        const project = row.children[5]?.innerText?.trim() || '';
+        const hrSpoc = row.querySelector('input[name="hrSpoc"]')?.value || row.children[6]?.innerText?.trim() || '';
+
+        const month = row.querySelector('select[name="month"]')?.value || row.querySelector('input[name="month"]')?.value || '';
+        const payDay = row.querySelector('input[name="payDays"]')?.value || row.querySelector('input[name="payDay"]')?.value || '';
+        const lwp = row.querySelector('input[name="noofLeaveswopay"]')?.value || row.querySelector('input[name="leavesWithoutPay"]')?.value || '0';
+        const remark = row.querySelector('input[name="remark"]')?.value || '';
 
         if (!name) {
           alert('Employee name is missing.');
@@ -1213,8 +1220,8 @@
             month: month,
             seatNo: payDay,
             leaveWithoutPay: Number(lwp),
-            lastWorkingDay: lastWorkingDay,
-            exitDate: lastWorkingDay
+            hrSpoc: hrSpoc,
+            remark: remark
           }];
 
           const res = await fetch(`${API_BASE}/payroll`, {
@@ -1308,6 +1315,12 @@
         // Create workbook and worksheet
         const ws = XLSX.utils.json_to_sheet(data);
         const wb = XLSX.utils.book_new();
+
+        // Apply auto-width if available
+        if (window.autoFitExcelColumns) {
+          window.autoFitExcelColumns(ws, data);
+        }
+
         XLSX.utils.book_append_sheet(wb, ws, tabTitle.slice(0, 31)); // Sheet name max length 31
 
         // Trigger download

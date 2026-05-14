@@ -280,12 +280,13 @@
         <div id="graduate-fields" class="education-section" style="display:none;">
           <div class="education-title">Graduate Details</div>
           <div class="form-row">
-            <div class="form-group"><label>To</label><input type="date" name="gradTo"></div>
+            <div class="form-group"><label>Year of Completion</label><select name="gradTo" class="year-select"></select>
+            </div>
           </div>
           <div class="form-row">
             <div class="form-group"><label>Name of Degree with Specialisation</label><input type="text"
                 name="gradBranch"></div>
-            <div class="form-group"><label>GPA / Percentage</label><input type="text" name="gradGpa"
+            <div class="form-group"><label>CGPA / Percentage</label><input type="text" name="gradGpa"
                 placeholder="Enter GPA or %"></div>
           </div>
         </div>
@@ -294,12 +295,13 @@
         <div id="postgraduate-fields" class="education-section" style="display:none;">
           <div class="education-title">Post Graduate Details</div>
           <div class="form-row">
-            <div class="form-group"><label>To</label><input type="date" name="pgTo"></div>
+            <div class="form-group"><label>Year of Completion</label><select name="pgTo" class="year-select"></select>
+            </div>
           </div>
           <div class="form-row">
             <div class="form-group"><label>Name of Degree with Specialisation</label><input type="text" name="pgBranch">
             </div>
-            <div class="form-group"><label>GPA / Percentage</label><input type="text" name="pgGpa"
+            <div class="form-group"><label>CGPA / Percentage</label><input type="text" name="pgGpa"
                 placeholder="Enter GPA or %"></div>
           </div>
         </div>
@@ -342,7 +344,7 @@
         <!-- Additional Documents Section -->
         <div class="additional-docs-section">
           <div class="section-header">
-            <label>Upload More Documents (PDF/Word)</label>
+            <label>Upload More Documents (PDF/Word) </label>
             <button type="button" class="btn-circle btn-add" onclick="addDocRow()" title="Add Document">+</button>
           </div>
           <div id="additionalDocsContainer">
@@ -371,6 +373,22 @@
   </div>
 
   <script>
+    function populateYearSelects() {
+      const currentYear = new Date().getFullYear();
+      const selects = document.querySelectorAll('.year-select');
+      selects.forEach(select => {
+        select.innerHTML = '<option value="">Select Year</option>';
+        for (let y = currentYear; y >= 2000; y--) {
+          const opt = document.createElement('option');
+          opt.value = y;
+          opt.textContent = y;
+          select.appendChild(opt);
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', populateYearSelects);
+
     const API_BASE_JOB =
       (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
         ? "http://localhost:5000/api"

@@ -400,7 +400,7 @@ function searchHrSpoc(query) {
 }
 
 function selectHrSpoc(email, name) {
-  document.getElementById('hrSpocInput').value = email;
+  document.getElementById('hrSpocInput').value = `${name} (${email})`;
   document.getElementById('hrSpocSuggestions').style.display = 'none';
 }
 document.addEventListener("DOMContentLoaded", () => {
@@ -446,11 +446,10 @@ document.addEventListener("DOMContentLoaded", () => {
       // Normalize bracket-suffixed keys and map departmentName → clientName
       const payload = {};
       for (const [key, value] of Object.entries(rawPayload)) {
-        const cleanKey = key.replace(/\[\]$/, ''); // remove trailing []
         if (cleanKey === 'departmentName') {
           payload['clientName'] = value;
           payload['departmentName'] = value; // keep both for backward compat
-        } else {
+        } else if (cleanKey !== 'designationWorkLocation') {
           payload[cleanKey] = value;
         }
       }
@@ -463,22 +462,23 @@ document.addEventListener("DOMContentLoaded", () => {
         hrSpocSelects.forEach(sel => { if (sel.value) vals.push(sel.value); });
         payload.hrSpoc = vals.join(', ');
       }
-      const desigInputs = projectForm.querySelectorAll('[name="designation[]"]');
-      const jobInputs = projectForm.querySelectorAll('[name="jobResponsibilities[]"]');
       const eduInputs = projectForm.querySelectorAll('[name="educationalQualificationRequired[]"]');
       const expInputs = projectForm.querySelectorAll('[name="relevantExperienceRequired[]"]');
+      const workLocInputs = projectForm.querySelectorAll('[name="designationWorkLocation[]"]');
 
       if (desigInputs.length > 0) {
-        const desigs = [], jobs = [], edus = [], exps = [];
+        const desigs = [], jobs = [], edus = [], exps = [], locs = [];
         desigInputs.forEach(inp => { if (inp.value.trim()) desigs.push(inp.value.trim()); });
         jobInputs.forEach(inp => { jobs.push(inp.value.trim()); });
         eduInputs.forEach(inp => { edus.push(inp.value.trim()); });
         expInputs.forEach(inp => { exps.push(inp.value.trim()); });
+        workLocInputs.forEach(inp => { locs.push(inp.value.trim()); });
 
         payload.designation = desigs.join('|||');
         payload.jobResponsibilities = jobs.join('|||');
         payload.educationalQualificationRequired = edus.join('|||');
         payload.relevantExperienceRequired = exps.join('|||');
+        payload.designationWorkLocation = locs.join('|||');
       }
 
       try {
@@ -885,7 +885,14 @@ const renderOnboardingDetailsHTML = (normalized, recordMeta) => {
           ${formatKvRowAlways('Employee Name', n.employeeName)}
           ${formatKvRowAlways('Employee Designation', n.employeeDesignation)}
           ${formatKvRowAlways('Employee Code', n.employeeCode)}
-          ${formatKvRowAlways('HR SPOC', n.hrSpoc)}
+          ${(() => {
+            let hrSpocDisplay = n.hrSpoc || '';
+            if (hrSpocDisplay && !hrSpocDisplay.includes('(')) {
+              const user = (hrUsersList || []).find(u => u.email === hrSpocDisplay);
+              if (user) hrSpocDisplay = `${user.name} (${user.email})`;
+            }
+            return formatKvRowAlways('HR SPOC', hrSpocDisplay);
+          })()}
           ${formatKvRowAlways('Mobile Number', n.mobileNumber)}
           ${formatKvRowAlways('Login ID (Email)', n.loginId)}
           ${formatKvRowAlways('Password (employee login)', hasPw ? '•••••••• (saved on server)' : '')}
@@ -3308,6 +3315,44 @@ if (onboardingProjectCodeInput) {
   });
 }
 
+// Global to store current project's designation details for auto-filling requirements
+let currentDesignationDetails = [];
+
+function populateHrSpocDropdown(hrSpocStr) {
+  const dropdownContainer = document.getElementById('hrSpocDropdownContainer');
+  const autocompleteContainer = document.getElementById('hrSpocAutocompleteContainer');
+  const hrSpocSelect = document.getElementById('hrSpocSelect');
+  const hrSpocInput = document.getElementById('hrSpocInput');
+
+  if (!dropdownContainer || !hrSpocSelect || !hrSpocInput) return;
+
+  // Split by comma or semicolon
+  const spocs = (hrSpocStr || "").split(/[,;]/).map(s => s.trim()).filter(Boolean);
+
+  if (spocs.length > 1) {
+    // Multiple SPOCs: show dropdown
+    hrSpocSelect.innerHTML = '<option value="">Select HR Spoc</option>';
+    spocs.forEach(s => {
+      // Find user details if s is an email
+      const user = (hrUsersList || []).find(u => u.email === s);
+      const display = user ? `${user.name} (${user.email})` : s;
+      const opt = document.createElement('option');
+      opt.value = display;
+      opt.textContent = display;
+      hrSpocSelect.appendChild(opt);
+    });
+    dropdownContainer.style.display = 'block';
+  } else {
+    // Single or no SPOC: fill input and hide dropdown
+    dropdownContainer.style.display = 'none';
+    if (spocs.length === 1) {
+      const s = spocs[0];
+      const user = (hrUsersList || []).find(u => u.email === s);
+      hrSpocInput.value = user ? `${user.name} (${user.email})` : s;
+    }
+  }
+}
+
 // Function to load designations when project is selected
 async function loadDesignationsForProject(projectCode) {
   if (!projectCode) return;
@@ -3329,12 +3374,15 @@ async function loadDesignationsForProject(projectCode) {
     const json = await res.json();
     if (json.success && Array.isArray(json.designations)) {
       designationSelect.innerHTML = '<option value="">Select Designation</option>';
+      currentDesignationDetails = json.designationDetails || []; // Store for auto-fill
       json.designations.forEach(d => {
         const option = document.createElement('option');
         option.value = d;
         option.textContent = d;
         designationSelect.appendChild(option);
       });
+      // Handle HR SPOC
+      populateHrSpocDropdown(json.hrSpoc);
     } else {
       designationSelect.innerHTML = '<option value="">No designations found</option>';
     }
@@ -3347,12 +3395,15 @@ async function loadDesignationsForProject(projectCode) {
       const json = await res.json();
       if (json.success && Array.isArray(json.designations)) {
         designationSelect.innerHTML = '<option value="">Select Designation</option>';
+        currentDesignationDetails = json.designationDetails || []; // Store for auto-fill
         json.designations.forEach(d => {
           const option = document.createElement('option');
           option.value = d;
           option.textContent = d;
           designationSelect.appendChild(option);
         });
+        // Handle HR SPOC
+        populateHrSpocDropdown(json.hrSpoc);
       } else {
         designationSelect.innerHTML = '<option value="">No designations found</option>';
       }
@@ -3416,6 +3467,19 @@ if (employeeDesignationSelect) {
   employeeDesignationSelect.addEventListener('change', function () {
     const designation = this.value;
     const projectName = document.getElementById('onboardingProjectName')?.value;
+
+    // Auto-fill requirements based on selected designation
+    const details = currentDesignationDetails.find(d => d.name === designation);
+    if (details) {
+      const qualInput = document.getElementById('educationQualRequired');
+      const expInput = document.getElementById('relevantExpRequired');
+      const workLocInput = document.querySelector('input[name="workLocation"]');
+
+      if (qualInput) qualInput.value = details.qualification || "";
+      if (expInput) expInput.value = details.experience || "";
+      if (workLocInput) workLocInput.value = details.workLocation || "";
+    }
+
     if (designation && projectName) {
       loadEmployeeNamesForDesignation(projectName, designation);
     } else {
@@ -3533,6 +3597,13 @@ function addRow() {
             style="flex:1; cursor:pointer;" readonly onclick="viewResourceField(this, 'Relevant Experience')">
           <button type="button" onclick="viewResourceField(this, 'Relevant Experience')"
             style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
+        </div>
+      </div>
+      <div class="resource-field-group">
+        <label>Work Location</label>
+        <div style="display:flex; gap:5px; align-items: center;">
+          <input type="text" name="designationWorkLocation[]" placeholder="e.g. Hyderabad / Delhi"
+            style="flex:1; border:1px solid #ccc; border-radius:4px; padding:6px 10px; font-size:13px;">
         </div>
       </div>
     </div>
@@ -4447,14 +4518,9 @@ async function downloadProjectCodes() {
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Project Codes");
 
-    const maxWidths = {};
-    excelData.forEach(row => {
-      Object.entries(row).forEach(([key, val]) => {
-        const len = String(val).length;
-        if (!maxWidths[key] || len > maxWidths[key]) maxWidths[key] = len;
-      });
-    });
-    worksheet["!cols"] = Object.keys(maxWidths).map(key => ({ wch: Math.max(maxWidths[key] + 2, key.length + 2) }));
+    if (window.autoFitExcelColumns) {
+      window.autoFitExcelColumns(worksheet, excelData);
+    }
 
     const fileName = `NISG_Project_Codes_${new Date().toISOString().slice(0, 10)}.xlsx`;
     XLSX.writeFile(workbook, fileName);
@@ -4856,3 +4922,32 @@ function sentToPayroll(employeeName, project, employeeCode) {
   localStorage.setItem('payrollEntries', JSON.stringify(entries));
   alert('✅ Employee sent to Monthly Payroll Input successfully!');
 }
+
+/**
+ * Global helper for auto-fitting Excel columns based on content length.
+ * @param {Object} worksheet - The SheetJS worksheet object.
+ * @param {Array} data - The array of objects used to create the sheet.
+ */
+window.autoFitExcelColumns = function (worksheet, data) {
+  if (!data || !data.length) return;
+  const objectMaxLength = [];
+  const keys = Object.keys(data[0]);
+
+  // Start with header lengths
+  keys.forEach((key, i) => {
+    objectMaxLength[i] = String(key).length;
+  });
+
+  // Check each row for longer values
+  data.forEach((row) => {
+    keys.forEach((key, i) => {
+      const val = row[key] ? String(row[key]) : "";
+      if (val.length > objectMaxLength[i]) {
+        objectMaxLength[i] = val.length;
+      }
+    });
+  });
+
+  // Apply column widths with a bit of padding (+2)
+  worksheet['!cols'] = objectMaxLength.map((w) => ({ wch: w + 2 }));
+};

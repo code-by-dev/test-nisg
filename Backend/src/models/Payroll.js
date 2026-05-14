@@ -7,7 +7,9 @@ const payrollSchema = new mongoose.Schema({
   seatNo: String,
   lastWorkingDay: String,
   leaveWithoutPay: Number,
-  exitDate: String
+  exitDate: String,
+  hrSpoc: String,
+  remark: String
 });
 
 module.exports = mongoose.model("Payroll", payrollSchema);

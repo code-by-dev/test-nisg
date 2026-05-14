@@ -5,7 +5,7 @@ async function createProject(req, res) {
   try {
     const {
       projectName, projectCode, probationPeriod, duration,
-      designation, jobResponsibilities, educationalQualificationRequired, relevantExperienceRequired, projectCompletionDate,
+      designation, jobResponsibilities, educationalQualificationRequired, relevantExperienceRequired, designationWorkLocation, projectCompletionDate,
       employeeContractLastDate, location, departmentName, leaveType,
       description, projectManager, startDate, endDate, budget, status, adminId,
       clientName, hrSpoc, accountManager
@@ -31,6 +31,7 @@ async function createProject(req, res) {
       jobResponsibilities,
       educationalQualificationRequired,
       relevantExperienceRequired,
+      designationWorkLocation,
       projectCompletionDate,
       employeeContractLastDate,
       location,
@@ -149,21 +150,28 @@ async function getDesignationsByProjectCode(req, res) {
       return res.json({ success: true, designations: [] });
     }
 
-    let designations = project.designation || [];
+    let designations = project.designation || "";
+    let qualifications = project.educationalQualificationRequired || "";
+    let experiences = project.relevantExperienceRequired || "";
+    let workLocations = project.designationWorkLocation || "";
 
-    // Support both string and array storage (legacy vs array)
-    if (typeof designations === 'string') {
-      designations = designations
-        .split("|||")
-        .map((d) => d.trim())
-        .filter(Boolean);
-    }
+    const desigList = typeof designations === 'string' ? designations.split("|||").map(s => s.trim()).filter(Boolean) : [];
+    const qualList = typeof qualifications === 'string' ? qualifications.split("|||").map(s => s.trim()) : [];
+    const expList = typeof experiences === 'string' ? experiences.split("|||").map(s => s.trim()) : [];
+    const workLocList = typeof workLocations === 'string' ? workLocations.split("|||").map(s => s.trim()) : [];
 
-    if (!Array.isArray(designations)) {
-      designations = [];
-    }
+    const designationDetails = desigList.map((name, index) => ({
+      name,
+      qualification: qualList[index] || "",
+      experience: expList[index] || "",
+      workLocation: workLocList[index] || ""
+    }));
 
-    res.json({ success: true, designations });
+    res.json({ 
+      success: true, 
+      designations: desigList,
+      designationDetails 
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false, message: "Error fetching designations", error: err.message });

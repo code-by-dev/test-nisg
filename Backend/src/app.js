@@ -197,15 +197,17 @@ function createApp() {
         const designationsArr = splitField(project.designation || project["designation[]"]).filter(Boolean);
         const eduArr = splitField(project.educationalQualificationRequired || project["educationalQualificationRequired[]"]);
         const expArr = splitField(project.relevantExperienceRequired || project["relevantExperienceRequired[]"]);
+        const workLocArr = splitField(project.designationWorkLocation || project["designationWorkLocation[]"]);
         const jobArr = splitField(project.jobResponsibilities || project["jobResponsibilities[]"]);
 
         projectDesignations = designationsArr;
 
-        // Zip them together: each designation gets the edu/exp/job at the same index
+        // Zip them together: each designation gets the edu/exp/workLoc/job at the same index
         designationsArr.forEach((d, i) => {
           requirementsByDesignation[d] = {
             educationQual: eduArr[i] || "",
             relevantExp:   expArr[i] || "",
+            workLoc:       workLocArr[i] || "",
             jobResp:       jobArr[i] || ""
           };
         });
@@ -214,7 +216,7 @@ function createApp() {
       // Also pull designations from onboarding submissions for the same project code
       const records = await OnboardingSubmission.find(
         { projectCode: req.params.projectCode },
-        { employeeDesignation: 1, educationQualRequired: 1, relevantExpRequired: 1 }
+        { employeeDesignation: 1, educationQualRequired: 1, relevantExpRequired: 1, workLocation: 1 }
       ).lean();
 
       const allDesignations = [...new Set([
@@ -231,12 +233,26 @@ function createApp() {
           requirementsByDesignation[r.employeeDesignation] = {
             educationQual: r.educationQualRequired || existing.educationQual || "",
             relevantExp:   r.relevantExpRequired   || existing.relevantExp   || "",
+            workLoc:       r.workLocation           || existing.workLoc       || "",
             jobResp:       existing.jobResp || ""
           };
         }
       });
 
-      res.json({ success: true, designations: allDesignations, requirementsByDesignation });
+      const designationDetails = allDesignations.map(d => ({
+        name: d,
+        qualification: requirementsByDesignation[d]?.educationQual || "",
+        experience: requirementsByDesignation[d]?.relevantExp || "",
+        workLocation: requirementsByDesignation[d]?.workLoc || ""
+      }));
+
+      res.json({ 
+        success: true, 
+        designations: allDesignations, 
+        requirementsByDesignation,
+        designationDetails,
+        hrSpoc: project ? (project.hrSpoc || "") : ""
+      });
     } catch (err) {
       console.error("[designations]", err);
       res.status(500).json({ success: false, message: err.message });

@@ -246,29 +246,36 @@
                   </div>
                 </div>
 
-                <div class="grid-2">
-                  <div>
-                    <label>Employee Designation </label>
-                    <select id="employeeDesignation" name="employeeDesignation">
-                      <option value="">Select Designation</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label>Employee Code</label>
-                    <input type="text" name="employeeCode">
-                  </div>
+                <div>
+                  <label>Employee Designation </label>
+                  <select id="employeeDesignation" name="employeeDesignation">
+                    <option value="">Select Designation</option>
+                  </select>
                 </div>
+
 
                 <div class="grid-2">
                   <div>
                     <label>Educational Qualification Required</label>
-                    <input type="text" id="educationQualRequired" name="educationQualRequired"
-                      placeholder="e.g., B.Tech, MBA, CA">
+                    <div style="display:flex; gap:5px; align-items: center;">
+                      <input type="text" id="educationQualRequired" name="educationQualRequired"
+                        placeholder="e.g., B.Tech, MBA, CA" style="flex:1; cursor:pointer;" readonly
+                        onclick="if(window.viewFieldDetail) viewFieldDetail('Educational Qualification Required', this.value)">
+                      <button type="button"
+                        onclick="if(window.viewFieldDetail) viewFieldDetail('Educational Qualification Required', document.getElementById('educationQualRequired').value)"
+                        style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 35px;">👁</button>
+                    </div>
                   </div>
                   <div>
                     <label>Relevant Experience Required</label>
-                    <input type="text" id="relevantExpRequired" name="relevantExpRequired"
-                      placeholder="e.g., 3-5 years in IT">
+                    <div style="display:flex; gap:5px; align-items: center;">
+                      <input type="text" id="relevantExpRequired" name="relevantExpRequired"
+                        placeholder="e.g., 3-5 years in IT" style="flex:1; cursor:pointer;" readonly
+                        onclick="if(window.viewFieldDetail) viewFieldDetail('Relevant Experience Required', this.value)">
+                      <button type="button"
+                        onclick="if(window.viewFieldDetail) viewFieldDetail('Relevant Experience Required', document.getElementById('relevantExpRequired').value)"
+                        style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 35px;">👁</button>
+                    </div>
                   </div>
                 </div>
 
@@ -314,13 +321,26 @@
                 <input type="text" name="workLocation">
 
                 <label>HR Spoc</label>
-                <div class="autocomplete">
+                <div id="hrSpocDropdownContainer" style="display:none; margin-bottom: 10px;">
+                  <select id="hrSpocSelect" onchange="document.getElementById('hrSpocInput').value = this.value">
+                    <option value="">Select HR Spoc</option>
+                  </select>
+                </div>
+                <div class="autocomplete" id="hrSpocAutocompleteContainer">
                   <input type="text" id="hrSpocInput" name="hrSpoc" autocomplete="off"
                     placeholder="Type to search HR..." oninput="searchHrSpoc(this.value)">
                   <div id="hrSpocSuggestions" class="suggestions-list" style="display:none"></div>
                 </div>
-                <label>Employee Name </label>
-                <input type="employeeName" name="employeeName">
+                <div class="grid-2">
+                  <div>
+                    <label>Employee Name </label>
+                    <input type="employeeName" name="employeeName">
+                  </div>
+                  <div>
+                    <label>Employee Code</label>
+                    <input type="text" name="employeeCode">
+                  </div>
+                </div>
 
                 <label>Mobile Number</label>
                 <input type="text" name="mobileNumber">
