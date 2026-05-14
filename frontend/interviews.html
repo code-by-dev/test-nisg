@@ -343,6 +343,16 @@
       };
     }
 
+    function formatTimeForInput(timeStr) {
+      if (!timeStr) return "";
+      const match = timeStr.match(/(\d{1,2}:\d{2})/);
+      if (match) {
+        let [h, m] = match[1].split(':');
+        return `${h.padStart(2, '0')}:${m}`;
+      }
+      return "";
+    }
+
     /* ================= LOAD ================= */
     async function loadInterviews() {
       try {
@@ -355,6 +365,19 @@
           allInterviews = [];
           data.items.forEach(interview => {
             interview.candidates.forEach(candidate => {
+              // Detect old records saved with the index-shift bug:
+              // The bug caused job-resp-display value to be saved as candidate.name (JD text),
+              // the actual name to be saved as candidate.email, and the actual email as candidate.mobile.
+              // Detection: if candidate.email does NOT contain '@', it's actually the candidate's name.
+              const isOldRecord = candidate.email && !candidate.email.includes('@');
+
+              // Mapping:
+              // For old records, reporting time is lost because it was inputs[15] (not collected).
+              // We fallback to interview level, and then to a default "09:00" if still empty.
+              const repTime = isOldRecord 
+                ? (interview.reportingTime || "") 
+                : (candidate.reportingTime || interview.reportingTime || "");
+
               allInterviews.push({
                 _id: interview._id,
                 project: interview.projectName,
@@ -363,13 +386,13 @@
                 department: interview.department,
                 venue: interview.venue,
                 date: interview.date,
-                reportingTime: candidate.reportingTime || interview.reportingTime,
-                name: candidate.name,
-                email: candidate.email,
+                reportingTime: formatTimeForInput(repTime) || "09:00",
+                name: isOldRecord ? candidate.email : candidate.name,
+                email: isOldRecord ? (candidate.mobile || "") : candidate.email,
                 mobileNumber: interview.mobileNumber,
                 candidateId: candidate._id,
                 status: candidate.status || "Pending",
-                interviewMode: candidate.interviewMode || "",
+                interviewMode: isOldRecord ? "" : (candidate.interviewMode || ""),
                 hrSpoc: interview.hrSpoc || "",
                 aboutProject: interview.aboutProject || "",
                 interviewLink: interview.interviewLink || ""
@@ -710,15 +733,20 @@
 
       if (data) {
         document.getElementById("projectName").value = data.project;
-        await fetchDesignations(data.designation);
-        document.getElementById("interviewProjectCode").value = data.projectCode;
-        document.getElementById("department").value = data.department;
-        document.getElementById("venue").value = data.venue;
-        document.getElementById("interviewDate").value = data.date;
-        document.getElementById("reportingTime").value = data.reportingTime;
+        document.getElementById("interviewProjectCode").value = data.projectCode || "";
+        document.getElementById("department").value = data.department || "";
+        document.getElementById("venue").value = data.venue || "";
+        document.getElementById("interviewDate").value = data.date || "";
+        document.getElementById("reportingTime").value = formatTimeForInput(data.reportingTime);
         document.getElementById("mobileNumber").value = data.mobileNumber || "";
         document.getElementById("aboutProject").value = data.aboutProject || "";
 
+        // Load designation requirements so Edu Qual / Relevant Exp / Job Resp populate correctly
+        if (typeof loadInterviewDesignations === "function") {
+          await loadInterviewDesignations(data.projectCode || "", data.project || "");
+        } else {
+          await fetchDesignations(data.designation);
+        }
 
         addCandidate(data.name, data.email, data.interviewMode, data.reportingTime, data.designation);
       } else {
@@ -786,7 +814,7 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
           <div>
             <label style="font-size: 12px; font-weight: bold;">Reporting Time</label>
-            <input type="time" class="candidate-time" value="${time}" style="width: 100%;">
+            <input type="time" class="candidate-time" value="${formatTimeForInput(time)}" style="width: 100%;">
           </div>
         </div>
         <div style="display: flex; gap: 10px; margin-top: 5px; background: #f9f9f9; padding: 10px; border-radius: 6px; border: 1px dashed #ccc;">

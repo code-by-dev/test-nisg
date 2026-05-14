@@ -3652,7 +3652,7 @@ if (_interviewFormEl) {
     const candidates = [];
     document.querySelectorAll(".candidate-box").forEach(c => {
       // Filter out display-only inputs so index mapping remains intact
-      const inputs = Array.from(c.querySelectorAll("input")).filter(inp => !inp.classList.contains('edu-qual-display') && !inp.classList.contains('rel-exp-display'));
+      const inputs = Array.from(c.querySelectorAll("input")).filter(inp => !inp.classList.contains('edu-qual-display') && !inp.classList.contains('rel-exp-display') && !inp.classList.contains('job-resp-display'));
       const designationSelect = c.querySelector(".designation-select");
 
       candidates.push({
@@ -3679,7 +3679,8 @@ if (_interviewFormEl) {
 
     const interviewData = {
       projectName, projectCode, department, venue, interviewLink,
-      date, mobileNumber, aboutProject, candidates
+      date, mobileNumber, aboutProject, candidates,
+      reportingTime: candidates[0]?.reportingTime || "09:00"
     };
 
     // ── Save to backend ──
