@@ -810,6 +810,29 @@
         }
       }
 
+      function formatHrSpocForDisplay(fullSpoc) {
+        if (!fullSpoc) return '';
+
+        // 1. Format: "Name (Email)" -> Extract "Name"
+        if (fullSpoc.includes(' (')) {
+          return fullSpoc.split(' (')[0].trim();
+        }
+
+        // 2. Format: Just "Email" -> lookup in global hrUsersList (loaded in form.js)
+        if (typeof hrUsersList !== 'undefined' && Array.isArray(hrUsersList)) {
+          const user = hrUsersList.find(u => u.email.toLowerCase() === fullSpoc.toLowerCase().trim());
+          if (user) return user.name;
+        }
+
+        // 3. Fallback: If it's an email but not in list, show part before @ capitalized
+        if (fullSpoc.includes('@')) {
+          const part = fullSpoc.split('@')[0];
+          return part.charAt(0).toUpperCase() + part.slice(1);
+        }
+
+        return fullSpoc.trim();
+      }
+
       // Sidebar Visibility Based on Role
       function applySidebarVisibility(role) {
         const menuItems = document.querySelectorAll('.sidebar-menu li');
@@ -990,7 +1013,7 @@
               </select>
             </td>
             <td>${emp.projectName || emp.projectCode || ''}</td>
-            <td><input type="text" name="hrSpoc" value="${emp.hrSpoc || ''}" placeholder="HR SPOC" style="padding: 6px; width: 100px;" /></td>
+            <td><input type="text" name="hrSpoc" value="${formatHrSpocForDisplay(emp.hrSpoc)}" placeholder="HR SPOC" style="padding: 6px; width: 100px;" /></td>
             <td><input type="text" name="remark" placeholder="Remark" style="padding: 6px; width: 100px;" /></td>
             <td><button onclick="savePayrollRow(this)" style="background:#006db7;color:white;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:600;">Save</button></td>
           `;
@@ -1097,7 +1120,7 @@
               </select>
             </td>
             <td><input type="text" name="remarks" placeholder="Remarks" style="padding: 6px; width: 100px;" /></td>
-            <td><input type="text" name="hrSpoc" value="${emp.hrSpoc || ''}" placeholder="HR SPOC" style="padding: 6px; width: 120px;" /></td>
+            <td><input type="text" name="hrSpoc" value="${formatHrSpocForDisplay(emp.hrSpoc)}" placeholder="HR SPOC" style="padding: 6px; width: 120px;" /></td>
           `;
           document.getElementById("tab6Body").appendChild(row6);
 
@@ -1132,7 +1155,7 @@
             <td><input type="text" value="${emp.ifscCode || ''}" style="width:90px;"></td>
             <td><input type="text" value="${emp.email || ''}" style="width:120px;"></td>
             <td><input type="text" value="${emp.mobileNumber || ''}" style="width:100px;"></td>
-            <td><input type="text" value="${emp.hrSpoc || ''}" style="width:100px;"></td>
+            <td><input type="text" value="${formatHrSpocForDisplay(emp.hrSpoc)}" style="width:100px;"></td>
           `;
           document.getElementById("tab7Body").appendChild(row7);
 
@@ -1146,7 +1169,7 @@
             <td><input type="text" style="width:80px;"></td>
             <td><input type="text" style="width:80px;"></td>
             <td><input type="text" style="width:150px;"></td>
-            <td><input type="text" value="${emp.hrSpoc || ''}" style="width:100px;"></td>
+            <td><input type="text" value="${formatHrSpocForDisplay(emp.hrSpoc)}" style="width:100px;"></td>
           `;
           document.getElementById("tab8Body").appendChild(row8);
         });

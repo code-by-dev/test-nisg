@@ -343,7 +343,8 @@
                 </div>
 
                 <label>Mobile Number</label>
-                <input type="text" name="mobileNumber">
+                <input type="text" name="mobileNumber" id="mobileNumberInput">
+                <div id="mobileNumberError" style="color: #ff4d4f; font-size: 12px; margin-top: 4px; display: none;">Mobile number should be exactly 10 digits.</div>
 
                 <div class="grid-2">
                   <div>
@@ -964,6 +965,22 @@
             const hrMenu = document.getElementById("createHrUserMenu");
             if (hrMenu) {
               hrMenu.style.display = (role === "HR Admin" || role === "HR User" || role === "HR") ? "block" : "none";
+            }
+
+            // Mobile number validation
+            const mobileInput = document.getElementById('mobileNumberInput');
+            const mobileError = document.getElementById('mobileNumberError');
+            if (mobileInput && mobileError) {
+              mobileInput.addEventListener('input', function () {
+                // Remove non-numeric characters
+                this.value = this.value.replace(/[^0-9]/g, '');
+                
+                if (this.value.length > 0 && this.value.length !== 10) {
+                  mobileError.style.display = 'block';
+                } else {
+                  mobileError.style.display = 'none';
+                }
+              });
             }
           });
         })();
