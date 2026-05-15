@@ -73,6 +73,8 @@ const OnboardingSubmissionSchema = new mongoose.Schema(
     childHostel: { type: String, trim: true },
     hra: { type: String, trim: true },
     specialAllowance: { type: String, trim: true },
+    employersContributionToEPF: { type: String, trim: true },
+    gratuity: { type: String, trim: true },
     booksAndMagazineAllowance: { type: String, trim: true },
     eduall: { type: String, trim: true },
     uniformAllowance: { type: String, trim: true },

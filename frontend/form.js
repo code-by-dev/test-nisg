@@ -925,6 +925,8 @@ const renderOnboardingDetailsHTML = (normalized, recordMeta) => {
           ${formatKvRowAlways('Child Hostel', n.childHostel)}
           ${formatKvRowAlways('HRA', n.hra)}
           ${formatKvRowAlways('Special Allowance', n.specialAllowance)}
+          ${formatKvRowAlways('Employers Contribution to EPF', n.employersContributionToEPF)}
+          ${formatKvRowAlways('Gratuity', n.gratuity)}
           ${formatKvRowAlways('Books & Magazine Allowance', n.booksAndMagazineAllowance)}
           ${formatKvRowAlways('EDUALL', n.eduall)}
           ${formatKvRowAlways('Uniform Allowance', n.uniformAllowance)}
