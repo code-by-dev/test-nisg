@@ -919,6 +919,7 @@ const renderOnboardingDetailsHTML = (normalized, recordMeta) => {
           ${formatKvRowAlways('Bank Name', n.bankName)}
           ${formatKvRowAlways('Bank Account Number', n.bankAccountNumber)}
           ${formatKvRowAlways('IFSC Code', n.ifscCode)}
+          ${formatKvRowAlways('CTC', n.ctc)}
           ${formatKvRowAlways('Basic Pay', n.basic)}
           ${formatKvRowAlways('DA Allowance', n.daAllowance)}
           ${formatKvRowAlways('CCA', n.cca)}

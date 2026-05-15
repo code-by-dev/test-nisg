@@ -817,6 +817,11 @@
                      border-radius:6px 6px 0 0;cursor:pointer;">
             🧾 Submitted Invoices
           </button>
+          <button id="invTabDetails" onclick="switchInvTab('details')" style="padding:9px 20px;border:none;background:none;font-size:14px;font-weight:600;
+                     color:#666;border-bottom:3px solid transparent;margin-bottom:-2px;
+                     border-radius:6px 6px 0 0;cursor:pointer;">
+            📋 Invoice Details
+          </button>
         </div>
 
         <!-- Tab: Raise Invoice Form -->
@@ -971,588 +976,639 @@
               </table>
             </div>
           </div>
-        </div>
 
-      </div><!-- /sectionInvoice -->
+          <!-- Tab: Invoice Details -->
+          <div id="invPanelDetails" style="display:none;">
+            <div
+              style="background:#fff;border-radius:14px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.08);border:1px solid #e8edf5;">
+              
+            <div style="margin-bottom: 24px; max-width: 600px;">
+              <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Project Name</label>
+              <input type="text" id="detailsProjectName" list="list_details_projectName" placeholder="Start typing project name..." 
+                style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
+              <datalist id="list_details_projectName"></datalist>
+            </div>
 
-    </div><!-- /main -->
-  </div><!-- /dashboard -->
+            <h3 style="margin: 0 0 20px; color: #006db7; border-bottom: 2px solid #eef4fb; padding-bottom: 10px;">Tax Invoice</h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 600px;">
+              <div>
+                <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Invoice No.</label>
+                <input type="text" id="detailsInvoiceNo" placeholder="e.g. SJE/26-27/01" 
+                  style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
+              </div>
+              <div>
+                <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Invoice Date</label>
+                <input type="date" id="detailsInvoiceDate" 
+                  style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
+              </div>
+              <div>
+                <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Invoice Month</label>
+                <input type="text" id="detailsInvoiceMonth" placeholder="e.g. Apr-26" 
+                  style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box; background: #f8fafc; text-align: right; font-weight: 600;">
+              </div>
+            </div>
+            </div>
+          </div>
 
-  <!-- Detail Modal -->
-  <div id="reqDetailModal" onclick="handleModalBgClick(event)">
-    <div id="reqDetailInner">
-      <button class="modal-close-btn" onclick="closeDetailModal()">×</button>
-      <h3>Project Details</h3>
-      <div id="reqDetailContent"></div>
+        </div><!-- /sectionInvoice -->
+
+      </div><!-- /main -->
+    </div><!-- /dashboard -->
+
+    <!-- Detail Modal -->
+    <div id="reqDetailModal" onclick="handleModalBgClick(event)">
+      <div id="reqDetailInner">
+        <button class="modal-close-btn" onclick="closeDetailModal()">×</button>
+        <h3>Project Details</h3>
+        <div id="reqDetailContent"></div>
+      </div>
     </div>
-  </div>
 
-  <script src="form.js"></script>
-  <script>
+    <script src="form.js"></script>
+    <script>
 
-    // API variable is inherited from form.js
+      // API variable is inherited from form.js
 
-    // Authentication check with backend verification
-    async function checkAuth() {
-      const token = localStorage.getItem("token");
-      const isSuperUser = localStorage.getItem("isSuperUser") === "true";
+      // Authentication check with backend verification
+      async function checkAuth() {
+        const token = localStorage.getItem("token");
+        const isSuperUser = localStorage.getItem("isSuperUser") === "true";
 
-      if (!token) {
-        window.location.href = "index.html";
-        return false;
-      }
-
-      try {
-        const response = await fetch(`${API_BASE}/profile`, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
-          }
-        });
-
-        const data = await response.json();
-
-        if (!data.success) {
-          localStorage.clear();
+        if (!token) {
           window.location.href = "index.html";
           return false;
         }
 
-        // Optional: Display employee name if element exists
-        const nameEl = document.getElementById("employeeName");
-        if (nameEl) {
-          nameEl.textContent = data.name || "User";
-        }
+        try {
+          const response = await fetch(`${API_BASE}/profile`, {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            }
+          });
 
-        // Removed hardcoded admin redirect
+          const data = await response.json();
 
-        // Role guard
-        const activeRole = localStorage.getItem("employeeType");
-        const userRoles = JSON.parse(localStorage.getItem("userRoles") || "[]");
-        const allowedRoles = ["Vertical Admin", "Vertical Head", "Admin", "System Admin"];
+          if (!data.success) {
+            localStorage.clear();
+            window.location.href = "index.html";
+            return false;
+          }
 
-        const hasAccess = allowedRoles.includes(activeRole) || userRoles.some(r => allowedRoles.includes(r));
+          // Optional: Display employee name if element exists
+          const nameEl = document.getElementById("employeeName");
+          if (nameEl) {
+            nameEl.textContent = data.name || "User";
+          }
 
-        if (!hasAccess) {
-          switchRole(activeRole || "Employee");
+          // Removed hardcoded admin redirect
+
+          // Role guard
+          const activeRole = localStorage.getItem("employeeType");
+          const userRoles = JSON.parse(localStorage.getItem("userRoles") || "[]");
+          const allowedRoles = ["Vertical Admin", "Vertical Head", "Admin", "System Admin"];
+
+          const hasAccess = allowedRoles.includes(activeRole) || userRoles.some(r => allowedRoles.includes(r));
+
+          if (!hasAccess) {
+            switchRole(activeRole || "Employee");
+            return false;
+          }
+
+          // Sync active role if needed
+          if (!["Vertical Admin", "Vertical Head"].includes(activeRole) && userRoles.some(r => ["Vertical Admin", "Vertical Head"].includes(r))) {
+            const newActive = userRoles.find(r => ["Vertical Admin", "Vertical Head"].includes(r));
+            localStorage.setItem("employeeType", newActive);
+          }
+
+          return true;
+        } catch (error) {
+          console.error("Authentication error:", error);
+          window.location.href = "index.html";
           return false;
         }
-
-        // Sync active role if needed
-        if (!["Vertical Admin", "Vertical Head"].includes(activeRole) && userRoles.some(r => ["Vertical Admin", "Vertical Head"].includes(r))) {
-          const newActive = userRoles.find(r => ["Vertical Admin", "Vertical Head"].includes(r));
-          localStorage.setItem("employeeType", newActive);
-        }
-
-        return true;
-      } catch (error) {
-        console.error("Authentication error:", error);
-        window.location.href = "index.html";
-        return false;
-      }
-    }
-
-    // Inherits API from form.js
-    function normalizePhone(v) {
-      return String(v || "").replace(/[^\d]/g, "");
-    }
-
-    function showMessage(text, type) {
-      const el = document.getElementById("message");
-      if (!el) return;
-      el.style.display = "block";
-      el.textContent = text;
-      el.style.padding = "10px 12px";
-      el.style.borderRadius = "8px";
-      el.style.fontWeight = "700";
-      if (type === "error") {
-        el.style.background = "#f8d7da";
-        el.style.border = "1px solid #f5c6cb";
-        el.style.color = "#721c24";
-      } else {
-        el.style.background = "#d4edda";
-        el.style.border = "1px solid #c3e6cb";
-        el.style.color = "#155724";
-      }
-    }
-
-    function logout() {
-      localStorage.clear();
-      window.location.href = "index.html";
-    }
-
-    function goToProfile() {
-      // Vertical Admin currently only has create-user functionality.
-      // Keeping the click inert avoids accidental navigation.
-    }
-
-    document.addEventListener("DOMContentLoaded", async () => {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        window.location.href = "index.html";
-        return;
       }
 
-      // Update profile name
-      const employeeName = localStorage.getItem("employeeName") || "Admin";
-      const adminNameEl = document.querySelector(".admin-name");
-      if (adminNameEl) adminNameEl.textContent = employeeName;
+      // Inherits API from form.js
+      function normalizePhone(v) {
+        return String(v || "").replace(/[^\d]/g, "");
+      }
 
-      // Setup role switcher
-      setupRoleSwitcher();
-      populateRoleSwitcher();
-      applySidebarVisibility(localStorage.getItem("employeeType"));
-
-      const form = document.getElementById("verticalUserForm");
-      if (!form) return;
-
-      // Populate year dropdown in the Request popup
-      const yearSel = document.getElementById('req_startYear');
-      if (yearSel) {
-        const cur = new Date().getFullYear();
-        for (let y = 2005; y <= cur; y++) {
-          const opt = document.createElement('option');
-          opt.value = y; opt.textContent = y;
-          yearSel.appendChild(opt);
+      function showMessage(text, type) {
+        const el = document.getElementById("message");
+        if (!el) return;
+        el.style.display = "block";
+        el.textContent = text;
+        el.style.padding = "10px 12px";
+        el.style.borderRadius = "8px";
+        el.style.fontWeight = "700";
+        if (type === "error") {
+          el.style.background = "#f8d7da";
+          el.style.border = "1px solid #f5c6cb";
+          el.style.color = "#721c24";
+        } else {
+          el.style.background = "#d4edda";
+          el.style.border = "1px solid #c3e6cb";
+          el.style.color = "#155724";
         }
       }
 
-      // Populate datalists for auto-suggest from existing project codes
-      fetchAndPopulateSuggestions();
+      function logout() {
+        localStorage.clear();
+        window.location.href = "index.html";
+      }
 
-      // Show Dashboard section by default
-      showSection('dashboard');
-      switchWsTab('request'); // Set initial inner tab state
+      function goToProfile() {
+        // Vertical Admin currently only has create-user functionality.
+        // Keeping the click inert avoids accidental navigation.
+      }
 
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-
-        const name = document.getElementById("vName").value.trim();
-        const email = document.getElementById("vEmail").value.trim();
-        const password = document.getElementById("vPassword").value;
-        const phone = normalizePhone(document.getElementById("vPhone").value);
-        const employeeCode = document.getElementById("vEmployeeCode").value.trim();
-        const designation = document.getElementById("vDesignation").value.trim();
-
-        if (!phone || phone.length < 8) {
-          showMessage("Please enter a valid phone number.", "error");
+      document.addEventListener("DOMContentLoaded", async () => {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          window.location.href = "index.html";
           return;
         }
 
-        const payload = {
-          employeeName: name,
-          employeeCode: employeeCode,
-          employeeDesignation: designation,
-          email: email,
-          loginId: phone,
-          mobileNumber: phone,
-          password: password,
-          status: "draft",
-        };
+        // Update profile name
+        const employeeName = localStorage.getItem("employeeName") || "Admin";
+        const adminNameEl = document.querySelector(".admin-name");
+        if (adminNameEl) adminNameEl.textContent = employeeName;
 
-        try {
-          const res = await fetch(`${API_BASE}/onboarding`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
+        // Setup role switcher
+        setupRoleSwitcher();
+        populateRoleSwitcher();
+        applySidebarVisibility(localStorage.getItem("employeeType"));
+
+        const form = document.getElementById("verticalUserForm");
+        if (!form) return;
+
+        // Populate year dropdown in the Request popup
+        const yearSel = document.getElementById('req_startYear');
+        if (yearSel) {
+          const cur = new Date().getFullYear();
+          for (let y = 2005; y <= cur; y++) {
+            const opt = document.createElement('option');
+            opt.value = y; opt.textContent = y;
+            yearSel.appendChild(opt);
+          }
+        }
+
+        // Populate datalists for auto-suggest from existing project codes
+        fetchAndPopulateSuggestions();
+
+        // Invoice Details Date logic
+        const dateInput = document.getElementById('detailsInvoiceDate');
+        const monthInput = document.getElementById('detailsInvoiceMonth');
+        if (dateInput && monthInput) {
+          dateInput.addEventListener('change', function() {
+            if (!this.value) {
+              monthInput.value = '';
+              return;
+            }
+            const d = new Date(this.value);
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const mStr = months[d.getMonth()];
+            const yStr = String(d.getFullYear()).slice(-2);
+            monthInput.value = `${mStr}-${yStr}`;
           });
+        }
 
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || !data.success) {
-            showMessage(data.message || data.error || "Failed to create vertical user.", "error");
+        // Show Dashboard section by default
+        showSection('dashboard');
+        switchWsTab('request'); // Set initial inner tab state
+
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const name = document.getElementById("vName").value.trim();
+          const email = document.getElementById("vEmail").value.trim();
+          const password = document.getElementById("vPassword").value;
+          const phone = normalizePhone(document.getElementById("vPhone").value);
+          const employeeCode = document.getElementById("vEmployeeCode").value.trim();
+          const designation = document.getElementById("vDesignation").value.trim();
+
+          if (!phone || phone.length < 8) {
+            showMessage("Please enter a valid phone number.", "error");
             return;
           }
 
-          showMessage("Vertical user created successfully!", "success");
-          form.reset();
-        } catch (err) {
-          console.error(err);
-          showMessage("Connection error while creating user.", "error");
-        }
-      });
-    });
+          const payload = {
+            employeeName: name,
+            employeeCode: employeeCode,
+            employeeDesignation: designation,
+            email: email,
+            loginId: phone,
+            mobileNumber: phone,
+            password: password,
+            status: "draft",
+          };
 
-    function getAuthHeaders() {
-      return {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${localStorage.getItem("token")}`
-      };
-    }
-
-    function updateEmployeeOptions() {
-      const type = document.getElementById("EmployeeType").value;
-      const categoryDropdown = document.getElementById("subemployeeCategory");
-
-      // Clear previous options
-      categoryDropdown.innerHTML = '<option value="">Select Category</option>';
-
-      let options = [];
-
-      if (type === "core") {
-        options = [
-          "Core Regular Employee",
-          "Core Invoiced Consultant"
-        ];
-      } else if (type === "non-core") {
-        options = [
-          "BHR Regular Employee",
-          "BHR Invoiced Consultant"
-        ];
-      }
-
-      // Add new options
-      options.forEach(opt => {
-        const option = document.createElement("option");
-        option.value = opt.toLowerCase().replace(/\s+/g, "-");
-        option.textContent = opt;
-        categoryDropdown.appendChild(option);
-      });
-    }
-
-    async function fetchAndPopulateSuggestions() {
-      try {
-        const [resReq, resApp] = await Promise.all([
-          fetch(`${API_BASE}/project-code-requests`, { headers: getAuthHeaders() }),
-          fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() })
-        ]);
-
-        const dataReq = await resReq.json().catch(() => ({}));
-        const dataApp = await resApp.json().catch(() => ({}));
-
-        const requests = dataReq.success && Array.isArray(dataReq.requests) ? dataReq.requests : [];
-        const approved = dataApp.success && Array.isArray(dataApp.requests) ? dataApp.requests : [];
-
-        const allItems = [...requests, ...approved];
-
-        const ministries = new Set();
-        const clients = new Set();
-        const projects = new Set();
-        const invoiceProjects = new Set();
-
-        allItems.forEach(item => {
-          if (item.ministryState) ministries.add(item.ministryState.trim());
-          if (item.client) clients.add(item.client.trim());
-          if (item.projectName) {
-            projects.add(item.projectName.trim());
-            const code = item.generatedCode ? item.generatedCode.trim() + ' - ' : '';
-            invoiceProjects.add(code + item.projectName.trim());
-          }
-        });
-
-        const populateDatalist = (id, set) => {
-          const datalist = document.getElementById(id);
-          if (datalist) {
-            datalist.innerHTML = '';
-            set.forEach(val => {
-              if (val) {
-                const opt = document.createElement('option');
-                opt.value = val;
-                datalist.appendChild(opt);
-              }
+          try {
+            const res = await fetch(`${API_BASE}/onboarding`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
             });
+
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) {
+              showMessage(data.message || data.error || "Failed to create vertical user.", "error");
+              return;
+            }
+
+            showMessage("Vertical user created successfully!", "success");
+            form.reset();
+          } catch (err) {
+            console.error(err);
+            showMessage("Connection error while creating user.", "error");
           }
+        });
+      });
+
+      function getAuthHeaders() {
+        return {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${localStorage.getItem("token")}`
         };
-
-        populateDatalist('list_req_ministryState', ministries);
-        populateDatalist('list_req_client', clients);
-        populateDatalist('list_req_projectName', projects);
-        populateDatalist('list_inv_projectName', invoiceProjects);
-
-      } catch (err) {
-        console.error("Error fetching suggestions:", err);
       }
-    }
 
-    // ── Role Switcher inherited from form.js ──────────────────────────────────────────────
+      function updateEmployeeOptions() {
+        const type = document.getElementById("EmployeeType").value;
+        const categoryDropdown = document.getElementById("subemployeeCategory");
 
+        // Clear previous options
+        categoryDropdown.innerHTML = '<option value="">Select Category</option>';
 
-    // ── Section switcher ────────────────────────────────────────────────
-    function showSection(name) {
-      const sectionCreate = document.getElementById('sectionCreate');
-      if (sectionCreate) sectionCreate.style.display = (name === 'create') ? '' : 'none';
+        let options = [];
 
-      const sectionWorkspace = document.getElementById('sectionWorkspace');
-      if (sectionWorkspace) sectionWorkspace.style.display = (name === 'workspace') ? '' : 'none';
-
-      const invSection = document.getElementById('sectionInvoice');
-      if (invSection) invSection.style.display = (name === 'invoice') ? '' : 'none';
-
-      const dashboardSection = document.getElementById('sectionDashboard');
-      if (dashboardSection) dashboardSection.style.display = (name === 'dashboard') ? '' : 'none';
-
-      const sidebarCreateUser = document.getElementById('sidebarCreateUser');
-      if (sidebarCreateUser) sidebarCreateUser.classList.toggle('active', name === 'create');
-
-      const sidebarWorkspace = document.getElementById('sidebarWorkspace');
-      if (sidebarWorkspace) sidebarWorkspace.classList.toggle('active', name === 'workspace');
-
-      const invSidebar = document.getElementById('sidebarRaiseInvoice');
-      if (invSidebar) invSidebar.classList.toggle('active', name === 'invoice');
-
-      const dashboardSidebar = document.getElementById('sidebarDashboard');
-      if (dashboardSidebar) dashboardSidebar.classList.toggle('active', name === 'dashboard');
-    }
-
-    // ── Request popup ────────────────────────────────────────────────
-    function openRequestPopup() {
-      const el = document.getElementById('reqMessage');
-      el.className = ''; el.style.display = 'none'; el.textContent = '';
-      document.getElementById('projectCodeRequestPopup').classList.add('open');
-    }
-
-    function closeRequestPopup() {
-      document.getElementById('projectCodeRequestPopup').classList.remove('open');
-    }
-
-    function handleModalBgClick(e) {
-      if (e.target.id === 'reqDetailModal') closeDetailModal();
-    }
-
-    function editRejectedRequest(id) {
-      const r = _allCodes.find(x => x._id === id);
-      if (!r) return;
-
-      _editingRequestId = id;
-      switchWsTab('request');
-
-      // Populate form
-      document.getElementById('req_ministryState').value = r.ministryState || '';
-      document.getElementById('req_client').value = r.client || '';
-      document.getElementById('req_projectName').value = r.projectName || '';
-      document.getElementById('req_projectShortForm').value = r.projectShortForm || '';
-      document.getElementById('req_baseLocation').value = r.baseLocation || '';
-      document.getElementById('req_country').value = r.country || '';
-      document.getElementById('req_billingState').value = r.billingState || '';
-      document.getElementById('req_startYear').value = r.startYear || '';
-      document.getElementById('req_buCode').value = r.buCode || '';
-      document.getElementById('req_accountManager').value = r.accountManager || '';
-      document.getElementById('req_reportingManager').value = r.reportingManager || '';
-
-      document.getElementById('reqSubmitBtn').textContent = 'Update & Resubmit';
-
-      // Scroll to top of form
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    async function deleteRejectedRequest(id) {
-      if (!confirm("Are you sure you want to completely remove this rejected request?")) return;
-
-      try {
-        const res = await fetch(`${API_BASE}/project-code-requests/${id}`, {
-          method: 'DELETE',
-          headers: getAuthHeaders()
-        });
-        const data = await res.json();
-        if (data.success) {
-          alert("✅ Request deleted successfully.");
-          loadApprovedCodes();
-        } else {
-          alert("❌ Failed to delete: " + (data.message || "Unknown error"));
+        if (type === "core") {
+          options = [
+            "Core Regular Employee",
+            "Core Invoiced Consultant"
+          ];
+        } else if (type === "non-core") {
+          options = [
+            "BHR Regular Employee",
+            "BHR Invoiced Consultant"
+          ];
         }
-      } catch (err) {
-        console.error("Delete error:", err);
-        alert("❌ Connection error. Please try again.");
-      }
-    }
 
-    function showReqMessage(text, type) {
-      const el = document.getElementById('reqMessage');
-      el.textContent = text;
-      el.className = type;
-      el.style.display = 'block';
-    }
-
-    async function submitProjectCodeRequest() {
-      const g = (id) => document.getElementById(id)?.value?.trim() || '';
-
-      // Validation first
-      const required = ['req_ministryState', 'req_client', 'req_projectName', 'req_baseLocation', 'req_country',
-        'req_billingState', 'req_startYear', 'req_buCode', 'req_accountManager', 'req_reportingManager'];
-      for (const id of required) {
-        if (!g(id)) { showReqMessage('Please fill all required (*) fields.', 'error'); return; }
-      }
-
-      const fileInput = document.getElementById('req_workOrder');
-      if (!_editingRequestId && (!fileInput || !fileInput.files[0])) {
-        showReqMessage('Please upload the Work Order PDF.', 'error');
-        return;
-      }
-
-      const formData = new FormData();
-      formData.append('ministryState', g('req_ministryState'));
-      formData.append('client', g('req_client'));
-      formData.append('projectName', g('req_projectName'));
-      formData.append('projectShortForm', g('req_projectShortForm'));
-      formData.append('baseLocation', g('req_baseLocation'));
-      formData.append('country', g('req_country'));
-      formData.append('billingState', g('req_billingState'));
-      formData.append('startYear', g('req_startYear'));
-      formData.append('buCode', g('req_buCode'));
-      formData.append('accountManager', g('req_accountManager'));
-      formData.append('reportingManager', g('req_reportingManager'));
-      formData.append('submittedBy', localStorage.getItem('employeeName') || '');
-      formData.append('submittedByEmail', localStorage.getItem('email') || '');
-
-      if (fileInput && fileInput.files[0]) {
-        formData.append('workOrder', fileInput.files[0]);
-      }
-
-      const btn = document.getElementById('reqSubmitBtn');
-      const originalText = _editingRequestId ? 'Update & Resubmit' : 'Send Request';
-      btn.disabled = true; btn.textContent = 'Sending…';
-
-      try {
-        const url = _editingRequestId ? `${API_BASE}/project-code-requests/${_editingRequestId}` : `${API_BASE}/project-code-requests`;
-        const method = _editingRequestId ? 'PATCH' : 'POST';
-
-        const res = await fetch(url, {
-          method: method,
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-          },
-          body: formData,
+        // Add new options
+        options.forEach(opt => {
+          const option = document.createElement("option");
+          option.value = opt.toLowerCase().replace(/\s+/g, "-");
+          option.textContent = opt;
+          categoryDropdown.appendChild(option);
         });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && data.success) {
-          showReqMessage(`✅ Request ${_editingRequestId ? 'updated' : 'sent'}! Admin will review and approve it.`, 'success');
-          document.getElementById('projectCodeRequestForm').reset();
-          _editingRequestId = null;
-          btn.textContent = 'Send Request';
-          btn.disabled = false;
-        } else {
-          const errMsg = data.message || data.error || `Error ${res.status}: Failed to save request.`;
-          showReqMessage(errMsg, 'error');
+      }
+
+      async function fetchAndPopulateSuggestions() {
+        try {
+          const [resReq, resApp] = await Promise.all([
+            fetch(`${API_BASE}/project-code-requests`, { headers: getAuthHeaders() }),
+            fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() })
+          ]);
+
+          const dataReq = await resReq.json().catch(() => ({}));
+          const dataApp = await resApp.json().catch(() => ({}));
+
+          const requests = dataReq.success && Array.isArray(dataReq.requests) ? dataReq.requests : [];
+          const approved = dataApp.success && Array.isArray(dataApp.requests) ? dataApp.requests : [];
+
+          const allItems = [...requests, ...approved];
+
+          const ministries = new Set();
+          const clients = new Set();
+          const projects = new Set();
+          const invoiceProjects = new Set();
+
+          allItems.forEach(item => {
+            if (item.ministryState) ministries.add(item.ministryState.trim());
+            if (item.client) clients.add(item.client.trim());
+            if (item.projectName) {
+              projects.add(item.projectName.trim());
+              const code = item.generatedCode ? item.generatedCode.trim() : '';
+              invoiceProjects.add(item.projectName.trim() + (code ? ' (' + code + ')' : ''));
+            }
+          });
+
+          const populateDatalist = (id, set) => {
+            const datalist = document.getElementById(id);
+            if (datalist) {
+              datalist.innerHTML = '';
+              set.forEach(val => {
+                if (val) {
+                  const opt = document.createElement('option');
+                  opt.value = val;
+                  datalist.appendChild(opt);
+                }
+              });
+            }
+          };
+
+          populateDatalist('list_req_ministryState', ministries);
+          populateDatalist('list_req_client', clients);
+          populateDatalist('list_req_projectName', projects);
+          populateDatalist('list_inv_projectName', invoiceProjects);
+          populateDatalist('list_details_projectName', invoiceProjects);
+
+        } catch (err) {
+          console.error("Error fetching suggestions:", err);
+        }
+      }
+
+      // ── Role Switcher inherited from form.js ──────────────────────────────────────────────
+
+
+      // ── Section switcher ────────────────────────────────────────────────
+      function showSection(name) {
+        const sectionCreate = document.getElementById('sectionCreate');
+        if (sectionCreate) sectionCreate.style.display = (name === 'create') ? '' : 'none';
+
+        const sectionWorkspace = document.getElementById('sectionWorkspace');
+        if (sectionWorkspace) sectionWorkspace.style.display = (name === 'workspace') ? '' : 'none';
+
+        const invSection = document.getElementById('sectionInvoice');
+        if (invSection) invSection.style.display = (name === 'invoice') ? '' : 'none';
+
+        const dashboardSection = document.getElementById('sectionDashboard');
+        if (dashboardSection) dashboardSection.style.display = (name === 'dashboard') ? '' : 'none';
+
+        const sidebarCreateUser = document.getElementById('sidebarCreateUser');
+        if (sidebarCreateUser) sidebarCreateUser.classList.toggle('active', name === 'create');
+
+        const sidebarWorkspace = document.getElementById('sidebarWorkspace');
+        if (sidebarWorkspace) sidebarWorkspace.classList.toggle('active', name === 'workspace');
+
+        const invSidebar = document.getElementById('sidebarRaiseInvoice');
+        if (invSidebar) invSidebar.classList.toggle('active', name === 'invoice');
+
+        const dashboardSidebar = document.getElementById('sidebarDashboard');
+        if (dashboardSidebar) dashboardSidebar.classList.toggle('active', name === 'dashboard');
+      }
+
+      // ── Request popup ────────────────────────────────────────────────
+      function openRequestPopup() {
+        const el = document.getElementById('reqMessage');
+        el.className = ''; el.style.display = 'none'; el.textContent = '';
+        document.getElementById('projectCodeRequestPopup').classList.add('open');
+      }
+
+      function closeRequestPopup() {
+        document.getElementById('projectCodeRequestPopup').classList.remove('open');
+      }
+
+      function handleModalBgClick(e) {
+        if (e.target.id === 'reqDetailModal') closeDetailModal();
+      }
+
+      function editRejectedRequest(id) {
+        const r = _allCodes.find(x => x._id === id);
+        if (!r) return;
+
+        _editingRequestId = id;
+        switchWsTab('request');
+
+        // Populate form
+        document.getElementById('req_ministryState').value = r.ministryState || '';
+        document.getElementById('req_client').value = r.client || '';
+        document.getElementById('req_projectName').value = r.projectName || '';
+        document.getElementById('req_projectShortForm').value = r.projectShortForm || '';
+        document.getElementById('req_baseLocation').value = r.baseLocation || '';
+        document.getElementById('req_country').value = r.country || '';
+        document.getElementById('req_billingState').value = r.billingState || '';
+        document.getElementById('req_startYear').value = r.startYear || '';
+        document.getElementById('req_buCode').value = r.buCode || '';
+        document.getElementById('req_accountManager').value = r.accountManager || '';
+        document.getElementById('req_reportingManager').value = r.reportingManager || '';
+
+        document.getElementById('reqSubmitBtn').textContent = 'Update & Resubmit';
+
+        // Scroll to top of form
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      async function deleteRejectedRequest(id) {
+        if (!confirm("Are you sure you want to completely remove this rejected request?")) return;
+
+        try {
+          const res = await fetch(`${API_BASE}/project-code-requests/${id}`, {
+            method: 'DELETE',
+            headers: getAuthHeaders()
+          });
+          const data = await res.json();
+          if (data.success) {
+            alert("✅ Request deleted successfully.");
+            loadApprovedCodes();
+          } else {
+            alert("❌ Failed to delete: " + (data.message || "Unknown error"));
+          }
+        } catch (err) {
+          console.error("Delete error:", err);
+          alert("❌ Connection error. Please try again.");
+        }
+      }
+
+      function showReqMessage(text, type) {
+        const el = document.getElementById('reqMessage');
+        el.textContent = text;
+        el.className = type;
+        el.style.display = 'block';
+      }
+
+      async function submitProjectCodeRequest() {
+        const g = (id) => document.getElementById(id)?.value?.trim() || '';
+
+        // Validation first
+        const required = ['req_ministryState', 'req_client', 'req_projectName', 'req_baseLocation', 'req_country',
+          'req_billingState', 'req_startYear', 'req_buCode', 'req_accountManager', 'req_reportingManager'];
+        for (const id of required) {
+          if (!g(id)) { showReqMessage('Please fill all required (*) fields.', 'error'); return; }
+        }
+
+        const fileInput = document.getElementById('req_workOrder');
+        if (!_editingRequestId && (!fileInput || !fileInput.files[0])) {
+          showReqMessage('Please upload the Work Order PDF.', 'error');
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append('ministryState', g('req_ministryState'));
+        formData.append('client', g('req_client'));
+        formData.append('projectName', g('req_projectName'));
+        formData.append('projectShortForm', g('req_projectShortForm'));
+        formData.append('baseLocation', g('req_baseLocation'));
+        formData.append('country', g('req_country'));
+        formData.append('billingState', g('req_billingState'));
+        formData.append('startYear', g('req_startYear'));
+        formData.append('buCode', g('req_buCode'));
+        formData.append('accountManager', g('req_accountManager'));
+        formData.append('reportingManager', g('req_reportingManager'));
+        formData.append('submittedBy', localStorage.getItem('employeeName') || '');
+        formData.append('submittedByEmail', localStorage.getItem('email') || '');
+
+        if (fileInput && fileInput.files[0]) {
+          formData.append('workOrder', fileInput.files[0]);
+        }
+
+        const btn = document.getElementById('reqSubmitBtn');
+        const originalText = _editingRequestId ? 'Update & Resubmit' : 'Send Request';
+        btn.disabled = true; btn.textContent = 'Sending…';
+
+        try {
+          const url = _editingRequestId ? `${API_BASE}/project-code-requests/${_editingRequestId}` : `${API_BASE}/project-code-requests`;
+          const method = _editingRequestId ? 'PATCH' : 'POST';
+
+          const res = await fetch(url, {
+            method: method,
+            headers: {
+              'Authorization': `Bearer ${localStorage.getItem('token')}`
+            },
+            body: formData,
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.success) {
+            showReqMessage(`✅ Request ${_editingRequestId ? 'updated' : 'sent'}! Admin will review and approve it.`, 'success');
+            document.getElementById('projectCodeRequestForm').reset();
+            _editingRequestId = null;
+            btn.textContent = 'Send Request';
+            btn.disabled = false;
+          } else {
+            const errMsg = data.message || data.error || `Error ${res.status}: Failed to save request.`;
+            showReqMessage(errMsg, 'error');
+            btn.textContent = originalText;
+            btn.disabled = false;
+          }
+        } catch (_) {
+          showReqMessage('Connection error. Please try again.', 'error');
           btn.textContent = originalText;
           btn.disabled = false;
         }
-      } catch (_) {
-        showReqMessage('Connection error. Please try again.', 'error');
-        btn.textContent = originalText;
-        btn.disabled = false;
       }
-    }
 
-    // ── Workspace inner-tab switcher ─────────────────────────────────────
-    let _allCodes = [];
-    let _currentVaTab = 'all';
-    let _editingRequestId = null; // Track if we are editing a rejected request
+      // ── Workspace inner-tab switcher ─────────────────────────────────────
+      let _allCodes = [];
+      let _currentVaTab = 'all';
+      let _editingRequestId = null; // Track if we are editing a rejected request
 
-    function switchWsTab(tab) {
-      const isRequest = tab === 'request';
-      document.getElementById('wsPanelRequest').style.display = isRequest ? '' : 'none';
-      document.getElementById('wsPanelList').style.display = isRequest ? 'none' : '';
+      function switchWsTab(tab) {
+        const isRequest = tab === 'request';
+        document.getElementById('wsPanelRequest').style.display = isRequest ? '' : 'none';
+        document.getElementById('wsPanelList').style.display = isRequest ? 'none' : '';
 
-      const rBtn = document.getElementById('wsTabRequest');
-      const lBtn = document.getElementById('wsTabList');
+        const rBtn = document.getElementById('wsTabRequest');
+        const lBtn = document.getElementById('wsTabList');
 
-      if (isRequest) {
-        rBtn.style.color = '#006db7';
-        rBtn.style.borderBottom = '3px solid #006db7';
-        rBtn.style.background = '#eef4fb';
-        lBtn.style.color = '#666';
-        lBtn.style.borderBottom = '3px solid transparent';
-        lBtn.style.background = 'none';
-      } else {
-        lBtn.style.color = '#006db7';
-        lBtn.style.borderBottom = '3px solid #006db7';
-        lBtn.style.background = '#eef4fb';
-        rBtn.style.color = '#666';
-        rBtn.style.borderBottom = '3px solid transparent';
-        rBtn.style.background = 'none';
+        if (isRequest) {
+          rBtn.style.color = '#006db7';
+          rBtn.style.borderBottom = '3px solid #006db7';
+          rBtn.style.background = '#eef4fb';
+          lBtn.style.color = '#666';
+          lBtn.style.borderBottom = '3px solid transparent';
+          lBtn.style.background = 'none';
+        } else {
+          lBtn.style.color = '#006db7';
+          lBtn.style.borderBottom = '3px solid #006db7';
+          lBtn.style.background = '#eef4fb';
+          rBtn.style.color = '#666';
+          rBtn.style.borderBottom = '3px solid transparent';
+          rBtn.style.background = 'none';
 
-        // Clear edit state when moving to list tabs
-        _editingRequestId = null;
-        document.getElementById('reqSubmitBtn').textContent = 'Send Request';
-        document.getElementById('projectCodeRequestForm').reset();
+          // Clear edit state when moving to list tabs
+          _editingRequestId = null;
+          document.getElementById('reqSubmitBtn').textContent = 'Send Request';
+          document.getElementById('projectCodeRequestForm').reset();
 
-        loadApprovedCodes();
+          loadApprovedCodes();
+        }
       }
-    }
 
-    async function loadApprovedCodes() {
-      try {
-        const [resReq, resApp] = await Promise.all([
-          fetch(`${API_BASE}/project-code-requests`, { headers: getAuthHeaders() }),
-          fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() })
-        ]);
+      async function loadApprovedCodes() {
+        try {
+          const [resReq, resApp] = await Promise.all([
+            fetch(`${API_BASE}/project-code-requests`, { headers: getAuthHeaders() }),
+            fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() })
+          ]);
 
-        const dataReq = await resReq.json();
-        const dataApp = await resApp.json();
+          const dataReq = await resReq.json();
+          const dataApp = await resApp.json();
 
-        const requests = dataReq.success && Array.isArray(dataReq.requests) ? dataReq.requests : [];
-        const approved = dataApp.success && Array.isArray(dataApp.requests)
-          ? dataApp.requests.map(r => ({ ...r, status: 'approved' }))
-          : [];
+          const requests = dataReq.success && Array.isArray(dataReq.requests) ? dataReq.requests : [];
+          const approved = dataApp.success && Array.isArray(dataApp.requests)
+            ? dataApp.requests.map(r => ({ ...r, status: 'approved' }))
+            : [];
 
-        _allCodes = [...requests, ...approved].sort((a, b) => {
-          return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+          _allCodes = [...requests, ...approved].sort((a, b) => {
+            return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+          });
+          renderApprovedCodesTable();
+        } catch (err) {
+          console.error("Error loading project codes:", err);
+        }
+      }
+
+      function switchVaTab(tab) {
+        _currentVaTab = tab;
+
+        const btnAll = document.getElementById('vaTabAll');
+        const btnPending = document.getElementById('vaTabPending');
+        const btnRej = document.getElementById('vaTabRejected');
+
+        [btnAll, btnPending, btnRej].forEach(btn => {
+          if (!btn) return;
+          btn.style.borderBottom = '3px solid transparent';
+          btn.style.color = '#666';
+          btn.style.background = 'none';
         });
+
+        const activeBtn = (tab === 'all' ? btnAll : (tab === 'pending' ? btnPending : btnRej));
+        if (activeBtn) {
+          activeBtn.style.borderBottom = '3px solid #006db7';
+          activeBtn.style.color = '#006db7';
+          activeBtn.style.background = '#eef4fb';
+        }
+
+        const thCode = document.getElementById('vaThCode');
+        if (thCode) {
+          thCode.style.display = (tab === 'all' ? '' : 'none');
+        }
+
         renderApprovedCodesTable();
-      } catch (err) {
-        console.error("Error loading project codes:", err);
-      }
-    }
-
-    function switchVaTab(tab) {
-      _currentVaTab = tab;
-
-      const btnAll = document.getElementById('vaTabAll');
-      const btnPending = document.getElementById('vaTabPending');
-      const btnRej = document.getElementById('vaTabRejected');
-
-      [btnAll, btnPending, btnRej].forEach(btn => {
-        if (!btn) return;
-        btn.style.borderBottom = '3px solid transparent';
-        btn.style.color = '#666';
-        btn.style.background = 'none';
-      });
-
-      const activeBtn = (tab === 'all' ? btnAll : (tab === 'pending' ? btnPending : btnRej));
-      if (activeBtn) {
-        activeBtn.style.borderBottom = '3px solid #006db7';
-        activeBtn.style.color = '#006db7';
-        activeBtn.style.background = '#eef4fb';
       }
 
-      const thCode = document.getElementById('vaThCode');
-      if (thCode) {
-        thCode.style.display = (tab === 'all' ? '' : 'none');
-      }
+      function renderApprovedCodesTable() {
+        const tbody = document.getElementById('approvedCodesBody');
+        if (!tbody) return;
 
-      renderApprovedCodesTable();
-    }
+        const term = (document.getElementById('wsSearchCode')?.value || '').toLowerCase();
 
-    function renderApprovedCodesTable() {
-      const tbody = document.getElementById('approvedCodesBody');
-      if (!tbody) return;
+        const list = _allCodes.filter(r => {
+          if (_currentVaTab === 'rejected' && r.status !== 'rejected') return false;
+          if (_currentVaTab === 'pending' && r.status !== 'pending') return false;
+          if (_currentVaTab === 'all' && r.status !== 'approved') return false;
 
-      const term = (document.getElementById('wsSearchCode')?.value || '').toLowerCase();
+          if (!term) return true;
+          return (r.projectName || '').toLowerCase().includes(term) ||
+            (r.generatedCode || '').toLowerCase().includes(term);
+        });
 
-      const list = _allCodes.filter(r => {
-        if (_currentVaTab === 'rejected' && r.status !== 'rejected') return false;
-        if (_currentVaTab === 'pending' && r.status !== 'pending') return false;
-        if (_currentVaTab === 'all' && r.status !== 'approved') return false;
+        if (!list || list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:#777;">No projects found here.</td></tr>`;
+          return;
+        }
 
-        if (!term) return true;
-        return (r.projectName || '').toLowerCase().includes(term) ||
-          (r.generatedCode || '').toLowerCase().includes(term);
-      });
+        const e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-      if (!list || list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:#777;">No projects found here.</td></tr>`;
-        return;
-      }
+        let html = '';
+        list.forEach(r => {
+          const status = (r.status || 'pending').toLowerCase();
+          const pillClass = status === 'approved' ? 'pill-approved' : (status === 'rejected' ? 'pill-rejected' : 'pill-pending');
+          const pillText = status.charAt(0).toUpperCase() + status.slice(1);
 
-      const e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-      let html = '';
-      list.forEach(r => {
-        const status = (r.status || 'pending').toLowerCase();
-        const pillClass = status === 'approved' ? 'pill-approved' : (status === 'rejected' ? 'pill-rejected' : 'pill-pending');
-        const pillText = status.charAt(0).toUpperCase() + status.slice(1);
-
-        html += `
+          html += `
         <tr>
           <td>${e(r.ministryState)}</td>
           <td>${e(r.projectName)}</td>
@@ -1567,225 +1623,244 @@
             ` : ''}
           </td>
         </tr>`;
-      });
-      tbody.innerHTML = html;
-    }
-
-    window.viewRequest = function (id, fallbackCode) {
-      let r = _allCodes.find(x => x._id === id);
-      if (!r && fallbackCode) {
-        r = _allCodes.find(x => x.generatedCode === fallbackCode);
+        });
+        tbody.innerHTML = html;
       }
-      if (!r) return;
 
-      const e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const rows = [
-        ['Project Name', r.projectName],
-        ['Project Short Form', r.projectShortForm || '—'],
-        ['Ministry / State', r.ministryState],
-        ['Client', r.client],
-        ['Base Location', r.baseLocation],
-        ['Country', r.country],
-        ['Billing State', r.billingState],
-        ['Start Year', r.startYear],
-        ['BU Code', r.buCode],
-        ['Submitted By', r.submittedBy || '—'],
-        ['Email', r.submittedByEmail || '—'],
-        ['Status', r.status],
-        ...(r.status === 'approved' ? [['Generated Code', r.generatedCode || '(not yet generated)']] : []),
-        ['Rejection Reason', r.rejectionReason || '—'],
-        ['Work Order', r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/api/${r.workOrderPath}" target="_blank" download style="color:#006db7; font-weight:bold;">View PDF</a>` : '—'],
-      ];
+      window.viewRequest = function (id, fallbackCode) {
+        let r = _allCodes.find(x => x._id === id);
+        if (!r && fallbackCode) {
+          r = _allCodes.find(x => x.generatedCode === fallbackCode);
+        }
+        if (!r) return;
 
-      document.getElementById('reqDetailContent').innerHTML = rows.map(([label, val]) => `
+        const e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const rows = [
+          ['Project Name', r.projectName],
+          ['Project Short Form', r.projectShortForm || '—'],
+          ['Ministry / State', r.ministryState],
+          ['Client', r.client],
+          ['Base Location', r.baseLocation],
+          ['Country', r.country],
+          ['Billing State', r.billingState],
+          ['Start Year', r.startYear],
+          ['BU Code', r.buCode],
+          ['Submitted By', r.submittedBy || '—'],
+          ['Email', r.submittedByEmail || '—'],
+          ['Status', r.status],
+          ...(r.status === 'approved' ? [['Generated Code', r.generatedCode || '(not yet generated)']] : []),
+          ['Rejection Reason', r.rejectionReason || '—'],
+          ['Work Order', r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/api/${r.workOrderPath}" target="_blank" download style="color:#006db7; font-weight:bold;">View PDF</a>` : '—'],
+        ];
+
+        document.getElementById('reqDetailContent').innerHTML = rows.map(([label, val]) => `
         <div class="detail-row">
           <div class="detail-label">${e(label)}</div>
           <div class="detail-value">${label === 'Work Order' ? val : e(String(val ?? '—'))}</div>
         </div>
       `).join('');
 
-      document.getElementById('reqDetailModal').classList.add('open');
-    }
-
-    function closeDetailModal() {
-      document.getElementById('reqDetailModal').classList.remove('open');
-    }
-
-    function handleModalBgClick(e) {
-      if (e.target.id === 'reqDetailModal') closeDetailModal();
-    }
-
-    // ── Raise Invoice Logic ──────────────────────────────────────────────
-
-
-    function switchInvTab(tab) {
-      const isForm = tab === 'form';
-      document.getElementById('invPanelForm').style.display = isForm ? '' : 'none';
-      document.getElementById('invPanelList').style.display = isForm ? 'none' : '';
-
-      const fBtn = document.getElementById('invTabForm');
-      const lBtn = document.getElementById('invTabList');
-
-      if (isForm) {
-        fBtn.style.color = '#006db7';
-        fBtn.style.borderBottom = '3px solid #006db7';
-        fBtn.style.background = '#eef4fb';
-        lBtn.style.color = '#666';
-        lBtn.style.borderBottom = '3px solid transparent';
-        lBtn.style.background = 'none';
-      } else {
-        lBtn.style.color = '#006db7';
-        lBtn.style.borderBottom = '3px solid #006db7';
-        lBtn.style.background = '#eef4fb';
-        fBtn.style.color = '#666';
-        fBtn.style.borderBottom = '3px solid transparent';
-        fBtn.style.background = 'none';
-
-        renderSubmittedInvoices();
-      }
-    }
-
-    function updateWorkingDays() {
-      const monthStr = document.getElementById('invMonth').value;
-      if (!monthStr) {
-        document.getElementById('invWorkingDays').value = '';
-        calculateInvoice();
-        return;
-      }
-      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-      const monthIndex = monthNames.indexOf(monthStr);
-      if (monthIndex === -1) return;
-
-      const year = new Date().getFullYear();
-      // Get the number of days in the selected month
-      const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-
-      document.getElementById('invWorkingDays').value = daysInMonth;
-      calculateInvoice();
-    }
-
-    function calculateInvoice() {
-      const ctc = parseFloat(document.getElementById('invCTC').value) || 0;
-      const workingDays = parseFloat(document.getElementById('invWorkingDays').value) || 0;
-      const payDays = parseFloat(document.getElementById('invPaydays').value) || 0;
-      const adminFeePercent = parseFloat(document.getElementById('invAdminFeePercent').value) || 0;
-
-      let salaryBilled = ctc;
-
-      const adminFee = (adminFeePercent / 100) * salaryBilled;
-      const gst = 0.18 * (salaryBilled + adminFee);
-      const totalAmount = salaryBilled + adminFee + gst;
-
-      document.getElementById('invCalcSalary').value = salaryBilled ? salaryBilled.toFixed(2) : '0.00';
-      document.getElementById('invCalcAdminFee').value = adminFee ? adminFee.toFixed(2) : '0.00';
-      document.getElementById('invCalcGST').value = gst ? gst.toFixed(2) : '0.00';
-      document.getElementById('invCalcTotal').value = totalAmount ? totalAmount.toFixed(2) : '0.00';
-    }
-
-    function showInvMessage(text, type) {
-      const el = document.getElementById('invMessage');
-      el.textContent = text;
-      el.className = type;
-      el.style.display = 'block';
-      if (type === "error") {
-        el.style.background = "#f8d7da";
-        el.style.border = "1px solid #f5c6cb";
-        el.style.color = "#721c24";
-      } else {
-        el.style.background = "#d4edda";
-        el.style.border = "1px solid #c3e6cb";
-        el.style.color = "#155724";
-      }
-    }
-
-    async function submitInvoiceRequest() {
-      const month = document.getElementById('invMonth').value;
-      const projectName = document.getElementById('invProjectName').value.trim();
-      const ctc = parseFloat(document.getElementById('invCTC').value);
-      const workingDays = parseInt(document.getElementById('invWorkingDays').value);
-      const payDays = parseFloat(document.getElementById('invPaydays').value);
-      const adminFeePercent = parseFloat(document.getElementById('invAdminFeePercent').value);
-
-      if (!month || !projectName || isNaN(ctc) || isNaN(workingDays) || isNaN(payDays) || isNaN(adminFeePercent)) {
-        alert('Please fill all required fields.');
-        return;
+        document.getElementById('reqDetailModal').classList.add('open');
       }
 
-      const salaryBilled = parseFloat(document.getElementById('invCalcSalary').value);
-      const adminFee = parseFloat(document.getElementById('invCalcAdminFee').value);
-      const gst = parseFloat(document.getElementById('invCalcGST').value);
-      const totalAmount = parseFloat(document.getElementById('invCalcTotal').value);
+      function closeDetailModal() {
+        document.getElementById('reqDetailModal').classList.remove('open');
+      }
 
-      const payload = {
-        month,
-        projectName,
-        ctc,
-        workingDays,
-        payDays,
-        adminFeePercent,
-        salaryBilled,
-        adminFee,
-        gst,
-        totalAmount
-      };
+      function handleModalBgClick(e) {
+        if (e.target.id === 'reqDetailModal') closeDetailModal();
+      }
 
-      const btn = document.getElementById('invSubmitBtn');
-      btn.disabled = true;
-      btn.textContent = 'Submitting...';
+      // ── Raise Invoice Logic ──────────────────────────────────────────────
 
-      try {
-        const res = await fetch(`${API_BASE}/invoices`, {
-          method: 'POST',
-          headers: getAuthHeaders(),
-          body: JSON.stringify(payload)
+
+      function switchInvTab(tab) {
+        const pForm = document.getElementById('invPanelForm');
+        const pList = document.getElementById('invPanelList');
+        const pDetails = document.getElementById('invPanelDetails');
+
+        const tForm = document.getElementById('invTabForm');
+        const tList = document.getElementById('invTabList');
+        const tDetails = document.getElementById('invTabDetails');
+
+        // Hide all panels
+        [pForm, pList, pDetails].forEach(p => { if (p) p.style.display = 'none'; });
+
+        // Reset all tab styles
+        [tForm, tList, tDetails].forEach(t => {
+          if (!t) return;
+          t.style.color = '#666';
+          t.style.borderBottom = '3px solid transparent';
+          t.style.background = 'none';
         });
 
-        const data = await res.json();
-        if (data.success) {
-          alert('Invoice request submitted successfully!');
-          document.getElementById('raiseInvoiceForm').reset();
-          calculateInvoice();
-
-          setTimeout(() => {
-            switchInvTab('list');
-          }, 500);
-        } else {
-          alert(data.message || 'Failed to submit invoice.');
+        // Show selected panel
+        if (tab === 'form') {
+          if (pForm) pForm.style.display = '';
+          if (tForm) {
+            tForm.style.color = '#006db7';
+            tForm.style.borderBottom = '3px solid #006db7';
+            tForm.style.background = '#eef4fb';
+          }
+        } else if (tab === 'list') {
+          if (pList) pList.style.display = '';
+          if (tList) {
+            tList.style.color = '#006db7';
+            tList.style.borderBottom = '3px solid #006db7';
+            tList.style.background = '#eef4fb';
+          }
+          renderSubmittedInvoices();
+        } else if (tab === 'details') {
+          if (pDetails) pDetails.style.display = '';
+          if (tDetails) {
+            tDetails.style.color = '#006db7';
+            tDetails.style.borderBottom = '3px solid #006db7';
+            tDetails.style.background = '#eef4fb';
+          }
         }
-      } catch (err) {
-        console.error(err);
-        alert('Connection error. Please try again.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Submit Invoice Request';
       }
-    }
 
-    function getStatusBg(status) {
-      if (status === 'Approved') return '#dcfce7';
-      if (status === 'Returned') return '#fee2e2';
-      return '#fef9c3';
-    }
-    function getStatusColor(status) {
-      if (status === 'Approved') return '#166534';
-      if (status === 'Returned') return '#991b1b';
-      return '#854d0e';
-    }
+      function updateWorkingDays() {
+        const monthStr = document.getElementById('invMonth').value;
+        if (!monthStr) {
+          document.getElementById('invWorkingDays').value = '';
+          calculateInvoice();
+          return;
+        }
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const monthIndex = monthNames.indexOf(monthStr);
+        if (monthIndex === -1) return;
 
-    async function renderSubmittedInvoices() {
-      const tbody = document.getElementById('submittedInvoicesBody');
-      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Loading...</td></tr>';
+        const year = new Date().getFullYear();
+        // Get the number of days in the selected month
+        const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
 
-      try {
-        const res = await fetch(`${API_BASE}/invoices`, {
-          headers: getAuthHeaders()
-        });
-        const data = await res.json();
+        document.getElementById('invWorkingDays').value = daysInMonth;
+        calculateInvoice();
+      }
 
-        if (data.success && data.invoices.length > 0) {
-          let html = '';
-          data.invoices.forEach(inv => {
-            html += `
+      function calculateInvoice() {
+        const ctc = parseFloat(document.getElementById('invCTC').value) || 0;
+        const workingDays = parseFloat(document.getElementById('invWorkingDays').value) || 0;
+        const payDays = parseFloat(document.getElementById('invPaydays').value) || 0;
+        const adminFeePercent = parseFloat(document.getElementById('invAdminFeePercent').value) || 0;
+
+        let salaryBilled = ctc;
+
+        const adminFee = (adminFeePercent / 100) * salaryBilled;
+        const gst = 0.18 * (salaryBilled + adminFee);
+        const totalAmount = salaryBilled + adminFee + gst;
+
+        document.getElementById('invCalcSalary').value = salaryBilled ? salaryBilled.toFixed(2) : '0.00';
+        document.getElementById('invCalcAdminFee').value = adminFee ? adminFee.toFixed(2) : '0.00';
+        document.getElementById('invCalcGST').value = gst ? gst.toFixed(2) : '0.00';
+        document.getElementById('invCalcTotal').value = totalAmount ? totalAmount.toFixed(2) : '0.00';
+      }
+
+      function showInvMessage(text, type) {
+        const el = document.getElementById('invMessage');
+        el.textContent = text;
+        el.className = type;
+        el.style.display = 'block';
+        if (type === "error") {
+          el.style.background = "#f8d7da";
+          el.style.border = "1px solid #f5c6cb";
+          el.style.color = "#721c24";
+        } else {
+          el.style.background = "#d4edda";
+          el.style.border = "1px solid #c3e6cb";
+          el.style.color = "#155724";
+        }
+      }
+
+      async function submitInvoiceRequest() {
+        const month = document.getElementById('invMonth').value;
+        const projectName = document.getElementById('invProjectName').value.trim();
+        const ctc = parseFloat(document.getElementById('invCTC').value);
+        const workingDays = parseInt(document.getElementById('invWorkingDays').value);
+        const payDays = parseFloat(document.getElementById('invPaydays').value);
+        const adminFeePercent = parseFloat(document.getElementById('invAdminFeePercent').value);
+
+        if (!month || !projectName || isNaN(ctc) || isNaN(workingDays) || isNaN(payDays) || isNaN(adminFeePercent)) {
+          alert('Please fill all required fields.');
+          return;
+        }
+
+        const salaryBilled = parseFloat(document.getElementById('invCalcSalary').value);
+        const adminFee = parseFloat(document.getElementById('invCalcAdminFee').value);
+        const gst = parseFloat(document.getElementById('invCalcGST').value);
+        const totalAmount = parseFloat(document.getElementById('invCalcTotal').value);
+
+        const payload = {
+          month,
+          projectName,
+          ctc,
+          workingDays,
+          payDays,
+          adminFeePercent,
+          salaryBilled,
+          adminFee,
+          gst,
+          totalAmount
+        };
+
+        const btn = document.getElementById('invSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Submitting...';
+
+        try {
+          const res = await fetch(`${API_BASE}/invoices`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify(payload)
+          });
+
+          const data = await res.json();
+          if (data.success) {
+            alert('Invoice request submitted successfully!');
+            document.getElementById('raiseInvoiceForm').reset();
+            calculateInvoice();
+
+            setTimeout(() => {
+              switchInvTab('list');
+            }, 500);
+          } else {
+            alert(data.message || 'Failed to submit invoice.');
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Connection error. Please try again.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Submit Invoice Request';
+        }
+      }
+
+      function getStatusBg(status) {
+        if (status === 'Approved') return '#dcfce7';
+        if (status === 'Returned') return '#fee2e2';
+        return '#fef9c3';
+      }
+      function getStatusColor(status) {
+        if (status === 'Approved') return '#166534';
+        if (status === 'Returned') return '#991b1b';
+        return '#854d0e';
+      }
+
+      async function renderSubmittedInvoices() {
+        const tbody = document.getElementById('submittedInvoicesBody');
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Loading...</td></tr>';
+
+        try {
+          const res = await fetch(`${API_BASE}/invoices`, {
+            headers: getAuthHeaders()
+          });
+          const data = await res.json();
+
+          if (data.success && data.invoices.length > 0) {
+            let html = '';
+            data.invoices.forEach(inv => {
+              html += `
               <tr style="border-bottom: 1px solid #e0e5f0;">
                 <td>${inv.month}</td>
                 <td>${inv.projectName}</td>
@@ -1804,19 +1879,19 @@
                 </td>
               </tr>
             `;
-          });
-          tbody.innerHTML = html;
-        } else {
-          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#777;">No invoices submitted yet.</td></tr>';
+            });
+            tbody.innerHTML = html;
+          } else {
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#777;">No invoices submitted yet.</td></tr>';
+          }
+        } catch (err) {
+          console.error(err);
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:red;">Failed to load invoices.</td></tr>';
         }
-      } catch (err) {
-        console.error(err);
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:red;">Failed to load invoices.</td></tr>';
       }
-    }
 
-  </script>
-  <script src="global-ui.js"></script>
+    </script>
+    <script src="global-ui.js"></script>
 </body>
 
 </html>
