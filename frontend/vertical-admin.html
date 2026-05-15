@@ -432,10 +432,15 @@
 
       <ul class="sidebar-menu">
         <li>
+          <a href="#" id="sidebarDashboard" onclick="showSection('dashboard')" class="active">
+            <span class="icon">🏠</span> Dashboard
+          </a>
+        </li>
+        <!-- <li style="display: none;">
           <a href="#" id="sidebarCreateUser" onclick="showSection('create')">
             <span class="icon">➕</span> Create Vertical User
           </a>
-        </li>
+        </li> -->
         <li>
           <a href="#" id="sidebarWorkspace" onclick="showSection('workspace')">
             <span class="icon">🔒</span> My Work Space
@@ -464,6 +469,39 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <div class="main">
+      <!-- Dashboard Section -->
+      <div id="sectionDashboard" class="profile-panel vertical-form" style="max-width: 1000px; display: none;">
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #006db7; padding-bottom: 10px;">
+          <h2 style="margin: 0; color: #006db7; font-size: 28px;">Dashboard</h2>
+        </div>
+        <p style="color: #2c3e50; font-size: 16px; margin-bottom: 30px;">Welcome back</p>
+
+        <div
+          style="background: white; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); padding: 40px; text-align: center; border-top: 4px solid #8c9eff; position: relative; overflow: hidden; margin: 0 auto; max-width: 800px;">
+          <div style="font-size: 48px; margin-bottom: 15px;">🚀</div>
+          <h3 style="color: #2c3e50; font-size: 22px; margin-bottom: 10px; font-weight: 700;">System Enhancement in
+            Progress</h3>
+          <p style="color: #7f8c8d; font-size: 15px; margin-bottom: 30px;">Advanced analytics and real-time tracking
+            modules are being integrated.</p>
+
+          <div
+            style="background: #f8f9fa; border-radius: 10px; padding: 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px;">
+            <div style="flex: 1; text-align: left;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span style="font-weight: 700; color: #34495e; font-size: 14px;">Core Modules</span>
+                <span style="font-weight: 700; color: #34495e; font-size: 14px;">65%</span>
+              </div>
+              <div style="height: 8px; background: #e0e5ec; border-radius: 4px; overflow: hidden;">
+                <div
+                  style="height: 100%; width: 65%; background: linear-gradient(90deg, #8c9eff, #5174f3); border-radius: 4px;">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Create Vertical User Section -->
       <div id="sectionCreate" class="profile-panel vertical-form">
         <h2 style="margin: 0 0 18px; color: #006db7">Create Vertical User</h2>
@@ -1083,8 +1121,8 @@
       // Populate datalists for auto-suggest from existing project codes
       fetchAndPopulateSuggestions();
 
-      // Show Create section by default
-      showSection('create');
+      // Show Dashboard section by default
+      showSection('dashboard');
       switchWsTab('request'); // Set initial inner tab state
 
       form.addEventListener("submit", async (e) => {
@@ -1231,17 +1269,29 @@
 
     // ── Section switcher ────────────────────────────────────────────────
     function showSection(name) {
-      document.getElementById('sectionCreate').style.display = (name === 'create') ? '' : 'none';
-      document.getElementById('sectionWorkspace').style.display = (name === 'workspace') ? '' : 'none';
+      const sectionCreate = document.getElementById('sectionCreate');
+      if (sectionCreate) sectionCreate.style.display = (name === 'create') ? '' : 'none';
+
+      const sectionWorkspace = document.getElementById('sectionWorkspace');
+      if (sectionWorkspace) sectionWorkspace.style.display = (name === 'workspace') ? '' : 'none';
 
       const invSection = document.getElementById('sectionInvoice');
       if (invSection) invSection.style.display = (name === 'invoice') ? '' : 'none';
 
-      document.getElementById('sidebarCreateUser').classList.toggle('active', name === 'create');
-      document.getElementById('sidebarWorkspace').classList.toggle('active', name === 'workspace');
+      const dashboardSection = document.getElementById('sectionDashboard');
+      if (dashboardSection) dashboardSection.style.display = (name === 'dashboard') ? '' : 'none';
+
+      const sidebarCreateUser = document.getElementById('sidebarCreateUser');
+      if (sidebarCreateUser) sidebarCreateUser.classList.toggle('active', name === 'create');
+
+      const sidebarWorkspace = document.getElementById('sidebarWorkspace');
+      if (sidebarWorkspace) sidebarWorkspace.classList.toggle('active', name === 'workspace');
 
       const invSidebar = document.getElementById('sidebarRaiseInvoice');
       if (invSidebar) invSidebar.classList.toggle('active', name === 'invoice');
+
+      const dashboardSidebar = document.getElementById('sidebarDashboard');
+      if (dashboardSidebar) dashboardSidebar.classList.toggle('active', name === 'dashboard');
     }
 
     // ── Request popup ────────────────────────────────────────────────

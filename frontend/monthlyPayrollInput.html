@@ -116,8 +116,11 @@
 
     .project-card:hover {
       transform: translateY(-5px);
-      box-shadow: 0 10px 25px rgba(0, 109, 183, 0.12);
-      border-color: rgba(0, 109, 183, 0.3);
+      box-shadow:
+        -12px 0 18px rgba(173, 216, 230, 1),
+        12px 0 18px rgba(255, 182, 193, 1),
+        0 14px 24px rgb(255, 255, 255, 0.5);
+      border-color: rgba(1, 109, 183, 0.3);
     }
 
     .project-card:hover::before {
@@ -384,13 +387,39 @@
         <p style="color: #7f8c8d; margin-bottom: 25px;">Choose employees for <span id="selectionProjectName"
             style="color: #006db7; font-weight: 700;">Project</span> payout processing.</p>
 
-        <div
-          style="background: white; padding: 15px; border-radius: 12px; border: 1px solid rgba(0, 109, 183, 0.1); display: inline-flex; align-items: center; gap: 12px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
-          <input type="checkbox" id="selectAllCheckbox" class="selection-checkbox" onchange="toggleSelectAll(this)">
-          <label for="selectAllCheckbox"
-            style="margin: 0; cursor: pointer; color: #003a8f; font-weight: 700; font-size: 15px;">
-            Select All Employees
-          </label>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div
+            style="background: white; padding: 15px; border-radius: 12px; border: 1px solid rgba(0, 109, 183, 0.1); display: inline-flex; align-items: center; gap: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
+            <input type="checkbox" id="selectAllCheckbox" class="selection-checkbox" onchange="toggleSelectAll(this)">
+            <label for="selectAllCheckbox"
+              style="margin: 0; cursor: pointer; color: #003a8f; font-weight: 700; font-size: 15px;">
+              Select All Employees
+            </label>
+          </div>
+
+          <div style="position: relative; flex: 1; max-width: 400px; margin: 0 20px;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+              style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; pointer-events: none;">
+              <defs>
+                <linearGradient id="searchGradSelection" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style="stop-color:#4ecdc4;stop-opacity:1" />
+                  <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:1" />
+                </linearGradient>
+              </defs>
+              <circle cx="11" cy="11" r="7" stroke="url(#searchGradSelection)" stroke-width="2.2" fill="none" />
+              <line x1="16.5" y1="16.5" x2="21" y2="21" stroke="#8b5cf6" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+            <input type="text" id="selectionEmployeeSearch" placeholder="Search employees by name..."
+              oninput="filterEmployeeSelection()"
+              style="padding: 12px 12px 12px 40px; border-radius: 10px; border: 1.5px solid #d0d5e8; width: 100%; box-sizing: border-box; font-size: 14px; outline: none; transition: border-color 0.2s;"
+              onfocus="this.style.borderColor='#8b5cf6'" onblur="this.style.borderColor='#d0d5e8'">
+          </div>
+
+          <button onclick="proceedToPayroll()" class="proceed-btn" style="margin: 0; transition: all 0.3s ease;"
+            onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='-12px 0 18px rgba(173, 216, 230, 1), 12px 0 18px rgba(255, 182, 193, 1), 0 14px 24px rgba(255, 255, 255, 0.5)'"
+            onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+            Proceed to Payout Table <span style="font-size: 16px;">→</span>
+          </button>
         </div>
 
         <div class="admin-table-wrapper" style="background: transparent; padding: 0; box-shadow: none;">
@@ -410,11 +439,6 @@
           </table>
         </div>
 
-        <div style="display: flex; justify-content: flex-end; margin-top: 30px;">
-          <button onclick="proceedToPayroll()" class="proceed-btn">
-            Proceed to Payout Table <span style="font-size: 18px;">→</span>
-          </button>
-        </div>
       </div>
 
       <!-- PAYROLL INPUT VIEW -->
@@ -430,25 +454,10 @@
           <p id="displayProjectCode" style="margin: 5px 0 0; color: #7f8c8d; font-size: 14px;">Code: </p>
         </div>
 
-
-
-        <div style="display: flex; gap: 10px; margin-bottom: 20px; align-items: center;">
-          <select id="monthFilter"
-            style="padding: 10px; border-radius: 5px; border: 1px solid #ccc; flex: 1; min-width: 150px;">
-            <option value="all">All Months</option>
-            <option value="January">January</option>
-            <option value="February">February</option>
-            <option value="March">March</option>
-            <option value="April">April</option>
-            <option value="May">May</option>
-            <option value="June">June</option>
-            <option value="July">July</option>
-            <option value="August">August</option>
-            <option value="September">September</option>
-            <option value="October">October</option>
-            <option value="November">November</option>
-            <option value="December">December</option>
-          </select>
+        <div style="display: flex; gap: 20px; margin-bottom: 20px; align-items: center;">
+          <input type="text" id="employeeSearch" placeholder="Search employees by name..."
+            oninput="filterEmployeesByName()"
+            style="padding: 10px; border-radius: 5px; border: 1px solid #ccc; flex: 2; min-width: 200px;">
 
           <button onclick="loadEmployees()"
             style="padding: 10px 20px; background: #006db7; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Load
@@ -475,6 +484,8 @@
           <table class="selection-table">
             <thead>
               <tr>
+                <th style="text-align:center;"><input type="checkbox" id="selectAll_tab1" checked
+                    onchange="toggleTabSelectAll('tab1Body', this.checked)" title="Select All"></th>
                 <th>E.Code</th>
                 <th>Name</th>
                 <th>Payday</th>
@@ -500,6 +511,8 @@
           <table class="selection-table">
             <thead>
               <tr>
+                <th style="text-align:center;"><input type="checkbox" id="selectAll_tab2" checked
+                    onchange="toggleTabSelectAll('tab2Body', this.checked)" title="Select All"></th>
                 <th>Employee Name</th>
                 <th>Employee Code</th>
                 <th>Basic</th>
@@ -541,6 +554,8 @@
           <table class="selection-table">
             <thead>
               <tr>
+                <th style="text-align:center;"><input type="checkbox" id="selectAll_tab3" checked
+                    onchange="toggleTabSelectAll('tab3Body', this.checked)" title="Select All"></th>
                 <th>Employee Name</th>
                 <th>Employee Code</th>
                 <th>WEF</th>
@@ -563,6 +578,8 @@
           <table class="selection-table">
             <thead>
               <tr>
+                <th style="text-align:center;"><input type="checkbox" id="selectAll_tab4" checked
+                    onchange="toggleTabSelectAll('tab4Body', this.checked)" title="Select All"></th>
                 <th>Employee Name</th>
                 <th>Employee Code</th>
                 <th>Date of Joining</th>
@@ -608,6 +625,8 @@
             <thead>
               <!-- Section Header -->
               <tr>
+                <th rowspan="2" style="text-align:center;"><input type="checkbox" id="selectAll_tab5" checked
+                    onchange="toggleTabSelectAll('tab5Body', this.checked)" title="Select All"></th>
                 <th colspan="2"></th>
                 <th colspan="16">Payment Details</th>
                 <th colspan="13">Deduction Details</th>
@@ -664,6 +683,8 @@
           <table class="selection-table">
             <thead>
               <tr>
+                <th style="text-align:center;"><input type="checkbox" id="selectAll_tab6" checked
+                    onchange="toggleTabSelectAll('tab6Body', this.checked)" title="Select All"></th>
                 <th>Employee Code</th>
                 <th>Employee Name</th>
                 <th>Date of Joining</th>
@@ -688,6 +709,8 @@
           <table class="selection-table">
             <thead>
               <tr>
+                <th style="text-align:center;"><input type="checkbox" id="selectAll_tab7" checked
+                    onchange="toggleTabSelectAll('tab7Body', this.checked)" title="Select All"></th>
                 <th>Employee Name</th>
                 <th>Employee Code</th>
                 <th>Date of Joining</th>
@@ -733,6 +756,8 @@
           <table class="selection-table">
             <thead>
               <tr>
+                <th style="text-align:center;"><input type="checkbox" id="selectAll_tab8" checked
+                    onchange="toggleTabSelectAll('tab8Body', this.checked)" title="Select All"></th>
                 <th>Employee Name</th>
                 <th>Employee Code</th>
                 <th>Medical deduction self</th>
@@ -762,7 +787,7 @@
             border-radius: 8px;
             cursor: pointer;
             transition: all 0.3s ease;
-          " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 10px rgba(0,0,0,0.2)'"
+          " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='-12px 0 18px rgba(173, 216, 230, 1), 12px 0 18px rgba(255, 182, 193, 1), 0 14px 24px rgba(255, 255, 255, 0.5)'"
             onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
             ⬇ Download Excel
           </button>
@@ -917,6 +942,26 @@
         displayProjects(filtered);
       }
 
+      function filterEmployeesByName() {
+        const query = document.getElementById("employeeSearch").value.toLowerCase();
+        for (let i = 1; i <= 8; i++) {
+          const tbody = document.getElementById(`tab${i}Body`);
+          if (!tbody) continue;
+          const rows = tbody.querySelectorAll("tr");
+          rows.forEach(row => {
+            // Ignore the "Data will load here" placeholder row
+            if (row.cells.length === 1 && row.cells[0].colSpan > 1) return;
+
+            // Text search across the row covers the name
+            if (row.textContent.toLowerCase().includes(query)) {
+              row.style.display = "";
+            } else {
+              row.style.display = "none";
+            }
+          });
+        }
+      }
+
       function selectProject(code, name) {
         document.getElementById("projectSelectionView").style.display = "none";
         document.getElementById("employeeSelectionView").style.display = "block";
@@ -945,6 +990,15 @@
           console.error(err);
           tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 60px; color: #e74c3c; background: white; border-radius: 12px;">Error loading employees.</td></tr>';
         }
+      }
+
+      function filterEmployeeSelection() {
+        const q = document.getElementById("selectionEmployeeSearch").value.toLowerCase();
+        const filtered = projectEmployees.filter(emp =>
+          (emp.employeeName || '').toLowerCase().includes(q) ||
+          (emp.employeeCode || '').toLowerCase().includes(q)
+        );
+        displayEmployeeSelection(filtered);
       }
 
       function displayEmployeeSelection(employees) {
@@ -993,20 +1047,23 @@
         const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
         const currentMonthName = new Date().toLocaleString("en-US", { month: "long" });
 
-        // Clear all tab bodies
+        // Clear all tab bodies and reset Select All checkboxes
         for (let i = 1; i <= 8; i++) {
           const tbody = document.getElementById(`tab${i}Body`);
           if (tbody) tbody.innerHTML = "";
+          const selectAll = document.getElementById(`selectAll_tab${i}`);
+          if (selectAll) selectAll.checked = false;
         }
 
         employees.forEach(emp => {
           // --- TAB 1: Attendance ---
           const row1 = document.createElement("tr");
           row1.innerHTML = `
+            <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
             <td>${emp.employeeCode || ''}</td>
             <td>${emp.employeeName || ''}</td>
             <td><input type="number" name="payDays" value="${getDaysInMonth(currentMonthName)}" placeholder="0" style="padding: 6px; width: 60px;" /></td>
-            <td><input type="number" name="noofLeaveswopay" class="noofLeaveswopay" placeholder="0" style="padding: 6px; width: 60px;" /></td>
+            <td><input type="number" name="noofLeaveswopay" class="noofLeaveswopay"  style="padding: 6px; width: 60px;" /></td>
             <td>
               <select name="month" onchange="handleMonthChange(this)" style="padding: 6px; border-radius: 4px; border: 1px solid #ddd;">
                 ${months.map(m => `<option value="${m}" ${m === currentMonthName ? "selected" : ""}>${m}</option>`).join("")}
@@ -1022,6 +1079,7 @@
           // --- TAB 2: New Joiner Pay Master ---
           const row2 = document.createElement("tr");
           row2.innerHTML = `
+            <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
             <td>${emp.employeeName || ''}</td>
             <td>${emp.employeeCode || ''}</td>
             <td><input type="text" value="${emp.basic || ''}" style="width:70px;"></td>
@@ -1053,6 +1111,7 @@
           // --- TAB 3: Salary Revision ---
           const row3 = document.createElement("tr");
           row3.innerHTML = `
+            <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
             <td>${emp.employeeName || ''}</td>
             <td>${emp.employeeCode || ''}</td>
             <td><input type="date"></td>
@@ -1065,6 +1124,7 @@
           // --- TAB 4: HRD Master Change ---
           const row4 = document.createElement("tr");
           row4.innerHTML = `
+            <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
             <td>${emp.employeeName || ''}</td>
             <td>${emp.employeeCode || ''}</td>
             <td><input type="date" value="${emp.dateOfJoining || ''}"></td>
@@ -1098,6 +1158,7 @@
           // --- TAB 5: One Time Payment ---
           const row5 = document.createElement("tr");
           row5.innerHTML = `
+            <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
             <td>${emp.employeeName || ''}</td>
             <td>${emp.employeeCode || ''}</td>
             ${Array(29).fill('<td><input type="text" style="width:50px;"></td>').join('')}
@@ -1107,6 +1168,7 @@
           // --- TAB 6: Resigned Details ---
           const row6 = document.createElement("tr");
           row6.innerHTML = `
+            <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
             <td>${emp.employeeCode || ''}</td>
             <td>${emp.employeeName || ''}</td>
             <td><input type="date" value="${emp.dateOfJoining || ''}"></td>
@@ -1127,6 +1189,7 @@
           // --- TAB 7: New Joiner HRD Master ---
           const row7 = document.createElement("tr");
           row7.innerHTML = `
+            <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
             <td>${emp.employeeName || ''}</td>
             <td>${emp.employeeCode || ''}</td>
             <td><input type="date" value="${emp.dateOfJoining || ''}"></td>
@@ -1162,6 +1225,7 @@
           // --- TAB 8: Medical Deduction ---
           const row8 = document.createElement("tr");
           row8.innerHTML = `
+            <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
             <td>${emp.employeeName || ''}</td>
             <td>${emp.employeeCode || ''}</td>
             <td><input type="text" style="width:80px;"></td>
@@ -1277,6 +1341,12 @@
         el.classList.add("active");
       }
 
+      function toggleTabSelectAll(tbodyId, checked) {
+        const tbody = document.getElementById(tbodyId);
+        if (!tbody) return;
+        tbody.querySelectorAll('.row-export-cb').forEach(cb => cb.checked = checked);
+      }
+
       function downloadExcel() {
         const wb = XLSX.utils.book_new();
 
@@ -1294,10 +1364,12 @@
           // Find the correct header row (last row in thead, or first row of table)
           const theadRows = table.querySelectorAll("thead tr");
           const headerRow = theadRows.length > 0 ? theadRows[theadRows.length - 1] : table.rows[0];
-          
+
           if (!headerRow) continue;
 
-          const headers = Array.from(headerRow.cells).map(cell => cell.innerText.trim());
+          const headers = Array.from(headerRow.cells)
+            .filter(cell => !cell.querySelector('input[type="checkbox"]'))
+            .map(cell => cell.innerText.trim());
           const actionIdx = headers.indexOf('Action');
           const finalHeaders = actionIdx > -1 ? headers.slice(0, actionIdx) : headers;
 
@@ -1306,12 +1378,19 @@
 
           for (let i = 0; i < tbodyRows.length; i++) {
             const row = tbodyRows[i];
-            const rowData = {};
 
             // Skip placeholder rows
             if (row.cells.length === 1 && row.cells[0].colSpan > 1) continue;
 
-            for (let j = 0; j < finalHeaders.length; j++) {
+            // Skip unchecked rows
+            const cb = row.querySelector('.row-export-cb');
+            if (cb && !cb.checked) continue;
+
+            const rowData = {};
+            // Start from cell index 1 to skip the checkbox column
+            let headerIdx = 0;
+            for (let j = 1; j < row.cells.length; j++) {
+              if (headerIdx >= finalHeaders.length) break;
               const cell = row.cells[j];
               if (!cell) continue;
 
@@ -1321,9 +1400,9 @@
               let value = '';
               if (input) {
                 if (input.type === 'checkbox' || input.type === 'radio') {
-                   value = input.checked ? 'Yes' : 'No';
+                  value = input.checked ? 'Yes' : 'No';
                 } else {
-                   value = input.value;
+                  value = input.value;
                 }
               } else if (select) {
                 value = select.options[select.selectedIndex]?.text || select.value;
@@ -1331,7 +1410,8 @@
                 value = cell.innerText.trim();
               }
 
-              rowData[finalHeaders[j]] = value;
+              rowData[finalHeaders[headerIdx]] = value;
+              headerIdx++;
             }
             data.push(rowData);
           }
@@ -1344,9 +1424,21 @@
             ws = XLSX.utils.json_to_sheet(data, { header: finalHeaders });
           }
 
-          if (window.autoFitExcelColumns) {
-            window.autoFitExcelColumns(ws, data);
-          }
+          // ── Auto-fit column widths ────────────────────────────────────────
+          // Start with the header lengths as the baseline
+          const colWidths = finalHeaders.map(h => ({ wch: Math.max(10, (h || '').length + 2) }));
+
+          // Expand each column width if any data cell is longer
+          data.forEach(row => {
+            finalHeaders.forEach((h, colIdx) => {
+              const cellVal = row[h] != null ? String(row[h]) : '';
+              const len = cellVal.length + 2;
+              if (len > colWidths[colIdx].wch) colWidths[colIdx].wch = len;
+            });
+          });
+
+          ws['!cols'] = colWidths;
+          // ─────────────────────────────────────────────────────────────────
 
           XLSX.utils.book_append_sheet(wb, ws, tabTitle);
         }
@@ -1356,6 +1448,7 @@
         const filename = `${projectName.replace(/\s+/g, '_')}_Payroll_${dateStr}.xlsx`;
         XLSX.writeFile(wb, filename);
       }
+
 
     </script>
   </div>
