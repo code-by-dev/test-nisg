@@ -20,6 +20,7 @@ const emailAccountRoutes = require("./routes/emailAccountRoutes");
 const noteRoutes = require("./routes/noteRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const invoiceRoutes = require("./routes/invoiceRoutes");
+const invoiceDetailRoutes = require("./routes/invoiceDetailRoutes");
 const fileRoutes = require("./routes/fileRoutes");
 const ProjectCode = require("./models/ProjectCode");
 const OnboardingSubmission = require("./models/OnboardingSubmission");
@@ -160,6 +161,7 @@ function createApp() {
   app.use("/api/dashboard", dashboardRoutes);
   app.use("/api/jobs", jobRoutes);
   app.use("/api/invoices", invoiceRoutes);
+  app.use("/api/invoice-details", invoiceDetailRoutes);
 
   // ── GET /api/designations/:projectCode ──
   app.get("/api/designations/:projectCode", async (req, res) => {

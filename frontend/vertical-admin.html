@@ -822,6 +822,11 @@
                      border-radius:6px 6px 0 0;cursor:pointer;">
             📋 Invoice Details
           </button>
+          <button id="invTabCTC" onclick="switchInvTab('ctc')" style="padding:9px 20px;border:none;background:none;font-size:14px;font-weight:600;
+                     color:#666;border-bottom:3px solid transparent;margin-bottom:-2px;
+                     border-radius:6px 6px 0 0;cursor:pointer;">
+            📊 CTC Table
+          </button>
         </div>
 
         <!-- Tab: Raise Invoice Form -->
@@ -923,8 +928,8 @@
               </div>
 
               <div style="margin-top:24px;display:flex;gap:12px;">
-                <button type="button" onclick="submitInvoiceRequest()" class="btn-primary" id="invSubmitBtn">Submit
-                  Invoice Request</button>
+                <button type="button" onclick="submitInvoiceRequest()" class="btn-primary" id="invSubmitBtn">Generate
+                  Invoice</button>
                 <button type="button" class="btn-secondary" style="border-radius:6px;"
                   onclick="document.getElementById('raiseInvoiceForm').reset(); calculateInvoice(); document.getElementById('invMessage').style.display='none';">Reset</button>
               </div>
@@ -976,42 +981,182 @@
               </table>
             </div>
           </div>
+        </div>
 
-          <!-- Tab: Invoice Details -->
-          <div id="invPanelDetails" style="display:none;">
-            <div
-              style="background:#fff;border-radius:14px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.08);border:1px solid #e8edf5;">
-              
+        <!-- Tab: Invoice Details -->
+        <div id="invPanelDetails" style="display:none;">
+          <div
+            style="background:#fff;border-radius:14px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.08);border:1px solid #e8edf5;">
+
             <div style="margin-bottom: 24px; max-width: 600px;">
-              <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Project Name</label>
-              <input type="text" id="detailsProjectName" list="list_details_projectName" placeholder="Start typing project name..." 
+              <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Project
+                Name</label>
+              <input type="text" id="detailsProjectName" list="list_details_projectName"
                 style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
               <datalist id="list_details_projectName"></datalist>
             </div>
 
-            <h3 style="margin: 0 0 20px; color: #006db7; border-bottom: 2px solid #eef4fb; padding-bottom: 10px;">Tax Invoice</h3>
-            
+            <h3 style="margin: 0 0 20px; color: #006db7; border-bottom: 2px solid #eef4fb; padding-bottom: 10px;">Tax
+              Invoice</h3>
+
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 600px;">
               <div>
-                <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Invoice No.</label>
-                <input type="text" id="detailsInvoiceNo" placeholder="e.g. SJE/26-27/01" 
+                <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Invoice
+                  No.</label>
+                <input type="text" id="detailsInvoiceNo"
                   style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
               </div>
               <div>
-                <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Invoice Date</label>
-                <input type="date" id="detailsInvoiceDate" 
+                <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Invoice
+                  Date</label>
+                <input type="date" id="detailsInvoiceDate"
                   style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
               </div>
               <div>
-                <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Invoice Month</label>
-                <input type="text" id="detailsInvoiceMonth" placeholder="e.g. Apr-26" 
+                <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Invoice
+                  Month</label>
+                <input type="text" id="detailsInvoiceMonth"
                   style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box; background: #f8fafc; text-align: right; font-weight: 600;">
               </div>
             </div>
+
+            <h3 style="margin: 24px 0 20px; color: #006db7; border-bottom: 2px solid #eef4fb; padding-bottom: 10px;">
+              Recipient Details</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 600px;">
+              <div style="grid-column: span 2;">
+                <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">To
+                  (Recipient Name)</label>
+                <input type="text" id="detailsToName"
+                  style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
+              </div>
+              <div>
+                <label
+                  style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Designation</label>
+                <input type="text" id="detailsToDesignation"
+                  style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
+              </div>
+              <div>
+                <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Address
+                  Line 1</label>
+                <input type="text" id="detailsToAddress1"
+                  style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
+              </div>
+              <div>
+                <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Address
+                  Line 2</label>
+                <input type="text" id="detailsToAddress2"
+                  style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
+              </div>
+              <div>
+                <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">GST
+                  NO</label>
+                <input type="text" id="detailsGstNo" oninput="this.value = this.value.toUpperCase()"
+                  style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box; text-transform: uppercase;">
+              </div>
+              <div>
+                <label
+                  style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">State</label>
+                <input type="text" id="detailsState"
+                  style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
+              </div>
+              <div style="grid-column: span 2;">
+                <label
+                  style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Reference
+                  Number (Work Order)</label>
+                <input type="text" id="detailsRef"
+                  style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
+              </div>
+            </div>
+
+            <div id="invDetailsMessage"
+              style="display:none; margin-top:16px; padding:10px 14px; border-radius:8px; font-weight:700;"></div>
+
+            <div style="margin-top:24px;">
+              <button type="button" onclick="submitInvoiceDetails()" id="invDetailsSubmitBtn"
+                style="padding:11px 28px; background:#006db7; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
+                Submit Invoice Details
+              </button>
             </div>
           </div>
+        </div>
 
-        </div><!-- /sectionInvoice -->
+        <!-- Tab: CTC Table -->
+        <div id="invPanelCTC" style="display:none;">
+          <div
+            style="background:#fff;border-radius:14px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.08);border:1px solid #e8edf5;">
+            <div
+              style="margin-bottom: 24px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 15px; max-width: 800px;">
+              <div>
+                <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Select
+                  Project</label>
+                <input type="text" id="ctcProjectName" list="list_ctc_projectName"
+                  placeholder="Start typing project name..." onchange="fetchCTCData()"
+                  style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
+                <datalist id="list_ctc_projectName"></datalist>
+              </div>
+              <div>
+                <label
+                  style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Month</label>
+                <select id="ctcMonthSelect" onchange="fetchCTCData()"
+                  style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
+                  <option value="">Select</option>
+                  <option value="Jan">January</option>
+                  <option value="Feb">February</option>
+                  <option value="Mar">March</option>
+                  <option value="Apr">April</option>
+                  <option value="May">May</option>
+                  <option value="Jun">June</option>
+                  <option value="Jul">July</option>
+                  <option value="Aug">August</option>
+                  <option value="Sep">September</option>
+                  <option value="Oct">October</option>
+                  <option value="Nov">November</option>
+                  <option value="Dec">December</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Year</label>
+                <select id="ctcYearSelect" onchange="fetchCTCData()"
+                  style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
+                  <!-- Years populated via JS -->
+                </select>
+              </div>
+            </div>
+
+            <div id="ctcTableContainer" style="display:none;">
+              <div style="text-align:center; margin-bottom: 20px;">
+                <h2 style="margin:0; font-size:18px;">Annexure – I</h2>
+                <h3 id="ctcMonthTitle" style="margin:5px 0; font-size:16px; font-weight:normal;">For the Month of</h3>
+              </div>
+
+              <div style="overflow-x: auto;">
+                <table border="1" cellpadding="8"
+                  style="width:100%; border-collapse: collapse; text-align: center; font-size: 13px;">
+                  <thead>
+                    <tr style="background: #f8fafc;">
+                      <th style="width:50px;">Sl No</th>
+                      <th style="width:100px;">Employee Code</th>
+                      <th>Name</th>
+                      <th>Job Role</th>
+                      <th>DOJ</th>
+                      <th>Last Working Day</th>
+                      <th>No. of Paydays</th>
+                      <th>Monthly Rate</th>
+                      <th id="ctcSalaryHeader">Salary to be Paid</th>
+                      <th>Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ctcTableBody">
+                    <!-- Rows populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- /sectionInvoice -->
 
       </div><!-- /main -->
     </div><!-- /dashboard -->
@@ -1163,7 +1308,7 @@
         const dateInput = document.getElementById('detailsInvoiceDate');
         const monthInput = document.getElementById('detailsInvoiceMonth');
         if (dateInput && monthInput) {
-          dateInput.addEventListener('change', function() {
+          dateInput.addEventListener('change', function () {
             if (!this.value) {
               monthInput.value = '';
               return;
@@ -1174,6 +1319,18 @@
             const yStr = String(d.getFullYear()).slice(-2);
             monthInput.value = `${mStr}-${yStr}`;
           });
+        }
+
+        // Populate year dropdown in CTC Table
+        const ctcYearSel = document.getElementById('ctcYearSelect');
+        if (ctcYearSel) {
+          const cur = new Date().getFullYear();
+          for (let y = cur - 5; y <= cur + 2; y++) {
+            const opt = document.createElement('option');
+            opt.value = y; opt.textContent = y;
+            if (y === cur) opt.selected = true;
+            ctcYearSel.appendChild(opt);
+          }
         }
 
         // Show Dashboard section by default
@@ -1314,6 +1471,7 @@
           populateDatalist('list_req_projectName', projects);
           populateDatalist('list_inv_projectName', invoiceProjects);
           populateDatalist('list_details_projectName', invoiceProjects);
+          populateDatalist('list_ctc_projectName', invoiceProjects);
 
         } catch (err) {
           console.error("Error fetching suggestions:", err);
@@ -1682,12 +1840,14 @@
         const tForm = document.getElementById('invTabForm');
         const tList = document.getElementById('invTabList');
         const tDetails = document.getElementById('invTabDetails');
+        const tCTC = document.getElementById('invTabCTC');
+        const pCTC = document.getElementById('invPanelCTC');
 
         // Hide all panels
-        [pForm, pList, pDetails].forEach(p => { if (p) p.style.display = 'none'; });
+        [pForm, pList, pDetails, pCTC].forEach(p => { if (p) p.style.display = 'none'; });
 
         // Reset all tab styles
-        [tForm, tList, tDetails].forEach(t => {
+        [tForm, tList, tDetails, tCTC].forEach(t => {
           if (!t) return;
           t.style.color = '#666';
           t.style.borderBottom = '3px solid transparent';
@@ -1716,6 +1876,13 @@
             tDetails.style.color = '#006db7';
             tDetails.style.borderBottom = '3px solid #006db7';
             tDetails.style.background = '#eef4fb';
+          }
+        } else if (tab === 'ctc') {
+          if (pCTC) pCTC.style.display = '';
+          if (tCTC) {
+            tCTC.style.color = '#006db7';
+            tCTC.style.borderBottom = '3px solid #006db7';
+            tCTC.style.background = '#eef4fb';
           }
         }
       }
@@ -1887,6 +2054,170 @@
         } catch (err) {
           console.error(err);
           tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:red;">Failed to load invoices.</td></tr>';
+        }
+      }
+
+      async function fetchCTCData() {
+        const projectFull = document.getElementById('ctcProjectName').value;
+        const month = document.getElementById('ctcMonthSelect').value;
+        const year = document.getElementById('ctcYearSelect').value;
+
+        if (!projectFull || !month || !year) {
+          document.getElementById('ctcTableContainer').style.display = 'none';
+          return;
+        }
+
+        // Extract project name from "Project Name (Code)"
+        const match = projectFull.match(/^(.*?) \((.*?)\)$/);
+        const projectName = match ? match[1] : projectFull;
+        const projectCode = match ? match[2] : "";
+
+        try {
+          const res = await fetch(`${API_BASE}/onboarding?projectCode=${encodeURIComponent(projectCode)}`, {
+            headers: getAuthHeaders()
+          });
+          const data = await res.json();
+
+          if (!data.success) {
+            console.error("Failed to fetch onboarding data:", data.message);
+            return;
+          }
+
+          // Update titles
+          const monthYearStr = `${month}-${year.slice(-2)}`;
+          document.getElementById('ctcMonthTitle').textContent = `For the Month of ${monthYearStr}`;
+          document.getElementById('ctcSalaryHeader').textContent = `Salary to be Paid ${monthYearStr}`;
+
+          // Calculate days in month
+          const monthMap = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+          const daysInMonth = new Date(year, monthMap[month] + 1, 0).getDate();
+
+          const records = data.items || [];
+          renderCTCTable(records, daysInMonth);
+
+          // Show the table container
+          document.getElementById('ctcTableContainer').style.display = 'block';
+
+        } catch (err) {
+          console.error("Error fetching CTC data:", err);
+        }
+      }
+
+      function renderCTCTable(records, daysInMonth) {
+        const tbody = document.getElementById('ctcTableBody');
+        if (!records.length) {
+          tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;">No records found for this project.</td></tr>';
+          return;
+        }
+
+        let html = '';
+        records.forEach((r, idx) => {
+          const currentPaydays = r.paydays || daysInMonth;
+          html += `
+            <tr>
+              <td>${idx + 1}</td>
+              <td>${r.employeeCode || '—'}</td>
+              <td>${r.employeeName || ''}</td>
+              <td>${r.employeeDesignation || ''}</td>
+              <td>${r.dateOfJoining || ''}</td>
+              <td>
+                <input type="date" value="${r.lastWorkingDay || ''}" 
+                  style="width:130px; border:1px solid #d0d5dd; border-radius:4px; padding:4px 6px; font-size:12px; box-sizing:border-box;">
+              </td>
+              <td>
+                <input type="number" value="${currentPaydays}" 
+                  oninput="calculateRowSalary(this, ${r.ctc || 0}, ${daysInMonth})"
+                  style="width:60px; border:1px solid #d0d5dd; border-radius:4px; padding:4px 6px; font-size:12px; box-sizing:border-box; text-align:center;">
+              </td>
+              <td>${r.ctc || '0.00'}</td>
+              <td class="row-salary-cell">${r.ctc || '0.00'}</td>
+              <td>
+                <input type="text" value="${r.remarks || ''}" 
+                  style="width:100%; border:1px solid #d0d5dd; border-radius:4px; padding:4px 6px; font-size:12px; box-sizing:border-box;">
+              </td>
+            </tr>
+          `;
+        });
+        tbody.innerHTML = html;
+      }
+
+      function calculateRowSalary(input, ctc, daysInMonth) {
+        const paydays = parseFloat(input.value) || 0;
+        const salary = (parseFloat(ctc) / daysInMonth) * paydays;
+        const row = input.closest('tr');
+        const salaryCell = row.querySelector('.row-salary-cell');
+        if (salaryCell) {
+          salaryCell.textContent = salary.toFixed(2);
+        }
+      }
+
+      // ── Invoice Details Submit ───────────────────────────────────────────
+      function showInvDetailsMessage(text, type) {
+        const el = document.getElementById('invDetailsMessage');
+        el.textContent = text;
+        el.style.display = 'block';
+        if (type === 'error') {
+          el.style.background = '#f8d7da';
+          el.style.border = '1px solid #f5c6cb';
+          el.style.color = '#721c24';
+        } else {
+          el.style.background = '#d4edda';
+          el.style.border = '1px solid #c3e6cb';
+          el.style.color = '#155724';
+        }
+      }
+
+      async function submitInvoiceDetails() {
+        const g = (id) => (document.getElementById(id)?.value || '').trim();
+
+        const payload = {
+          projectName: g('detailsProjectName'),
+          invoiceNo: g('detailsInvoiceNo'),
+          invoiceDate: g('detailsInvoiceDate'),
+          invoiceMonth: g('detailsInvoiceMonth'),
+          toName: g('detailsToName'),
+          toDesignation: g('detailsToDesignation'),
+          toAddress1: g('detailsToAddress1'),
+          toAddress2: g('detailsToAddress2'),
+          gstNo: g('detailsGstNo').toUpperCase(),
+          state: g('detailsState'),
+          ref: g('detailsRef'),
+        };
+
+        if (!payload.projectName || !payload.invoiceNo) {
+          showInvDetailsMessage('Please fill in at least Project Name and Invoice No.', 'error');
+          return;
+        }
+
+        const btn = document.getElementById('invDetailsSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Submitting...';
+
+        try {
+          const res = await fetch(`${API_BASE}/invoice-details`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (data.success) {
+            showInvDetailsMessage('✅ Invoice details saved successfully!', 'success');
+            // Clear all fields
+            ['detailsProjectName', 'detailsInvoiceNo', 'detailsInvoiceDate', 'detailsInvoiceMonth',
+              'detailsToName', 'detailsToDesignation', 'detailsToAddress1', 'detailsToAddress2',
+              'detailsGstNo', 'detailsState', 'detailsRef'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+              });
+          } else {
+            showInvDetailsMessage(data.message || 'Failed to save invoice details.', 'error');
+          }
+        } catch (err) {
+          console.error(err);
+          showInvDetailsMessage('Connection error. Please try again.', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Submit Invoice Details';
         }
       }
 
