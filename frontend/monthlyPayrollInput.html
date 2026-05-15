@@ -1278,76 +1278,82 @@
       }
 
       function downloadExcel() {
-        // Find the active tab
-        const activeTab = document.querySelector(".tab-content.active");
-        if (!activeTab) {
-          alert("No active tab found to export.");
-          return;
-        }
-
-        const tabTitle = activeTab.querySelector("h3")?.innerText || "PayrollExport";
-        const table = activeTab.querySelector("table");
-        if (!table) {
-          alert("No table found in the active tab.");
-          return;
-        }
-
-        // Extract data including input and select values
-        const rows = Array.from(table.rows);
-        if (rows.length <= 1) {
-          alert("The current tab has no data to export.");
-          return;
-        }
-
-        // Headers
-        const headers = Array.from(rows[0].cells).map(cell => cell.innerText.trim());
-        // Remove 'Action' header if present (usually at the end of some tables)
-        const actionIdx = headers.indexOf('Action');
-        const finalHeaders = actionIdx > -1 ? headers.slice(0, actionIdx) : headers;
-
-        const data = [];
-        for (let i = 1; i < rows.length; i++) {
-          const row = rows[i];
-          const rowData = {};
-
-          // Skip placeholder rows
-          if (row.cells.length === 1 && row.cells[0].colSpan > 1) continue;
-
-          for (let j = 0; j < finalHeaders.length; j++) {
-            const cell = row.cells[j];
-            if (!cell) continue;
-
-            const input = cell.querySelector('input');
-            const select = cell.querySelector('select');
-
-            let value = '';
-            if (input) value = input.value;
-            else if (select) value = select.value;
-            else value = cell.innerText.trim();
-
-            rowData[finalHeaders[j]] = value;
-          }
-          data.push(rowData);
-        }
-
-        if (data.length === 0) {
-          alert("No data rows found to export.");
-          return;
-        }
-
-        // Create workbook and worksheet
-        const ws = XLSX.utils.json_to_sheet(data);
         const wb = XLSX.utils.book_new();
 
-        // Apply auto-width if available
-        if (window.autoFitExcelColumns) {
-          window.autoFitExcelColumns(ws, data);
+        for (let t = 1; t <= 8; t++) {
+          const tabContent = document.getElementById(`tab${t}`);
+          if (!tabContent) continue;
+
+          let tabTitle = tabContent.querySelector("h3")?.innerText || `Tab${t}`;
+          // Make sure title is valid length for Excel (max 31 chars) and remove invalid characters
+          tabTitle = tabTitle.replace(/[:\\/?*\[\]]/g, '').trim().slice(0, 31);
+
+          const table = tabContent.querySelector("table");
+          if (!table) continue;
+
+          // Find the correct header row (last row in thead, or first row of table)
+          const theadRows = table.querySelectorAll("thead tr");
+          const headerRow = theadRows.length > 0 ? theadRows[theadRows.length - 1] : table.rows[0];
+          
+          if (!headerRow) continue;
+
+          const headers = Array.from(headerRow.cells).map(cell => cell.innerText.trim());
+          const actionIdx = headers.indexOf('Action');
+          const finalHeaders = actionIdx > -1 ? headers.slice(0, actionIdx) : headers;
+
+          const data = [];
+          const tbodyRows = table.querySelectorAll("tbody tr");
+
+          for (let i = 0; i < tbodyRows.length; i++) {
+            const row = tbodyRows[i];
+            const rowData = {};
+
+            // Skip placeholder rows
+            if (row.cells.length === 1 && row.cells[0].colSpan > 1) continue;
+
+            for (let j = 0; j < finalHeaders.length; j++) {
+              const cell = row.cells[j];
+              if (!cell) continue;
+
+              const input = cell.querySelector('input');
+              const select = cell.querySelector('select');
+
+              let value = '';
+              if (input) {
+                if (input.type === 'checkbox' || input.type === 'radio') {
+                   value = input.checked ? 'Yes' : 'No';
+                } else {
+                   value = input.value;
+                }
+              } else if (select) {
+                value = select.options[select.selectedIndex]?.text || select.value;
+              } else {
+                value = cell.innerText.trim();
+              }
+
+              rowData[finalHeaders[j]] = value;
+            }
+            data.push(rowData);
+          }
+
+          let ws;
+          if (data.length === 0) {
+            // Include just headers
+            ws = XLSX.utils.aoa_to_sheet([finalHeaders]);
+          } else {
+            ws = XLSX.utils.json_to_sheet(data, { header: finalHeaders });
+          }
+
+          if (window.autoFitExcelColumns) {
+            window.autoFitExcelColumns(ws, data);
+          }
+
+          XLSX.utils.book_append_sheet(wb, ws, tabTitle);
         }
 
-        XLSX.utils.book_append_sheet(wb, ws, tabTitle.slice(0, 31)); // Sheet name max length 31
-
-        // Trigger download
-        const filename = `${tabTitle.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+        const projectName = document.getElementById("displayProjectName")?.innerText.trim() || "Project";
+        const dateStr = new Date().toISOString().slice(0, 10);
+        const filename = `${projectName.replace(/\s+/g, '_')}_Payroll_${dateStr}.xlsx`;
         XLSX.writeFile(wb, filename);
       }
 
