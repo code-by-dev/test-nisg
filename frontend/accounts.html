@@ -20,7 +20,7 @@
     .main {
       background: #f7f9fc;
       padding: 24px 40px;
-      margin-left: 310px;
+      margin-left: 225px;
     }
 
     .profile-panel {
@@ -291,10 +291,13 @@
             style="width: 100%; border-collapse: collapse; text-align: left;">
             <thead>
               <tr style="background-color: #f8f9fa;">
-                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Ministry/State</th>
                 <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Project Name</th>
-                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Code</th>
-                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Client</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Project Code</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Client Name</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Ministry/State</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Revenue Booked</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Period</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Account manager</th>
                 <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Work Order</th>
                 <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Action</th>
               </tr>
@@ -530,48 +533,26 @@
       document.getElementById('section-invoice-approval').style.display = (id === 'invoice-approval' ? 'block' : 'none');
     }
 
+    // ── loadApprovedProjects: only populates the invoice project filter.
+    // The #projectCodeTable itself is rendered by renderProjectCodeTable() in form.js
+    // (window.load), which correctly detects the Accounts role and shows editable inputs.
     async function loadApprovedProjects() {
-      const tbody = document.getElementById('projectCodeBody');
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Loading...</td></tr>';
       try {
         const res = await fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() });
         const data = await res.json();
         if (data.success) {
           const projects = data.requests || [];
-          renderProjects(projects);
-
-          // Also populate project filter in invoice section
+          // Populate project filter in the invoice section
           const projFilter = document.getElementById('accInvProjectFilter');
-          const uniqueProjects = [...new Set(projects.map(p => p.projectName))];
-          projFilter.innerHTML = '<option value="">All Projects</option>' +
-            uniqueProjects.map(p => `<option value="${p}">${p}</option>`).join('');
+          if (projFilter) {
+            const uniqueProjects = [...new Set(projects.map(p => p.projectName).filter(Boolean))];
+            projFilter.innerHTML = '<option value="">All Projects</option>' +
+              uniqueProjects.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+          }
         }
       } catch (err) {
-        console.error(err);
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:red;">Error loading projects</td></tr>';
+        console.error('loadApprovedProjects error:', err);
       }
-    }
-
-    function renderProjects(projects) {
-      const tbody = document.getElementById('projectCodeBody');
-      if (projects.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No projects found.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = projects.map(p => `
-    <tr>
-      <td style="padding:12px;border:1px solid #dee2e6;">${esc(p.ministryState)}</td>
-      <td style="padding:12px;border:1px solid #dee2e6;">${esc(p.projectName)}</td>
-      <td style="padding:12px;border:1px solid #dee2e6;">${esc(p.generatedCode)}</td>
-      <td style="padding:12px;border:1px solid #dee2e6;">${esc(p.client)}</td>
-      <td style="padding:12px;border:1px solid #dee2e6;">
-        ${p.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/api/${p.workOrderPath}" target="_blank" style="color:#006db7;">📂 View</a>` : '—'}
-      </td>
-      <td style="padding:12px;border:1px solid #dee2e6;">
-        <button class="act-btn act-view" onclick="viewRequest('${p._id}', '${p.generatedCode}')">Details</button>
-      </td>
-    </tr>
-  `).join('');
     }
 
     async function loadInvoices() {

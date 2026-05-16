@@ -16,6 +16,10 @@ const ProjectCodeSchema = new mongoose.Schema(
 
     generatedCode:     { type: String, trim: true, index: true },
 
+    // Financial fields (editable by Accounts role)
+    revenueBooked:     { type: String, trim: true },
+    period:            { type: String, trim: true },
+
     submittedBy:       { type: String, trim: true }, 
     submittedByEmail:  { type: String, trim: true },
     workOrderPath:     { type: String },

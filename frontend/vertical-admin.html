@@ -790,10 +790,14 @@
           <table id="approvedCodesTable" border="1" cellpadding="10" style="width:100%;">
             <thead>
               <tr>
-                <th>Ministry/State</th>
                 <th>Project Name</th>
-                <th id="vaThCode">Code</th>
-                <th>Client</th>
+                <th>Project Code</th>
+                <th>Client Name</th>
+                <th>Ministry/State</th>
+                <th>Revenue Booked</th>
+                <th>Period</th>
+                <th>Account manager</th>
+                <th>Work Order</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -1754,7 +1758,7 @@
         });
 
         if (!list || list.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:#777;">No projects found here.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#777;">No projects found here.</td></tr>`;
           return;
         }
 
@@ -1768,13 +1772,18 @@
 
           html += `
         <tr>
-          <td>${e(r.ministryState)}</td>
           <td>${e(r.projectName)}</td>
-          ${_currentVaTab === 'all' ? `<td>${e(r.generatedCode || '(Pending)')}</td>` : ''}
+          <td><strong style="color:#006db7;">${e(r.generatedCode || '(Pending)')}</strong></td>
           <td>${e(r.client)}</td>
+          <td>${e(r.ministryState)}</td>
+          <td>${e(r.revenueBooked || '—')}</td>
+          <td>${e(r.period || r.startYear || '—')}</td>
+          <td>${e(r.accountManager || '—')}</td>
+          <td>
+            ${r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/api/${r.workOrderPath}" target="_blank" download style="color:#006db7; text-decoration:underline;">📂 View</a>` : '—'}
+          </td>
           <td>
             <button class="act-btn act-view" onclick="viewRequest('${r._id}', '${r.generatedCode || ''}')">👁 View</button>
-            ${r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/api/${r.workOrderPath}" target="_blank" download class="act-btn" style="background:#28a745; color:#fff; margin-left:4px; text-decoration:none; display:inline-block; padding:4px 8px; border-radius:4px; font-size:12px;">📄 Order</a>` : ''}
             ${_currentVaTab === 'rejected' ? `
               <button class="act-btn" style="background:#ffc107; color:#111; margin-left:4px;" onclick="editRejectedRequest('${r._id}')">✏ Update</button>
               <button class="act-btn" style="background:#ff4d4d; color:#fff; margin-left:4px;" onclick="deleteRejectedRequest('${r._id}')">🗑 Delete</button>

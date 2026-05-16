@@ -4388,7 +4388,7 @@ async function renderProjectCodeTable(filterTerm = "") {
   const table = document.querySelector("#projectCodeTable tbody");
   if (!table) return;
 
-  table.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#888;">Loading...</td></tr>`;
+  table.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#888;">Loading...</td></tr>`;
 
   let projectCodes = [];
 
@@ -4411,7 +4411,9 @@ async function renderProjectCodeTable(filterTerm = "") {
         accountManager: r.accountManager || "",
         reportingManager: r.reportingManager || "",
         workOrderUrl: r.workOrderUrl || r.workOrder || "",
-        workOrderPath: r.workOrderPath || ""
+        workOrderPath: r.workOrderPath || "",
+        revenueBooked: r.revenueBooked || "",
+        period: r.period || ""
       }))));
     }
   } catch (_) {
@@ -4435,41 +4437,166 @@ async function renderProjectCodeTable(filterTerm = "") {
   });
 
   if (filtered.length === 0) {
-    table.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#888;">No approved project codes found.</td></tr>`;
+    table.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#888;">No approved project codes found.</td></tr>`;
     return;
   }
 
+  // Determine if current user's ACTIVE role is Accounts
+  // Deliberately do NOT check userRoles array — users with multiple roles
+  // should only see editable mode when they are actively signed in as Accounts.
+  const activeRole = localStorage.getItem("employeeType") || "";
+  const isAccounts = activeRole === "Accounts";
+
+  // Build fiscal year options list (FY 25-26 down to FY 10-11)
+  const fyOptions = [];
+  for (let startYr = 25; startYr >= 10; startYr--) {
+    fyOptions.push(`FY ${String(startYr).padStart(2,"0")}-${String(startYr + 1).padStart(2,"0")}`);
+  }
+
+  // ── Inject the Update / Save All action bar once (above the table) ──
+  if (isAccounts && !document.getElementById("fin-action-bar")) {
+    const bar = document.createElement("div");
+    bar.id = "fin-action-bar";
+    bar.style.cssText = "margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end;";
+    bar.innerHTML = `
+      <button id="fin-update-btn" onclick="enableFinancialsEdit()"
+        style="padding:8px 20px;background:#006db7;color:#fff;border:none;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;">
+        ✏ Update
+      </button>
+      <button id="fin-save-btn" onclick="saveAllFinancials()" disabled
+        style="padding:8px 20px;background:#28a745;color:#fff;border:none;border-radius:7px;font-size:13px;font-weight:700;opacity:0.42;cursor:not-allowed;">
+        💾 Save All
+      </button>
+      <span id="fin-status" style="font-size:12px;color:#555;margin-left:4px;"></span>
+    `;
+    const tableEl = document.getElementById("projectCodeTable");
+    if (tableEl) tableEl.parentNode.insertBefore(bar, tableEl);
+  }
+
+  // Track whether we're currently in edit mode (persists across search re-renders)
+  if (typeof window._financialsEditMode === "undefined") window._financialsEditMode = false;
+  const inEditMode = isAccounts && window._financialsEditMode;
+
   filtered.forEach(p => {
     // Safety mapping: manually added DB entries often use spaces/slashes in keys
-    const ministry = p.ministryState || p["Ministry/State"] || p["Ministry / State"] || "";
     const name = p.projectName || p["Project Name"] || "";
     const code = p.generatedCode || p["Project Code"] || "";
     const client = p.client || p["Client Name"] || p["Client"] || "";
-    const loc = p.baseLocation || p["Base Location"] || "";
-    const billSt = p.billingState || p["Billing State"] || "";
-    const year = p.startYear || p["Start Year"] || "";
-    const bu = p.buCode || p["BU Code"] || "";
-    const am = p.accountManager || p["Account Manager"] || "";
-    const rm = p.reportingManager || p["Reporting Manager"] || "";
+    const ministry = p.ministryState || p["Ministry/State"] || p["Ministry / State"] || "";
+    const revenueBooked = p.revenueBooked || "";
+    const period = p.period || "";
+    const am = p.accountManager || p["Account Manager"] || "—";
+    const docId = p._id || "";
 
     const workOrderHtml = (p.workOrderPath || p.workOrderUrl || p.workOrder)
       ? `<a href="${p.workOrderPath ? (window.NISG_API_ORIGIN + '/api/' + p.workOrderPath) : (p.workOrderUrl || p.workOrder)}" target="_blank" style="color:#006db7;text-decoration:underline;">📂 View Document</a>`
       : `<span style="color:#999;">—</span>`;
 
+    let revenueTd, periodTd;
+
+    if (isAccounts && docId) {
+      // Accounts role — render inputs/selects (disabled until Update is clicked)
+      const dis = inEditMode ? "" : "disabled";
+      const bg  = inEditMode ? "background:#fff;" : "background:#f0f2f5;";
+
+      const periodDropdown = `<select id="period_${docId}" ${dis}
+        style="padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:12px;width:116px;${bg}">
+        <option value="">— Select FY —</option>
+        ${fyOptions.map(fy => `<option value="${fy}"${fy === period ? " selected" : ""}>${fy}</option>`).join("")}
+      </select>`;
+
+      revenueTd = `<td><input id="rev_${docId}" type="text" value="${escapeHtml(revenueBooked)}"
+        placeholder="e.g. 12.5L" ${dis}
+        style="width:92px;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:12px;${bg}"></td>`;
+      periodTd  = `<td>${periodDropdown}</td>`;
+    } else {
+      // Plain text for all other roles
+      revenueTd = `<td>${escapeHtml(revenueBooked || "—")}</td>`;
+      periodTd  = `<td>${escapeHtml(period || "—")}</td>`;
+    }
+
     const row = document.createElement("tr");
     row.innerHTML = `
-      <td>${escapeHtml(ministry)}</td>
       <td>${escapeHtml(name)}</td>
       <td><strong style="color:#006db7;">${escapeHtml(code)}</strong></td>
       <td>${escapeHtml(client)}</td>
+      <td>${escapeHtml(ministry)}</td>
+      ${revenueTd}
+      ${periodTd}
+      <td>${escapeHtml(am)}</td>
       <td>${workOrderHtml}</td>
       <td>
-        <button class="act-btn act-view" onclick="viewRequest('${p._id || ''}', '${code}')">👁 View</button>
+        <button class="act-btn act-view" onclick="viewRequest('${docId}', '${code}')">👁 View</button>
       </td>
     `;
     table.appendChild(row);
   });
 }
+
+// ── enableFinancialsEdit: unlock all inputs/selects when Update is clicked ──
+window.enableFinancialsEdit = function() {
+  window._financialsEditMode = true;
+
+  document.querySelectorAll("[id^='rev_']").forEach(el => {
+    el.disabled = false;
+    el.style.background = "#fff";
+  });
+  document.querySelectorAll("[id^='period_']").forEach(el => {
+    el.disabled = false;
+    el.style.background = "#fff";
+  });
+
+  const updateBtn = document.getElementById("fin-update-btn");
+  const saveBtn   = document.getElementById("fin-save-btn");
+  if (updateBtn) { updateBtn.disabled = true; updateBtn.style.opacity = "0.42"; updateBtn.style.cursor = "not-allowed"; }
+  if (saveBtn)   { saveBtn.disabled = false; saveBtn.style.opacity = "1";    saveBtn.style.cursor = "pointer"; }
+
+  const status = document.getElementById("fin-status");
+  if (status) { status.textContent = "Editing — make your changes then click Save All"; status.style.color = "#555"; }
+};
+
+// ── saveAllFinancials: save every visible row then return to read-only mode ──
+window.saveAllFinancials = async function() {
+  const saveBtn = document.getElementById("fin-save-btn");
+  if (saveBtn) { saveBtn.textContent = "⏳ Saving…"; saveBtn.disabled = true; saveBtn.style.opacity = "0.7"; }
+
+  const revInputs = document.querySelectorAll("[id^='rev_']");
+  let ok = 0, fail = 0;
+
+  for (const revInput of revInputs) {
+    const docId    = revInput.id.replace("rev_", "");
+    const perSelect = document.getElementById(`period_${docId}`);
+    const revenueBooked = revInput.value.trim();
+    const period        = perSelect ? perSelect.value : "";
+
+    try {
+      const res = await fetch(`${API_BASE}/project-codes/${docId}/financials`, {
+        method: "PATCH",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ revenueBooked, period })
+      });
+      const d = await res.json();
+      if (d.success) ok++; else fail++;
+    } catch { fail++; }
+  }
+
+  // Return to read-only mode
+  window._financialsEditMode = false;
+  document.querySelectorAll("[id^='rev_']").forEach(el => { el.disabled = true; el.style.background = "#f0f2f5"; });
+  document.querySelectorAll("[id^='period_']").forEach(el => { el.disabled = true; el.style.background = "#f0f2f5"; });
+
+  const updateBtn = document.getElementById("fin-update-btn");
+  if (updateBtn) { updateBtn.disabled = false; updateBtn.style.opacity = "1"; updateBtn.style.cursor = "pointer"; }
+  if (saveBtn)   { saveBtn.textContent = "💾 Save All"; saveBtn.disabled = true; saveBtn.style.opacity = "0.42"; saveBtn.style.cursor = "not-allowed"; }
+
+  const status = document.getElementById("fin-status");
+  if (status) {
+    status.style.color = fail ? "#c0392b" : "#27ae60";
+    status.textContent = `✅ Saved ${ok} record${ok !== 1 ? "s" : ""}${fail ? ` | ❌ ${fail} failed` : ""}`;
+    setTimeout(() => { status.textContent = ""; status.style.color = "#555"; }, 5000);
+  }
+};
+
 
 window.addEventListener("load", function () {
 

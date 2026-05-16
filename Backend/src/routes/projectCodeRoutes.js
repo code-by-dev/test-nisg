@@ -5,6 +5,7 @@ const path = require("path");
 const fs = require("fs");
 const ProjectCode = require("../models/ProjectCode");
 const ProjectCodeRequest = require("../models/ProjectCodeRequest");
+const { protect } = require("../middleware/auth");
 
 // ── Multer config for work order uploads ──
 const storage = multer.diskStorage({
@@ -64,6 +65,8 @@ router.get("/", async (req, res) => {
       reportingManager: item.reportingManager || item["Reporting Manager"] || "",
       workOrderUrl: item.workOrderPath || item.workOrderUrl || item.workOrder || "",
       workOrderPath: item.workOrderPath || "",
+      revenueBooked: item.revenueBooked || "",
+      period: item.period || "",
     })).sort((a, b) => {
       const numA = parseInt((a.generatedCode || "").slice(-4), 10) || 0;
       const numB = parseInt((b.generatedCode || "").slice(-4), 10) || 0;
@@ -115,5 +118,26 @@ router.post("/", upload.single("workOrder"), async (req, res) => {
   }
 });
 
-module.exports = router;
+// ── PATCH /api/project-codes/:id/financials (Accounts only — update revenueBooked & period)
+router.patch("/:id/financials", protect, async (req, res) => {
+  try {
+    const { revenueBooked, period } = req.body || {};
 
+    const updated = await ProjectCode.findByIdAndUpdate(
+      req.params.id,
+      { $set: { revenueBooked: revenueBooked || "", period: period || "" } },
+      { new: true, runValidators: false }
+    ).lean();
+
+    if (!updated) {
+      return res.status(404).json({ success: false, message: "Project code not found" });
+    }
+
+    res.json({ success: true, request: updated });
+  } catch (err) {
+    console.error("[financials PATCH]", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+module.exports = router;
