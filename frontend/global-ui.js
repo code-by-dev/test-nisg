@@ -600,13 +600,11 @@
         const path = window.location.pathname;
         const role = localStorage.getItem('employeeType') || '';
 
-        const isExcludedPage = path.includes('vertical-admin.html') ||
-            path.includes('project-admin.html') ||
-            path.includes('employeeProfile.html');
+        // Only exclude the base Employee role or profile page if explicitly requested,
+        // otherwise enable for all Admins and Vertical users.
+        const isEmployee = (role === 'Employee');
 
-        const isExcludedRole = (role === 'Project Admin' || role === 'Vertical Admin' || role === 'Employee');
-
-        if (!isExcludedPage && !isExcludedRole) {
+        if (!isEmployee) {
             injectSidebarTools();
             fetchNotifications();
         }

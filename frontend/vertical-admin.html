@@ -318,29 +318,30 @@
     /* Role Switcher */
     .role-switcher-sidebar {
       position: relative;
-      margin: 14px 0;
-      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
     .role-switch-btn {
-      width: 100%;
-      padding: 10px 14px;
+      padding: 10px 18px;
       border-radius: 12px;
-      background: linear-gradient(90deg, rgba(96, 124, 255, 0.34), rgba(129, 109, 255, 0.24));
-      border: 1px solid rgba(151, 172, 255, 0.44);
-      color: #f7f9ff;
+      background: linear-gradient(165deg, rgba(96, 124, 250, 0.9), rgba(26, 52, 156, 0.92));
+      border: 1px solid rgba(120, 146, 255, 0.35);
+      color: #fff;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 8px;
       transition: all 0.2s ease;
+      box-shadow: 0 4px 14px rgba(27, 42, 100, 0.3);
     }
 
     .role-switch-btn:hover {
-      background: linear-gradient(90deg, rgba(96, 124, 255, 0.5), rgba(129, 109, 255, 0.4));
+      box-shadow: 0 6px 20px rgba(27, 42, 100, 0.45);
+      transform: translateY(-1px);
     }
 
     .role-switch-btn .arrow {
@@ -355,9 +356,9 @@
     .role-switch-dropdown {
       display: none;
       position: absolute;
-      top: calc(100% + 4px);
-      left: 0;
+      top: calc(100% + 6px);
       right: 0;
+      min-width: 200px;
       background: #fff;
       border-radius: 10px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
@@ -458,16 +459,7 @@
         </li>
       </ul>
 
-      <!-- Role Switcher -->
-      <div class="role-switcher-sidebar" id="roleSwitcherSidebar">
-        <button class="role-switch-btn" id="roleSwitchBtn" onclick="toggleRoleDropdown()">
-          <span>🔄 <span id="currentRoleText">Vertical Admin</span></span>
-          <span class="arrow">▼</span>
-        </button>
-        <div class="role-switch-dropdown" id="roleSwitchDropdown">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
+
 
       <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
@@ -479,6 +471,13 @@
         <div
           style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #006db7; padding-bottom: 10px;">
           <h2 style="margin: 0; color: #006db7; font-size: 28px;">Dashboard</h2>
+          <div class="role-switcher-sidebar" id="roleSwitcherSidebar">
+            <button class="role-switch-btn" id="roleSwitchBtn" onclick="toggleRoleDropdown()">
+              <span>🔄 <span id="currentRoleText">Vertical Admin</span></span>
+              <span class="arrow">▼</span>
+            </button>
+            <div class="role-switch-dropdown" id="roleSwitchDropdown"></div>
+          </div>
         </div>
         <p style="color: #2c3e50; font-size: 16px; margin-bottom: 30px;">Welcome back</p>
 
@@ -772,6 +771,11 @@
                      border-radius:6px 6px 0 0;cursor:pointer;">
               All Projects
             </button>
+            <button id="vaTabMy" onclick="switchVaTab('my')" style="padding:9px 20px;border:none;background:none;font-size:14px;font-weight:600;
+                     color:#666;border-bottom:3px solid transparent;margin-bottom:-2px;
+                     border-radius:6px 6px 0 0;cursor:pointer;">
+              My Projects
+            </button>
             <button id="vaTabPending" onclick="switchVaTab('pending')" style="padding:9px 20px;border:none;background:none;font-size:14px;font-weight:600;
                      color:#666;border-bottom:3px solid transparent;margin-bottom:-2px;
                      border-radius:6px 6px 0 0;cursor:pointer;">
@@ -784,6 +788,11 @@
             </button>
           </div>
 
+          <div id="vaClaimActionContainer" style="display:none; margin-bottom: 14px; background: #fff3cd; padding: 14px; border-radius: 10px; border: 1px solid #ffeeba; align-items: center; gap: 14px;">
+            <p style="margin:0; font-size: 13px; color: #856404; font-weight: 600;">👋 First time setup: Please select the projects you want to manage in your "My Projects" list and click save.</p>
+            <button onclick="saveClaimedProjects()" class="act-btn" style="background: #27ae60; color: #fff; padding: 10px 18px; border-radius: 8px; border:none; cursor:pointer;">💾 Save Selected Projects</button>
+          </div>
+
           <div style="margin-bottom:14px; display:flex; justify-content:flex-end; align-items: center; gap: 15px;">
             <button class="act-btn" onclick="downloadProjectCodes()"
               style="background: #27ae60; color: white; margin-right: auto; padding: 13px 12px; font-size: 12px;">📥
@@ -792,7 +801,7 @@
               oninput="renderApprovedCodesTable()"
               style="padding:9px 12px;border-radius:6px;border:1px solid #ccc;width:280px;font-size:14px;">
           </div>
-          <table id="approvedCodesTable" border="1" cellpadding="10" style="width:100%;">
+          <table id="projectCodeTable" border="1" cellpadding="10" style="width:100%;">
             <thead>
               <tr>
                 <th>Project Name</th>
@@ -801,7 +810,8 @@
                 <th>Ministry/State</th>
                 <th>Revenue Booked</th>
                 <th>Period</th>
-                <th>Account manager</th>
+                <th>Account Manager</th>
+                <th>Reporting Manager</th>
                 <th>Work Order</th>
                 <th>Action</th>
               </tr>
@@ -1239,6 +1249,9 @@
             return false;
           }
 
+          localStorage.setItem("projectSelectionCompleted", data.projectSelectionCompleted || false);
+          localStorage.setItem("claimedProjectIds", JSON.stringify(data.claimedProjectIds || []));
+
           // Optional: Display employee name if element exists
           const nameEl = document.getElementById("employeeName");
           if (nameEl) {
@@ -1308,6 +1321,7 @@
       }
 
       document.addEventListener("DOMContentLoaded", async () => {
+        await checkAuth();
         const token = localStorage.getItem("token");
         if (!token) {
           window.location.href = "index.html";
@@ -1370,9 +1384,28 @@
           }
         }
 
+        // Role-based setup
+        const activeRole = localStorage.getItem("employeeType");
+        
         // Show Dashboard section by default
         showSection('dashboard');
-        switchWsTab('request'); // Set initial inner tab state
+        
+        // Vertical Head defaults to List, others to Request
+        const initialWsTab = (activeRole === "Vertical Head" ? "list" : "request");
+        switchWsTab(initialWsTab);
+
+        if (activeRole === "Vertical Head") {
+            const tabsToHide = ['vaTabMy', 'vaTabPending', 'vaTabRejected', 'wsTabRequest'];
+            tabsToHide.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            });
+            // Also ensure global tab state is 'all'
+            window._currentProjectTab = 'all';
+            _currentVaTab = 'all';
+        }
+
+
 
         form.addEventListener("submit", async (e) => {
           e.preventDefault();
@@ -1835,29 +1868,26 @@
       }
 
       function switchVaTab(tab) {
+        window._currentProjectTab = tab; // Set global for form.js
         _currentVaTab = tab;
 
         const btnAll = document.getElementById('vaTabAll');
+        const btnMy = document.getElementById('vaTabMy');
         const btnPending = document.getElementById('vaTabPending');
         const btnRej = document.getElementById('vaTabRejected');
 
-        [btnAll, btnPending, btnRej].forEach(btn => {
+        [btnAll, btnMy, btnPending, btnRej].forEach(btn => {
           if (!btn) return;
           btn.style.borderBottom = '3px solid transparent';
           btn.style.color = '#666';
           btn.style.background = 'none';
         });
 
-        const activeBtn = (tab === 'all' ? btnAll : (tab === 'pending' ? btnPending : btnRej));
+        const activeBtn = (tab === 'all' ? btnAll : (tab === 'my' ? btnMy : (tab === 'pending' ? btnPending : btnRej)));
         if (activeBtn) {
           activeBtn.style.borderBottom = '3px solid #006db7';
           activeBtn.style.color = '#006db7';
           activeBtn.style.background = '#eef4fb';
-        }
-
-        const thCode = document.getElementById('vaThCode');
-        if (thCode) {
-          thCode.style.display = (tab === 'all' ? '' : 'none');
         }
 
         renderApprovedCodesTable();
@@ -1868,52 +1898,68 @@
         if (!tbody) return;
 
         const term = (document.getElementById('wsSearchCode')?.value || '').toLowerCase();
+        const loggedInEmail = (localStorage.getItem("email") || "").toLowerCase();
 
         const list = _allCodes.filter(r => {
           if (_currentVaTab === 'rejected' && r.status !== 'rejected') return false;
           if (_currentVaTab === 'pending' && r.status !== 'pending') return false;
           if (_currentVaTab === 'all' && r.status !== 'approved') return false;
+          if (_currentVaTab === 'my') {
+             const selectionCompleted = localStorage.getItem("projectSelectionCompleted") === "true";
+             // If selection is done, filter by claimed IDs + ownership
+             if (selectionCompleted) {
+                const claimedIds = JSON.parse(localStorage.getItem("claimedProjectIds") || "[]");
+                const isClaimed = claimedIds.includes(r._id);
+                const isOwner = (r.submittedByEmail || "").toLowerCase() === loggedInEmail;
+                if (!isClaimed && !isOwner) return false;
+             }
+             // If selection is NOT done, the backend/API already returns the full list for choosing
+          }
 
           if (!term) return true;
           return (r.projectName || '').toLowerCase().includes(term) ||
             (r.generatedCode || '').toLowerCase().includes(term);
-        });
+        }).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
         if (!list || list.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#777;">No projects found here.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#777;">No projects found here.</td></tr>`;
           return;
         }
 
-        const e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-        let html = '';
-        list.forEach(r => {
-          const status = (r.status || 'pending').toLowerCase();
-          const pillClass = status === 'approved' ? 'pill-approved' : (status === 'rejected' ? 'pill-rejected' : 'pill-pending');
-          const pillText = status.charAt(0).toUpperCase() + status.slice(1);
-
-          html += `
-        <tr>
-          <td>${e(r.projectName)}</td>
-          <td><strong style="color:#006db7;">${e(r.generatedCode || '(Pending)')}</strong></td>
-          <td>${e(r.client)}</td>
-          <td>${e(r.ministryState)}</td>
-          <td>${e(r.revenueBooked || '—')}</td>
-          <td>${e(r.period || r.startYear || '—')}</td>
-          <td>${e(r.accountManager || '—')}</td>
-          <td>
-            ${r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/api/${r.workOrderPath}" target="_blank" download style="color:#006db7; text-decoration:underline;">📂 View</a>` : '—'}
-          </td>
-          <td>
-            <button class="act-btn act-view" onclick="viewRequest('${r._id}', '${r.generatedCode || ''}')">👁 View</button>
-            ${_currentVaTab === 'rejected' ? `
-              <button class="act-btn" style="background:#ffc107; color:#111; margin-left:4px;" onclick="editRejectedRequest('${r._id}')">✏ Update</button>
-              <button class="act-btn" style="background:#ff4d4d; color:#fff; margin-left:4px;" onclick="deleteRejectedRequest('${r._id}')">🗑 Delete</button>
-            ` : ''}
-          </td>
-        </tr>`;
+        // Use global render logic from form.js
+        tbody.innerHTML = "";
+        list.forEach(p => {
+          const row = document.createElement("tr");
+          row.innerHTML = generateProjectRowHtml(p, {
+            renderActions: (item) => {
+              let actions = `<button class="act-btn act-view" onclick="viewRequest('${item._id}', '${item.generatedCode || ''}')">👁 View</button>`;
+              if (_currentVaTab === 'rejected') {
+                actions += `
+                  <button class="act-btn" style="background:#ffc107; color:#111; margin-left:4px;" onclick="editRejectedRequest('${item._id}')">✏ Update</button>
+                  <button class="act-btn" style="background:#ff4d4d; color:#fff; margin-left:4px;" onclick="deleteRejectedRequest('${item._id}')">🗑 Delete</button>
+                `;
+              }
+              return actions;
+            }
+          });
+          tbody.appendChild(row);
         });
-        tbody.innerHTML = html;
+
+
+        // Sync headers
+        syncProjectTableHeaders("projectCodeTable");
+
+        // Toggle Save button for initial selection
+        const activeRole = localStorage.getItem("employeeType");
+        const selectionCompleted = localStorage.getItem("projectSelectionCompleted") === "true";
+        const claimContainer = document.getElementById("vaClaimActionContainer");
+        if (claimContainer) {
+          if (activeRole === "Vertical Admin" && _currentVaTab === "my" && !selectionCompleted) {
+            claimContainer.style.display = "flex";
+          } else {
+            claimContainer.style.display = "none";
+          }
+        }
       }
 
       window.viewRequest = function (id, fallbackCode) {
@@ -1934,6 +1980,8 @@
           ['Billing State', r.billingState],
           ['Start Year', r.startYear],
           ['BU Code', r.buCode],
+          ['Revenue Booked', r.revenueBooked || '—'],
+          ['Period', r.period || '—'],
           ['Submitted By', r.submittedBy || '—'],
           ['Email', r.submittedByEmail || '—'],
           ['Status', r.status],

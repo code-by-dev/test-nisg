@@ -38,7 +38,14 @@ const getProfile = async (req, res) => {
       profilePic = publicUploadUrl(req, profilePic);
     }
 
-    res.json({ success: true, name: user.employeeName, email: user.email, profilePic: profilePic || undefined });
+    res.json({ 
+      success: true, 
+      name: user.employeeName, 
+      email: user.email, 
+      profilePic: profilePic || undefined,
+      projectSelectionCompleted: user.projectSelectionCompleted || false,
+      claimedProjectIds: user.claimedProjectIds || []
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false, message: "Error loading profile", error: err.message });

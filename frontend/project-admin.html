@@ -330,29 +330,30 @@
         /* Role Switcher */
         .role-switcher-sidebar {
             position: relative;
-            margin: 14px 0;
-            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
         .role-switch-btn {
-            width: 100%;
-            padding: 10px 14px;
+            padding: 10px 18px;
             border-radius: 12px;
-            background: linear-gradient(90deg, rgba(96, 124, 255, 0.34), rgba(129, 109, 255, 0.24));
-            border: 1px solid rgba(151, 172, 255, 0.44);
-            color: #f7f9ff;
+            background: linear-gradient(165deg, rgba(96, 124, 250, 0.9), rgba(26, 52, 156, 0.92));
+            border: 1px solid rgba(120, 146, 255, 0.35);
+            color: #fff;
             font-size: 13px;
             font-weight: 700;
             cursor: pointer;
             display: flex;
             align-items: center;
-            justify-content: space-between;
             gap: 8px;
             transition: all 0.2s ease;
+            box-shadow: 0 4px 14px rgba(27, 42, 100, 0.3);
         }
 
         .role-switch-btn:hover {
-            background: linear-gradient(90deg, rgba(96, 124, 255, 0.5), rgba(129, 109, 255, 0.4));
+            box-shadow: 0 6px 20px rgba(27, 42, 100, 0.45);
+            transform: translateY(-1px);
         }
 
         .role-switch-btn .arrow {
@@ -367,9 +368,9 @@
         .role-switch-dropdown {
             display: none;
             position: absolute;
-            top: calc(100% + 4px);
-            left: 0;
+            top: calc(100% + 6px);
             right: 0;
+            min-width: 200px;
             background: #fff;
             border-radius: 10px;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
@@ -652,16 +653,7 @@
                 </li>
             </ul>
 
-            <!-- Role Switcher -->
-            <div class="role-switcher-sidebar" id="roleSwitcherSidebar">
-                <button class="role-switch-btn" id="roleSwitchBtn" onclick="toggleRoleDropdown()">
-                    <span>🔄 <span id="currentRoleText">Project Admin</span></span>
-                    <span class="arrow">▼</span>
-                </button>
-                <div class="role-switch-dropdown" id="roleSwitchDropdown">
-                    <!-- Populated dynamically -->
-                </div>
-            </div>
+
 
             <button class="logout-btn" onclick="logout()">Logout</button>
         </div>
@@ -671,12 +663,18 @@
 
             <!-- Dashboard Section -->
             <div id="sectionDashboard" class="dashboard-main">
-                <div class="home-hero">
+                <div class="home-hero" style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
                     <div>
                         <h1>Dashboard</h1>
                         <p>Welcome back</p>
                     </div>
-
+                    <div class="role-switcher-sidebar" id="roleSwitcherSidebar">
+                        <button class="role-switch-btn" id="roleSwitchBtn" onclick="toggleRoleDropdown()">
+                            <span>🔄 <span id="currentRoleText">Project Admin</span></span>
+                            <span class="arrow">▼</span>
+                        </button>
+                        <div class="role-switch-dropdown" id="roleSwitchDropdown"></div>
+                    </div>
                 </div>
 
                 <!-- Functional Project Management Cards moved to Workspace Landing -->
@@ -949,13 +947,18 @@
                             oninput="renderApprovedCodesTable()"
                             style="padding:9px 12px;border-radius:6px;border:1px solid #ccc;width:280px;font-size:14px;">
                     </div>
-                    <table id="approvedCodesTable" border="1" cellpadding="10" style="width:100%;">
+                    <table id="projectCodeTable" border="1" cellpadding="10" style="width:100%;">
                         <thead>
                             <tr>
-                                <th>Ministry/State</th>
                                 <th>Project Name</th>
-                                <th id="vaThCode">Code</th>
-                                <th>Client</th>
+                                <th>Project Code</th>
+                                <th>Client Name</th>
+                                <th>Ministry/State</th>
+                                <th>Revenue Booked</th>
+                                <th>Period</th>
+                                <th>Account Manager</th>
+                                <th>Reporting Manager</th>
+                                <th>Work Order</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -1757,6 +1760,7 @@
 
         function switchVaTab(tab) {
             _currentVaTab = tab;
+            window._currentProjectTab = tab;
 
             const btnAll = document.getElementById('vaTabAll');
             const btnRej = document.getElementById('vaTabRejected');
@@ -1798,38 +1802,33 @@
                 if (!term) return true;
                 return (r.projectName || '').toLowerCase().includes(term) ||
                     (r.generatedCode || '').toLowerCase().includes(term);
-            });
+            }).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
             if (!list || list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:#777;">No projects found here.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#777;">No projects found here.</td></tr>`;
                 return;
             }
 
-            const e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-            let html = '';
-            list.forEach(r => {
-                const status = (r.status || 'pending').toLowerCase();
-                const pillClass = status === 'approved' ? 'pill-approved' : (status === 'rejected' ? 'pill-rejected' : 'pill-pending');
-                const pillText = status.charAt(0).toUpperCase() + status.slice(1);
-
-                html += `
-        <tr>
-          <td>${e(r.ministryState)}</td>
-          <td>${e(r.projectName)}</td>
-          ${_currentVaTab !== 'rejected' ? `<td>${e(r.generatedCode || '(Pending)')}</td>` : ''}
-          <td>${e(r.client)}</td>
-          <td>
-            <button class="act-btn act-view" onclick="viewRequest('${r._id}', '${r.generatedCode || ''}')">👁 View</button>
-            ${r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/api/${r.workOrderPath}" target="_blank" download class="act-btn" style="background:#28a745; color:#fff; margin-left:4px; text-decoration:none; display:inline-block; padding:4px 8px; border-radius:4px; font-size:12px;">📄 Order</a>` : ''}
-            ${_currentVaTab === 'rejected' ? `
-              <button class="act-btn" style="background:#ffc107; color:#111; margin-left:4px;" onclick="editRejectedRequest('${r._id}')">✏ Update</button>
-              <button class="act-btn" style="background:#ff4d4d; color:#fff; margin-left:4px;" onclick="deleteRejectedRequest('${r._id}')">🗑 Delete</button>
-            ` : ''}
-          </td>
-        </tr>`;
+            tbody.innerHTML = "";
+            list.forEach(p => {
+                const row = document.createElement("tr");
+                row.innerHTML = generateProjectRowHtml(p, {
+                    renderActions: (item) => {
+                        let actions = `<button class="act-btn act-view" onclick="viewRequest('${item._id}', '${item.generatedCode || ''}')">👁 View</button>`;
+                        if (_currentVaTab === 'rejected') {
+                            actions += `
+                      <button class="act-btn" style="background:#ffc107; color:#111; margin-left:4px;" onclick="editRejectedRequest('${item._id}')">✏ Update</button>
+                      <button class="act-btn" style="background:#ff4d4d; color:#fff; margin-left:4px;" onclick="deleteRejectedRequest('${item._id}')">🗑 Delete</button>
+                    `;
+                        }
+                        return actions;
+                    }
+                });
+                tbody.appendChild(row);
             });
-            tbody.innerHTML = html;
+
+            // Sync headers
+            syncProjectTableHeaders("projectCodeTable");
         }
 
         window.viewRequest = function (id, fallbackCode) {
@@ -1850,6 +1849,8 @@
                 ['Billing State', r.billingState],
                 ['Start Year', r.startYear],
                 ['BU Code', r.buCode],
+                ['Revenue Booked', r.revenueBooked || '—'],
+                ['Period', r.period || '—'],
                 ['Submitted By', r.submittedBy || '—'],
                 ['Email', r.submittedByEmail || '—'],
                 ['Status', r.status],

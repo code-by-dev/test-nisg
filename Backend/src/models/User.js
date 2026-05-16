@@ -107,6 +107,14 @@ const UserSchema = new mongoose.Schema(
       tokenExpiry: { type: Date, default: null },
       connectedAt: { type: Date, default: null },
     },
+    projectSelectionCompleted: {
+      type: Boolean,
+      default: false
+    },
+    claimedProjectIds: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "ProjectCode"
+    }],
   },
   { timestamps: true }
 );
