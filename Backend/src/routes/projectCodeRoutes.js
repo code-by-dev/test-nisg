@@ -3,6 +3,7 @@ const router = express.Router();
 const multer = require("multer");
 const ProjectCode = require("../models/ProjectCode");
 const ProjectCodeRequest = require("../models/ProjectCodeRequest");
+const { protect } = require("../middleware/auth");
 const { saveFileToMongo } = require("../config/multer");
 const { protect } = require("../middleware/auth");
 
@@ -31,9 +32,22 @@ function getBaseAbbr(baseLocation) {
 }
 
 // ── GET /api/project-codes (Lists all approved project codes)
-router.get("/", async (req, res) => {
+router.get("/", protect, async (req, res) => {
   try {
-    const list = await ProjectCode.find().sort({ createdAt: -1 }).lean();
+    const filter = {};
+
+    // Role-based visibility filtering
+    const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin"];
+    const isPowerUser = adminRoles.includes(req.userRole);
+
+    if (!isPowerUser) {
+      // Non-admins only see their own project codes
+      filter.submittedByEmail = { $regex: new RegExp(`^${req.user.email}$`, "i") };
+    }
+
+    const list = await ProjectCode.find(filter).sort({ createdAt: -1 }).lean();
+
+    // Normalize and then sort by the last 4 digits of the project code
     const normalized = list.map(item => ({
       ...item,
       projectName: item.projectName || item["Project Name"] || "",
@@ -52,6 +66,8 @@ router.get("/", async (req, res) => {
       period: item.period || "",
       workOrderUrl: item.workOrderPath || item.workOrderUrl || item.workOrder || "",
       workOrderPath: item.workOrderPath || "",
+      revenueBooked: item.revenueBooked || "",
+      period: item.period || "",
     })).sort((a, b) => {
       const numA = parseInt((a.generatedCode || "").slice(-4), 10) || 0;
       const numB = parseInt((b.generatedCode || "").slice(-4), 10) || 0;
@@ -64,9 +80,17 @@ router.get("/", async (req, res) => {
 });
 
 // ── POST /api/project-codes (Directly save an approved project code)
-router.post("/", upload.single("workOrder"), async (req, res) => {
+router.post("/", protect, upload.single("workOrder"), async (req, res) => {
   try {
     const data = req.body || {};
+
+    // Auto-populate from logged-in user if not already set (e.g. from a request migration)
+    if (!data.submittedByEmail) {
+      data.submittedBy = req.user.employeeName;
+      data.submittedByEmail = req.user.email;
+    }
+
+    // Save uploaded file to MongoDB
     if (req.file) {
       const saved = await saveFileToMongo(req.file, {
         category: "work_order",
@@ -102,14 +126,23 @@ router.post("/", upload.single("workOrder"), async (req, res) => {
 router.patch("/:id/financials", protect, async (req, res) => {
   try {
     const { revenueBooked, period } = req.body || {};
+    // Restrict to Accounts or Admin roles
+    const authorizedRoles = ["Accounts", "Admin", "System Admin", "Project Admin", "HR Admin"];
+    if (!authorizedRoles.includes(req.userRole)) {
+      return res.status(403).json({ success: false, message: "Forbidden: Not authorized to update financials" });
+    }
+
+
     const updated = await ProjectCode.findByIdAndUpdate(
       req.params.id,
       { $set: { revenueBooked: revenueBooked || "", period: period || "" } },
       { new: true, runValidators: false }
     ).lean();
+
     if (!updated) {
       return res.status(404).json({ success: false, message: "Project code not found" });
     }
+
     res.json({ success: true, request: updated });
   } catch (err) {
     console.error("[financials PATCH]", err);

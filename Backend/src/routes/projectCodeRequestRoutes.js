@@ -4,6 +4,7 @@ const ProjectCodeRequest = require("../models/ProjectCodeRequest");
 const ProjectCode = require("../models/ProjectCode");
 const multer = require("multer");
 const { saveFileToMongo } = require("../config/multer");
+const { protect } = require("../middleware/auth");
 
 // Memory storage — files go to MongoDB, not disk
 const storage = multer.memoryStorage();
@@ -40,9 +41,13 @@ function getBaseAbbr(baseLocation) {
 }
 
 // ── POST /api/project-code-requests  (vertical admin submits a request)
-router.post("/", upload.single("workOrder"), async (req, res) => {
+router.post("/", protect, upload.single("workOrder"), async (req, res) => {
   try {
     const data = req.body || {};
+
+    // Auto-populate from logged-in user
+    data.submittedBy = req.user.employeeName;
+    data.submittedByEmail = req.user.email;
 
     if (req.file) {
       const saved = await saveFileToMongo(req.file, {
@@ -62,10 +67,20 @@ router.post("/", upload.single("workOrder"), async (req, res) => {
 });
 
 // ── GET /api/project-code-requests  (HR Admin lists all; ?status=approved to filter)
-router.get("/", async (req, res) => {
+router.get("/", protect, async (req, res) => {
   try {
     const filter = {};
     if (req.query.status) filter.status = req.query.status;
+
+    // Role-based visibility filtering
+    const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin"];
+    const isPowerUser = adminRoles.includes(req.userRole);
+
+    if (!isPowerUser) {
+      // Non-admins only see their own submissions
+      filter.submittedByEmail = { $regex: new RegExp(`^${req.user.email}$`, "i") };
+    }
+
     const list = await ProjectCodeRequest.find(filter).sort({ createdAt: -1 });
     res.json({ success: true, requests: list });
   } catch (err) {
@@ -74,10 +89,21 @@ router.get("/", async (req, res) => {
 });
 
 // ── GET /api/project-code-requests/:id  (view one)
-router.get("/:id", async (req, res) => {
+router.get("/:id", protect, async (req, res) => {
   try {
     const doc = await ProjectCodeRequest.findById(req.params.id);
     if (!doc) return res.status(404).json({ success: false, message: "Not found" });
+
+    // Security: check ownership for non-admin users
+    const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin"];
+    const isPowerUser = adminRoles.includes(req.userRole);
+
+    if (!isPowerUser) {
+      if (!doc.submittedByEmail || doc.submittedByEmail.toLowerCase() !== req.user.email.toLowerCase()) {
+        return res.status(403).json({ success: false, message: "Forbidden: You do not have access to this request" });
+      }
+    }
+
     res.json({ success: true, request: doc });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -85,8 +111,14 @@ router.get("/:id", async (req, res) => {
 });
 
 // ── PATCH /api/project-code-requests/:id/approve
-router.patch("/:id/approve", async (req, res) => {
+router.patch("/:id/approve", protect, async (req, res) => {
   try {
+    // Restrict to admin roles
+    const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin"];
+    if (!adminRoles.includes(req.userRole)) {
+      return res.status(403).json({ success: false, message: "Forbidden: Only admins can approve requests" });
+    }
+
     const doc = await ProjectCodeRequest.findById(req.params.id);
     if (!doc) return res.status(404).json({ success: false, message: "Not found" });
 
@@ -135,8 +167,14 @@ router.patch("/:id/approve", async (req, res) => {
 });
 
 // ── PATCH /api/project-code-requests/:id/reject
-router.patch("/:id/reject", async (req, res) => {
+router.patch("/:id/reject", protect, async (req, res) => {
   try {
+    // Restrict to admin roles
+    const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin"];
+    if (!adminRoles.includes(req.userRole)) {
+      return res.status(403).json({ success: false, message: "Forbidden: Only admins can reject requests" });
+    }
+
     const doc = await ProjectCodeRequest.findById(req.params.id);
     if (!doc) return res.status(404).json({ success: false, message: "Not found" });
 
@@ -151,8 +189,21 @@ router.patch("/:id/reject", async (req, res) => {
 });
  
 // ── PATCH /api/project-code-requests/:id  (update and resubmit)
-router.patch("/:id", upload.single("workOrder"), async (req, res) => {
+router.patch("/:id", protect, upload.single("workOrder"), async (req, res) => {
   try {
+    const doc = await ProjectCodeRequest.findById(req.params.id);
+    if (!doc) return res.status(404).json({ success: false, message: "Request not found" });
+
+    // Security: check ownership for non-admin users
+    const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin"];
+    const isPowerUser = adminRoles.includes(req.userRole);
+
+    if (!isPowerUser) {
+      if (!doc.submittedByEmail || doc.submittedByEmail.toLowerCase() !== req.user.email.toLowerCase()) {
+        return res.status(403).json({ success: false, message: "Forbidden: You cannot update this request" });
+      }
+    }
+
     const { _id, ...updateData } = req.body;
     
     if (req.file) {
@@ -163,13 +214,12 @@ router.patch("/:id", upload.single("workOrder"), async (req, res) => {
       updateData.workOrderPath = `/api/files/view/${saved._id}`;
     }
 
-    const doc = await ProjectCodeRequest.findByIdAndUpdate(
+    const updatedDoc = await ProjectCodeRequest.findByIdAndUpdate(
       req.params.id,
       { ...updateData, status: "pending" },
       { new: true, runValidators: true }
     );
-    if (!doc) return res.status(404).json({ success: false, message: "Request not found" });
-    res.json({ success: true, request: doc });
+    res.json({ success: true, request: updatedDoc });
   } catch (err) {
     console.error("Update error:", err);
     res.status(500).json({ success: false, message: err.message });
@@ -177,10 +227,22 @@ router.patch("/:id", upload.single("workOrder"), async (req, res) => {
 });
 
 // ── DELETE /api/project-code-requests/:id
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", protect, async (req, res) => {
   try {
-    const doc = await ProjectCodeRequest.findByIdAndDelete(req.params.id);
+    const doc = await ProjectCodeRequest.findById(req.params.id);
     if (!doc) return res.status(404).json({ success: false, message: "Not found" });
+
+    // Security: check ownership for non-admin users
+    const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin"];
+    const isPowerUser = adminRoles.includes(req.userRole);
+
+    if (!isPowerUser) {
+      if (!doc.submittedByEmail || doc.submittedByEmail.toLowerCase() !== req.user.email.toLowerCase()) {
+        return res.status(403).json({ success: false, message: "Forbidden: You cannot delete this request" });
+      }
+    }
+
+    await ProjectCodeRequest.findByIdAndDelete(req.params.id);
     res.json({ success: true, message: "Deleted successfully" });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
