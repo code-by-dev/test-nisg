@@ -16,8 +16,15 @@ const protect = async (req, res, next) => {
         return res.status(401).json({ success: false, message: "User not found" });
       }
       
-      // Set user role from employeeType or roles
-      req.userRole = req.user.employeeType || "HR User";
+      // Get the role from header (if provided by frontend) or fall back to DB employeeType
+      const requestedRole = req.headers["x-user-role"];
+      const userRoles = req.user.roles || [req.user.employeeType];
+      
+      if (requestedRole && userRoles.includes(requestedRole)) {
+        req.userRole = requestedRole;
+      } else {
+        req.userRole = req.user.employeeType || "HR User";
+      }
       
       next();
     } catch (error) {

@@ -34,7 +34,11 @@ document.addEventListener("projectNameUpdated", function (e) {
 // Shared auth header helper used by all fetch calls.
 function getAuthHeaders(includeContentType) {
   var token = localStorage.getItem("token");
-  var headers = { "Authorization": "Bearer " + token };
+  var activeRole = localStorage.getItem("employeeType") || "";
+  var headers = { 
+    "Authorization": "Bearer " + token,
+    "x-user-role": activeRole
+  };
   if (includeContentType !== false) headers["Content-Type"] = "application/json";
   return headers;
 }
