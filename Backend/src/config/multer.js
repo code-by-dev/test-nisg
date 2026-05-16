@@ -1,82 +1,56 @@
 const multer = require("multer");
 const path = require("path");
-const fs = require("fs");
-const { v4: uuidv4 } = require("uuid");
 const crypto = require("crypto");
+const MongoFile = require("../models/MongoFile");
 
 // ===========================
 // FILE UPLOAD CONFIGURATION
 // ===========================
-
-const uploadDir = path.join(__dirname, "..", "..", "uploads");
 
 // Allowed file types with MIME type validation
 const ALLOWED_FILE_TYPES = {
   pdf: { mimeType: "application/pdf", ext: ".pdf" },
   doc: { mimeType: "application/msword", ext: ".doc" },
   docx: {
-    mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    ext: ".docx"
+    mimeType:
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ext: ".docx",
   },
   jpg: { mimeType: ["image/jpeg"], ext: ".jpg" },
   jpeg: { mimeType: ["image/jpeg"], ext: ".jpeg" },
-  png: { mimeType: "image/png", ext: ".png" }
+  png: { mimeType: "image/png", ext: ".png" },
+  psd: {
+    mimeType: ["image/vnd.adobe.photoshop", "application/x-photoshop"],
+    ext: ".psd",
+  },
+  zip: {
+    mimeType: ["application/zip", "application/x-zip-compressed"],
+    ext: ".zip",
+  },
 };
 
 // Configuration constants
 const CONFIG = {
-  MAX_FILE_SIZE: 5 * 1024 * 1024, // 5MB
+  MAX_FILE_SIZE: 10 * 1024 * 1024, // 10MB
   ALLOWED_EXTENSIONS: Object.keys(ALLOWED_FILE_TYPES),
-  CATEGORIES: ["resume", "profile", "work_order", "offer_letter", "project_document", "onboarding", "other"]
+  CATEGORIES: [
+    "resume",
+    "profile",
+    "work_order",
+    "offer_letter",
+    "project_document",
+    "onboarding",
+    "invoice",
+    "note_attachment",
+    "other",
+  ],
 };
 
 // ===========================
-// STORAGE CONFIGURATION
+// MEMORY STORAGE (NO DISK)
 // ===========================
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    try {
-      // Get category from request
-      const category = req.body.category || "other";
-      
-      // Validate category
-      if (!CONFIG.CATEGORIES.includes(category.toLowerCase())) {
-        return cb(new Error("Invalid file category"));
-      }
-      
-      // Create category directory
-      const categoryDir = path.join(uploadDir, category.toLowerCase());
-      
-      // Ensure directory exists
-      if (!fs.existsSync(categoryDir)) {
-        fs.mkdirSync(categoryDir, { recursive: true });
-      }
-      
-      cb(null, categoryDir);
-    } catch (error) {
-      cb(error);
-    }
-  },
-  
-  filename: (req, file, cb) => {
-    try {
-      // Generate UUID and timestamp
-      const uuid = uuidv4();
-      const timestamp = Date.now();
-      
-      // Get file extension
-      const fileExt = path.extname(file.originalname).toLowerCase();
-      
-      // Create secure filename: UUID_TIMESTAMP.ext
-      const filename = `${uuid}_${timestamp}${fileExt}`;
-      
-      cb(null, filename);
-    } catch (error) {
-      cb(error);
-    }
-  }
-});
+const storage = multer.memoryStorage();
 
 // ===========================
 // FILE FILTER VALIDATION
@@ -86,25 +60,29 @@ const fileFilter = (req, file, cb) => {
   try {
     // 1. Check file extension
     const fileExt = path.extname(file.originalname).toLowerCase().slice(1);
-    
+
     if (!CONFIG.ALLOWED_EXTENSIONS.includes(fileExt)) {
       return cb(
-        new Error(`Invalid file type. Allowed: ${CONFIG.ALLOWED_EXTENSIONS.join(", ")}`)
+        new Error(
+          `Invalid file type. Allowed: ${CONFIG.ALLOWED_EXTENSIONS.join(", ")}`
+        )
       );
     }
-    
+
     // 2. Check MIME type
     const allowedMimes = ALLOWED_FILE_TYPES[fileExt];
-    if (typeof allowedMimes.mimeType === "string") {
-      if (file.mimetype !== allowedMimes.mimeType) {
-        return cb(new Error("Invalid file MIME type"));
-      }
-    } else if (Array.isArray(allowedMimes.mimeType)) {
-      if (!allowedMimes.mimeType.includes(file.mimetype)) {
-        return cb(new Error("Invalid file MIME type"));
+    if (allowedMimes) {
+      if (typeof allowedMimes.mimeType === "string") {
+        if (file.mimetype !== allowedMimes.mimeType) {
+          return cb(new Error("Invalid file MIME type"));
+        }
+      } else if (Array.isArray(allowedMimes.mimeType)) {
+        if (!allowedMimes.mimeType.includes(file.mimetype)) {
+          return cb(new Error("Invalid file MIME type"));
+        }
       }
     }
-    
+
     // 3. Check filename safety (prevent path traversal)
     if (
       file.originalname.includes("..") ||
@@ -113,12 +91,14 @@ const fileFilter = (req, file, cb) => {
     ) {
       return cb(new Error("Invalid filename: Path traversal detected"));
     }
-    
+
     // 4. Check for suspicious file content patterns
-    if (file.originalname.match(/\.(exe|bat|cmd|sh|py|rb|jsp|asp|php)$/i)) {
+    if (
+      file.originalname.match(/\.(exe|bat|cmd|sh|py|rb|jsp|asp|php)$/i)
+    ) {
       return cb(new Error("Executable files are not allowed"));
     }
-    
+
     // Accept the file
     cb(null, true);
   } catch (error) {
@@ -135,9 +115,57 @@ const upload = multer({
   fileFilter,
   limits: {
     fileSize: CONFIG.MAX_FILE_SIZE,
-    files: 1
-  }
+    files: 1,
+  },
 });
+
+// ===========================
+// HELPER: Save file buffer to MongoDB
+// ===========================
+
+/**
+ * Save an uploaded file (from req.file or req.files) to MongoDB
+ * @param {Object} file - multer file object with .buffer, .originalname, .mimetype, .size
+ * @param {Object} options - { category, uploadedBy, relatedEntityType, relatedEntityId, metadata }
+ * @returns {Promise<MongoFile>} saved document
+ */
+const saveFileToMongo = async (file, options = {}) => {
+  if (!file || !file.buffer) {
+    throw new Error("No file buffer provided");
+  }
+
+  const doc = new MongoFile({
+    originalName: file.originalname,
+    mimeType: file.mimetype,
+    size: file.size,
+    data: file.buffer,
+    category: options.category || "other",
+    uploadedBy: options.uploadedBy || null,
+    relatedEntityType: options.relatedEntityType || "Other",
+    relatedEntityId: options.relatedEntityId || null,
+    metadata: options.metadata || {},
+  });
+
+  return doc.save();
+};
+
+/**
+ * Get a file from MongoDB by its _id
+ * @param {string} fileId - MongoDB _id
+ * @returns {Promise<MongoFile|null>}
+ */
+const getFileFromMongo = async (fileId) => {
+  return MongoFile.findById(fileId);
+};
+
+/**
+ * Delete a file from MongoDB by its _id
+ * @param {string} fileId - MongoDB _id
+ * @returns {Promise}
+ */
+const deleteFileFromMongo = async (fileId) => {
+  return MongoFile.findByIdAndDelete(fileId);
+};
 
 // ===========================
 // HELPER FUNCTIONS
@@ -151,84 +179,31 @@ const calculateFileHash = (buffer) => {
 };
 
 /**
- * Get file security info
- */
-const getFileSecurityInfo = (file) => {
-  return {
-    originalName: file.originalname,
-    size: file.size,
-    mimetype: file.mimetype,
-    encoding: file.encoding,
-    extension: path.extname(file.originalname).toLowerCase()
-  };
-};
-
-/**
  * Validate uploaded file
  */
 const validateUploadedFile = (file) => {
   const errors = [];
-  
-  // Check file exists
+
   if (!file) {
     errors.push("No file uploaded");
     return errors;
   }
-  
-  // Check size
+
+  if (!file.buffer && !file.path) {
+    errors.push("No file data");
+  }
+
   if (file.size === 0) {
     errors.push("File size is 0 bytes");
   }
-  
+
   if (file.size > CONFIG.MAX_FILE_SIZE) {
-    errors.push(`File size exceeds ${CONFIG.MAX_FILE_SIZE / (1024 * 1024)}MB limit`);
+    errors.push(
+      `File size exceeds ${CONFIG.MAX_FILE_SIZE / (1024 * 1024)}MB limit`
+    );
   }
-  
+
   return errors;
-};
-
-/**
- * Cleanup file on error
- */
-const cleanupFile = (filepath) => {
-  try {
-    if (fs.existsSync(filepath)) {
-      fs.unlinkSync(filepath);
-    }
-  } catch (error) {
-    console.error("Error cleaning up file:", error);
-  }
-};
-
-/**
- * Generate file metadata object
- */
-const generateFileMetadata = (file, uploadedBy, uploadByEmail, uploadByName, uploadByRole, category, req) => {
-  const fileExt = path.extname(file.originalname).toLowerCase().slice(1);
-  
-  return {
-    fileId: uuidv4(),
-    originalFileName: file.originalname,
-    storedFileName: file.filename,
-    fileType: fileExt,
-    mimeType: file.mimetype,
-    fileSize: file.size,
-    filePath: path.relative(uploadDir, file.path),
-    uploadedBy,
-    uploadedByName,
-    uploadedByEmail,
-    uploadedByRole,
-    category: category.toLowerCase() || "other",
-    isPublic: false,
-    allowedRoles: ["HR Admin", "HR User", "Admin"],
-    allowedUsers: [],
-    ipAddress: req.ip || req.connection.remoteAddress,
-    userAgent: req.get("user-agent"),
-    status: "active",
-    scanStatus: "pending",
-    virusScanned: false,
-    notes: ""
-  };
 };
 
 module.exports = {
@@ -236,9 +211,8 @@ module.exports = {
   CONFIG,
   ALLOWED_FILE_TYPES,
   calculateFileHash,
-  getFileSecurityInfo,
   validateUploadedFile,
-  cleanupFile,
-  generateFileMetadata,
-  uploadDir
+  saveFileToMongo,
+  getFileFromMongo,
+  deleteFileFromMongo,
 };

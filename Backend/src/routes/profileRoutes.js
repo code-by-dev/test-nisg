@@ -1,6 +1,4 @@
 const express = require("express");
-const path = require("path");
-const fs = require("fs");
 const multer = require("multer");
 const {
   getProfile,
@@ -9,17 +7,8 @@ const {
   uploadProfilePicture,
 } = require("../controllers/profileController");
 
-const uploadDir = path.join(__dirname, "..", "..", "uploads", "profile");
-fs.mkdirSync(uploadDir, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, uploadDir),
-  filename: (req, file, cb) => {
-    const uid = req._profileUserId || "anon";
-    const ext = path.extname(file.originalname || "") || ".jpg";
-    cb(null, `${uid}-${Date.now()}${ext}`);
-  },
-});
+// Memory storage — files go to MongoDB, not disk
+const storage = multer.memoryStorage();
 
 const upload = multer({
   storage,

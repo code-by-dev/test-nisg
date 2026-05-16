@@ -81,27 +81,34 @@ async function submitOnboarding(req, res) {
 
   const nextStatus = normalized.status === "draft" ? "draft" : "submitted";
 
-  // Handle uploaded files (documents)
+  // Handle uploaded files (documents) — save to MongoDB
   const documents = [];
   // Existing documents (names) from body
   const bodyDocs = normalized.documents || [];
+  const { saveFileToMongo } = require("../config/multer");
 
   if (req.files && Array.isArray(req.files)) {
-    req.files.forEach(file => {
+    for (const file of req.files) {
       const match = file.fieldname.match(/\[(\d+)\]/) || file.fieldname.match(/_(\d+)/);
       if (match) {
         const index = parseInt(match[1]);
         const docName = (bodyDocs[index] && bodyDocs[index].fileName) || file.originalname;
         
-        // Use relative file path for backend serving
-        const fileUrl = `/uploads/onboarding/${file.filename}`;
+        // Save file buffer to MongoDB
+        const savedFile = await saveFileToMongo(file, {
+          category: "onboarding",
+          relatedEntityType: "OnboardingSubmission",
+        });
+        
+        // Use MongoDB file ID-based URL
+        const fileUrl = `/api/files/view/${savedFile._id}`;
         
         documents[index] = {
           fileName: docName,
           fileUrl: fileUrl
         };
       }
-    });
+    }
   }
 
   // Merge with existing documents if any (for updates)
@@ -109,6 +116,7 @@ async function submitOnboarding(req, res) {
   documents.forEach((doc, idx) => {
     if (doc) finalDocuments[idx] = doc;
   });
+
 
   const buildUpdatePayload = () => {
     const payload = {

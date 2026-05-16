@@ -1,20 +1,12 @@
 const express = require("express");
 const router = express.Router();
 const invoiceController = require("../controllers/invoiceController");
-// const authMiddleware = require("../middleware/authMiddleware"); // Optional auth if needed
 
 const multer = require("multer");
-const path = require("path");
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, "uploads/invoices/");
-  },
-  filename: (req, file, cb) => {
-    cb(null, `invoice_${Date.now()}${path.extname(file.originalname)}`);
-  }
-});
-const upload = multer({ storage });
+// Memory storage — files go to MongoDB, not disk
+const storage = multer.memoryStorage();
+const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
 
 router.post("/", invoiceController.createInvoice);
 router.get("/", invoiceController.getInvoices);

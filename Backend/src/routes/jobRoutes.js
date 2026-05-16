@@ -18,39 +18,18 @@ const {
 
 const router = express.Router();
 
-// Multer config for resume uploads
-const fs = require("fs");
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const resumesDir = path.join(__dirname, "..", "..", "uploads", "resumes");
-    // Ensure directory exists
-    if (!fs.existsSync(resumesDir)) {
-      console.log(`[Multer] Creating resumes directory: ${resumesDir}`);
-      fs.mkdirSync(resumesDir, { recursive: true });
-    } else {
-      console.log(`[Multer] Resumes directory exists: ${resumesDir}`);
-    }
-    cb(null, resumesDir);
-  },
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname) || ".pdf";
-    const unique = Date.now() + "-" + Math.round(Math.random() * 1e6);
-    const filename = unique + ext;
-    console.log(`[Multer] Saving file as: ${filename}`);
-    cb(null, filename);
-  },
-});
+// Memory storage — files go to MongoDB, not disk
+const storage = multer.memoryStorage();
+
 const upload = multer({ 
   storage, 
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const allowed = [".pdf", ".doc", ".docx"];
     const ext = path.extname(file.originalname).toLowerCase();
-    console.log(`[Multer] File received: ${file.originalname}, ext: ${ext}`);
     if (allowed.includes(ext)) {
       cb(null, true);
     } else {
-      console.log(`[Multer] File rejected - invalid extension: ${ext}`);
       cb(new Error("Only PDF, DOC, DOCX files allowed"), false);
     }
   }

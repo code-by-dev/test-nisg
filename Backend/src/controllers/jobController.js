@@ -4,6 +4,8 @@ const fs          = require("fs");
 const JobVacancy  = require("../models/JobVacancy");
 const JobApplication = require("../models/JobApplication");
 const Project     = require("../models/Project");
+const MongoFile   = require("../models/MongoFile");
+const { saveFileToMongo } = require("../config/multer");
 
 // ─── POST VACANCY ──────────────────────────────────────────────────────────────
 // Called when HR clicks "Post to Website" in onboarding form
@@ -67,15 +69,12 @@ const postVacancy = async (req, res) => {
 };
 
 // ─── LIST VACANCIES (for HR dashboard) ─────────────────────────────────────────
-// HR Admin / HR User sees only their hrSpoc vacancies
-// postedBy sees their own vacancies
 const listVacancies = async (req, res) => {
   try {
     const user = req.user;
     const userName = user.fullName || user.name || "";
     const userEmail = (user.email || "").toLowerCase();
 
-    // Match vacancies where this user is either hrSpoc or the one who posted
     const query = {
       $or: [
         { postedBy: user._id },
@@ -179,17 +178,25 @@ const submitApplication = async (req, res) => {
       return res.status(400).json({ success: false, message: "Full name aur email zaroori hai" });
     }
 
-    // Handle resume file
+    // Handle resume file — save to MongoDB
     let resumeFileName = "";
     let resumePath = "";
     if (req.files && req.files.resume && req.files.resume[0]) {
       const resumeFile = req.files.resume[0];
       resumeFileName = resumeFile.originalname;
-      resumePath = `resumes/${resumeFile.filename}`;
-      console.log(`[SubmitApplication] Resume received and saved: ${resumePath}`);
+
+      const savedResume = await saveFileToMongo(resumeFile, {
+        category: "resume",
+        relatedEntityType: "JobApplication",
+        metadata: { applicantName: fullName, applicantEmail: email },
+      });
+      
+      // Store the MongoDB file ID as the path
+      resumePath = `mongofile:${savedResume._id}`;
+      console.log(`[SubmitApplication] Resume saved to MongoDB: ${savedResume._id}`);
     }
 
-    // Handle extra documents
+    // Handle extra documents — save to MongoDB
     const extraDocuments = [];
     if (req.files && req.files.extraDocs) {
       const extraDocsFiles = req.files.extraDocs;
@@ -197,14 +204,21 @@ const submitApplication = async (req, res) => {
         ? req.body.extraDocsNames 
         : [req.body.extraDocsNames].filter(Boolean);
 
-      extraDocsFiles.forEach((file, index) => {
+      for (let i = 0; i < extraDocsFiles.length; i++) {
+        const file = extraDocsFiles[i];
+        const savedDoc = await saveFileToMongo(file, {
+          category: "resume",
+          relatedEntityType: "JobApplication",
+          metadata: { applicantName: fullName, docTitle: extraDocsNames[i] || `Document ${i + 1}` },
+        });
+
         extraDocuments.push({
           fileName: file.originalname,
-          path:     `resumes/${file.filename}`,
-          title:    extraDocsNames[index] || `Document ${index + 1}`,
+          path: `mongofile:${savedDoc._id}`,
+          title: extraDocsNames[i] || `Document ${i + 1}`,
         });
-      });
-      console.log(`[SubmitApplication] ${extraDocuments.length} extra documents received`);
+      }
+      console.log(`[SubmitApplication] ${extraDocuments.length} extra documents saved to MongoDB`);
     }
 
     const application = await JobApplication.create({
@@ -336,7 +350,23 @@ const downloadResume = async (req, res) => {
       return res.status(404).json({ success: false, message: "Resume not found in records" });
     }
 
-    // Try multiple possible paths in order of preference
+    // Check if stored in MongoDB (new format: "mongofile:<id>")
+    if (app.resumePath && app.resumePath.startsWith("mongofile:")) {
+      const mongoId = app.resumePath.replace("mongofile:", "");
+      const mongoFile = await MongoFile.findById(mongoId);
+
+      if (mongoFile) {
+        const filename = app.resumeFileName || mongoFile.originalName || "resume.pdf";
+        res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(filename)}"`);
+        res.setHeader("Content-Type", mongoFile.mimeType);
+        res.setHeader("Content-Length", mongoFile.size);
+        return res.send(mongoFile.data);
+      }
+
+      return res.status(404).json({ success: false, message: "Resume file not found in database" });
+    }
+
+    // ─── BACKWARD COMPAT: Try disk paths for old files ─────────────
     let filePath = null;
     const possiblePaths = [];
     let extractedFilename = app.resumeFileName || "";
@@ -348,7 +378,6 @@ const downloadResume = async (req, res) => {
         extractedFilename = match[1];
       }
     } else if (app.resumePath && !app.resumePath.includes("/uploads/") && !extractedFilename) {
-      // If resumePath is just a timestamp, use it as filename
       extractedFilename = app.resumePath;
     }
 
@@ -400,7 +429,6 @@ const downloadResume = async (req, res) => {
     res.download(filePath, filename, (err) => {
       if (err) {
         console.error("File download error:", err);
-        // Don't send error response if headers already sent
         if (!res.headersSent) {
           res.status(500).json({ success: false, message: "Error downloading file" });
         }
@@ -423,6 +451,23 @@ const downloadExtraDoc = async (req, res) => {
     const doc = app.extraDocuments.id(docId);
     if (!doc) return res.status(404).json({ success: false, message: "Document not found" });
 
+    // Check if stored in MongoDB (new format: "mongofile:<id>")
+    if (doc.path && doc.path.startsWith("mongofile:")) {
+      const mongoId = doc.path.replace("mongofile:", "");
+      const mongoFile = await MongoFile.findById(mongoId);
+
+      if (mongoFile) {
+        const filename = doc.fileName || mongoFile.originalName || "document";
+        res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(filename)}"`);
+        res.setHeader("Content-Type", mongoFile.mimeType);
+        res.setHeader("Content-Length", mongoFile.size);
+        return res.send(mongoFile.data);
+      }
+
+      return res.status(404).json({ success: false, message: "Document file not found in database" });
+    }
+
+    // ─── BACKWARD COMPAT: disk path fallback ───
     const filePath = path.join(__dirname, "..", "..", "uploads", doc.path);
     
     if (!fs.existsSync(filePath)) {
