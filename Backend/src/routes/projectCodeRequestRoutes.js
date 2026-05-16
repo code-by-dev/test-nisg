@@ -1,5 +1,5 @@
 const express = require("express");
-const router  = express.Router();
+const router = express.Router();
 const ProjectCodeRequest = require("../models/ProjectCodeRequest");
 const ProjectCode = require("../models/ProjectCode");
 const multer = require("multer");
@@ -8,7 +8,7 @@ const { protect } = require("../middleware/auth");
 
 // Memory storage — files go to MongoDB, not disk
 const storage = multer.memoryStorage();
-const upload = multer({ 
+const upload = multer({
   storage,
   limits: { fileSize: 10 * 1024 * 1024 }  // 10MB
 });
@@ -59,6 +59,50 @@ router.post("/", protect, upload.single("workOrder"), async (req, res) => {
 
     // Remove code generation on creation. It should only be generated upon approval.
     const doc = await ProjectCodeRequest.create(data);
+
+    // Send email notification using the user's connected Outlook account
+    try {
+      const { sendMailAsUser } = require("../utils/mailer");
+
+      const submittedBy = data.submittedBy || "A user";
+      const submittedByEmail = data.submittedByEmail || "";
+      const projectName = data.projectName || "N/A";
+      const clientName = data.client || "N/A";
+      const adminEmail = process.env.PROJECT_ADMIN_EMAIL || "admin@example.com"; // Fallback for testing if env not set
+
+      await sendMailAsUser(req.user._id, {
+        to: adminEmail,
+        subject: `New Project Code Request from ${submittedBy}`,
+        html: `
+        <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;">
+          <h2 style="color:#1a2e5a;">New Project Code Request</h2>
+          <p>Hi,</p>
+          <p>You have received a new project code creation request.</p>
+          <table style="width:100%;border-collapse:collapse;margin:16px 0;">
+            <tr>
+              <td style="padding:8px;background:#f5f5f5;font-weight:bold;width:40%;">Requested By</td>
+              <td style="padding:8px;">${submittedBy} (${submittedByEmail})</td>
+            </tr>
+            <tr>
+              <td style="padding:8px;background:#f5f5f5;font-weight:bold;">Project Name</td>
+              <td style="padding:8px;">${projectName}</td>
+            </tr>
+            <tr>
+              <td style="padding:8px;background:#f5f5f5;font-weight:bold;">Client Name</td>
+              <td style="padding:8px;">${clientName}</td>
+            </tr>
+          </table>
+          <p>Please log in to the <a href="https://saral.nisg.org">Saral Portal</a> to review and approve or reject this request.</p>
+          <p style="color:#888;font-size:12px;">This is an automated notification from Saral Portal.</p>
+        </div>
+      `,
+        text: `New project code request from ${submittedBy} (${submittedByEmail}). Project: ${projectName}, Client: ${clientName}. Please log in to Saral Portal to review.`
+      });
+      console.log(`[projectCodeRequest] Notification sent to ${adminEmail} via user's Outlook`);
+    } catch (mailErr) {
+      console.error("[projectCodeRequest] Failed to send notification via user Outlook:", mailErr.message);
+    }
+
     res.json({ success: true, request: doc });
   } catch (err) {
     console.error(err);
@@ -124,13 +168,13 @@ router.patch("/:id/approve", protect, async (req, res) => {
 
     // Generate project code on approval if not already set
     if (!doc.generatedCode) {
-      const baseLocation  = getBaseAbbr(doc.baseLocation);
-      const country       = (doc.country || "IN").substring(0, 2).toUpperCase();
-      const billingState  = doc.billingState || "";
-      const year          = doc.startYear ? String(doc.startYear).substring(2, 4) : "";
-      const bucode        = (doc.buCode || "").substring(0, 4).toUpperCase();
+      const baseLocation = getBaseAbbr(doc.baseLocation);
+      const country = (doc.country || "IN").substring(0, 2).toUpperCase();
+      const billingState = doc.billingState || "";
+      const year = doc.startYear ? String(doc.startYear).substring(2, 4) : "";
+      const bucode = (doc.buCode || "").substring(0, 4).toUpperCase();
       const runningNumber = await getNextRunningNumber(); // sequential from 0101
-      doc.generatedCode   = `${baseLocation}${country}${billingState}${year}${bucode}${runningNumber}`;
+      doc.generatedCode = `${baseLocation}${country}${billingState}${year}${bucode}${runningNumber}`;
     }
 
     // Allow override from request body if explicitly passed
@@ -187,7 +231,7 @@ router.patch("/:id/reject", protect, async (req, res) => {
     res.status(500).json({ success: false, message: err.message });
   }
 });
- 
+
 // ── PATCH /api/project-code-requests/:id  (update and resubmit)
 router.patch("/:id", protect, upload.single("workOrder"), async (req, res) => {
   try {
@@ -205,7 +249,7 @@ router.patch("/:id", protect, upload.single("workOrder"), async (req, res) => {
     }
 
     const { _id, ...updateData } = req.body;
-    
+
     if (req.file) {
       const saved = await saveFileToMongo(req.file, {
         category: "work_order",
