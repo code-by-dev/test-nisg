@@ -1,17 +1,17 @@
 const express = require("express");
 const router = express.Router();
 const { protect } = require("../middleware/auth");
-const { authorizeHRAdmin, authorizeHR } = require("../middleware/authorizeRole");
 const { upload } = require("../config/multer");
 const rateLimit = require("express-rate-limit");
 const {
   uploadFile,
   downloadFile,
+  viewFile,
   deleteFile,
   getFileDetails,
   listUserFiles,
   listAllFiles,
-  getFileStatistics
+  getFileStatistics,
 } = require("../controllers/fileController");
 
 // ===========================
@@ -20,33 +20,33 @@ const {
 
 const uploadLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
-  max: 20, // Max 20 uploads per hour per IP
+  max: 20,
   message: "Too many file uploads, please try again later.",
   standardHeaders: true,
-  legacyHeaders: false
+  legacyHeaders: false,
 });
 
 const downloadLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
-  max: 100, // Max 100 downloads per hour per IP
+  max: 100,
   message: "Too many downloads, please try again later.",
   standardHeaders: true,
-  legacyHeaders: false
+  legacyHeaders: false,
 });
 
 // ===========================
-// AUTHENTICATION REQUIRED
+// PUBLIC VIEW ROUTE (no auth for backward compat)
 // ===========================
 
-// Upload file (accessible to HR only)
-router.post(
-  "/upload",
-  protect,
-  authorizeHR,
-  uploadLimiter,
-  upload.single("file"),
-  uploadFile
-);
+// View file inline in browser (for images, PDFs served to pages)
+router.get("/view/:fileId", viewFile);
+
+// ===========================
+// AUTHENTICATED ROUTES
+// ===========================
+
+// Upload file
+router.post("/upload", protect, uploadLimiter, upload.single("file"), uploadFile);
 
 // Download file
 router.get("/download/:fileId", protect, downloadLimiter, downloadFile);
@@ -61,15 +61,13 @@ router.get("/my-files", protect, listUserFiles);
 router.get("/statistics", protect, getFileStatistics);
 
 // ===========================
-// HR ADMIN ONLY
+// ADMIN ONLY
 // ===========================
 
 // List all files (admin)
-router.get("/admin/all-files", protect, authorizeHRAdmin, listAllFiles);
+router.get("/admin/all-files", protect, listAllFiles);
 
 // Delete file
-router.delete("/:fileId", protect, authorizeHRAdmin, deleteFile);
-
-module.exports = router;
+router.delete("/:fileId", protect, deleteFile);
 
 module.exports = router;

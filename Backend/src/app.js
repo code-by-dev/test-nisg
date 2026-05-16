@@ -66,29 +66,9 @@ function createApp() {
   app.use(securityLogger);
 
   // ===========================
-  // 📁 ENSURE UPLOADS DIRECTORIES EXIST
+  // 📁 FILES NOW STORED IN MONGODB (BSON Binary)
+  // Upload directories kept only as fallback for old files on disk
   // ===========================
-  const uploadsDir = path.join(__dirname, "..", "uploads");
-  const subDirs = [
-    "work_orders",
-    "profile",
-    "resumes",
-    "invoices",
-    "onboarding",
-    "project_document",
-    "offer_letter"
-  ];
-
-  if (!fs.existsSync(uploadsDir)) {
-    fs.mkdirSync(uploadsDir, { recursive: true });
-  }
-
-  subDirs.forEach(sub => {
-    const dir = path.join(uploadsDir, sub);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-  });
 
   // ✅ Body parsers (CRITICAL)
   app.use(express.json({ limit: "2mb" }));

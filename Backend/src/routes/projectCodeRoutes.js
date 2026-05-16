@@ -1,24 +1,13 @@
 const express = require("express");
 const router = express.Router();
 const multer = require("multer");
-const path = require("path");
-const fs = require("fs");
 const ProjectCode = require("../models/ProjectCode");
 const ProjectCodeRequest = require("../models/ProjectCodeRequest");
+const { saveFileToMongo } = require("../config/multer");
 
-// ── Multer config for work order uploads ──
-const storage = multer.diskStorage({
-  destination: function (_req, _file, cb) {
-    const dir = path.join(__dirname, "..", "..", "uploads", "work_orders");
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    cb(null, dir);
-  },
-  filename: function (_req, file, cb) {
-    const unique = Date.now() + "-" + Math.round(Math.random() * 1e6);
-    cb(null, "workorder-" + unique + path.extname(file.originalname));
-  }
-});
-const upload = multer({ storage });
+// Memory storage — files go to MongoDB, not disk
+const storage = multer.memoryStorage();
+const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
 
 // ── Helper: get the next sequential 4-digit suffix (starts at 0101) ──
 async function getNextRunningNumber() {
@@ -81,9 +70,13 @@ router.post("/", upload.single("workOrder"), async (req, res) => {
   try {
     const data = req.body || {};
 
-    // Attach uploaded file URL if present
+    // Save uploaded file to MongoDB
     if (req.file) {
-      data.workOrderPath = "uploads/work_orders/" + req.file.filename;
+      const saved = await saveFileToMongo(req.file, {
+        category: "work_order",
+        relatedEntityType: "ProjectCode",
+      });
+      data.workOrderPath = `/api/files/view/${saved._id}`;
     }
 
     if (!data.generatedCode) {
@@ -116,4 +109,3 @@ router.post("/", upload.single("workOrder"), async (req, res) => {
 });
 
 module.exports = router;
-

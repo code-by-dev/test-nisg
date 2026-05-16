@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NISG HR - File Manager</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  
+  <link rel="stylesheet" href="global-ui.css" />
+  <style>
+    .file-manager-container {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .file-manager-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    
+    .filter-bar {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 24px;
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+    }
+    
+    .table thead th {
+      background: var(--bg-light);
+      color: var(--text-dark);
+      font-weight: 600;
+      border-bottom: 2px solid #e2e8f0;
+      padding: 12px 16px;
+    }
+    
+    .table tbody td {
+      padding: 12px 16px;
+      vertical-align: middle;
+      color: var(--text-muted);
+      border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .file-icon {
+      font-size: 1.5rem;
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+    
+    .icon-pdf { color: #e11d48; }
+    .icon-word { color: #2563eb; }
+    .icon-image { color: #10b981; }
+    .icon-archive { color: #f59e0b; }
+    .icon-default { color: #64748b; }
+    
+    .badge-category {
+      font-size: 0.75rem;
+      padding: 0.35em 0.65em;
+      border-radius: 50rem;
+      font-weight: 500;
+    }
+    
+    .badge-resume { background: #e0f2fe; color: #0369a1; }
+    .badge-onboarding { background: #fef3c7; color: #b45309; }
+    .badge-invoice { background: #dcfce7; color: #15803d; }
+    .badge-work_order { background: #f3e8ff; color: #7e22ce; }
+    .badge-profile { background: #fee2e2; color: #b91c1c; }
+    .badge-other { background: #f1f5f9; color: #475569; }
+    
+    .action-btn {
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    
+    .btn-view { background: #e0f2fe; color: #0284c7; }
+    .btn-view:hover { background: #bae6fd; color: #0369a1; }
+    
+    .btn-delete { background: #fee2e2; color: #ef4444; border: none; }
+    .btn-delete:hover { background: #fecaca; color: #dc2626; }
+    
+    .file-name-col {
+      display: flex;
+      align-items: center;
+      font-weight: 500;
+      color: var(--text-dark);
+      max-width: 300px;
+    }
+    
+    .file-name-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body class="bg-light">
+  <div id="sidebar-container"></div>
+
+  <div class="main-content" id="main-content">
+    <div class="container-fluid py-4">
+      
+      <!-- Top header -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h3 mb-0 text-gray-800 fw-bold">File Manager</h2>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="dashbboard.html" class="text-decoration-none">Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">File Manager</li>
+          </ol>
+        </nav>
+      </div>
+
+      <div class="file-manager-container">
+        <div class="file-manager-header">
+          <h5 class="mb-0 fw-bold text-dark">Central File Repository</h5>
+          <div>
+            <button class="btn btn-outline-primary btn-sm" onclick="loadFiles()">
+              <i class="fas fa-sync-alt me-1"></i> Refresh
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="flex-grow-1">
+            <div class="input-group">
+              <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
+              <input type="text" id="searchInput" class="form-control border-start-0" placeholder="Search files by name..." />
+            </div>
+          </div>
+          <div style="width: 200px;">
+            <select class="form-select" id="categoryFilter">
+              <option value="">All Categories</option>
+              <option value="resume">Resumes</option>
+              <option value="onboarding">Onboarding</option>
+              <option value="invoice">Invoices</option>
+              <option value="work_order">Work Orders</option>
+              <option value="profile">Profile Pictures</option>
+              <option value="note_attachment">Note Attachments</option>
+              <option value="other">Others</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle" id="filesTable">
+            <thead>
+              <tr>
+                <th>File Name</th>
+                <th>Category</th>
+                <th>Uploaded By</th>
+                <th>Size</th>
+                <th>Upload Date</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="filesTableBody">
+              <tr>
+                <td colspan="6" class="text-center py-4">Loading files...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <div class="text-muted small" id="paginationInfo">Showing 0 files</div>
+          <div class="btn-group" id="paginationControls">
+            <button class="btn btn-sm btn-outline-secondary" disabled>Previous</button>
+            <button class="btn btn-sm btn-outline-secondary" disabled>Next</button>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="global-ui.js"></script>
+  <script src="file-manager.js"></script>
+</body>
+</html>

@@ -3,19 +3,10 @@ const router  = express.Router();
 const ProjectCodeRequest = require("../models/ProjectCodeRequest");
 const ProjectCode = require("../models/ProjectCode");
 const multer = require("multer");
-const path = require("path");
-const fs = require("fs");
+const { saveFileToMongo } = require("../config/multer");
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const dir = path.join(__dirname, "..", "..", "uploads", "work_orders");
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    cb(null, dir);
-  },
-  filename: (req, file, cb) => {
-    cb(null, `work_order_${Date.now()}${path.extname(file.originalname)}`);
-  }
-});
+// Memory storage — files go to MongoDB, not disk
+const storage = multer.memoryStorage();
 const upload = multer({ 
   storage,
   limits: { fileSize: 10 * 1024 * 1024 }  // 10MB
@@ -54,7 +45,11 @@ router.post("/", upload.single("workOrder"), async (req, res) => {
     const data = req.body || {};
 
     if (req.file) {
-      data.workOrderPath = "uploads/work_orders/" + req.file.filename;
+      const saved = await saveFileToMongo(req.file, {
+        category: "work_order",
+        relatedEntityType: "ProjectCodeRequest",
+      });
+      data.workOrderPath = `/api/files/view/${saved._id}`;
     }
 
     // Remove code generation on creation. It should only be generated upon approval.
@@ -161,7 +156,11 @@ router.patch("/:id", upload.single("workOrder"), async (req, res) => {
     const { _id, ...updateData } = req.body;
     
     if (req.file) {
-      updateData.workOrderPath = "uploads/work_orders/" + req.file.filename;
+      const saved = await saveFileToMongo(req.file, {
+        category: "work_order",
+        relatedEntityType: "ProjectCodeRequest",
+      });
+      updateData.workOrderPath = `/api/files/view/${saved._id}`;
     }
 
     const doc = await ProjectCodeRequest.findByIdAndUpdate(
