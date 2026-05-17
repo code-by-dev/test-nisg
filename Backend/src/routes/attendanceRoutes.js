@@ -22,6 +22,7 @@ router.post("/save", async (req, res) => {
         lop: Number(r.lop),
         remark: r.remark || "",
         hrSpoc: r.hrSpoc || "",
+        monthlyCtc: r.monthlyCtc || "",
         savedBy: r.savedBy || "Admin",
         savedAt: new Date()
       }));
@@ -46,6 +47,7 @@ router.post("/save", async (req, res) => {
           doc.records[existingRecordIndex].lop = Number(r.lop);
           doc.records[existingRecordIndex].remark = r.remark || "";
           doc.records[existingRecordIndex].hrSpoc = r.hrSpoc || "";
+          doc.records[existingRecordIndex].monthlyCtc = r.monthlyCtc || "";
           doc.records[existingRecordIndex].savedBy = r.savedBy || "Admin";
           doc.records[existingRecordIndex].savedAt = new Date();
         } else {
@@ -57,6 +59,7 @@ router.post("/save", async (req, res) => {
             lop: Number(r.lop),
             remark: r.remark || "",
             hrSpoc: r.hrSpoc || "",
+            monthlyCtc: r.monthlyCtc || "",
             savedBy: r.savedBy || "Admin",
             savedAt: new Date()
           });

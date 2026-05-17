@@ -635,7 +635,7 @@
                   <label><input type="checkbox" value="HR">HR User</label>
                   <label><input type="checkbox" value="IT Admin">IT Admin</label>
                   <label><input type="checkbox" value="Office Admin">Office Admin</label>
-                  <label><input type="checkbox" value="Vertical Admin">Vertical Admin</label>
+                  <label><input type="checkbox" value="Vertical Admin">Account Manager</label>
                   <label><input type="checkbox" value="Vertical Head">Vertical Head</label>
                   <label><input type="checkbox" value="Project Admin">Project Admin</label>
                 </div>
@@ -840,7 +840,7 @@
               <label><input type="checkbox" value="IT Admin"> IT Admin</label>
               <label><input type="checkbox" value="Accounts"> Accounts</label>
               <label><input type="checkbox" value="Office Admin"> Office Admin</label>
-              <label><input type="checkbox" value="Vertical Admin"> Vertical Admin</label>
+              <label><input type="checkbox" value="Vertical Admin"> Account Manager</label>
               <label><input type="checkbox" value="Vertical Head"> Vertical Head</label>
               <label><input type="checkbox" value="Project Admin"> Project Admin</label>
             </div>
@@ -1210,7 +1210,7 @@
       }
 
       tbody.innerHTML = users.map((u, index) => {
-        const rolesDisplay = (u.roles && u.roles.length > 0) ? u.roles.join(', ') : u.employeeType;
+        const rolesDisplay = (u.roles && u.roles.length > 0) ? u.roles.map(formatRole).join(', ') : formatRole(u.employeeType);
         return `
     <tr>
       <td>${u.employeeName}</td>

@@ -31,6 +31,11 @@ document.addEventListener("projectNameUpdated", function (e) {
 });
 
 
+function formatRole(role) {
+  if (role === "Vertical Admin") return "Account Manager";
+  return role;
+}
+
 // Shared auth header helper used by all fetch calls.
 function getAuthHeaders(includeContentType) {
   var token = localStorage.getItem("token");
@@ -57,9 +62,9 @@ function setupRoleSwitcher() {
   const displayEmailEl = document.getElementById("displayEmail");
 
   if (adminNameEl) adminNameEl.textContent = employeeName;
-  if (adminEmailEl) adminEmailEl.textContent = email || employeeType;
+  if (adminEmailEl) adminEmailEl.textContent = email || formatRole(employeeType);
   if (displayNameEl) displayNameEl.textContent = employeeName;
-  if (displayEmailEl) displayEmailEl.textContent = email || employeeType;
+  if (displayEmailEl) displayEmailEl.textContent = email || formatRole(employeeType);
 }
 
 /**
@@ -196,7 +201,7 @@ function populateRoleSwitcher() {
   }
 
   const currentRole = localStorage.getItem("employeeType") || "User";
-  if (currentRoleText) currentRoleText.textContent = currentRole;
+  if (currentRoleText) currentRoleText.textContent = formatRole(currentRole);
 
   let roles = [];
   try {
@@ -228,7 +233,7 @@ function populateRoleSwitcher() {
   dropdown.innerHTML = roles.map(role => `
     <div class="role-switch-item ${role === currentRole ? 'active' : ''}" onclick="switchRole('${role}')">
       <span class="dot"></span>
-      <span>${role}</span>
+      <span>${formatRole(role)}</span>
     </div>
   `).join('');
 }

@@ -538,6 +538,7 @@
                 <th>LOP</th>
                 <th>Month</th>
                 <th>Project</th>
+                <th>Monthly CTC</th>
                 <th>HR SPOC</th>
                 <th>Remark</th>
                 <th>Action</th>
@@ -1133,10 +1134,14 @@
 
             const payDaysInput = row.querySelector('input[name="payDays"]');
             const lopInput = row.querySelector('input[name="noofLeaveswopay"]');
+            const monthlyCtcInput = row.querySelector('input[name="monthlyCtc"]');
             const hrSpocInput = row.querySelector('input[name="hrSpoc"]');
             const remarkInput = row.querySelector('input[name="remark"]');
             const monthSpan = row.querySelector('.row-month-year');
-            const actionTd = row.children[9];
+            const actionTd = row.children[10]; // Now index 10 since we added a column
+
+            const empData = projectEmployees.find(e => e.employeeCode === employeeCode);
+            const defaultCtc = empData ? empData.ctc : '';
 
             if (monthSpan) {
               monthSpan.textContent = period;
@@ -1151,6 +1156,10 @@
               if (lopInput) {
                 lopInput.value = saved.lop != null ? saved.lop : '';
                 lopInput.disabled = true;
+              }
+              if (monthlyCtcInput) {
+                monthlyCtcInput.value = saved.monthlyCtc || defaultCtc || '';
+                monthlyCtcInput.disabled = true;
               }
               if (hrSpocInput) {
                 hrSpocInput.value = saved.hrSpoc || '';
@@ -1172,6 +1181,10 @@
               if (lopInput) {
                 lopInput.value = '';
                 lopInput.disabled = true;
+              }
+              if (monthlyCtcInput) {
+                monthlyCtcInput.value = defaultCtc || '';
+                monthlyCtcInput.disabled = true;
               }
               if (remarkInput) {
                 remarkInput.value = '';
@@ -1206,7 +1219,7 @@
         row.setAttribute("data-editing", "true");
 
         // Enable editable inputs
-        row.querySelectorAll('input[name="payDays"], input[name="noofLeaveswopay"], input[name="hrSpoc"], input[name="remark"]').forEach(input => {
+        row.querySelectorAll('input[name="payDays"], input[name="noofLeaveswopay"], input[name="monthlyCtc"], input[name="hrSpoc"], input[name="remark"]').forEach(input => {
           input.disabled = false;
         });
 
@@ -1240,6 +1253,7 @@
           const name = row.children[2]?.innerText?.trim() || '';
           const payDay = row.querySelector('input[name="payDays"]')?.value || '';
           const lwp = row.querySelector('input[name="noofLeaveswopay"]')?.value || '0';
+          const monthlyCtc = row.querySelector('input[name="monthlyCtc"]')?.value || '';
           const hrSpoc = row.querySelector('input[name="hrSpoc"]')?.value || '';
           const remark = row.querySelector('input[name="remark"]')?.value || '';
 
@@ -1248,6 +1262,7 @@
             employeeName: name,
             payday: Number(payDay),
             lop: Number(lwp),
+            monthlyCtc: monthlyCtc,
             remark: remark,
             hrSpoc: hrSpoc,
             savedBy: "Admin"
@@ -1281,11 +1296,11 @@
             row.setAttribute("data-editing", "false");
             row.style.background = ""; // Reset highlighting
 
-            row.querySelectorAll('input[name="payDays"], input[name="noofLeaveswopay"], input[name="hrSpoc"], input[name="remark"]').forEach(input => {
+            row.querySelectorAll('input[name="payDays"], input[name="noofLeaveswopay"], input[name="monthlyCtc"], input[name="hrSpoc"], input[name="remark"]').forEach(input => {
               input.disabled = true;
             });
 
-            const actionTd = row.children[9];
+            const actionTd = row.children[10];
             if (actionTd) {
               actionTd.innerHTML = `<button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button>`;
             }
@@ -1370,6 +1385,7 @@
               <td><input type="number" name="noofLeaveswopay" class="noofLeaveswopay" value="${saved.lop != null ? saved.lop : ''}" style="padding: 6px; width: 60px;" disabled /></td>
               <td><span class="row-month-year" style="font-weight: 600; color: #2c3e50;">${period}</span></td>
               <td>${emp.projectName || emp.projectCode || ''}</td>
+              <td><input type="text" name="monthlyCtc" value="${saved.monthlyCtc || emp.ctc || ''}" placeholder="CTC" style="padding: 6px; width: 80px;" disabled /></td>
               <td><input type="text" name="hrSpoc" value="${saved.hrSpoc || ''}" placeholder="HR SPOC" style="padding: 6px; width: 100px;" disabled /></td>
               <td><input type="text" name="remark" value="${saved.remark || ''}" placeholder="Remark" style="padding: 6px; width: 100px;" disabled /></td>
               <td><button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button></td>
@@ -1386,6 +1402,7 @@
               <td><input type="number" name="noofLeaveswopay" class="noofLeaveswopay" style="padding: 6px; width: 60px;" disabled /></td>
               <td><span class="row-month-year" style="font-weight: 600; color: #2c3e50;">${period}</span></td>
               <td>${emp.projectName || emp.projectCode || ''}</td>
+              <td><input type="text" name="monthlyCtc" value="${emp.ctc || ''}" placeholder="CTC" style="padding: 6px; width: 80px;" disabled /></td>
               <td><input type="text" name="hrSpoc" value="${formatHrSpocForDisplay(emp.hrSpoc)}" placeholder="HR SPOC" style="padding: 6px; width: 100px;" disabled /></td>
               <td><input type="text" name="remark" placeholder="Remark" style="padding: 6px; width: 100px;" disabled /></td>
               <td><button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button></td>

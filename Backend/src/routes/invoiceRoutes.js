@@ -10,6 +10,7 @@ const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
 
 router.post("/", invoiceController.createInvoice);
 router.get("/", invoiceController.getInvoices);
+router.get("/:id", invoiceController.getInvoiceById);
 router.patch("/:id/status", invoiceController.updateInvoiceStatus);
 router.post("/:id/approve", upload.single("invoiceFile"), invoiceController.approveInvoice);
 

@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vertical Admin</title>
+  <title>Account Manager</title>
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="global-ui.css" />
@@ -2492,7 +2492,7 @@
 
       async function submitInvoiceRequest() {
         const month = document.getElementById('invMonth').value;
-        const projectName = document.getElementById('invProjectName').value.trim();
+        const projectFull = document.getElementById('invProjectName').value.trim();
         const ctc = parseFloat(document.getElementById('invCTC').value);
         const workingDays = parseInt(document.getElementById('invWorkingDays').value);
         const payDays = parseFloat(document.getElementById('invPaydays').value);
@@ -2513,7 +2513,7 @@
 
         const sigFileInput = document.getElementById('invSignatureFile');
 
-        if (!month || !projectName || isNaN(ctc) || isNaN(workingDays) || isNaN(payDays) || isNaN(adminFeePercent) || !invoiceNo || !invoiceDate ||
+        if (!month || !projectFull || isNaN(ctc) || isNaN(workingDays) || isNaN(payDays) || isNaN(adminFeePercent) || !invoiceNo || !invoiceDate ||
             !bankAccountName || !bankAccountNo || !bankIfsc || !bankName || !regCin || !regPan || !regGstn || !regStateCode || !regHsnSac) {
           alert('Please fill all required fields, including Bank and Registration Details.');
           return;
@@ -2526,8 +2526,102 @@
 
         const btn = document.getElementById('invSubmitBtn');
         btn.disabled = true;
-        btn.textContent = 'Uploading Signature...';
+        btn.textContent = 'Preparing Invoice...';
 
+        const match = projectFull.match(/^(.*?) \((.*?)\)$/);
+        const projectName = match ? match[1] : projectFull;
+        const projectCode = match ? match[2] : "";
+
+        // 1. Fetch Recipient Details
+        let toName = "";
+        let toDesignation = "";
+        let toAddress1 = "";
+        let toAddress2 = "";
+        let toGstNo = "";
+        let toState = "";
+        let toRef = "";
+
+        try {
+          const res = await fetch(`${API_BASE}/invoice-details`, {
+            method: 'GET',
+            headers: getAuthHeaders()
+          });
+          const data = await res.json();
+          const records = data.invoiceDetails || [];
+          const record = records.find(r => 
+            (r.projectName && projectName && r.projectName.toLowerCase() === projectName.toLowerCase()) || 
+            (r.projectName && projectCode && r.projectName.includes(projectCode))
+          );
+
+          if (record) {
+            toName = record.toName || '';
+            toDesignation = record.toDesignation || '';
+            toAddress1 = record.toAddress1 || '';
+            toAddress2 = record.toAddress2 || '';
+            toGstNo = record.gstNo || '';
+            toState = record.state || '';
+            toRef = record.ref || '';
+          } else {
+            // Fallback to form inputs
+            toName = document.getElementById('detailsToName')?.value || "";
+            toDesignation = document.getElementById('detailsToDesignation')?.value || "";
+            toAddress1 = document.getElementById('detailsToAddress1')?.value || "";
+            toAddress2 = document.getElementById('detailsToAddress2')?.value || "";
+            toGstNo = document.getElementById('detailsGstNo')?.value || "";
+            toState = document.getElementById('detailsState')?.value || "";
+            toRef = document.getElementById('detailsRef')?.value || "";
+          }
+        } catch (err) {
+          console.error("Error fetching invoice recipient details:", err);
+        }
+
+        // 2. Fetch Annexure Attendance Data
+        const year = document.getElementById('invYear')?.value || new Date().getFullYear().toString();
+        let annexureData = [];
+        try {
+          const empRes = await fetch(`${API_BASE}/onboarding/list?projectCode=${encodeURIComponent(projectCode)}`);
+          const empData = await empRes.json();
+          const employees = empData.items || empData || [];
+
+          const attRes = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(projectCode)}&month=${encodeURIComponent(month)}&year=${encodeURIComponent(year)}`);
+          const savedRecords = await attRes.json();
+
+          const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+          const mIdx = monthNames.indexOf(month);
+          const daysInMonth = new Date(parseInt(year), mIdx + 1, 0).getDate();
+
+          annexureData = employees.map((emp, idx) => {
+            const saved = savedRecords.find(r => r.employeeCode === emp.employeeCode);
+            const paydays = saved ? (saved.payday != null ? saved.payday : daysInMonth) : daysInMonth;
+            const remarks = saved ? (saved.remark || '') : '';
+            const lastWorkingDay = saved ? (saved.lastWorkingDay || '') : '';
+            
+            let monthlyRate = parseFloat(emp.ctc || emp.monthlySalary || 0);
+            if (monthlyRate > 100000) {
+              monthlyRate = monthlyRate / 12;
+            }
+            
+            const salaryPaid = daysInMonth > 0 ? (monthlyRate / daysInMonth) * paydays : 0;
+
+            return {
+              serialNo: idx + 1,
+              employeeCode: emp.employeeCode || '',
+              employeeName: emp.employeeName || '',
+              designation: emp.employeeDesignation || '',
+              dateOfJoining: emp.dateOfJoining || '',
+              lastWorkingDay: lastWorkingDay || '—',
+              paydays: paydays,
+              monthlyRate: monthlyRate,
+              salaryPaid: salaryPaid,
+              remarks: remarks
+            };
+          });
+        } catch (annexErr) {
+          console.error("Error compiling annexure data:", annexErr);
+        }
+
+        // 3. Upload Signature File
+        btn.textContent = 'Uploading Signature...';
         let signatureFileId = null;
         const sigFile = sigFileInput.files[0];
         const signatureFileName = sigFile.name;
@@ -2550,7 +2644,7 @@
           if (!fileData.success) {
             alert('Failed to upload signature image: ' + (fileData.message || 'Unknown error'));
             btn.disabled = false;
-            btn.textContent = 'Submit Request';
+            btn.textContent = 'Generate Invoice';
             return;
           }
 
@@ -2559,16 +2653,22 @@
           console.error("Error uploading signature file:", fileErr);
           alert('Error uploading signature image. Please try again.');
           btn.disabled = false;
-          btn.textContent = 'Submit Request';
+          btn.textContent = 'Generate Invoice';
           return;
         }
 
+        // 4. Calculate Final Financials & Prepare Payload
         const salaryBilled = parseFloat(document.getElementById('invCalcSalary').value);
         const adminFee = parseFloat(document.getElementById('invCalcAdminFee').value);
         const gst = parseFloat(document.getElementById('invCalcGST').value);
         const totalAmount = parseFloat(document.getElementById('invCalcTotal').value);
 
+        const subTotal = salaryBilled + adminFee;
+        const cgst = gst / 2;
+        const sgst = gst / 2;
+
         const payload = {
+          // Old fields for backward-compatibility
           month,
           projectName,
           ctc,
@@ -2592,11 +2692,42 @@
           regPan,
           regGstn,
           regStateCode,
-          regHsnSac
+          regHsnSac,
+
+          // New fields
+          projectId: projectCode,
+          year,
+          to: {
+            name: toName,
+            designation: toDesignation,
+            address: toAddress1 + (toAddress2 ? ", " + toAddress2 : ""),
+            gstNo: toGstNo,
+            state: toState,
+            refWorkOrder: toRef
+          },
+          ctcAmount: salaryBilled,
+          managementFeesPercent: adminFeePercent,
+          managementFeesAmount: adminFee,
+          subTotal,
+          cgst,
+          sgst,
+          total: totalAmount,
+          amountInWords: numberToIndianWords(totalAmount),
+          bankDetails: {
+            accountNo: bankAccountNo,
+            ifsCode: bankIfsc,
+            cin: regCin,
+            panNo: regPan,
+            gstnNo: regGstn,
+            stateCode: regStateCode,
+            hsnSac: regHsnSac
+          },
+          annexureData,
+          status: 'pending',
+          generatedBy: localStorage.getItem('employeeName') || "Admin"
         };
 
-        btn.disabled = true;
-        btn.textContent = 'Submitting Request...';
+        btn.textContent = 'Saving Invoice...';
 
         try {
           const res = await fetch(`${API_BASE}/invoices`, {
@@ -2607,7 +2738,7 @@
 
           const data = await res.json();
           if (data.success) {
-            alert('Invoice request submitted successfully!');
+            alert('Invoice generated and sent to Accounts.');
             document.getElementById('raiseInvoiceForm').reset();
             document.getElementById('invSignatureFileName').textContent = 'No file chosen';
             document.getElementById('invSignatureFileName').style.color = '#64748b';
@@ -2771,7 +2902,8 @@
             document.getElementById('prevToAddress2').textContent = record.toAddress2 || '';
             document.getElementById('prevToGstNo').textContent = record.gstNo || '';
             document.getElementById('prevToState').textContent = record.state || '';
-            document.getElementById('prevRef').textContent = "Work order – " + (record.ref || '');
+            const refText = record.ref || '';
+            document.getElementById('prevRef').textContent = refText.toLowerCase().startsWith("work order") ? refText : (refText ? "Work order – " + refText : '');
           } else {
             // Fallback to whatever is currently filled in the main form recipient details tab if any
             const detToName = document.getElementById('detailsToName')?.value;
@@ -2788,7 +2920,8 @@
             document.getElementById('prevToAddress2').textContent = detToAddr2 || "";
             document.getElementById('prevToGstNo').textContent = detGst || "";
             document.getElementById('prevToState').textContent = detState || "";
-            document.getElementById('prevRef').textContent = detRef ? "Work order – " + detRef : "";
+            const refText = detRef || '';
+            document.getElementById('prevRef').textContent = refText.toLowerCase().startsWith("work order") ? refText : (refText ? "Work order – " + refText : '');
           }
         } catch (err) {
           console.error("Error loading invoice details for preview:", err);
@@ -3463,7 +3596,7 @@
                 </tr>
                 <tr>
                   <td style="border:1px solid #000; padding:4px 6px; font-weight:600;">Invoice Month</td>
-                  <td id="prevInvoiceMonth" style="border:1px solid #000; padding:4px 6px; text-align:right;"></td>
+                  <td id="prevInvoiceMonth" style="border:1px solid #000; padding:4px 6px; text-align:left;"></td>
                 </tr>
               </table>
             </div>
@@ -3598,13 +3731,11 @@
               </div>
               
               <!-- Signature Area Section -->
-              <div style="width:45%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding:20px; box-sizing:border-box; min-height:220px;">
+              <div style="width:45%; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px; box-sizing:border-box; min-height:220px;">
                 <!-- Signature Image Container -->
-                <div id="prevSignatureContainer" style="margin-bottom:10px; display:none; justify-content:center; align-items:center;">
-                  <img id="prevSignatureImg" src="" style="max-width:150px; max-height:100px; object-fit:contain;" alt="Signature & Stamp" />
+                <div id="prevSignatureContainer" style="width:100%; height:100%; display:none; justify-content:center; align-items:center;">
+                  <img id="prevSignatureImg" src="" style="width:75%; max-height:165px; object-fit:contain;" alt="Signature & Stamp" />
                 </div>
-                <!-- Finance & Accounts label -->
-                <div style="font-weight:bold; font-size:14px; text-align:center; color:#000;">Finance & Accounts</div>
               </div>
               
             </div>
@@ -3632,6 +3763,10 @@
     }
     #modalTableBody tr:hover {
       background: #f8fafc;
+    }
+    /* Ensure all preview sheet text fields align to left (while inline styled amount values remain right-aligned) */
+    #invoicePreviewSheet table td, #invoicePreviewSheet table th {
+      text-align: left;
     }
     </style>
 
