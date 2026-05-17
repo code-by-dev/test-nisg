@@ -4426,9 +4426,12 @@ function generateProjectRowHtml(p, options = {}) {
   const selectionCompleted = localStorage.getItem("projectSelectionCompleted") === "true";
 
   // Full access for HR Admin and Accounts.
-  // Vertical management gets full access in "My Projects" tab to match Accounts table structure.
-  let showFinancials = isFullAccess || (isVerticalUser && currentTab === 'my');
+  // Vertical Admin gets full access ONLY in "My Projects" tab to match Accounts table structure.
+  // Vertical Head NEVER gets financials (IT Admin-like view only).
+  let showFinancials = isFullAccess || (isVerticalAdmin && currentTab === 'my');
   let showAccountManager = true; // Always visible for these roles now per user request
+  // Action column: hidden for Vertical users on "All Projects" tab (IT Admin-like)
+  let showAction = isFullAccess || !(isVerticalUser && currentTab === 'all');
 
   let revenueTd = "", periodTd = "";
   if (showFinancials) {
@@ -4450,8 +4453,8 @@ function generateProjectRowHtml(p, options = {}) {
 
   let rowContent = "";
   
-  // Selection checkbox for Vertical Admin initial setup
-  if (isVerticalUser && currentTab === "my" && !selectionCompleted) {
+  // Selection checkbox for Vertical Admin initial setup (NOT Vertical Head)
+  if (isVerticalAdmin && currentTab === "my" && !selectionCompleted) {
     rowContent += `<td><input type="checkbox" class="project-claim-chk" value="${docId}"></td>`;
   }
 
@@ -4476,15 +4479,17 @@ function generateProjectRowHtml(p, options = {}) {
     rowContent += `<td>${workOrderHtml}</td>`;
   }
 
-  // Action column logic
-  if (options.renderActions) {
-    rowContent += `<td>${options.renderActions(p)}</td>`;
-  } else {
-    rowContent += `
-      <td>
-        <button class="act-btn act-view" onclick="viewRequest('${docId}', '${code}')">👁 View</button>
-      </td>
-    `;
+  // Action column logic — hidden for Vertical users on "All Projects" tab
+  if (showAction) {
+    if (options.renderActions) {
+      rowContent += `<td>${options.renderActions(p)}</td>`;
+    } else {
+      rowContent += `
+        <td>
+          <button class="act-btn act-view" onclick="viewRequest('${docId}', '${code}')">👁 View</button>
+        </td>
+      `;
+    }
   }
   
   return rowContent;
@@ -4498,7 +4503,9 @@ function syncProjectTableHeaders(tableId) {
   const activeRole = localStorage.getItem("employeeType") || "";
   const fullAccessRoles = ["HR Admin", "Accounts"];
   const isFullAccess = fullAccessRoles.includes(activeRole);
-  const isVerticalUser = ["Vertical Admin", "Vertical Head"].includes(activeRole);
+  const isVerticalAdmin = activeRole === "Vertical Admin";
+  const isVerticalHead = activeRole === "Vertical Head";
+  const isVerticalUser = isVerticalAdmin || isVerticalHead;
   const selectionCompleted = localStorage.getItem("projectSelectionCompleted") === "true";
   const currentTab = window._currentProjectTab || 'all';
 
@@ -4517,19 +4524,21 @@ function syncProjectTableHeaders(tableId) {
 
   let headerHtml = "";
   
-  // Checkbox header for Vertical Admin initial setup
-  if (isVerticalUser && currentTab === "my" && !selectionCompleted) {
+  // Checkbox header for Vertical Admin initial setup only (NOT Vertical Head)
+  if (isVerticalAdmin && currentTab === "my" && !selectionCompleted) {
     headerHtml += `<th>Select</th>`;
   }
 
   allCols.forEach(col => {
     let visible = true;
     if (!isFullAccess) {
+      // Financial columns: only visible for Vertical Admin on "My Projects" tab
       if (["col-revenue", "col-period", "col-wo"].includes(col.id)) {
-        visible = (isVerticalUser && currentTab === "my");
+        visible = (isVerticalAdmin && currentTab === "my");
       }
+      // Action column: hidden for Vertical users on "All Projects" tab (IT Admin-like)
       if (col.id === "col-action") {
-        visible = true;
+        visible = !(isVerticalUser && currentTab === "all");
       }
     }
     if (visible) headerHtml += `<th>${col.text}</th>`;

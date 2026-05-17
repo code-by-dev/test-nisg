@@ -44,18 +44,11 @@ router.get("/", protect, async (req, res) => {
     if (!isPowerUser) {
       // Non-admins only see their own project codes
       filter.submittedByEmail = { $regex: new RegExp(`^${req.user.email}$`, "i") };
-    } else if (["Vertical Admin", "Vertical Head"].includes(req.userRole)) {
-       // Vertical management specific logic: 
-       // 1. If selection not completed, show ALL approved projects
-       // 2. If selection completed, show claimed + self-created
-       if (req.user.projectSelectionCompleted) {
-         filter.$or = [
-           { submittedByEmail: { $regex: new RegExp(`^${req.user.email}$`, "i") } },
-           { _id: { $in: req.user.claimedProjectIds || [] } }
-         ];
-       }
-       // Note: if projectSelectionCompleted is false, filter remains empty {}, showing ALL.
     }
+    // Vertical Admin / Vertical Head: NO server-side filtering.
+    // They always receive ALL approved projects.
+    // "My Projects" filtering is handled entirely on the frontend (Vertical Admin only).
+    // Vertical Head sees only "All Projects" (IT Admin-like view).
 
     const list = await ProjectCode.find(filter).sort({ createdAt: -1 }).lean();
 
@@ -88,11 +81,12 @@ router.get("/", protect, async (req, res) => {
         workOrderPath: item.workOrderPath || "",
       };
 
-      // Security: Hide sensitive fields if not authorized
-      // Vertical Admin sees full table for their own projects, but restricted for others
-      // Exception: If selection is not completed, they see full table for initial selection
-      const selectionCompleted = req.user.projectSelectionCompleted;
-      if (!isFullAccess && !(isVerticalAdmin && (isOwner || !selectionCompleted))) {
+      // Security: Hide sensitive fields for non-privileged roles
+      // Vertical Admin: keeps all fields — frontend controls per-tab column visibility
+      // Vertical Head: strip sensitive fields (IT Admin-like read-only view)
+      const isVerticalHead = req.userRole === "Vertical Head";
+      if (!isFullAccess && !isVerticalAdmin) {
+        // Vertical Head and other non-admin roles: strip sensitive fields
         delete normalizedItem.revenueBooked;
         delete normalizedItem.period;
         delete normalizedItem.workOrderPath;

@@ -944,6 +944,12 @@
             }
           }
 
+          // Completely hide Pending Requests for HR User
+          if (employeeType === "HR User" || employeeType === "HR") {
+            const tabPending = document.getElementById("tabPending");
+            if (tabPending) tabPending.style.display = "none";
+          }
+
           loadRequests();
           // renderProjectCodeTable is called by window.load in form.js automatically
         });

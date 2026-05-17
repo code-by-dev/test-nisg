@@ -110,18 +110,25 @@ router.post("/", protect, upload.single("workOrder"), async (req, res) => {
   }
 });
 
-// ── GET /api/project-code-requests  (HR Admin lists all; ?status=approved to filter)
+// ── GET /api/project-code-requests  (Project Admin / HR Admin see all; normal users see own)
 router.get("/", protect, async (req, res) => {
   try {
     const filter = {};
     if (req.query.status) filter.status = req.query.status;
 
-    // Role-based visibility filtering
-    const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin"];
-    const isPowerUser = adminRoles.includes(req.userRole);
+    const currentRole = (req.userRole || "").trim().toLowerCase();
 
-    if (!isPowerUser) {
-      // Non-admins only see their own submissions
+    // HR User & HR: completely denied access to pending requests
+    if (currentRole === "hr user" || currentRole === "hr") {
+      return res.status(403).json({ success: false, message: "Forbidden: HR User does not have access to pending requests" });
+    }
+
+    // Role-based visibility: only Project Admin and HR Admin see ALL requests
+    const fullAccessRoles = ["hr admin", "project admin", "admin", "system admin"];
+    const isFullAccess = fullAccessRoles.includes(currentRole);
+
+    if (!isFullAccess) {
+      // Normal users (Vertical Admin, Vertical Head, others): only their own submissions
       filter.submittedByEmail = { $regex: new RegExp(`^${req.user.email}$`, "i") };
     }
 
@@ -135,14 +142,21 @@ router.get("/", protect, async (req, res) => {
 // ── GET /api/project-code-requests/:id  (view one)
 router.get("/:id", protect, async (req, res) => {
   try {
+    const currentRole = (req.userRole || "").trim().toLowerCase();
+
+    // HR User: completely denied
+    if (currentRole === "hr user" || currentRole === "hr") {
+      return res.status(403).json({ success: false, message: "Forbidden: HR User does not have access to pending requests" });
+    }
+
     const doc = await ProjectCodeRequest.findById(req.params.id);
     if (!doc) return res.status(404).json({ success: false, message: "Not found" });
 
-    // Security: check ownership for non-admin users
-    const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin"];
-    const isPowerUser = adminRoles.includes(req.userRole);
+    // Security: Project Admin and HR Admin can view all; others only their own
+    const fullAccessRoles = ["hr admin", "project admin", "admin", "system admin"];
+    const isFullAccess = fullAccessRoles.includes(currentRole);
 
-    if (!isPowerUser) {
+    if (!isFullAccess) {
       if (!doc.submittedByEmail || doc.submittedByEmail.toLowerCase() !== req.user.email.toLowerCase()) {
         return res.status(403).json({ success: false, message: "Forbidden: You do not have access to this request" });
       }
@@ -213,10 +227,12 @@ router.patch("/:id/approve", protect, async (req, res) => {
 // ── PATCH /api/project-code-requests/:id/reject
 router.patch("/:id/reject", protect, async (req, res) => {
   try {
-    // Restrict to admin roles
-    const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin"];
-    if (!adminRoles.includes(req.userRole)) {
-      return res.status(403).json({ success: false, message: "Forbidden: Only admins can reject requests" });
+    const currentRole = (req.userRole || "").trim().toLowerCase();
+
+    // Restrict to Project Admin and HR Admin only
+    const adminRoles = ["hr admin", "project admin", "admin", "system admin"];
+    if (!adminRoles.includes(currentRole)) {
+      return res.status(403).json({ success: false, message: "Forbidden: Only Project Admin or HR Admin can reject requests" });
     }
 
     const doc = await ProjectCodeRequest.findById(req.params.id);
@@ -235,14 +251,21 @@ router.patch("/:id/reject", protect, async (req, res) => {
 // ── PATCH /api/project-code-requests/:id  (update and resubmit)
 router.patch("/:id", protect, upload.single("workOrder"), async (req, res) => {
   try {
+    const currentRole = (req.userRole || "").trim().toLowerCase();
+
+    // HR User: denied
+    if (currentRole === "hr user" || currentRole === "hr") {
+      return res.status(403).json({ success: false, message: "Forbidden: HR User cannot update requests" });
+    }
+
     const doc = await ProjectCodeRequest.findById(req.params.id);
     if (!doc) return res.status(404).json({ success: false, message: "Request not found" });
 
-    // Security: check ownership for non-admin users
-    const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin"];
-    const isPowerUser = adminRoles.includes(req.userRole);
+    // Security: Project Admin and HR Admin can edit any; others only their own
+    const fullAccessRoles = ["hr admin", "project admin", "admin", "system admin"];
+    const isFullAccess = fullAccessRoles.includes(currentRole);
 
-    if (!isPowerUser) {
+    if (!isFullAccess) {
       if (!doc.submittedByEmail || doc.submittedByEmail.toLowerCase() !== req.user.email.toLowerCase()) {
         return res.status(403).json({ success: false, message: "Forbidden: You cannot update this request" });
       }
@@ -273,14 +296,21 @@ router.patch("/:id", protect, upload.single("workOrder"), async (req, res) => {
 // ── DELETE /api/project-code-requests/:id
 router.delete("/:id", protect, async (req, res) => {
   try {
+    const currentRole = (req.userRole || "").trim().toLowerCase();
+
+    // HR User: denied
+    if (currentRole === "hr user" || currentRole === "hr") {
+      return res.status(403).json({ success: false, message: "Forbidden: HR User cannot delete requests" });
+    }
+
     const doc = await ProjectCodeRequest.findById(req.params.id);
     if (!doc) return res.status(404).json({ success: false, message: "Not found" });
 
-    // Security: check ownership for non-admin users
-    const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin"];
-    const isPowerUser = adminRoles.includes(req.userRole);
+    // Security: Project Admin and HR Admin can delete any; others only their own
+    const fullAccessRoles = ["hr admin", "project admin", "admin", "system admin"];
+    const isFullAccess = fullAccessRoles.includes(currentRole);
 
-    if (!isPowerUser) {
+    if (!isFullAccess) {
       if (!doc.submittedByEmail || doc.submittedByEmail.toLowerCase() !== req.user.email.toLowerCase()) {
         return res.status(403).json({ success: false, message: "Forbidden: You cannot delete this request" });
       }

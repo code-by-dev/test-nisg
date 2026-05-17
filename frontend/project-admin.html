@@ -1324,6 +1324,13 @@
             populateRoleSwitcher();
             applySidebarVisibility(localStorage.getItem("employeeType"));
 
+            // Completely hide Pending Requests for HR User
+            const activeRole = localStorage.getItem("employeeType");
+            if (activeRole === "HR User" || activeRole === "HR") {
+                const pendingTab = document.getElementById("wsTabPending");
+                if (pendingTab) pendingTab.style.display = "none";
+            }
+
             // Populate year dropdown in the Request panel
             const yearSel = document.getElementById('startYear');
             if (yearSel) {
