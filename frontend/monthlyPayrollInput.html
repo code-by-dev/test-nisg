@@ -480,7 +480,53 @@
         <!-- TABLE -->
         <!-- TAB 1 -->
         <div id="tab1" class="tab-content">
-          <h3>Attendance</h3>
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+            <div style="display: flex; gap: 15px; align-items: center;">
+              <h3 style="margin: 0;">Attendance</h3>
+              <div class="attendance-period-picker"
+                style="display: flex; gap: 10px; align-items: center; background: white; padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(0, 109, 183, 0.15); box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                <label for="attendanceMonthSelect"
+                  style="font-weight: 700; color: #003a8f; font-size: 14px; margin: 0;">Month:</label>
+                <select id="attendanceMonthSelect"
+                  onchange="this.dataset.userSelected='true'; handleAttendancePeriodChange()"
+                  style="padding: 6px 10px; border-radius: 6px; border: 1px solid #d0d5e8; outline: none; font-size: 13px; font-weight: 600; color: #2c3e50;">
+                  <option value="January">January</option>
+                  <option value="February">February</option>
+                  <option value="March">March</option>
+                  <option value="April">April</option>
+                  <option value="May">May</option>
+                  <option value="June">June</option>
+                  <option value="July">July</option>
+                  <option value="August">August</option>
+                  <option value="September">September</option>
+                  <option value="October">October</option>
+                  <option value="November">November</option>
+                  <option value="December">December</option>
+                </select>
+                <label for="attendanceYearSelect"
+                  style="font-weight: 700; color: #003a8f; font-size: 14px; margin: 0; margin-left: 10px;">Year:</label>
+                <select id="attendanceYearSelect"
+                  onchange="this.dataset.userSelected='true'; handleAttendancePeriodChange()"
+                  style="padding: 6px 10px; border-radius: 6px; border: 1px solid #d0d5e8; outline: none; font-size: 13px; font-weight: 600; color: #2c3e50;">
+                  <option value="2023">2023</option>
+                  <option value="2024">2024</option>
+                  <option value="2025">2025</option>
+                  <option value="2026">2026</option>
+                  <option value="2027">2027</option>
+                  <option value="2028">2028</option>
+                  <option value="2029">2029</option>
+                  <option value="2030">2030</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <button id="saveAllAttendanceBtn" onclick="saveAllAttendance()" class="proceed-btn"
+                style="margin: 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #006db7, #005a96); display: flex; align-items: center; gap: 8px;">
+                💾 Save All
+              </button>
+            </div>
+          </div>
           <table class="selection-table">
             <thead>
               <tr>
@@ -499,7 +545,7 @@
             </thead>
             <tbody id="tab1Body">
               <tr>
-                <td colspan="8">Data will load here</td>
+                <td colspan="10">Data will load here</td>
               </tr>
             </tbody>
           </table>
@@ -896,6 +942,8 @@
       });
 
       let allProjects = [];
+      let selectedProjectCode = "";
+      let selectedProjectName = "";
 
       async function loadProjects() {
         const grid = document.getElementById("projectsGrid");
@@ -963,6 +1011,9 @@
       }
 
       function selectProject(code, name) {
+        selectedProjectCode = code;
+        selectedProjectName = name;
+
         document.getElementById("projectSelectionView").style.display = "none";
         document.getElementById("employeeSelectionView").style.display = "block";
         document.getElementById("payrollInputView").style.display = "none";
@@ -1043,9 +1094,255 @@
         renderSelectedPayrollTable(selectedEmployees);
       }
 
-      function renderSelectedPayrollTable(employees) {
+      function getDaysInMonthForYear(monthName, year) {
         const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const monthIndex = months.indexOf(monthName);
+        const targetYear = year || new Date().getFullYear();
+        return new Date(targetYear, monthIndex + 1, 0).getDate();
+      }
+
+      async function handleAttendancePeriodChange() {
+        const monthSelect = document.getElementById("attendanceMonthSelect");
+        const yearSelect = document.getElementById("attendanceYearSelect");
+        if (!monthSelect || !yearSelect) return;
+
+        const selectedMonth = monthSelect.value;
+        const selectedYear = yearSelect.value;
+        const period = `${selectedMonth} ${selectedYear}`;
+
+        if (!selectedProjectCode) return;
+
+        try {
+          // Fetch already saved attendance data using the new API
+          const res = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(selectedProjectCode)}&month=${encodeURIComponent(selectedMonth)}&year=${encodeURIComponent(selectedYear)}`);
+          const savedRecords = await res.json();
+
+          const tbody = document.getElementById("tab1Body");
+          if (!tbody) return;
+
+          const rows = tbody.querySelectorAll("tr");
+          rows.forEach(row => {
+            // Skip placeholder row if any
+            if (row.cells.length === 1 && row.cells[0].colSpan > 1) return;
+
+            const employeeCode = row.children[1]?.innerText?.trim() || '';
+            const name = row.children[2]?.innerText?.trim() || '';
+
+            // Find matching saved record by employeeCode
+            const saved = savedRecords.find(r => r.employeeCode === employeeCode);
+
+            const payDaysInput = row.querySelector('input[name="payDays"]');
+            const lopInput = row.querySelector('input[name="noofLeaveswopay"]');
+            const hrSpocInput = row.querySelector('input[name="hrSpoc"]');
+            const remarkInput = row.querySelector('input[name="remark"]');
+            const monthSpan = row.querySelector('.row-month-year');
+            const actionTd = row.children[9];
+
+            if (monthSpan) {
+              monthSpan.textContent = period;
+            }
+
+            if (saved) {
+              // Pre-fill saved values (disabled by default)
+              if (payDaysInput) {
+                payDaysInput.value = saved.payday != null ? saved.payday : '';
+                payDaysInput.disabled = true;
+              }
+              if (lopInput) {
+                lopInput.value = saved.lop != null ? saved.lop : '';
+                lopInput.disabled = true;
+              }
+              if (hrSpocInput) {
+                hrSpocInput.value = saved.hrSpoc || '';
+                hrSpocInput.disabled = true;
+              }
+              if (remarkInput) {
+                remarkInput.value = saved.remark || '';
+                remarkInput.disabled = true;
+              }
+              row.setAttribute("data-saved", "true");
+            } else {
+              // Unsaved/Editable state (but disabled by default until Update is clicked)
+              const daysInMonth = getDaysInMonthForYear(selectedMonth, parseInt(selectedYear));
+
+              if (payDaysInput) {
+                payDaysInput.value = daysInMonth;
+                payDaysInput.disabled = true;
+              }
+              if (lopInput) {
+                lopInput.value = '';
+                lopInput.disabled = true;
+              }
+              if (remarkInput) {
+                remarkInput.value = '';
+                remarkInput.disabled = true;
+              }
+              if (hrSpocInput) {
+                hrSpocInput.disabled = true;
+              }
+
+              row.setAttribute("data-saved", "false");
+            }
+
+            row.setAttribute("data-editing", "false");
+            row.style.background = ""; // Reset edit background
+
+            // Always render the Update button! No more locked badge!
+            if (actionTd) {
+              actionTd.innerHTML = `<button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button>`;
+            }
+          });
+
+        } catch (err) {
+          console.error("Error changing period:", err);
+        }
+      }
+
+      function enableRowEditing(btn) {
+        const row = btn.closest("tr");
+        if (!row) return;
+
+        // Mark row as editing
+        row.setAttribute("data-editing", "true");
+
+        // Enable editable inputs
+        row.querySelectorAll('input[name="payDays"], input[name="noofLeaveswopay"], input[name="hrSpoc"], input[name="remark"]').forEach(input => {
+          input.disabled = false;
+        });
+
+        // Soft yellow highlighting for edit mode
+        row.style.background = "#fff9f2";
+        btn.textContent = "Editing...";
+        btn.disabled = true;
+        btn.style.opacity = "0.7";
+      }
+
+      async function saveAllAttendance() {
+        const tbody = document.getElementById("tab1Body");
+        if (!tbody) return;
+
+        const rows = Array.from(tbody.querySelectorAll("tr")).filter(row => {
+          return row.getAttribute("data-editing") === "true";
+        });
+
+        if (rows.length === 0) {
+          alert("No rows have been edited or marked for update. Click 'Update' on a row to edit it.");
+          return;
+        }
+
+        const selectedMonth = document.getElementById("attendanceMonthSelect").value;
+        const selectedYear = document.getElementById("attendanceYearSelect").value;
+
+        const records = [];
+
+        for (const row of rows) {
+          const employeeCode = row.children[1]?.innerText?.trim() || '';
+          const name = row.children[2]?.innerText?.trim() || '';
+          const payDay = row.querySelector('input[name="payDays"]')?.value || '';
+          const lwp = row.querySelector('input[name="noofLeaveswopay"]')?.value || '0';
+          const hrSpoc = row.querySelector('input[name="hrSpoc"]')?.value || '';
+          const remark = row.querySelector('input[name="remark"]')?.value || '';
+
+          records.push({
+            employeeCode: employeeCode,
+            employeeName: name,
+            payday: Number(payDay),
+            lop: Number(lwp),
+            remark: remark,
+            hrSpoc: hrSpoc,
+            savedBy: "Admin"
+          });
+        }
+
+        const payload = {
+          projectId: selectedProjectCode,
+          projectName: selectedProjectName,
+          month: selectedMonth,
+          year: selectedYear,
+          records: records
+        };
+
+        const saveBtn = document.getElementById("saveAllAttendanceBtn");
+        const originalHtml = saveBtn.innerHTML;
+        saveBtn.innerHTML = `⏳ Saving All...`;
+        saveBtn.disabled = true;
+
+        try {
+          const res = await fetch(`${API_BASE}/attendance/save`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!res.ok) throw new Error('Save all failed');
+
+          rows.forEach(row => {
+            row.setAttribute("data-saved", "true");
+            row.setAttribute("data-editing", "false");
+            row.style.background = ""; // Reset highlighting
+
+            row.querySelectorAll('input[name="payDays"], input[name="noofLeaveswopay"], input[name="hrSpoc"], input[name="remark"]').forEach(input => {
+              input.disabled = true;
+            });
+
+            const actionTd = row.children[9];
+            if (actionTd) {
+              actionTd.innerHTML = `<button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button>`;
+            }
+          });
+
+          alert(`Successfully saved ${rows.length} attendance record(s).`);
+        } catch (err) {
+          console.error(err);
+          alert('Error saving attendance data. Please try again.');
+        } finally {
+          saveBtn.innerHTML = originalHtml;
+          saveBtn.disabled = false;
+        }
+      }
+
+      function loadEmployees() {
+        const selectedIndices = Array.from(document.querySelectorAll(".row-checkbox:checked"))
+          .map(cb => parseInt(cb.dataset.index));
+
+        if (selectedIndices.length === 0) {
+          renderSelectedPayrollTable(projectEmployees);
+        } else {
+          const selectedEmployees = selectedIndices.map(idx => projectEmployees[idx]);
+          renderSelectedPayrollTable(selectedEmployees);
+        }
+      }
+
+      async function renderSelectedPayrollTable(employees) {
+        const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
         const currentMonthName = new Date().toLocaleString("en-US", { month: "long" });
+        const currentYear = new Date().getFullYear().toString();
+
+        const monthSelect = document.getElementById("attendanceMonthSelect");
+        const yearSelect = document.getElementById("attendanceYearSelect");
+
+        // Set to current month and year by default if they haven't been selected yet by user interaction
+        if (monthSelect && !monthSelect.dataset.userSelected) {
+          monthSelect.value = currentMonthName;
+        }
+        if (yearSelect && !yearSelect.dataset.userSelected) {
+          yearSelect.value = currentYear;
+        }
+
+        const selectedMonth = monthSelect ? monthSelect.value : currentMonthName;
+        const selectedYear = yearSelect ? yearSelect.value : currentYear;
+        const period = `${selectedMonth} ${selectedYear}`;
+
+        let savedRecords = [];
+        if (selectedProjectCode) {
+          try {
+            const res = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(selectedProjectCode)}&month=${encodeURIComponent(selectedMonth)}&year=${encodeURIComponent(selectedYear)}`);
+            savedRecords = await res.json();
+          } catch (err) {
+            console.error("Error fetching saved records:", err);
+          }
+        }
 
         // Clear all tab bodies and reset Select All checkboxes
         for (let i = 1; i <= 8; i++) {
@@ -1056,24 +1353,44 @@
         }
 
         employees.forEach(emp => {
+          // Find matching saved record
+          const saved = savedRecords.find(r => r.employeeCode === emp.employeeCode);
+
           // --- TAB 1: Attendance ---
           const row1 = document.createElement("tr");
-          row1.innerHTML = `
-            <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
-            <td>${emp.employeeCode || ''}</td>
-            <td>${emp.employeeName || ''}</td>
-            <td><input type="number" name="payDays" value="${getDaysInMonth(currentMonthName)}" placeholder="0" style="padding: 6px; width: 60px;" /></td>
-            <td><input type="number" name="noofLeaveswopay" class="noofLeaveswopay"  style="padding: 6px; width: 60px;" /></td>
-            <td>
-              <select name="month" onchange="handleMonthChange(this)" style="padding: 6px; border-radius: 4px; border: 1px solid #ddd;">
-                ${months.map(m => `<option value="${m}" ${m === currentMonthName ? "selected" : ""}>${m}</option>`).join("")}
-              </select>
-            </td>
-            <td>${emp.projectName || emp.projectCode || ''}</td>
-            <td><input type="text" name="hrSpoc" value="${formatHrSpocForDisplay(emp.hrSpoc)}" placeholder="HR SPOC" style="padding: 6px; width: 100px;" /></td>
-            <td><input type="text" name="remark" placeholder="Remark" style="padding: 6px; width: 100px;" /></td>
-            <td><button onclick="savePayrollRow(this)" style="background:#006db7;color:white;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:600;">Save</button></td>
-          `;
+
+          if (saved) {
+            row1.setAttribute("data-saved", "true");
+            row1.setAttribute("data-editing", "false");
+            row1.innerHTML = `
+              <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
+              <td>${emp.employeeCode || ''}</td>
+              <td>${emp.employeeName || ''}</td>
+              <td><input type="number" name="payDays" value="${saved.payday != null ? saved.payday : ''}" placeholder="0" style="padding: 6px; width: 60px;" disabled /></td>
+              <td><input type="number" name="noofLeaveswopay" class="noofLeaveswopay" value="${saved.lop != null ? saved.lop : ''}" style="padding: 6px; width: 60px;" disabled /></td>
+              <td><span class="row-month-year" style="font-weight: 600; color: #2c3e50;">${period}</span></td>
+              <td>${emp.projectName || emp.projectCode || ''}</td>
+              <td><input type="text" name="hrSpoc" value="${saved.hrSpoc || ''}" placeholder="HR SPOC" style="padding: 6px; width: 100px;" disabled /></td>
+              <td><input type="text" name="remark" value="${saved.remark || ''}" placeholder="Remark" style="padding: 6px; width: 100px;" disabled /></td>
+              <td><button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button></td>
+            `;
+          } else {
+            row1.setAttribute("data-saved", "false");
+            row1.setAttribute("data-editing", "false");
+            const daysInMonth = getDaysInMonthForYear(selectedMonth, parseInt(selectedYear));
+            row1.innerHTML = `
+              <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
+              <td>${emp.employeeCode || ''}</td>
+              <td>${emp.employeeName || ''}</td>
+              <td><input type="number" name="payDays" value="${daysInMonth}" placeholder="0" style="padding: 6px; width: 60px;" disabled /></td>
+              <td><input type="number" name="noofLeaveswopay" class="noofLeaveswopay" style="padding: 6px; width: 60px;" disabled /></td>
+              <td><span class="row-month-year" style="font-weight: 600; color: #2c3e50;">${period}</span></td>
+              <td>${emp.projectName || emp.projectCode || ''}</td>
+              <td><input type="text" name="hrSpoc" value="${formatHrSpocForDisplay(emp.hrSpoc)}" placeholder="HR SPOC" style="padding: 6px; width: 100px;" disabled /></td>
+              <td><input type="text" name="remark" placeholder="Remark" style="padding: 6px; width: 100px;" disabled /></td>
+              <td><button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button></td>
+            `;
+          }
           document.getElementById("tab1Body").appendChild(row1);
 
           // --- TAB 2: New Joiner Pay Master ---

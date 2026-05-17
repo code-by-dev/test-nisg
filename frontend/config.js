@@ -12,7 +12,8 @@
 
   const isLocal =
     hostname === "localhost" ||
-    hostname === "127.0.0.1";
+    hostname === "127.0.0.1" ||
+    window.location.protocol === "file:";
 
   const NISG_API_ORIGIN = isLocal
     ? "http://localhost:5000"

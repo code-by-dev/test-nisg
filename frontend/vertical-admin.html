@@ -420,6 +420,43 @@
       background: #3498db;
       box-shadow: 0 0 6px rgba(52, 152, 219, 0.5);
     }
+
+    /* Print Media Query */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #invoicePreviewModal, #invoicePreviewModal * {
+        visibility: visible !important;
+      }
+      #invoicePreviewModal {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        background: none !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      #invoicePreviewSheet, #invoicePreviewSheet * {
+        visibility: visible !important;
+      }
+      #invoicePreviewSheet {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 
@@ -841,11 +878,6 @@
                      border-radius:6px 6px 0 0;cursor:pointer;">
             📋 Invoice Details
           </button>
-          <button id="invTabCTC" onclick="switchInvTab('ctc')" style="padding:9px 20px;border:none;background:none;font-size:14px;font-weight:600;
-                     color:#666;border-bottom:3px solid transparent;margin-bottom:-2px;
-                     border-radius:6px 6px 0 0;cursor:pointer;">
-            📊 CTC Table
-          </button>
         </div>
 
         <!-- Tab: Raise Invoice Form -->
@@ -860,9 +892,16 @@
             <form id="raiseInvoiceForm" onsubmit="return false;">
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;">
                 <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Project
+                    Name *</label>
+                  <input type="text" id="invProjectName" list="list_inv_projectName" required oninput="checkShowViewFinalTable()" onchange="checkShowViewFinalTable()"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                  <datalist id="list_inv_projectName"></datalist>
+                </div>
+                <div>
                   <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Month
                     *</label>
-                  <select id="invMonth" required onchange="updateWorkingDays()"
+                  <select id="invMonth" required onchange="updateWorkingDays(); checkShowViewFinalTable();"
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                     <option value="">Select Month</option>
                     <option value="January">January</option>
@@ -880,11 +919,26 @@
                   </select>
                 </div>
                 <div>
-                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Project
-                    Name *</label>
-                  <input type="text" id="invProjectName" list="list_inv_projectName" required
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Year
+                    *</label>
+                  <select id="invYear" required onchange="updateWorkingDays(); checkShowViewFinalTable();"
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
-                  <datalist id="list_inv_projectName"></datalist>
+                    <option value="">Select Year</option>
+                    <!-- Years populated via JS -->
+                  </select>
+                </div>
+
+                <div id="raiseInvoiceButtonsContainer" style="display:none; align-self:end; gap:10px;">
+                  <button type="button" id="btnViewFinalTable" onclick="openFinalTableModal()"
+                    style="padding:10px 18px; background:#006db7; color:white; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; height:40px; display:inline-flex; align-items:center; gap:6px; box-shadow: 0 2px 6px rgba(0,109,183,0.2); transition: all 0.2s;"
+                    onmouseover="this.style.background='#005a96'" onmouseout="this.style.background='#006db7'">
+                    📊 View Final Table
+                  </button>
+                  <button type="button" id="btnViewInvoiceDetails" onclick="openInvoiceDetailsModal()"
+                    style="padding:10px 18px; background:#28a745; color:white; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; height:40px; display:inline-flex; align-items:center; gap:6px; box-shadow: 0 2px 6px rgba(40,167,69,0.2); transition: all 0.2s;"
+                    onmouseover="this.style.background='#218838'" onmouseout="this.style.background='#28a745'">
+                    📋 View Invoice Details
+                  </button>
                 </div>
 
                 <div>
@@ -894,24 +948,109 @@
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                 </div>
                 <div>
-                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Total
-                    Working Days *</label>
-                  <input type="number" id="invWorkingDays" required min="1" max="31" oninput="calculateInvoice()"
-                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
-                </div>
-                <div>
-                  <label
-                    style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Attendance
-                    (No. of Paydays) *</label>
-                  <input type="number" id="invPaydays" required min="0" max="31" step="0.5" oninput="calculateInvoice()"
-                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
-                </div>
-                <div>
                   <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">NISG
                     Administration Fee (%) *</label>
                   <input type="number" id="invAdminFeePercent" required min="0" max="100" step="0.01"
                     oninput="calculateInvoice()"
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+                <div style="display:none;">
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Total
+                    Working Days *</label>
+                  <input type="number" id="invWorkingDays" min="1" max="31" oninput="calculateInvoice()"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+                <div style="display:none;">
+                  <label
+                    style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Attendance
+                    (No. of Paydays) *</label>
+                  <input type="number" id="invPaydays" min="0" max="31" step="0.5" oninput="calculateInvoice()"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Invoice No. *</label>
+                  <input type="text" id="invInvoiceNo" required
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Invoice Date *</label>
+                  <input type="date" id="invInvoiceDate" required
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Invoice Month *</label>
+                  <input type="text" id="invInvoiceMonth" required readonly
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;background:#f8fafc;text-align:right;font-weight:600;">
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Signature & Stamp Image *</label>
+                  <div style="position:relative; display:flex; align-items:center; gap:10px;">
+                    <input type="file" id="invSignatureFile" accept="image/*" required style="display:none;" onchange="handleSignatureFileChange(this)">
+                    <button type="button" onclick="document.getElementById('invSignatureFile').click()"
+                      style="flex-grow:1; padding:9px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; background:#fff; color:#2c3e50; cursor:pointer; font-weight:600; text-align:left; display:inline-flex; align-items:center; gap:8px; box-sizing:border-box; width:100%; border: 1px solid #d0d5dd; outline: none; transition: all 0.2s;">
+                      <span>📷 Upload Signature & Stamp</span>
+                    </button>
+                    <span id="invSignatureFileName" style="font-size:12px; color:#64748b; font-weight:600; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">No file chosen</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bank Details Section -->
+              <h3 style="margin: 24px 0 16px; color: #006db7; font-size: 16px; border-bottom: 2px solid #eef4fb; padding-bottom: 8px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                🏦 Bank Details
+              </h3>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px 22px; background: #fff; border: 1px solid #e8edf5; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); margin-bottom: 20px;">
+                <div>
+                  <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:4px;">Account Holder Name *</label>
+                  <input type="text" id="invBankAccountName" required placeholder="e.g. NISG"
+                    style="width:100%; padding:9px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
+                </div>
+                <div>
+                  <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:4px;">A/c No. *</label>
+                  <input type="text" id="invBankAccountNo" required placeholder="e.g. 1234567890"
+                    style="width:100%; padding:9px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
+                </div>
+                <div>
+                  <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:4px;">IFS Code *</label>
+                  <input type="text" id="invBankIfsc" required placeholder="e.g. SBIN0001234"
+                    style="width:100%; padding:9px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box; text-transform:uppercase;">
+                </div>
+                <div>
+                  <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:4px;">Bank Name *</label>
+                  <input type="text" id="invBankName" required placeholder="e.g. State Bank of India"
+                    style="width:100%; padding:9px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
+                </div>
+              </div>
+
+              <!-- Registration Detail Subsection -->
+              <h4 style="margin: 20px 0 12px; color: #475569; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; padding-left: 4px;">
+                📋 Registration Detail
+              </h4>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px 22px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 20px; border-radius: 12px; margin-bottom: 24px;">
+                <div>
+                  <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">CIN *</label>
+                  <input type="text" id="invRegCin" required placeholder="e.g. U74140DL1998PLC093123"
+                    style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff; text-transform:uppercase;">
+                </div>
+                <div>
+                  <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">PAN No. *</label>
+                  <input type="text" id="invRegPan" required placeholder="e.g. ABCDE1234F"
+                    style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff; text-transform:uppercase;">
+                </div>
+                <div>
+                  <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">GSTN No. *</label>
+                  <input type="text" id="invRegGstn" required placeholder="e.g. 07AAAAA1111A1Z1"
+                    style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff; text-transform:uppercase;">
+                </div>
+                <div>
+                  <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">State Code *</label>
+                  <input type="text" id="invRegStateCode" required placeholder="e.g. 07"
+                    style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff;">
+                </div>
+                <div style="grid-column: span 2;">
+                  <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">HSN/SAC *</label>
+                  <input type="text" id="invRegHsnSac" required placeholder="e.g. 998311"
+                    style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff;">
                 </div>
               </div>
 
@@ -949,6 +1088,9 @@
               <div style="margin-top:24px;display:flex;gap:12px;">
                 <button type="button" onclick="submitInvoiceRequest()" class="btn-primary" id="invSubmitBtn">Generate
                   Invoice</button>
+                <button type="button" onclick="previewInvoice()" class="btn-primary" id="invPreviewBtn" style="background:#e67e22; border-color:#e67e22; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s;" onmouseover="this.style.background='#d35400'" onmouseout="this.style.background='#e67e22'">
+                  👁️ Preview Invoice
+                </button>
                 <button type="button" class="btn-secondary" style="border-radius:6px;"
                   onclick="document.getElementById('raiseInvoiceForm').reset(); calculateInvoice(); document.getElementById('invMessage').style.display='none';">Reset</button>
               </div>
@@ -1015,29 +1157,6 @@
               <datalist id="list_details_projectName"></datalist>
             </div>
 
-            <h3 style="margin: 0 0 20px; color: #006db7; border-bottom: 2px solid #eef4fb; padding-bottom: 10px;">Tax
-              Invoice</h3>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 600px;">
-              <div>
-                <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Invoice
-                  No.</label>
-                <input type="text" id="detailsInvoiceNo"
-                  style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
-              </div>
-              <div>
-                <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Invoice
-                  Date</label>
-                <input type="date" id="detailsInvoiceDate"
-                  style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
-              </div>
-              <div>
-                <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Invoice
-                  Month</label>
-                <input type="text" id="detailsInvoiceMonth"
-                  style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box; background: #f8fafc; text-align: right; font-weight: 600;">
-              </div>
-            </div>
 
             <h3 style="margin: 24px 0 20px; color: #006db7; border-bottom: 2px solid #eef4fb; padding-bottom: 10px;">
               Recipient Details</h3>
@@ -1099,81 +1218,7 @@
           </div>
         </div>
 
-        <!-- Tab: CTC Table -->
-        <div id="invPanelCTC" style="display:none;">
-          <div
-            style="background:#fff;border-radius:14px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.08);border:1px solid #e8edf5;">
-            <div
-              style="margin-bottom: 24px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 15px; max-width: 800px;">
-              <div>
-                <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Select
-                  Project</label>
-                <input type="text" id="ctcProjectName" list="list_ctc_projectName"
-                  placeholder="Start typing project name..." onchange="fetchCTCData()"
-                  style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
-                <datalist id="list_ctc_projectName"></datalist>
-              </div>
-              <div>
-                <label
-                  style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Month</label>
-                <select id="ctcMonthSelect" onchange="fetchCTCData()"
-                  style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
-                  <option value="">Select</option>
-                  <option value="Jan">January</option>
-                  <option value="Feb">February</option>
-                  <option value="Mar">March</option>
-                  <option value="Apr">April</option>
-                  <option value="May">May</option>
-                  <option value="Jun">June</option>
-                  <option value="Jul">July</option>
-                  <option value="Aug">August</option>
-                  <option value="Sep">September</option>
-                  <option value="Oct">October</option>
-                  <option value="Nov">November</option>
-                  <option value="Dec">December</option>
-                </select>
-              </div>
-              <div>
-                <label
-                  style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:6px;">Year</label>
-                <select id="ctcYearSelect" onchange="fetchCTCData()"
-                  style="width:100%; padding:10px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
-                  <!-- Years populated via JS -->
-                </select>
-              </div>
-            </div>
 
-            <div id="ctcTableContainer" style="display:none;">
-              <div style="text-align:center; margin-bottom: 20px;">
-                <h2 style="margin:0; font-size:18px;">Annexure – I</h2>
-                <h3 id="ctcMonthTitle" style="margin:5px 0; font-size:16px; font-weight:normal;">For the Month of</h3>
-              </div>
-
-              <div style="overflow-x: auto;">
-                <table border="1" cellpadding="8"
-                  style="width:100%; border-collapse: collapse; text-align: center; font-size: 13px;">
-                  <thead>
-                    <tr style="background: #f8fafc;">
-                      <th style="width:50px;">Sl No</th>
-                      <th style="width:100px;">Employee Code</th>
-                      <th>Name</th>
-                      <th>Job Role</th>
-                      <th>DOJ</th>
-                      <th>Last Working Day</th>
-                      <th>No. of Paydays</th>
-                      <th>Monthly Rate</th>
-                      <th id="ctcSalaryHeader">Salary to be Paid</th>
-                      <th>Remarks</th>
-                    </tr>
-                  </thead>
-                  <tbody id="ctcTableBody">
-                    <!-- Rows populated dynamically -->
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
       <!-- /sectionInvoice -->
 
@@ -1210,10 +1255,80 @@
 
     <!-- Detail Modal -->
     <div id="reqDetailModal" onclick="handleModalBgClick(event)">
-      <div id="reqDetailInner">
+      <div id="reqDetailInner" style="transition: max-width 0.3s ease;">
         <button class="modal-close-btn" onclick="closeDetailModal()">×</button>
         <h3>Project Details</h3>
-        <div id="reqDetailContent"></div>
+        
+        <!-- Dynamic Modal Tab Bar (shown only if authorized) -->
+        <div id="modalTabBar" style="display: none; gap: 15px; border-bottom: 2px solid #e0e5f0; margin-bottom: 15px; margin-top: 10px;">
+          <button class="modal-tab-btn active" id="btnModalTabInfo" onclick="switchModalTab('info')" style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid #006db7; color: #006db7; margin-bottom: -2px; transition: all 0.2s;">ℹ️ Project Info</button>
+          <button class="modal-tab-btn" id="btnModalTabAttendance" onclick="switchModalTab('attendance')" style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; color: #666; margin-bottom: -2px; transition: all 0.2s;">📅 Attendance</button>
+        </div>
+
+        <!-- Tab Content: Info -->
+        <div id="modalPanelInfo">
+          <div id="reqDetailContent"></div>
+        </div>
+
+        <!-- Tab Content: Attendance -->
+        <div id="modalPanelAttendance" style="display: none;">
+          <!-- Attendance Header & Period Selectors -->
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <label for="modalMonthSelect" style="font-weight: 700; color: #003a8f; font-size: 13px; margin: 0;">Month:</label>
+              <select id="modalMonthSelect" onchange="loadModalAttendance()" style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; font-size: 13px; font-weight: 600;">
+                <option value="January">January</option>
+                <option value="February">February</option>
+                <option value="March">March</option>
+                <option value="April">April</option>
+                <option value="May">May</option>
+                <option value="June">June</option>
+                <option value="July">July</option>
+                <option value="August">August</option>
+                <option value="September">September</option>
+                <option value="October">October</option>
+                <option value="November">November</option>
+                <option value="December">December</option>
+              </select>
+              
+              <label for="modalYearSelect" style="font-weight: 700; color: #003a8f; font-size: 13px; margin: 0; margin-left: 5px;">Year:</label>
+              <select id="modalYearSelect" onchange="loadModalAttendance()" style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; font-size: 13px; font-weight: 600;">
+                <option value="2023">2023</option>
+                <option value="2024">2024</option>
+                <option value="2025">2025</option>
+                <option value="2026">2026</option>
+                <option value="2027">2027</option>
+              </select>
+            </div>
+            <button id="modalSaveAttendanceBtn" onclick="saveModalAttendance()" style="margin: 0; padding: 8px 16px; font-size: 12px; background: #28a745; border: none; color: white; border-radius: 6px; cursor: pointer; font-weight: 700;">
+              💾 Save All
+            </button>
+          </div>
+
+          <!-- Empty State & Table -->
+          <div id="modalAttendanceEmpty" style="text-align: center; padding: 25px; color: #64748b; font-weight: 600; display: none;">
+            No attendance data found for this month.
+          </div>
+          <div id="modalAttendanceTableWrapper" style="overflow-x: auto;">
+            <table border="1" cellpadding="8" style="width:100%; border-collapse:collapse; font-size: 13px; text-align: left;">
+              <thead>
+                <tr style="background:#f1f5f9;">
+                  <th style="text-align:center; width: 40px;"><input type="checkbox" id="modalSelectAllCheckbox" checked onchange="toggleModalSelectAll(this.checked)" /></th>
+                  <th>E.Code</th>
+                  <th>Name</th>
+                  <th>Payday</th>
+                  <th>LOP</th>
+                  <th>Month</th>
+                  <th>Project</th>
+                  <th>HR SPOC</th>
+                  <th>Remark</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="modalAttendanceBody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1355,9 +1470,9 @@
         // Populate datalists for auto-suggest from existing project codes
         fetchAndPopulateSuggestions();
 
-        // Invoice Details Date logic
-        const dateInput = document.getElementById('detailsInvoiceDate');
-        const monthInput = document.getElementById('detailsInvoiceMonth');
+        // Raise Invoice Date logic
+        const dateInput = document.getElementById('invInvoiceDate');
+        const monthInput = document.getElementById('invInvoiceMonth');
         if (dateInput && monthInput) {
           dateInput.addEventListener('change', function () {
             if (!this.value) {
@@ -1372,16 +1487,29 @@
           });
         }
 
-        // Populate year dropdown in CTC Table
-        const ctcYearSel = document.getElementById('ctcYearSelect');
-        if (ctcYearSel) {
+        // Populate year dropdown in Raise Invoice
+        const invYearSel = document.getElementById('invYear');
+        if (invYearSel) {
           const cur = new Date().getFullYear();
           for (let y = cur - 5; y <= cur + 2; y++) {
             const opt = document.createElement('option');
             opt.value = y; opt.textContent = y;
             if (y === cur) opt.selected = true;
-            ctcYearSel.appendChild(opt);
+            invYearSel.appendChild(opt);
           }
+        }
+
+        // Set default month in Raise Invoice to current month
+        const invMonthSel = document.getElementById('invMonth');
+        if (invMonthSel) {
+          const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+          const curMonth = monthNames[new Date().getMonth()];
+          invMonthSel.value = curMonth;
+        }
+
+        // Calculate initial working days based on default current month and year
+        if (typeof updateWorkingDays === 'function') {
+          updateWorkingDays();
         }
 
         // Role-based setup
@@ -1969,6 +2097,8 @@
         }
         if (!r) return;
 
+        window._selectedModalProject = r;
+
         const e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const rows = [
           ['Project Name', r.projectName],
@@ -1997,7 +2127,255 @@
         </div>
       `).join('');
 
+        // Check active role and show/hide tab bar
+        const activeRole = localStorage.getItem("employeeType");
+        const canViewAttendance = ["Project Admin", "Vertical Admin", "Vertical Head", "Accounts"].includes(activeRole);
+        const tabBar = document.getElementById("modalTabBar");
+        if (tabBar) {
+          tabBar.style.display = (canViewAttendance && r.status === 'approved') ? "flex" : "none";
+        }
+
+        switchModalTab("info");
+
         document.getElementById('reqDetailModal').classList.add('open');
+      }
+
+      window.switchModalTab = function(tab) {
+        const infoBtn = document.getElementById('btnModalTabInfo');
+        const attBtn = document.getElementById('btnModalTabAttendance');
+        const infoPanel = document.getElementById('modalPanelInfo');
+        const attPanel = document.getElementById('modalPanelAttendance');
+        const inner = document.getElementById('reqDetailInner');
+
+        if (tab === 'attendance') {
+          if (infoBtn) {
+            infoBtn.style.color = '#666';
+            infoBtn.style.borderBottom = '3px solid transparent';
+          }
+          if (attBtn) {
+            attBtn.style.color = '#006db7';
+            attBtn.style.borderBottom = '3px solid #006db7';
+          }
+          if (infoPanel) infoPanel.style.display = 'none';
+          if (attPanel) attPanel.style.display = 'block';
+          if (inner) inner.style.maxWidth = '850px';
+          loadModalAttendance();
+        } else {
+          if (infoBtn) {
+            infoBtn.style.color = '#006db7';
+            infoBtn.style.borderBottom = '3px solid #006db7';
+          }
+          if (attBtn) {
+            attBtn.style.color = '#666';
+            attBtn.style.borderBottom = '3px solid transparent';
+          }
+          if (infoPanel) infoPanel.style.display = 'block';
+          if (attPanel) attPanel.style.display = 'none';
+          if (inner) inner.style.maxWidth = '600px';
+        }
+      }
+
+      window.toggleModalSelectAll = function(checked) {
+          const tbody = document.getElementById("modalAttendanceBody");
+          if (!tbody) return;
+          tbody.querySelectorAll(".modal-row-cb").forEach(cb => {
+              cb.checked = checked;
+          });
+      }
+
+      function formatHrSpocForDisplay(fullSpoc) {
+          if (!fullSpoc) return '';
+          if (fullSpoc.includes(' (')) {
+              return fullSpoc.split(' (')[0].trim();
+          }
+          if (typeof hrUsersList !== 'undefined' && Array.isArray(hrUsersList)) {
+              const user = hrUsersList.find(u => u.email.toLowerCase() === fullSpoc.toLowerCase().trim());
+              if (user) return user.name;
+          }
+          if (fullSpoc.includes('@')) {
+              const part = fullSpoc.split('@')[0];
+              return part.charAt(0).toUpperCase() + part.slice(1);
+          }
+          return fullSpoc.trim();
+      }
+
+      function getDaysInMonthForYear(monthName, year) {
+          const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+          const monthIndex = months.indexOf(monthName);
+          const targetYear = year || new Date().getFullYear();
+          return new Date(targetYear, monthIndex + 1, 0).getDate();
+      }
+
+      window.loadModalAttendance = async function() {
+          const monthSelect = document.getElementById("modalMonthSelect");
+          const yearSelect = document.getElementById("modalYearSelect");
+          if (!monthSelect || !yearSelect || !window._selectedModalProject) return;
+
+          const currentMonthName = new Date().toLocaleString("en-US", { month: "long" });
+          const currentYear = new Date().getFullYear().toString();
+          if (!monthSelect.dataset.initialized) {
+              monthSelect.value = currentMonthName;
+              monthSelect.dataset.initialized = "true";
+          }
+          if (!yearSelect.dataset.initialized) {
+              yearSelect.value = currentYear;
+              yearSelect.dataset.initialized = "true";
+          }
+
+          const selectedMonth = monthSelect.value;
+          const selectedYear = yearSelect.value;
+          const projectCode = window._selectedModalProject.generatedCode || window._selectedModalProject.projectCode;
+
+          if (!projectCode) {
+              document.getElementById("modalAttendanceEmpty").style.display = "block";
+              document.getElementById("modalAttendanceEmpty").textContent = "Project code not generated yet.";
+              document.getElementById("modalAttendanceTableWrapper").style.display = "none";
+              return;
+          }
+
+          try {
+              // Fetch employee list for the project
+              const empRes = await fetch(`${API_BASE}/onboarding/list?projectCode=${encodeURIComponent(projectCode)}`);
+              const empData = await empRes.json();
+              const employees = empData.items || empData || [];
+
+              // Fetch saved attendance records
+              const attRes = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(projectCode)}&month=${encodeURIComponent(selectedMonth)}&year=${encodeURIComponent(selectedYear)}`);
+              const savedRecords = await attRes.json();
+
+              window._modalEmployees = employees;
+              window._modalAttendanceRecords = savedRecords || [];
+
+              const tbody = document.getElementById("modalAttendanceBody");
+              if (!tbody) return;
+
+              if (employees.length === 0) {
+                  document.getElementById("modalAttendanceEmpty").style.display = "block";
+                  document.getElementById("modalAttendanceEmpty").textContent = "No employees found in this project.";
+                  document.getElementById("modalAttendanceTableWrapper").style.display = "none";
+                  return;
+              }
+
+              document.getElementById("modalAttendanceEmpty").style.display = "none";
+              document.getElementById("modalAttendanceTableWrapper").style.display = "block";
+
+              const period = `${selectedMonth} ${selectedYear}`;
+              const daysInMonth = getDaysInMonthForYear(selectedMonth, parseInt(selectedYear));
+
+              tbody.innerHTML = employees.map((emp, index) => {
+                  const saved = savedRecords.find(r => r.employeeCode === emp.employeeCode);
+                  const hasSaved = !!saved;
+
+                  const paydayVal = hasSaved ? (saved.payday != null ? saved.payday : '') : daysInMonth;
+                  const lopVal = hasSaved ? (saved.lop != null ? saved.lop : '') : '';
+                  const hrSpocVal = hasSaved ? (saved.hrSpoc || '') : formatHrSpocForDisplay(emp.hrSpoc);
+                  const remarkVal = hasSaved ? (saved.remark || '') : '';
+
+                  return `
+                    <tr data-index="${index}" data-employee-code="${emp.employeeCode || ''}" data-employee-name="${emp.employeeName || ''}" data-editing="false" style="border-bottom: 1px solid #e2e8f0;">
+                      <td style="text-align:center; padding:8px;"><input type="checkbox" class="modal-row-cb" checked /></td>
+                      <td style="padding:8px;">${emp.employeeCode || ''}</td>
+                      <td style="padding:8px; font-weight:600;">${emp.employeeName || ''}</td>
+                      <td style="padding:8px;"><input type="number" name="payDays" value="${paydayVal}" style="padding: 4px; width: 60px; border:1px solid #ccc; border-radius:4px;" disabled /></td>
+                      <td style="padding:8px;"><input type="number" name="noofLeaveswopay" value="${lopVal}" style="padding: 4px; width: 60px; border:1px solid #ccc; border-radius:4px;" disabled /></td>
+                      <td style="padding:8px;"><span style="font-weight:600; color:#2c3e50;">${period}</span></td>
+                      <td style="padding:8px;">${projectCode}</td>
+                      <td style="padding:8px;"><input type="text" name="hrSpoc" value="${hrSpocVal}" style="padding: 4px; width: 100px; border:1px solid #ccc; border-radius:4px;" disabled /></td>
+                      <td style="padding:8px;"><input type="text" name="remark" value="${remarkVal}" style="padding: 4px; width: 120px; border:1px solid #ccc; border-radius:4px;" disabled /></td>
+                      <td style="padding:8px;">
+                        <button class="update-row-btn" onclick="enableModalRowEditing(this)" style="background:#e67e22; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-weight:600; font-size:11px;">Update</button>
+                      </td>
+                    </tr>
+                  `;
+              }).join('');
+
+          } catch (err) {
+              console.error("Error fetching modal attendance:", err);
+          }
+      }
+
+      window.enableModalRowEditing = function(btn) {
+          const row = btn.closest("tr");
+          if (!row) return;
+
+          row.setAttribute("data-editing", "true");
+          row.style.background = "#fff9e6";
+
+          row.querySelectorAll('input').forEach(input => {
+              input.disabled = false;
+          });
+
+          btn.style.display = "none";
+      }
+
+      window.saveModalAttendance = async function() {
+          const tbody = document.getElementById("modalAttendanceBody");
+          if (!tbody) return;
+
+          const rows = Array.from(tbody.querySelectorAll("tr"));
+          const editingRows = rows.filter(r => r.getAttribute("data-editing") === "true");
+
+          if (editingRows.length === 0) {
+              alert("No rows have been updated. Click 'Update' on a row to edit it before saving.");
+              return;
+          }
+
+          const monthSelect = document.getElementById("modalMonthSelect");
+          const yearSelect = document.getElementById("modalYearSelect");
+          const selectedMonth = monthSelect.value;
+          const selectedYear = yearSelect.value;
+          const projectCode = window._selectedModalProject.generatedCode || window._selectedModalProject.projectCode;
+
+          const records = editingRows.map((row) => {
+              const employeeCode = row.getAttribute("data-employee-code");
+              const employeeName = row.getAttribute("data-employee-name");
+              const payDay = row.querySelector('input[name="payDays"]')?.value || '0';
+              const lwp = row.querySelector('input[name="noofLeaveswopay"]')?.value || '0';
+              const hrSpoc = row.querySelector('input[name="hrSpoc"]')?.value || '';
+              const remark = row.querySelector('input[name="remark"]')?.value || '';
+
+              return {
+                  employeeCode: employeeCode,
+                  employeeName: employeeName,
+                  payday: Number(payDay),
+                  lop: Number(lwp),
+                  remark: remark,
+                  hrSpoc: hrSpoc,
+                  savedBy: localStorage.getItem('employeeName') || "Admin"
+              };
+          });
+
+          const payload = {
+              projectId: projectCode,
+              projectName: window._selectedModalProject.projectName,
+              month: selectedMonth,
+              year: selectedYear,
+              records: records
+          };
+
+          const saveBtn = document.getElementById("modalSaveAttendanceBtn");
+          const originalText = saveBtn.textContent;
+          saveBtn.textContent = "⏳ Saving...";
+          saveBtn.disabled = true;
+
+          try {
+              const res = await fetch(`${API_BASE}/attendance/save`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(payload)
+              });
+
+              if (!res.ok) throw new Error('Save failed');
+
+              alert("Attendance records successfully updated.");
+              loadModalAttendance();
+          } catch (err) {
+              console.error(err);
+              alert("Error saving attendance data. Please try again.");
+          } finally {
+              saveBtn.textContent = originalText;
+              saveBtn.disabled = false;
+          }
       }
 
       function closeDetailModal() {
@@ -2019,14 +2397,12 @@
         const tForm = document.getElementById('invTabForm');
         const tList = document.getElementById('invTabList');
         const tDetails = document.getElementById('invTabDetails');
-        const tCTC = document.getElementById('invTabCTC');
-        const pCTC = document.getElementById('invPanelCTC');
 
         // Hide all panels
-        [pForm, pList, pDetails, pCTC].forEach(p => { if (p) p.style.display = 'none'; });
+        [pForm, pList, pDetails].forEach(p => { if (p) p.style.display = 'none'; });
 
         // Reset all tab styles
-        [tForm, tList, tDetails, tCTC].forEach(t => {
+        [tForm, tList, tDetails].forEach(t => {
           if (!t) return;
           t.style.color = '#666';
           t.style.borderBottom = '3px solid transparent';
@@ -2056,13 +2432,6 @@
             tDetails.style.borderBottom = '3px solid #006db7';
             tDetails.style.background = '#eef4fb';
           }
-        } else if (tab === 'ctc') {
-          if (pCTC) pCTC.style.display = '';
-          if (tCTC) {
-            tCTC.style.color = '#006db7';
-            tCTC.style.borderBottom = '3px solid #006db7';
-            tCTC.style.background = '#eef4fb';
-          }
         }
       }
 
@@ -2070,6 +2439,7 @@
         const monthStr = document.getElementById('invMonth').value;
         if (!monthStr) {
           document.getElementById('invWorkingDays').value = '';
+          document.getElementById('invPaydays').value = '';
           calculateInvoice();
           return;
         }
@@ -2082,6 +2452,7 @@
         const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
 
         document.getElementById('invWorkingDays').value = daysInMonth;
+        document.getElementById('invPaydays').value = daysInMonth;
         calculateInvoice();
       }
 
@@ -2126,9 +2497,69 @@
         const workingDays = parseInt(document.getElementById('invWorkingDays').value);
         const payDays = parseFloat(document.getElementById('invPaydays').value);
         const adminFeePercent = parseFloat(document.getElementById('invAdminFeePercent').value);
+        const invoiceNo = document.getElementById('invInvoiceNo').value.trim();
+        const invoiceDate = document.getElementById('invInvoiceDate').value;
+        const invoiceMonth = document.getElementById('invInvoiceMonth').value;
 
-        if (!month || !projectName || isNaN(ctc) || isNaN(workingDays) || isNaN(payDays) || isNaN(adminFeePercent)) {
-          alert('Please fill all required fields.');
+        const bankAccountName = document.getElementById('invBankAccountName').value.trim();
+        const bankAccountNo = document.getElementById('invBankAccountNo').value.trim();
+        const bankIfsc = document.getElementById('invBankIfsc').value.trim().toUpperCase();
+        const bankName = document.getElementById('invBankName').value.trim();
+        const regCin = document.getElementById('invRegCin').value.trim().toUpperCase();
+        const regPan = document.getElementById('invRegPan').value.trim().toUpperCase();
+        const regGstn = document.getElementById('invRegGstn').value.trim().toUpperCase();
+        const regStateCode = document.getElementById('invRegStateCode').value.trim();
+        const regHsnSac = document.getElementById('invRegHsnSac').value.trim();
+
+        const sigFileInput = document.getElementById('invSignatureFile');
+
+        if (!month || !projectName || isNaN(ctc) || isNaN(workingDays) || isNaN(payDays) || isNaN(adminFeePercent) || !invoiceNo || !invoiceDate ||
+            !bankAccountName || !bankAccountNo || !bankIfsc || !bankName || !regCin || !regPan || !regGstn || !regStateCode || !regHsnSac) {
+          alert('Please fill all required fields, including Bank and Registration Details.');
+          return;
+        }
+
+        if (!sigFileInput.files || sigFileInput.files.length === 0) {
+          alert('Please upload a Signature & Stamp image.');
+          return;
+        }
+
+        const btn = document.getElementById('invSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Uploading Signature...';
+
+        let signatureFileId = null;
+        const sigFile = sigFileInput.files[0];
+        const signatureFileName = sigFile.name;
+
+        try {
+          const formData = new FormData();
+          formData.append('file', sigFile);
+          formData.append('category', 'other');
+          formData.append('relatedEntityType', 'Invoice');
+
+          const fileRes = await fetch(`${API_BASE}/files/upload`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${localStorage.getItem('token')}`
+            },
+            body: formData
+          });
+
+          const fileData = await fileRes.json();
+          if (!fileData.success) {
+            alert('Failed to upload signature image: ' + (fileData.message || 'Unknown error'));
+            btn.disabled = false;
+            btn.textContent = 'Submit Request';
+            return;
+          }
+
+          signatureFileId = fileData.data.fileId || fileData.data._id;
+        } catch (fileErr) {
+          console.error("Error uploading signature file:", fileErr);
+          alert('Error uploading signature image. Please try again.');
+          btn.disabled = false;
+          btn.textContent = 'Submit Request';
           return;
         }
 
@@ -2147,12 +2578,25 @@
           salaryBilled,
           adminFee,
           gst,
-          totalAmount
+          totalAmount,
+          invoiceNo,
+          invoiceDate,
+          invoiceMonth,
+          signatureFileId,
+          signatureFileName,
+          bankAccountName,
+          bankAccountNo,
+          bankIfsc,
+          bankName,
+          regCin,
+          regPan,
+          regGstn,
+          regStateCode,
+          regHsnSac
         };
 
-        const btn = document.getElementById('invSubmitBtn');
         btn.disabled = true;
-        btn.textContent = 'Submitting...';
+        btn.textContent = 'Submitting Request...';
 
         try {
           const res = await fetch(`${API_BASE}/invoices`, {
@@ -2165,6 +2609,8 @@
           if (data.success) {
             alert('Invoice request submitted successfully!');
             document.getElementById('raiseInvoiceForm').reset();
+            document.getElementById('invSignatureFileName').textContent = 'No file chosen';
+            document.getElementById('invSignatureFileName').style.color = '#64748b';
             calculateInvoice();
 
             setTimeout(() => {
@@ -2178,8 +2624,230 @@
           alert('Connection error. Please try again.');
         } finally {
           btn.disabled = false;
-          btn.textContent = 'Submit Invoice Request';
+          btn.textContent = 'Generate Invoice';
         }
+      }
+
+      window._previewSignatureUrl = "";
+      function handleSignatureFileChange(input) {
+        const span = document.getElementById('invSignatureFileName');
+        if (input.files && input.files[0]) {
+          span.textContent = input.files[0].name;
+          span.style.color = '#28a745';
+
+          // Read signature image temporarily for preview
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            window._previewSignatureUrl = e.target.result;
+          };
+          reader.readAsDataURL(input.files[0]);
+        } else {
+          span.textContent = 'No file chosen';
+          span.style.color = '#64748b';
+          window._previewSignatureUrl = "";
+        }
+      }
+
+      function formatIndianCurrency(num, showDecimals = true) {
+        if (isNaN(num)) return "0";
+        const parts = num.toFixed(2).split('.');
+        let lastThree = parts[0].substring(parts[0].length - 3);
+        const otherParts = parts[0].substring(0, parts[0].length - 3);
+        if (otherParts !== '') {
+          lastThree = ',' + lastThree;
+        }
+        const res = otherParts.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + lastThree;
+        if (showDecimals) {
+          const dec = parseFloat(parts[1]);
+          if (dec === 0) {
+            return res; // No decimals if it's .00
+          }
+          return res + "." + parts[1].replace(/0+$/, "");
+        }
+        return res;
+      }
+
+      function numberToIndianWords(num) {
+        if (isNaN(num)) return "";
+        num = Math.round(num);
+        if (num === 0) return "Rupees Zero Only";
+        
+        const a = [
+          "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
+          "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"
+        ];
+        const b = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+        
+        function g(n) {
+          if (n < 20) return a[n];
+          const digit = n % 10;
+          return b[Math.floor(n / 10)] + (digit ? " " + a[digit] : "");
+        }
+        
+        function convert(n) {
+          if (n < 100) return g(n);
+          if (n < 1000) return a[Math.floor(n / 100)] + " Hundred" + (n % 100 ? " " + convert(n % 100) : "");
+          if (n < 100000) return convert(Math.floor(n / 1000)) + " Thousand" + (n % 1000 ? " " + convert(n % 1000) : "");
+          if (n < 10000000) return convert(Math.floor(n / 100000)) + " Lakh" + (n % 100000 ? " " + convert(n % 100000) : "");
+          return convert(Math.floor(n / 10000000)) + " Crore" + (n % 10000000 ? " " + convert(n % 10000000) : "");
+        }
+        
+        let words = convert(num);
+        return "Rupees " + words.trim().replace(/\s+/g, " ") + " Only";
+      }
+
+      async function previewInvoice() {
+        const month = document.getElementById('invMonth').value;
+        const projectFull = document.getElementById('invProjectName').value.trim();
+        const ctc = parseFloat(document.getElementById('invCTC').value);
+        const workingDays = parseInt(document.getElementById('invWorkingDays').value);
+        const payDays = parseFloat(document.getElementById('invPaydays').value);
+        const adminFeePercent = parseFloat(document.getElementById('invAdminFeePercent').value);
+        const invoiceNo = document.getElementById('invInvoiceNo').value.trim();
+        const invoiceDate = document.getElementById('invInvoiceDate').value;
+        const invoiceMonth = document.getElementById('invInvoiceMonth').value;
+
+        const bankAccountName = document.getElementById('invBankAccountName').value.trim();
+        const bankAccountNo = document.getElementById('invBankAccountNo').value.trim();
+        const bankIfsc = document.getElementById('invBankIfsc').value.trim().toUpperCase();
+        const bankName = document.getElementById('invBankName').value.trim();
+        const regCin = document.getElementById('invRegCin').value.trim().toUpperCase();
+        const regPan = document.getElementById('invRegPan').value.trim().toUpperCase();
+        const regGstn = document.getElementById('invRegGstn').value.trim().toUpperCase();
+        const regStateCode = document.getElementById('invRegStateCode').value.trim();
+        const regHsnSac = document.getElementById('invRegHsnSac').value.trim();
+
+        if (!month || !projectFull || isNaN(ctc) || isNaN(workingDays) || isNaN(payDays) || isNaN(adminFeePercent) || !invoiceNo || !invoiceDate ||
+            !bankAccountName || !bankAccountNo || !bankIfsc || !bankName || !regCin || !regPan || !regGstn || !regStateCode || !regHsnSac) {
+          alert('Please fill all required fields, including Bank and Registration Details, before previewing.');
+          return;
+        }
+
+        const match = projectFull.match(/^(.*?) \((.*?)\)$/);
+        const projectName = match ? match[1] : projectFull;
+        const projectCode = match ? match[2] : "";
+
+        // Fill dynamic preview text
+        document.getElementById('prevInvoiceNo').textContent = invoiceNo;
+        
+        // Format Date to DD-MM-YYYY
+        let formattedDate = invoiceDate;
+        if (invoiceDate) {
+          const dParts = invoiceDate.split('-');
+          if (dParts.length === 3) {
+            formattedDate = `${dParts[2]}-${dParts[1]}-${dParts[0]}`;
+          }
+        }
+        document.getElementById('prevInvoiceDate').textContent = formattedDate;
+        document.getElementById('prevInvoiceMonth').textContent = invoiceMonth;
+        document.getElementById('prevProjectName').textContent = projectName;
+
+        // Default empty recipient details
+        document.getElementById('prevToName').textContent = "";
+        document.getElementById('prevToDesignation').textContent = "";
+        document.getElementById('prevToAddress1').textContent = "";
+        document.getElementById('prevToAddress2').textContent = "";
+        document.getElementById('prevToGstNo').textContent = "";
+        document.getElementById('prevToState').textContent = "";
+        document.getElementById('prevRef').textContent = "";
+
+        // Fetch saved recipient details from /api/invoice-details for the current project
+        try {
+          const res = await fetch(`${API_BASE}/invoice-details`, {
+            method: 'GET',
+            headers: getAuthHeaders()
+          });
+          const data = await res.json();
+          const records = data.invoiceDetails || [];
+          const record = records.find(r => 
+            (r.projectName && projectName && r.projectName.toLowerCase() === projectName.toLowerCase()) || 
+            (r.projectName && projectCode && r.projectName.includes(projectCode))
+          );
+
+          if (record) {
+            document.getElementById('prevToName').textContent = record.toName || '';
+            document.getElementById('prevToDesignation').textContent = record.toDesignation || '';
+            document.getElementById('prevToAddress1').textContent = record.toAddress1 || '';
+            document.getElementById('prevToAddress2').textContent = record.toAddress2 || '';
+            document.getElementById('prevToGstNo').textContent = record.gstNo || '';
+            document.getElementById('prevToState').textContent = record.state || '';
+            document.getElementById('prevRef').textContent = "Work order – " + (record.ref || '');
+          } else {
+            // Fallback to whatever is currently filled in the main form recipient details tab if any
+            const detToName = document.getElementById('detailsToName')?.value;
+            const detToDesg = document.getElementById('detailsToDesignation')?.value;
+            const detToAddr1 = document.getElementById('detailsToAddress1')?.value;
+            const detToAddr2 = document.getElementById('detailsToAddress2')?.value;
+            const detGst = document.getElementById('detailsGstNo')?.value;
+            const detState = document.getElementById('detailsState')?.value;
+            const detRef = document.getElementById('detailsRef')?.value;
+            
+            document.getElementById('prevToName').textContent = detToName || "";
+            document.getElementById('prevToDesignation').textContent = detToDesg || "";
+            document.getElementById('prevToAddress1').textContent = detToAddr1 || "";
+            document.getElementById('prevToAddress2').textContent = detToAddr2 || "";
+            document.getElementById('prevToGstNo').textContent = detGst || "";
+            document.getElementById('prevToState').textContent = detState || "";
+            document.getElementById('prevRef').textContent = detRef ? "Work order – " + detRef : "";
+          }
+        } catch (err) {
+          console.error("Error loading invoice details for preview:", err);
+        }
+
+        // Calculate and format financial tables
+        const salaryBilled = parseFloat(document.getElementById('invCalcSalary').value) || 0;
+        const adminFee = parseFloat(document.getElementById('invCalcAdminFee').value) || 0;
+        const gst = parseFloat(document.getElementById('invCalcGST').value) || 0;
+        const totalAmount = parseFloat(document.getElementById('invCalcTotal').value) || 0;
+        
+        const subTotal = salaryBilled + adminFee;
+        const cgst = gst / 2;
+        const sgst = gst / 2;
+
+        document.getElementById('prevAdminFeePercentLabel').textContent = adminFeePercent;
+        
+        document.getElementById('prevCtcAmount').textContent = formatIndianCurrency(salaryBilled);
+        document.getElementById('prevAdminFeeAmount').textContent = formatIndianCurrency(adminFee);
+        document.getElementById('prevSubTotalAmount').textContent = formatIndianCurrency(subTotal);
+        document.getElementById('prevCgstAmount').textContent = formatIndianCurrency(cgst);
+        document.getElementById('prevSgstAmount').textContent = formatIndianCurrency(sgst);
+        document.getElementById('prevTotalAmount').textContent = formatIndianCurrency(totalAmount);
+        
+        // Amount in words
+        document.getElementById('prevAmountInWords').textContent = numberToIndianWords(totalAmount);
+
+        // Bank Details
+        document.getElementById('prevBankAccountNo').textContent = bankAccountNo;
+        document.getElementById('prevBankIfsc').textContent = bankIfsc;
+        document.getElementById('prevBankNameAndAddress').textContent = bankName;
+
+        // Registration details
+        document.getElementById('prevRegCin').textContent = regCin;
+        document.getElementById('prevRegPan').textContent = regPan;
+        document.getElementById('prevRegGstn').textContent = regGstn;
+        document.getElementById('prevRegStateCode').textContent = regStateCode;
+        document.getElementById('prevRegHsnSac').textContent = regHsnSac;
+
+        // Signature display
+        const sigImgContainer = document.getElementById('prevSignatureContainer');
+        const prevSigImg = document.getElementById('prevSignatureImg');
+        if (window._previewSignatureUrl) {
+          prevSigImg.src = window._previewSignatureUrl;
+          sigImgContainer.style.display = 'flex';
+        } else {
+          sigImgContainer.style.display = 'none';
+        }
+
+        // Display Modal
+        document.getElementById('invoicePreviewModal').style.display = 'flex';
+      }
+
+      function closeInvoicePreviewModal() {
+        document.getElementById('invoicePreviewModal').style.display = 'none';
+      }
+
+      function printInvoice() {
+        window.print();
       }
 
       function getStatusBg(status) {
@@ -2351,9 +3019,9 @@
 
         const payload = {
           projectName: g('detailsProjectName'),
-          invoiceNo: g('detailsInvoiceNo'),
-          invoiceDate: g('detailsInvoiceDate'),
-          invoiceMonth: g('detailsInvoiceMonth'),
+          invoiceNo: g('invInvoiceNo'),
+          invoiceDate: g('invInvoiceDate'),
+          invoiceMonth: g('invInvoiceMonth'),
           toName: g('detailsToName'),
           toDesignation: g('detailsToDesignation'),
           toAddress1: g('detailsToAddress1'),
@@ -2363,8 +3031,8 @@
           ref: g('detailsRef'),
         };
 
-        if (!payload.projectName || !payload.invoiceNo) {
-          showInvDetailsMessage('Please fill in at least Project Name and Invoice No.', 'error');
+        if (!payload.projectName) {
+          showInvDetailsMessage('Please fill in at least Project Name.', 'error');
           return;
         }
 
@@ -2382,7 +3050,7 @@
           if (data.success) {
             showInvDetailsMessage('✅ Invoice details saved successfully!', 'success');
             // Clear all fields
-            ['detailsProjectName', 'detailsInvoiceNo', 'detailsInvoiceDate', 'detailsInvoiceMonth',
+            ['detailsProjectName', 'invInvoiceNo', 'invInvoiceDate', 'invInvoiceMonth',
               'detailsToName', 'detailsToDesignation', 'detailsToAddress1', 'detailsToAddress2',
               'detailsGstNo', 'detailsState', 'detailsRef'].forEach(id => {
                 const el = document.getElementById(id);
@@ -2400,7 +3068,573 @@
         }
       }
 
+      function checkShowViewFinalTable() {
+        const project = document.getElementById('invProjectName').value;
+        const month = document.getElementById('invMonth').value;
+        const year = document.getElementById('invYear').value;
+        const container = document.getElementById('raiseInvoiceButtonsContainer');
+        const btnFinalTable = document.getElementById('btnViewFinalTable');
+        const btnInvDetails = document.getElementById('btnViewInvoiceDetails');
+
+        if (project) {
+          if (container) container.style.display = 'inline-flex';
+          if (btnInvDetails) btnInvDetails.style.display = 'inline-flex';
+          
+          if (month && year) {
+            if (btnFinalTable) btnFinalTable.style.display = 'inline-flex';
+          } else {
+            if (btnFinalTable) btnFinalTable.style.display = 'none';
+          }
+        } else {
+          if (container) container.style.display = 'none';
+        }
+      }
+
+      function closeFinalTableModal() {
+        document.getElementById('finalTableModal').style.display = 'none';
+      }
+
+      async function openFinalTableModal() {
+        const projectFull = document.getElementById('invProjectName').value;
+        const month = document.getElementById('invMonth').value;
+        const year = document.getElementById('invYear').value;
+
+        if (!projectFull || !month || !year) {
+          alert('Please select Project Name, Month, and Year first.');
+          return;
+        }
+
+        // Extract project name from "Project Name (Code)"
+        const match = projectFull.match(/^(.*?) \((.*?)\)$/);
+        const projectName = match ? match[1] : projectFull;
+        const projectCode = match ? match[2] : "";
+
+        if (!projectCode) {
+          alert('Invalid project code. Please select a valid project from the dropdown list.');
+          return;
+        }
+
+        const tbody = document.getElementById('modalTableBody');
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding: 20px;"><span style="color:#006db7; font-weight:600;">⌛ Loading attendance data...</span></td></tr>';
+        
+        // Show modal
+        document.getElementById('finalTableModal').style.display = 'flex';
+
+        // Update titles
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const monthShorts = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const mIdx = monthNames.indexOf(month);
+        const mStr = mIdx > -1 ? monthShorts[mIdx] : month.slice(0, 3);
+        const yStr = year.slice(-2);
+        const headerStr = `${mStr}-${yStr}`;
+        document.getElementById('modalMonthTitle').textContent = `For the Month of ${headerStr}`;
+
+        try {
+          // Fetch employee list for the project
+          const empRes = await fetch(`${API_BASE}/onboarding/list?projectCode=${encodeURIComponent(projectCode)}`);
+          const empData = await empRes.json();
+          const employees = empData.items || empData || [];
+
+          // Fetch saved attendance records
+          const attRes = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(projectCode)}&month=${encodeURIComponent(month)}&year=${encodeURIComponent(year)}`);
+          const savedRecords = await attRes.json();
+
+          if (employees.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding: 20px; color: #e74c3c; font-weight:600;">⚠️ No employees found in this project.</td></tr>';
+            document.getElementById('modalTotalMonthlyRate').textContent = '₹ 0.00';
+            document.getElementById('modalTotalSalaryPaid').textContent = '₹ 0.00';
+            return;
+          }
+
+          // Calculate days in month
+          const daysInMonth = new Date(parseInt(year), mIdx + 1, 0).getDate();
+
+          let totalMonthlyRate = 0;
+          let totalSalaryPaid = 0;
+
+          let html = '';
+          employees.forEach((emp, idx) => {
+            const saved = savedRecords.find(r => r.employeeCode === emp.employeeCode);
+            const paydays = saved ? (saved.payday != null ? saved.payday : daysInMonth) : daysInMonth;
+            const remarks = saved ? (saved.remark || '') : '';
+            const lastWorkingDay = saved ? (saved.lastWorkingDay || '') : '';
+            
+            let monthlyRate = parseFloat(emp.ctc || emp.monthlySalary || 0);
+            if (monthlyRate > 100000) {
+              monthlyRate = monthlyRate / 12;
+            }
+            
+            const salaryPaid = daysInMonth > 0 ? (monthlyRate / daysInMonth) * paydays : 0;
+
+            totalMonthlyRate += monthlyRate;
+            totalSalaryPaid += salaryPaid;
+
+            html += `
+              <tr>
+                <td>${idx + 1}</td>
+                <td>${emp.employeeCode || '—'}</td>
+                <td>${emp.employeeName || ''}</td>
+                <td>${emp.employeeDesignation || ''}</td>
+                <td>${emp.dateOfJoining || ''}</td>
+                <td>${lastWorkingDay || '—'}</td>
+                <td>${paydays}</td>
+                <td>₹ ${monthlyRate.toFixed(2)}</td>
+                <td>₹ ${salaryPaid.toFixed(2)}</td>
+                <td>${remarks || '—'}</td>
+              </tr>
+            `;
+          });
+
+          tbody.innerHTML = html;
+          document.getElementById('modalTotalMonthlyRate').textContent = `₹ ${totalMonthlyRate.toFixed(2)}`;
+          document.getElementById('modalTotalSalaryPaid').textContent = `₹ ${totalSalaryPaid.toFixed(2)}`;
+
+          // Auto-populate the total calculated salary into the CTC field of the form
+          const ctcInput = document.getElementById('invCTC');
+          if (ctcInput) {
+            ctcInput.value = totalSalaryPaid.toFixed(2);
+            if (typeof calculateInvoice === 'function') {
+              calculateInvoice();
+            }
+          }
+
+        } catch (err) {
+          console.error("Error loading final table data:", err);
+          tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding: 20px; color: #e74c3c; font-weight:600;">⚠️ Error fetching attendance data. Please try again.</td></tr>';
+          document.getElementById('modalTotalMonthlyRate').textContent = '₹ 0.00';
+          document.getElementById('modalTotalSalaryPaid').textContent = '₹ 0.00';
+        }
+      }
+
+      function closeInvoiceDetailsModal() {
+        document.getElementById('invoiceDetailsModal').style.display = 'none';
+      }
+
+      async function openInvoiceDetailsModal() {
+        const projectFull = document.getElementById('invProjectName').value;
+        if (!projectFull) {
+          alert('Please select a Project Name first.');
+          return;
+        }
+
+        const match = projectFull.match(/^(.*?) \((.*?)\)$/);
+        const projectName = match ? match[1] : projectFull;
+        const projectCode = match ? match[2] : "";
+
+        // Prefill Project Name in modal
+        document.getElementById('modalInvProjName').value = projectName;
+
+        // Clear other fields by default
+        ['modalInvGst', 'modalInvToName', 'modalInvToDesg', 'modalInvToAddr1', 'modalInvToAddr2', 'modalInvState', 'modalInvRef'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+
+        // Show Modal
+        document.getElementById('invoiceDetailsModal').style.display = 'flex';
+
+        try {
+          // Fetch saved invoice details
+          const res = await fetch(`${API_BASE}/invoice-details`, {
+            method: 'GET',
+            headers: getAuthHeaders()
+          });
+          const data = await res.json();
+          const records = data.invoiceDetails || [];
+
+          // Find record matching project name
+          const record = records.find(r => 
+            (r.projectName && projectName && r.projectName.toLowerCase() === projectName.toLowerCase()) || 
+            (r.projectName && projectCode && r.projectName.includes(projectCode))
+          );
+
+          if (record) {
+            document.getElementById('modalInvGst').value = record.gstNo || '';
+            document.getElementById('modalInvToName').value = record.toName || '';
+            document.getElementById('modalInvToDesg').value = record.toDesignation || '';
+            document.getElementById('modalInvToAddr1').value = record.toAddress1 || '';
+            document.getElementById('modalInvToAddr2').value = record.toAddress2 || '';
+            document.getElementById('modalInvState').value = record.state || '';
+            document.getElementById('modalInvRef').value = record.ref || '';
+          }
+        } catch (err) {
+          console.error("Error fetching invoice details:", err);
+        }
+      }
+
+      async function saveInvoiceDetailsModal() {
+        const g = (id) => (document.getElementById(id)?.value || '').trim();
+
+        const payload = {
+          projectName: g('modalInvProjName'),
+          toName: g('modalInvToName'),
+          toDesignation: g('modalInvToDesg'),
+          toAddress1: g('modalInvToAddr1'),
+          toAddress2: g('modalInvToAddr2'),
+          gstNo: g('modalInvGst').toUpperCase(),
+          state: g('modalInvState'),
+          ref: g('modalInvRef'),
+        };
+
+        if (!payload.projectName) {
+          alert('Project Name is required.');
+          return;
+        }
+
+        const btn = document.getElementById('modalSaveInvDetailsBtn');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+
+        try {
+          const res = await fetch(`${API_BASE}/invoice-details`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (data.success) {
+            alert('✅ Invoice details saved successfully!');
+            closeInvoiceDetailsModal();
+          } else {
+            alert(data.message || 'Failed to save invoice details.');
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Connection error. Please try again.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '💾 Save Details';
+        }
+      }
+
     </script>
+
+    <!-- Final Table Modal (Annexure - I) -->
+    <div id="finalTableModal" style="display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; overflow:auto; background-color: rgba(0,0,0,0.5); backdrop-filter: blur(4px); align-items:center; justify-content:center;">
+      <div style="background-color:#fff; margin: auto; padding:24px; border:1px solid #e8edf5; width:90%; max-width:1200px; border-radius:14px; box-shadow:0 8px 30px rgba(0,0,0,0.15); animation: modalFadeIn 0.3s ease;">
+        
+        <!-- Modal Header -->
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eef4fb; padding-bottom:12px; margin-bottom:16px;">
+          <div>
+            <h2 style="margin:0; color:#006db7; font-size:20px; font-weight:700;">Annexure – I</h2>
+            <p id="modalMonthTitle" style="margin:4px 0 0; color:#666; font-size:14px; font-weight:600;">For the Month of </p>
+          </div>
+          <span onclick="closeFinalTableModal()" style="color:#aaa; font-size:28px; font-weight:bold; cursor:pointer; line-height:20px;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#aaa'">&times;</span>
+        </div>
+        
+        <!-- Modal Body -->
+        <div style="overflow-x:auto; max-height:60vh; margin-bottom:16px;">
+          <table border="1" cellpadding="8" style="width:100%; border-collapse:collapse; text-align:center; font-size:13px; border:1px solid #e8edf5;">
+            <thead>
+              <tr style="background:#f8fbff; color:#003a8f; font-weight:700;">
+                <th style="width:50px;">Sl No</th>
+                <th style="width:100px;">E.Code</th>
+                <th>Name</th>
+                <th>Job Role</th>
+                <th>DOJ</th>
+                <th>Last Working Day</th>
+                <th>No. of Paydays</th>
+                <th>Monthly Rate</th>
+                <th>Salary to be Paid</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="modalTableBody">
+              <!-- Rows will be loaded here -->
+            </tbody>
+            <tfoot>
+              <tr style="background:#f8fbff; font-weight:bold; color:#003a8f;">
+                <td colspan="7" style="text-align:right; padding-right:12px;">Total Salary:</td>
+                <td id="modalTotalMonthlyRate">0.00</td>
+                <td id="modalTotalSalaryPaid">0.00</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Modal Footer -->
+        <div style="text-align:right; border-top:1px solid #eef4fb; padding-top:12px;">
+          <button type="button" onclick="closeFinalTableModal()" style="padding:8px 18px; background:#f0f3f6; color:#2c3e50; border:none; border-radius:6px; font-weight:600; cursor:pointer; transition: all 0.2s;" onmouseover="this.style.background='#e2e6ea'" onmouseout="this.style.background='#f0f3f6'">Close</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Invoice Details Edit Modal -->
+    <div id="invoiceDetailsModal" style="display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; overflow:auto; background-color: rgba(0,0,0,0.5); backdrop-filter: blur(4px); align-items:center; justify-content:center;">
+      <div style="background-color:#fff; margin: auto; padding:24px; border:1px solid #e8edf5; width:90%; max-width:800px; border-radius:14px; box-shadow:0 8px 30px rgba(0,0,0,0.15); animation: modalFadeIn 0.3s ease;">
+        
+        <!-- Modal Header -->
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eef4fb; padding-bottom:12px; margin-bottom:16px;">
+          <div>
+            <h2 style="margin:0; color:#006db7; font-size:20px; font-weight:700;">📋 Invoice Recipient & Tax Details</h2>
+            <p style="margin:4px 0 0; color:#666; font-size:13px;">View and edit saved invoice detail configurations for this project.</p>
+          </div>
+          <span onclick="closeInvoiceDetailsModal()" style="color:#aaa; font-size:28px; font-weight:bold; cursor:pointer; line-height:20px;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#aaa'">&times;</span>
+        </div>
+        
+        <!-- Modal Body Form -->
+        <form id="modalInvoiceDetailsForm" onsubmit="return false;" style="margin-bottom:16px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px 18px; max-height:60vh; overflow-y:auto; padding-right:6px;">
+            
+            <div style="grid-column: span 2;">
+              <label style="display:block; font-size:12px; font-weight:600; color:#2c3e50; margin-bottom:4px;">Project Name</label>
+              <input type="text" id="modalInvProjName" readonly style="width:100%; padding:8px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:13px; box-sizing:border-box; background:#f8fafc; color:#64748b; font-weight:600;">
+            </div>
+
+            <div style="grid-column: span 2;">
+              <label style="display:block; font-size:12px; font-weight:600; color:#2c3e50; margin-bottom:4px;">GST No.</label>
+              <input type="text" id="modalInvGst" style="width:100%; padding:8px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:13px; box-sizing:border-box; text-transform:uppercase;">
+            </div>
+
+            <div style="grid-column: span 2;">
+              <h4 style="margin:8px 0 4px; color:#006db7; font-size:14px; font-weight:600;">Recipient Information</h4>
+            </div>
+
+            <div>
+              <label style="display:block; font-size:12px; font-weight:600; color:#2c3e50; margin-bottom:4px;">Recipient Name</label>
+              <input type="text" id="modalInvToName" style="width:100%; padding:8px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:13px; box-sizing:border-box;">
+            </div>
+            <div>
+              <label style="display:block; font-size:12px; font-weight:600; color:#2c3e50; margin-bottom:4px;">Recipient Designation</label>
+              <input type="text" id="modalInvToDesg" style="width:100%; padding:8px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:13px; box-sizing:border-box;">
+            </div>
+            <div style="grid-column: span 2;">
+              <label style="display:block; font-size:12px; font-weight:600; color:#2c3e50; margin-bottom:4px;">Address Line 1</label>
+              <input type="text" id="modalInvToAddr1" style="width:100%; padding:8px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:13px; box-sizing:border-box;">
+            </div>
+            <div style="grid-column: span 2;">
+              <label style="display:block; font-size:12px; font-weight:600; color:#2c3e50; margin-bottom:4px;">Address Line 2</label>
+              <input type="text" id="modalInvToAddr2" style="width:100%; padding:8px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:13px; box-sizing:border-box;">
+            </div>
+            <div>
+              <label style="display:block; font-size:12px; font-weight:600; color:#2c3e50; margin-bottom:4px;">State</label>
+              <input type="text" id="modalInvState" style="width:100%; padding:8px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:13px; box-sizing:border-box;">
+            </div>
+            <div>
+              <label style="display:block; font-size:12px; font-weight:600; color:#2c3e50; margin-bottom:4px;">Reference (Ref.)</label>
+              <input type="text" id="modalInvRef" style="width:100%; padding:8px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:13px; box-sizing:border-box;">
+            </div>
+
+          </div>
+        </form>
+
+        <!-- Modal Footer -->
+        <div style="text-align:right; border-top:1px solid #eef4fb; padding-top:12px; display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" onclick="closeInvoiceDetailsModal()" style="padding:8px 18px; background:#f0f3f6; color:#2c3e50; border:none; border-radius:6px; font-weight:600; cursor:pointer; transition: all 0.2s;" onmouseover="this.style.background='#e2e6ea'" onmouseout="this.style.background='#f0f3f6'">Close</button>
+          <button type="button" id="modalSaveInvDetailsBtn" onclick="saveInvoiceDetailsModal()" style="padding:8px 18px; background:#28a745; color:white; border:none; border-radius:6px; font-weight:600; cursor:pointer; transition: all 0.2s;" onmouseover="this.style.background='#218838'" onmouseout="this.style.background='#28a745'">💾 Save Details</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Invoice Preview Modal -->
+    <div id="invoicePreviewModal" style="display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; overflow:auto; background-color: rgba(0,0,0,0.5); backdrop-filter: blur(4px); align-items:center; justify-content:center; padding: 20px 0;">
+      <div style="background-color:#fff; margin: auto; padding:24px; border:1px solid #e8edf5; width:90%; max-width:850px; border-radius:14px; box-shadow:0 8px 30px rgba(0,0,0,0.15); animation: modalFadeIn 0.3s ease; display:flex; flex-direction:column; max-height: 95vh; box-sizing: border-box;">
+        
+        <!-- Modal Header -->
+        <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eef4fb; padding-bottom:12px; margin-bottom:16px;">
+          <div>
+            <h2 style="margin:0; color:#006db7; font-size:20px; font-weight:700;">📄 Tax Invoice Preview</h2>
+            <p style="margin:4px 0 0; color:#666; font-size:13px;">View and verify the formatted tax invoice document before submission.</p>
+          </div>
+          <span onclick="closeInvoicePreviewModal()" style="color:#aaa; font-size:28px; font-weight:bold; cursor:pointer; line-height:20px;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#aaa'">&times;</span>
+        </div>
+        
+        <!-- Modal Body (Scrollable Sheet container) -->
+        <div style="overflow-y:auto; flex-grow:1; padding-right:6px; margin-bottom:16px; display:flex; justify-content:center; background:#f0f3f6; padding:15px; border-radius:8px; border:1px solid #e2e8f0;">
+          
+          <div id="invoicePreviewSheet" style="background:#fff; width:100%; max-width:800px; margin:0 auto; padding:30px; font-family:'Inter', 'Segoe UI', Arial, sans-serif; color:#000; box-sizing:border-box; border:1px solid #000; box-shadow:0 4px 15px rgba(0,0,0,0.05);">
+            
+            <!-- Top row: Tax Invoice Box (Top Right) -->
+            <div style="display:flex; justify-content:flex-end; margin-bottom:15px;">
+              <table style="border-collapse:collapse; width:280px; border:1px solid #000; font-size:12px;">
+                <tr>
+                  <td colspan="2" style="border:1px solid #000; padding:6px; font-weight:bold; text-align:left; background:#f5f5f5;">Tax Invoice</td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #000; padding:4px 6px; width:100px; font-weight:600;">Invoice No.</td>
+                  <td id="prevInvoiceNo" style="border:1px solid #000; padding:4px 6px;"></td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #000; padding:4px 6px; font-weight:600;">Invoice Date</td>
+                  <td id="prevInvoiceDate" style="border:1px solid #000; padding:4px 6px;"></td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #000; padding:4px 6px; font-weight:600;">Invoice Month</td>
+                  <td id="prevInvoiceMonth" style="border:1px solid #000; padding:4px 6px; text-align:right;"></td>
+                </tr>
+              </table>
+            </div>
+            
+            <!-- Project Row -->
+            <div style="display:flex; border:1px solid #000; border-bottom:2px solid #000; font-size:13px; margin-bottom:15px; background:#fff; align-items:stretch;">
+              <div style="padding:8px 12px; font-weight:bold; border-right:2px solid #000; background:#f5f5f5; display:flex; align-items:center;">Project</div>
+              <div id="prevProjectName" style="padding:8px 12px; font-weight:bold; flex-grow:1; display:flex; align-items:center;"></div>
+            </div>
+            
+            <!-- To section table -->
+            <table style="width:100%; border-collapse:collapse; border:1px solid #000; font-size:13px; margin-bottom:15px;">
+              <tr>
+                <td style="border:1px solid #000; padding:6px 12px; font-weight:bold; width:80px; background:#f5f5f5; vertical-align:top;">To,</td>
+                <td id="prevToName" style="border:1px solid #000; padding:6px 12px; font-weight:bold;"></td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #000; padding:4px 12px; background:#f5f5f5;"></td>
+                <td id="prevToDesignation" style="border:1px solid #000; padding:4px 12px;"></td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #000; padding:4px 12px; background:#f5f5f5;"></td>
+                <td id="prevToAddress1" style="border:1px solid #000; padding:4px 12px;"></td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #000; padding:4px 12px; background:#f5f5f5;"></td>
+                <td id="prevToAddress2" style="border:1px solid #000; padding:4px 12px;"></td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #000; padding:6px 12px; font-weight:bold; background:#f5f5f5;">GST NO</td>
+                <td style="border:1px solid #000; padding:6px 12px;">
+                  <span id="prevToGstNo" style="font-weight:bold;"></span>
+                  <span style="float:right; font-weight:bold;">State - <span id="prevToState" style="font-weight:bold;"></span></span>
+                </td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #000; padding:6px 12px; font-weight:bold; background:#f5f5f5;">Ref:</td>
+                <td id="prevRef" style="border:1px solid #000; padding:6px 12px; font-weight:bold;"></td>
+              </tr>
+            </table>
+            
+            <!-- Description Table -->
+            <table style="width:100%; border-collapse:collapse; border:1px solid #000; font-size:13px; margin-bottom:0;">
+              <thead>
+                <tr style="background:#dcdcdc; font-weight:bold; text-align:center;">
+                  <th style="border:1px solid #000; padding:8px; width:60px;">S.l No.</th>
+                  <th style="border:1px solid #000; padding:8px; text-align:left;">Description</th>
+                  <th style="border:1px solid #000; padding:8px; width:180px; text-align:right;">Amount in Rs.</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="height:120px; vertical-align:top;">
+                  <td style="border:1px solid #000; padding:8px; text-align:center;">1</td>
+                  <td style="border:1px solid #000; padding:8px;">CTC of the employees</td>
+                  <td id="prevCtcAmount" style="border:1px solid #000; padding:8px; text-align:right; font-weight:bold;"></td>
+                </tr>
+                <tr style="height:120px; vertical-align:top;">
+                  <td style="border:1px solid #000; padding:8px; text-align:center;">2</td>
+                  <td style="border:1px solid #000; padding:8px;">Management Fees <span id="prevAdminFeePercentLabel"></span>% on CTC</td>
+                  <td id="prevAdminFeeAmount" style="border:1px solid #000; padding:8px; text-align:right; font-weight:bold;"></td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">Sub Total</td>
+                  <td id="prevSubTotalAmount" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;"></td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">CGST @9%</td>
+                  <td id="prevCgstAmount" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;"></td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">SGST @9%</td>
+                  <td id="prevSgstAmount" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;"></td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold; font-size:14px;">Total</td>
+                  <td id="prevTotalAmount" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold; font-size:14px; background:#f9f9f9;"></td>
+                </tr>
+                <tr>
+                  <td colspan="3" id="prevAmountInWords" style="border:1px solid #000; padding:8px 12px; font-weight:bold; font-style:italic; background:#f9f9f9; text-align:left;"></td>
+                </tr>
+              </tbody>
+            </table>
+            
+            <!-- Bottom details container (Bank detail left, signature right) -->
+            <div style="display:flex; width:100%; border:1px solid #000; border-top:none; font-size:12px; box-sizing:border-box;">
+              
+              <!-- Bank Details Section -->
+              <div style="width:55%; border-right:1px solid #000; box-sizing:border-box;">
+                <table style="width:100%; border-collapse:collapse;">
+                  <tr>
+                    <td colspan="2" style="border-bottom:1px solid #000; padding:4px 8px; font-weight:bold; background:#f5f5f5;">Bank Detail</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 8px; width:70px; font-weight:600;">Name</td>
+                    <td style="padding:4px 8px;" id="prevBankHolderName">National Institute for Smart Government</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 8px; font-weight:600;">A/c No.</td>
+                    <td style="padding:4px 8px;" id="prevBankAccountNo"></td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 8px; font-weight:600;">IFS Code:</td>
+                    <td style="padding:4px 8px;" id="prevBankIfsc"></td>
+                  </tr>
+                  <tr>
+                    <td colspan="2" style="padding:4px 8px;" id="prevBankNameAndAddress"></td>
+                  </tr>
+                  <tr>
+                    <td colspan="2" style="border-top:1px solid #000; border-bottom:1px solid #000; padding:4px 8px; font-weight:bold; background:#f5f5f5;">Registration Detail</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 8px; font-weight:600;">CIN</td>
+                    <td style="padding:4px 8px;" id="prevRegCin"></td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 8px; font-weight:600;">PAN No.</td>
+                    <td style="padding:4px 8px;" id="prevRegPan"></td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 8px; font-weight:600;">GSTN No</td>
+                    <td style="padding:4px 8px;" id="prevRegGstn"></td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 8px; font-weight:600;">State Code</td>
+                    <td style="padding:4px 8px;" id="prevRegStateCode"></td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 8px; font-weight:600;">HSN/SAC</td>
+                    <td style="padding:4px 8px;" id="prevRegHsnSac"></td>
+                  </tr>
+                </table>
+              </div>
+              
+              <!-- Signature Area Section -->
+              <div style="width:45%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding:20px; box-sizing:border-box; min-height:220px;">
+                <!-- Signature Image Container -->
+                <div id="prevSignatureContainer" style="margin-bottom:10px; display:none; justify-content:center; align-items:center;">
+                  <img id="prevSignatureImg" src="" style="max-width:150px; max-height:100px; object-fit:contain;" alt="Signature & Stamp" />
+                </div>
+                <!-- Finance & Accounts label -->
+                <div style="font-weight:bold; font-size:14px; text-align:center; color:#000;">Finance & Accounts</div>
+              </div>
+              
+            </div>
+          </div>
+          
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="no-print" style="text-align:right; border-top:1px solid #eef4fb; padding-top:12px; display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" onclick="closeInvoicePreviewModal()" style="padding:8px 18px; background:#f0f3f6; color:#2c3e50; border:none; border-radius:6px; font-weight:600; cursor:pointer; transition: all 0.2s;" onmouseover="this.style.background='#e2e6ea'" onmouseout="this.style.background='#f0f3f6'">Close</button>
+          <button type="button" onclick="printInvoice()" style="padding:8px 18px; background:#006db7; color:white; border:none; border-radius:6px; font-weight:600; cursor:pointer; transition: all 0.2s; display:inline-flex; align-items:center; gap:6px;" onmouseover="this.style.background='#005a96'" onmouseout="this.style.background='#006db7'">🖨️ Print / Download</button>
+        </div>
+        
+      </div>
+    </div>
+
+    <style>
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #modalTableBody td {
+      padding: 8px;
+      border: 1px solid #e8edf5;
+    }
+    #modalTableBody tr:hover {
+      background: #f8fafc;
+    }
+    </style>
+
     <script src="global-ui.js"></script>
 </body>
 

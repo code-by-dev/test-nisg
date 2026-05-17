@@ -11,6 +11,7 @@ const offerRoutes = require("./routes/offerRoutes");
 const authRoutes = require("./routes/authRoutes");
 const interviewRoutes = require("./routes/interviewRoutes");
 const payrollRoutes = require("./routes/payrollRoutes");
+const attendanceRoutes = require("./routes/attendanceRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const emailRoutes = require("./routes/emailRoutes");
 const profileRoutes = require("./routes/profileRoutes");
@@ -129,6 +130,7 @@ function createApp() {
   app.use("/api/interviews", interviewRoutes);
 
   app.use("/api/payroll", payrollRoutes);
+  app.use("/api/attendance", attendanceRoutes);
   app.use("/api/email", emailRoutes);
   app.use("/api/email-accounts", emailAccountRoutes);
 

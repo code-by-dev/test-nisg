@@ -15,7 +15,21 @@ const invoiceSchema = new mongoose.Schema({
   status: { type: String, default: "Pending with Accounts" },
   remarks: { type: String },
   invoiceNumber: { type: String },
-  invoiceFilePath: { type: String }
+  invoiceFilePath: { type: String },
+  invoiceNo: { type: String },
+  invoiceDate: { type: String },
+  invoiceMonth: { type: String },
+  signatureFileId: { type: String },
+  signatureFileName: { type: String },
+  bankAccountName: { type: String },
+  bankAccountNo: { type: String },
+  bankIfsc: { type: String },
+  bankName: { type: String },
+  regCin: { type: String },
+  regPan: { type: String },
+  regGstn: { type: String },
+  regStateCode: { type: String },
+  regHsnSac: { type: String }
 }, {
   timestamps: true
 });

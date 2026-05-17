@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 
 const payrollSchema = new mongoose.Schema({
   name: String,
+  employeeCode: String,
   project: String,
   month: String,
   seatNo: String,

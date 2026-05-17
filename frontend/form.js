@@ -4472,16 +4472,14 @@ function generateProjectRowHtml(p, options = {}) {
   }
 
   // Action column logic
-  if (showFinancials || activeRole === "Project Admin") {
-    if (options.renderActions) {
-      rowContent += `<td>${options.renderActions(p)}</td>`;
-    } else {
-      rowContent += `
-        <td>
-          <button class="act-btn act-view" onclick="viewRequest('${docId}', '${code}')">👁 View</button>
-        </td>
-      `;
-    }
+  if (options.renderActions) {
+    rowContent += `<td>${options.renderActions(p)}</td>`;
+  } else {
+    rowContent += `
+      <td>
+        <button class="act-btn act-view" onclick="viewRequest('${docId}', '${code}')">👁 View</button>
+      </td>
+    `;
   }
   
   return rowContent;
@@ -4526,7 +4524,7 @@ function syncProjectTableHeaders(tableId) {
         visible = (isVerticalUser && currentTab === "my");
       }
       if (col.id === "col-action") {
-        visible = (isVerticalUser && currentTab === "my") || (activeRole === "Project Admin");
+        visible = true;
       }
     }
     if (visible) headerHtml += `<th>${col.text}</th>`;
