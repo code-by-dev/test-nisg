@@ -1088,11 +1088,8 @@
                       style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;">
                       Total (₹)</th>
                     <th
-                      style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;">
-                      Status</th>
-                    <th
-                      style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;">
-                      Invoice Doc</th>
+                      style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;text-align:center;width:120px;">
+                      Action</th>
                   </tr>
                 </thead>
                 <tbody id="submittedInvoicesBody">
@@ -2734,7 +2731,7 @@
           const daysInMonth = new Date(parseInt(year), mIdx + 1, 0).getDate();
 
           annexureData = savedRecords.map((rec, idx) => {
-            const emp = employees.find(e => e.employeeCode === rec.employeeCode) || {};
+            const emp = employees.find(e => String(e.employeeCode || '').trim() === String(rec.employeeCode || '').trim()) || {};
             const paydays = rec.payday != null ? rec.payday : daysInMonth;
             const remarks = rec.remark || '';
             const lastWorkingDay = rec.lastWorkingDay || emp.lastWorkingDay || '';
@@ -3150,13 +3147,14 @@
 
       async function renderSubmittedInvoices() {
         const tbody = document.getElementById('submittedInvoicesBody');
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Loading...</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Loading...</td></tr>';
 
         try {
           const res = await fetch(`${API_BASE}/invoices`, {
             headers: getAuthHeaders()
           });
           const data = await res.json();
+          window.submittedInvoicesList = data.invoices || [];
 
           if (data.success && data.invoices.length > 0) {
             let html = '';
@@ -3169,26 +3167,161 @@
                 <td>${inv.adminFee.toFixed(2)}</td>
                 <td>${inv.gst.toFixed(2)}</td>
                 <td style="font-weight:bold;color:#006db7;">${inv.totalAmount.toFixed(2)}</td>
-                <td>
-                  <span class="pill pill-pending" style="background:${getStatusBg(inv.status)}; color:${getStatusColor(inv.status)}; border:none;">
-                    ${inv.status}
-                  </span>
-                  ${inv.remarks ? `<div style="font-size:10px; color:#ef4444; margin-top:4px;">Remarks: ${inv.remarks}</div>` : ''}
-                </td>
-                <td>
-                  ${inv.invoiceFilePath ? `<a href="${window.NISG_API_ORIGIN}/api/${inv.invoiceFilePath}" target="_blank" style="color:#006db7; font-weight:bold; font-size:12px;">📂 View Invoice</a>` : '—'}
+                <td style="text-align:center; position:relative;">
+                  <div style="position:relative; display:inline-block;">
+                    <button type="button" onclick="toggleInvoiceActionDropdown(event, '${inv._id}')" style="padding:6px 12px; font-size:12px; background:#006db7; color:white; border:none; border-radius:6px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:4px; transition: all 0.2s;" onmouseover="this.style.background='#005a96'" onmouseout="this.style.background='#006db7'">
+                      👁️ View <span style="font-size:9px;">▼</span>
+                    </button>
+                    <div id="action-dropdown-${inv._id}" class="invoice-action-dropdown" style="display:none; position:absolute; right:0; top:100%; background-color:#fff; min-width:180px; box-shadow:0px 8px 16px 0px rgba(0,0,0,0.15); z-index:100; border-radius:8px; border:1px solid #e2e8f0; margin-top:4px; overflow:hidden; padding:4px 0;">
+                      <a href="#" onclick="viewSubmittedTaxInvoice(event, '${inv._id}')" style="color:#334155; padding:8px 16px; text-decoration:none; display:block; font-size:13px; text-align:left; font-weight:500; transition:all 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='none'">📄 Tax Invoice</a>
+                      <a href="#" onclick="viewSubmittedAnnexure(event, '${inv._id}')" style="color:#334155; padding:8px 16px; text-decoration:none; display:block; font-size:13px; text-align:left; font-weight:500; transition:all 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='none'">📊 Annexure-I (Attendance)</a>
+                      <a href="#" onclick="viewSubmittedCalculations(event, '${inv._id}')" style="color:#334155; padding:8px 16px; text-decoration:none; display:block; font-size:13px; text-align:left; font-weight:500; transition:all 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='none'">🧮 Calculations</a>
+                    </div>
+                  </div>
                 </td>
               </tr>
             `;
             });
             tbody.innerHTML = html;
           } else {
-            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#777;">No invoices submitted yet.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#777;">No invoices submitted yet.</td></tr>';
           }
         } catch (err) {
           console.error(err);
-          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:red;">Failed to load invoices.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:red;">Failed to load invoices.</td></tr>';
         }
+      }
+
+      window.toggleInvoiceActionDropdown = function(event, invId) {
+        event.stopPropagation();
+        
+        // Hide all other dropdowns
+        document.querySelectorAll('.invoice-action-dropdown').forEach(d => {
+          if (d.id !== `action-dropdown-${invId}`) {
+            d.style.display = 'none';
+          }
+        });
+        
+        const dropdown = document.getElementById(`action-dropdown-${invId}`);
+        if (dropdown) {
+          dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        }
+      };
+      
+      // Close dropdowns on clicking anywhere else
+      document.addEventListener('click', function() {
+        document.querySelectorAll('.invoice-action-dropdown').forEach(d => {
+          d.style.display = 'none';
+        });
+      });
+
+      window.closeInvoiceCalculationsModal = function() {
+        document.getElementById('invoiceCalculationsModal').style.display = 'none';
+      }
+
+      window.viewSubmittedCalculations = function(event, invoiceId) {
+        if (event) event.preventDefault();
+        const inv = (window.submittedInvoicesList || []).find(i => i._id === invoiceId);
+        if (!inv) return;
+        document.getElementById('calcModalSalary').textContent = '₹ ' + formatIndianCurrency(inv.salaryBilled || 0);
+        document.getElementById('calcModalAdminFee').textContent = '₹ ' + formatIndianCurrency(inv.adminFee || 0);
+        document.getElementById('calcModalGST').textContent = '₹ ' + formatIndianCurrency(inv.gst || 0);
+        document.getElementById('calcModalTotal').textContent = '₹ ' + formatIndianCurrency(inv.totalAmount || 0);
+        document.getElementById('invoiceCalculationsModal').style.display = 'flex';
+      }
+
+      window.viewSubmittedTaxInvoice = function(event, invoiceId) {
+        if (event) event.preventDefault();
+        const inv = (window.submittedInvoicesList || []).find(i => i._id === invoiceId);
+        if (!inv) return;
+        
+        // Populate preview modal fields from inv
+        document.getElementById('prevInvoiceNo').textContent = inv.invoiceNo || '';
+        document.getElementById('prevInvoiceDate').textContent = inv.invoiceDate || '';
+        document.getElementById('prevInvoiceMonth').textContent = inv.invoiceMonth || '';
+        document.getElementById('prevProjectName').textContent = inv.projectName || '';
+        
+        document.getElementById('prevToName').textContent = inv.to?.name || inv.toName || '';
+        document.getElementById('prevToDesignation').textContent = inv.to?.designation || inv.toDesignation || '';
+        
+        const addr = inv.to?.address || (inv.toAddress1 + (inv.toAddress2 ? ", " + inv.toAddress2 : ""));
+        // Distribute address to preview fields or just set first line
+        document.getElementById('prevToAddress1').textContent = addr || '';
+        document.getElementById('prevToAddress2').textContent = '';
+        document.getElementById('prevToGstNo').textContent = inv.to?.gstNo || inv.gstNo || '';
+        document.getElementById('prevToState').textContent = inv.to?.state || inv.state || '';
+        
+        const refText = inv.to?.refWorkOrder || inv.ref || '';
+        document.getElementById('prevRef').textContent = refText.toLowerCase().startsWith("work order") ? refText : (refText ? "Work order – " + refText : '');
+        
+        document.getElementById('prevAdminFeePercentLabel').textContent = inv.adminFeePercent || inv.managementFeesPercent || '0';
+        
+        document.getElementById('prevCtcAmount').textContent = formatIndianCurrency(inv.salaryBilled || inv.ctcAmount || 0);
+        document.getElementById('prevAdminFeeAmount').textContent = formatIndianCurrency(inv.adminFee || inv.managementFeesAmount || 0);
+        
+        const sub = (inv.salaryBilled || 0) + (inv.adminFee || 0);
+        document.getElementById('prevSubTotalAmount').textContent = formatIndianCurrency(sub);
+        
+        const cgst = (inv.gst || 0) / 2;
+        const sgst = (inv.gst || 0) / 2;
+        document.getElementById('prevCgstAmount').textContent = formatIndianCurrency(cgst);
+        document.getElementById('prevSgstAmount').textContent = formatIndianCurrency(sgst);
+        document.getElementById('prevTotalAmount').textContent = formatIndianCurrency(inv.totalAmount || inv.total || 0);
+        document.getElementById('prevAmountInWords').textContent = inv.amountInWords || numberToIndianWords(inv.totalAmount || 0);
+        
+        // Bank Details
+        document.getElementById('prevBankHolderName').textContent = inv.bankAccountName || '';
+        document.getElementById('prevBankAccountNo').textContent = inv.bankDetails?.accountNo || inv.bankAccountNo || '';
+        document.getElementById('prevBankIfsc').textContent = inv.bankDetails?.ifsCode || inv.bankIfsc || '';
+        document.getElementById('prevBankNameAndAddress').textContent = inv.bankName || '';
+        
+        // Registration details
+        document.getElementById('prevRegCin').textContent = inv.bankDetails?.cin || inv.regCin || '';
+        document.getElementById('prevRegPan').textContent = inv.bankDetails?.panNo || inv.regPan || '';
+        document.getElementById('prevRegGstn').textContent = inv.bankDetails?.gstnNo || inv.regGstn || '';
+        document.getElementById('prevRegStateCode').textContent = inv.bankDetails?.stateCode || inv.regStateCode || '';
+        document.getElementById('prevRegHsnSac').textContent = inv.bankDetails?.hsnSac || inv.regHsnSac || '';
+        
+        // Signature display
+        const sigImgContainer = document.getElementById('prevSignatureContainer');
+        const prevSigImg = document.getElementById('prevSignatureImg');
+        if (inv.signatureFileId) {
+          prevSigImg.src = `${window.NISG_API_ORIGIN}/api/files/view/${inv.signatureFileId}`;
+          sigImgContainer.style.display = 'flex';
+        } else {
+          sigImgContainer.style.display = 'none';
+        }
+        
+        document.getElementById('invoicePreviewModal').style.display = 'flex';
+      }
+
+      window.viewSubmittedAnnexure = async function(event, invoiceId) {
+        if (event) event.preventDefault();
+        const inv = (window.submittedInvoicesList || []).find(i => i._id === invoiceId);
+        if (!inv) return;
+        
+        const projectSelect = document.getElementById('invProjectName');
+        const monthSelect = document.getElementById('invMonth');
+        const yearSelect = document.getElementById('invYear');
+        
+        // Save original values
+        const origProj = projectSelect ? projectSelect.value : '';
+        const origMonth = monthSelect ? monthSelect.value : '';
+        const origYear = yearSelect ? yearSelect.value : '';
+        
+        const projectCode = inv.projectId;
+        const projectFullStr = projectCode ? `${inv.projectName} (${projectCode})` : inv.projectName;
+        
+        if (projectSelect) projectSelect.value = projectFullStr;
+        if (monthSelect) monthSelect.value = inv.month || '';
+        if (yearSelect) yearSelect.value = inv.year || '';
+        
+        await openFinalTableModal();
+        
+        // Restore original values
+        if (projectSelect) projectSelect.value = origProj;
+        if (monthSelect) monthSelect.value = origMonth;
+        if (yearSelect) yearSelect.value = origYear;
       }
 
       async function fetchCTCData() {
@@ -3401,6 +3534,12 @@
           return;
         }
 
+        // Reset buttons to default state (Show Update, Hide Save)
+        const updateBtn = document.getElementById('modalUpdateBtn');
+        const saveBtn = document.getElementById('modalSaveBtn');
+        if (updateBtn) updateBtn.style.display = 'inline-block';
+        if (saveBtn) saveBtn.style.display = 'none';
+
         const tbody = document.getElementById('modalTableBody');
         tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding: 20px;"><span style="color:#006db7; font-weight:600;">⌛ Loading attendance data...</span></td></tr>';
         
@@ -3425,6 +3564,7 @@
           // Fetch saved attendance records
           const attRes = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(projectCode)}&month=${encodeURIComponent(month)}&year=${encodeURIComponent(year)}`);
           const savedRecords = await attRes.json();
+          window.currentModalRecords = savedRecords;
 
           if (!savedRecords || savedRecords.length === 0) {
             tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding: 20px; color: #e74c3c; font-weight:600;">⚠️ No saved attendance / monthly payout records found for this project in this month. Please fill and save the attendance sheet first.</td></tr>';
@@ -3441,7 +3581,7 @@
 
           let html = '';
           savedRecords.forEach((rec, idx) => {
-            const emp = employees.find(e => e.employeeCode === rec.employeeCode) || {};
+            const emp = employees.find(e => String(e.employeeCode || '').trim() === String(rec.employeeCode || '').trim()) || {};
             const paydays = rec.payday != null ? rec.payday : daysInMonth;
             const remarks = rec.remark || '';
             const lastWorkingDay = rec.lastWorkingDay || emp.lastWorkingDay || '';
@@ -3473,9 +3613,19 @@
                 <td>${emp.employeeDesignation || ''}</td>
                 <td>${emp.dateOfJoining || ''}</td>
                 <td>${lastWorkingDay || '—'}</td>
-                <td>${paydays}</td>
+                <td>
+                  <input type="number" class="modal-payday-input" 
+                    value="${paydays}"
+                    data-employee-code="${rec.employeeCode || ''}"
+                    data-monthly-rate="${monthlyRate}"
+                    data-days-in-month="${daysInMonth}"
+                    oninput="calculateModalRowSalary(this)"
+                    disabled
+                    style="width: 60px; text-align: center; border: 1px solid #d0d5dd; border-radius: 4px; padding: 4px; box-sizing: border-box; background: transparent;"
+                  >
+                </td>
                 <td>₹ ${monthlyRate.toFixed(2)}</td>
-                <td>₹ ${salaryPaid.toFixed(2)}</td>
+                <td class="modal-salary-cell">₹ ${salaryPaid.toFixed(2)}</td>
                 <td>${remarks || '—'}</td>
               </tr>
             `;
@@ -3499,6 +3649,145 @@
           tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding: 20px; color: #e74c3c; font-weight:600;">⚠️ Error fetching attendance data. Please try again.</td></tr>';
           document.getElementById('modalTotalMonthlyRate').textContent = '₹ 0.00';
           document.getElementById('modalTotalSalaryPaid').textContent = '₹ 0.00';
+        }
+      }
+
+      function calculateModalRowSalary(inputEl) {
+        const paydays = parseFloat(inputEl.value) || 0;
+        const monthlyRate = parseFloat(inputEl.getAttribute('data-monthly-rate')) || 0;
+        const daysInMonth = parseFloat(inputEl.getAttribute('data-days-in-month')) || 30;
+        
+        const salaryPaid = daysInMonth > 0 ? (monthlyRate / daysInMonth) * paydays : 0;
+        
+        // Find the closest tr
+        const tr = inputEl.closest('tr');
+        const salaryCell = tr.querySelector('.modal-salary-cell');
+        if (salaryCell) {
+          salaryCell.textContent = `₹ ${salaryPaid.toFixed(2)}`;
+        }
+        
+        // Recalculate totals for the whole modal
+        let totalMonthlyRate = 0;
+        let totalSalaryPaid = 0;
+        
+        document.querySelectorAll('#modalTableBody tr').forEach(row => {
+          const mRateEl = row.querySelectorAll('td')[7]; // Monthly Rate column (₹ XXX.XX)
+          const sPaidEl = row.querySelector('.modal-salary-cell');
+          
+          if (mRateEl) {
+            const val = parseFloat(mRateEl.textContent.replace(/[₹\s,]/g, '')) || 0;
+            totalMonthlyRate += val;
+          }
+          if (sPaidEl) {
+            const val = parseFloat(sPaidEl.textContent.replace(/[₹\s,]/g, '')) || 0;
+            totalSalaryPaid += val;
+          }
+        });
+        
+        document.getElementById('modalTotalMonthlyRate').textContent = `₹ ${totalMonthlyRate.toFixed(2)}`;
+        document.getElementById('modalTotalSalaryPaid').textContent = `₹ ${totalSalaryPaid.toFixed(2)}`;
+        
+        // Auto-populate the total calculated salary into the CTC field of the form
+        const ctcInput = document.getElementById('invCTC');
+        if (ctcInput) {
+          ctcInput.value = totalSalaryPaid.toFixed(2);
+          if (typeof calculateInvoice === 'function') {
+            calculateInvoice();
+          }
+        }
+      }
+
+      function enableModalEditing() {
+        // Enable input fields
+        const inputs = document.querySelectorAll('.modal-payday-input');
+        inputs.forEach(input => {
+          input.disabled = false;
+          input.style.border = '1px solid #006db7';
+          input.style.background = '#fff';
+        });
+        
+        // Show Save button, Hide Update button
+        document.getElementById('modalUpdateBtn').style.display = 'none';
+        document.getElementById('modalSaveBtn').style.display = 'inline-block';
+      }
+      
+      async function saveModalChanges() {
+        const projectFull = document.getElementById('invProjectName').value;
+        const month = document.getElementById('invMonth').value;
+        const year = document.getElementById('invYear').value;
+        
+        const match = projectFull.match(/^(.*?) \((.*?)\)$/);
+        const projectName = match ? match[1] : projectFull;
+        const projectCode = match ? match[2] : "";
+        
+        const saveBtn = document.getElementById('modalSaveBtn');
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving...';
+        
+        try {
+          // Construct record payload from the table state
+          const records = [];
+          document.querySelectorAll('#modalTableBody tr').forEach(row => {
+            const input = row.querySelector('.modal-payday-input');
+            if (input) {
+              const employeeCode = input.getAttribute('data-employee-code');
+              const payday = parseFloat(input.value) || 0;
+              
+              // Find matching saved record to keep other details intact
+              const existingRecord = (window.currentModalRecords || []).find(r => String(r.employeeCode).trim() === String(employeeCode).trim()) || {};
+              
+              records.push({
+                employeeCode: employeeCode,
+                employeeName: existingRecord.employeeName || row.querySelectorAll('td')[2]?.textContent || '',
+                payday: payday,
+                lop: existingRecord.lop || 0,
+                remark: existingRecord.remark || '',
+                hrSpoc: existingRecord.hrSpoc || '',
+                monthlyCtc: existingRecord.monthlyCtc || existingRecord.monthlyCTC || '',
+                savedBy: existingRecord.savedBy || 'Admin'
+              });
+            }
+          });
+          
+          const payload = {
+            projectId: projectCode,
+            projectName: projectName,
+            month: month,
+            year: year,
+            records: records
+          };
+          
+          const res = await fetch(`${API_BASE}/attendance/save`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify(payload)
+          });
+          
+          const data = await res.json();
+          if (data.success) {
+            alert('✅ Attendance records successfully saved!');
+            // Re-disable input fields
+            const inputs = document.querySelectorAll('.modal-payday-input');
+            inputs.forEach(input => {
+              input.disabled = true;
+              input.style.border = '1px solid #d0d5dd';
+              input.style.background = 'transparent';
+            });
+            // Update global saved records variable
+            window.currentModalRecords = data.doc ? data.doc.records : records;
+            
+            // Show Update button, Hide Save button
+            document.getElementById('modalUpdateBtn').style.display = 'inline-block';
+            document.getElementById('modalSaveBtn').style.display = 'none';
+          } else {
+            alert('❌ Failed to save changes: ' + (data.message || data.error || 'Unknown error'));
+          }
+        } catch (err) {
+          console.error("Error saving modal changes:", err);
+          alert('❌ Connection error. Failed to save attendance changes.');
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Save';
         }
       }
 
@@ -3626,7 +3915,7 @@
                 <th style="width:50px;">Sl No</th>
                 <th style="width:100px;">E.Code</th>
                 <th>Name</th>
-                <th>Job Role</th>
+                <th>Designation</th>
                 <th>DOJ</th>
                 <th>Last Working Day</th>
                 <th>No. of Paydays</th>
@@ -3650,10 +3939,43 @@
         </div>
 
         <!-- Modal Footer -->
-        <div style="text-align:right; border-top:1px solid #eef4fb; padding-top:12px;">
+        <div style="text-align:right; border-top:1px solid #eef4fb; padding-top:12px; display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" id="modalUpdateBtn" onclick="enableModalEditing()" style="padding:8px 18px; background:#006db7; color:white; border:none; border-radius:6px; font-weight:600; cursor:pointer; transition: all 0.2s;" onmouseover="this.style.background='#005a96'" onmouseout="this.style.background='#006db7'">Update</button>
+          <button type="button" id="modalSaveBtn" onclick="saveModalChanges()" style="padding:8px 18px; background:#28a745; color:white; border:none; border-radius:6px; font-weight:600; cursor:pointer; transition: all 0.2s; display: none;" onmouseover="this.style.background='#218838'" onmouseout="this.style.background='#28a745'">Save</button>
           <button type="button" onclick="closeFinalTableModal()" style="padding:8px 18px; background:#f0f3f6; color:#2c3e50; border:none; border-radius:6px; font-weight:600; cursor:pointer; transition: all 0.2s;" onmouseover="this.style.background='#e2e6ea'" onmouseout="this.style.background='#f0f3f6'">Close</button>
         </div>
 
+      </div>
+    </div>
+
+    <!-- Invoice Calculations Modal -->
+    <div id="invoiceCalculationsModal" style="display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; overflow:auto; background-color: rgba(0,0,0,0.5); backdrop-filter: blur(4px); align-items:center; justify-content:center;">
+      <div style="background-color:#fff; margin: auto; padding:24px; border:1px solid #e8edf5; width:90%; max-width:450px; border-radius:14px; box-shadow:0 8px 30px rgba(0,0,0,0.15); animation: modalFadeIn 0.3s ease;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eef4fb; padding-bottom:12px; margin-bottom:16px;">
+          <h2 style="margin:0; color:#006db7; font-size:18px; font-weight:700;">🧮 Invoice Calculations</h2>
+          <span onclick="closeInvoiceCalculationsModal()" style="color:#aaa; font-size:24px; font-weight:bold; cursor:pointer; line-height:20px;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#aaa'">&times;</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px; font-size:14px;">
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid #f1f5f9; padding-bottom:8px;">
+            <span style="font-weight:600; color:#475569;">Salary to be Billed:</span>
+            <span id="calcModalSalary" style="font-weight:bold; color:#0f172a;">₹ 0.00</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid #f1f5f9; padding-bottom:8px;">
+            <span style="font-weight:600; color:#475569;">NISG Admin Fee:</span>
+            <span id="calcModalAdminFee" style="font-weight:bold; color:#0f172a;">₹ 0.00</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid #f1f5f9; padding-bottom:8px;">
+            <span style="font-weight:600; color:#475569;">GST (18%):</span>
+            <span id="calcModalGST" style="font-weight:bold; color:#0f172a;">₹ 0.00</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding-top:4px;">
+            <span style="font-weight:700; color:#006db7; font-size:16px;">Total Amount:</span>
+            <span id="calcModalTotal" style="font-weight:bold; color:#006db7; font-size:16px;">₹ 0.00</span>
+          </div>
+        </div>
+        <div style="text-align:right; margin-top:20px; border-top:1px solid #eef4fb; padding-top:12px;">
+          <button type="button" onclick="closeInvoiceCalculationsModal()" style="padding:8px 18px; background:#f0f3f6; color:#2c3e50; border:none; border-radius:6px; font-weight:600; cursor:pointer;" onmouseover="this.style.background='#e2e6ea'" onmouseout="this.style.background='#f0f3f6'">Close</button>
+        </div>
       </div>
     </div>
 
@@ -3741,10 +4063,15 @@
         <!-- Modal Body (Scrollable Sheet container) -->
         <div style="overflow-y:auto; flex-grow:1; padding-right:6px; margin-bottom:16px; display:flex; justify-content:center; background:#f0f3f6; padding:15px; border-radius:8px; border:1px solid #e2e8f0;">
           
-          <div id="invoicePreviewSheet" style="background:#fff; width:100%; max-width:800px; margin:0 auto; padding:30px; font-family:'Inter', 'Segoe UI', Arial, sans-serif; color:#000; box-sizing:border-box; border:1px solid #000; box-shadow:0 4px 15px rgba(0,0,0,0.05);">
+          <div id="invoicePreviewSheet" style="background:#fff; width:100%; max-width:800px; margin:0 auto; padding:20px; font-family:'Inter', 'Segoe UI', Arial, sans-serif; color:#000; box-sizing:border-box; border:1px solid #000; box-shadow:0 4px 15px rgba(0,0,0,0.05);">
             
-            <!-- Top row: Tax Invoice Box (Top Right) -->
-            <div style="display:flex; justify-content:flex-end; margin-bottom:15px;">
+            <!-- Top row: Logo (Top Left) & Tax Invoice Box (Top Right) -->
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:15px;">
+              <!-- Logo -->
+              <div>
+                <img src="logo.png" alt="Logo" style="height: 75px; object-fit: contain;">
+              </div>
+              
               <table style="border-collapse:collapse; width:280px; border:1px solid #000; font-size:12px;">
                 <tr>
                   <td colspan="2" style="border:1px solid #000; padding:6px; font-weight:bold; text-align:left; background:#f5f5f5;">Tax Invoice</td>
@@ -3811,12 +4138,12 @@
                 </tr>
               </thead>
               <tbody>
-                <tr style="height:120px; vertical-align:top;">
+                <tr style="height:70px; vertical-align:top;">
                   <td style="border:1px solid #000; padding:8px; text-align:center;">1</td>
                   <td style="border:1px solid #000; padding:8px;">CTC of the employees</td>
                   <td id="prevCtcAmount" style="border:1px solid #000; padding:8px; text-align:right; font-weight:bold;"></td>
                 </tr>
-                <tr style="height:120px; vertical-align:top;">
+                <tr style="height:70px; vertical-align:top;">
                   <td style="border:1px solid #000; padding:8px; text-align:center;">2</td>
                   <td style="border:1px solid #000; padding:8px;">Management Fees <span id="prevAdminFeePercentLabel"></span>% on CTC</td>
                   <td id="prevAdminFeeAmount" style="border:1px solid #000; padding:8px; text-align:right; font-weight:bold;"></td>
@@ -3894,7 +4221,7 @@
               </div>
               
               <!-- Signature Area Section -->
-              <div style="width:45%; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px; box-sizing:border-box; min-height:220px;">
+              <div style="width:45%; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px; box-sizing:border-box; min-height:160px;">
                 <!-- Signature Image Container -->
                 <div id="prevSignatureContainer" style="width:100%; height:100%; display:none; justify-content:center; align-items:center;">
                   <img id="prevSignatureImg" src="" style="width:75%; max-height:165px; object-fit:contain;" alt="Signature & Stamp" />

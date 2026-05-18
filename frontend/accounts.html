@@ -835,25 +835,54 @@
         }
 
         // Tab 2: Annexure Data
+        let employees = [];
+        const projectCode = inv.projectId || "";
+        if (projectCode) {
+          try {
+            const empRes = await fetch(`${API_BASE}/onboarding/list?projectCode=${encodeURIComponent(projectCode)}`, { headers: getAuthHeaders() });
+            const empData = await empRes.json();
+            employees = empData.items || empData || [];
+          } catch (e) {
+            console.error("Failed to fetch onboarding list for dynamic popup mapping:", e);
+          }
+        }
+
         const annexureTbody = document.getElementById('popAnnexureTbody');
         const annexArray = inv.annexureData || [];
         if (annexArray.length === 0) {
-          annexureTbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">No employee payroll records attached in this invoice.</td></tr>';
+          annexureTbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">No employee payroll records attached in this invoice.</td></tr>';
         } else {
-          annexureTbody.innerHTML = annexArray.map((row) => `
-            <tr style="border-bottom: 1px solid #e2e8f0;">
-              <td style="padding:8px;">${row.serialNo || row.sNo || '—'}</td>
-              <td style="padding:8px;">${row.employeeCode || '—'}</td>
-              <td style="padding:8px; font-weight:600;">${row.employeeName || '—'}</td>
-              <td style="padding:8px;">${row.designation || '—'}</td>
-              <td style="padding:8px;">${row.dateOfJoining || '—'}</td>
-              <td style="padding:8px;">${row.lastWorkingDay || '—'}</td>
-              <td style="padding:8px; text-align:center;">${row.paydays != null ? row.paydays : '—'}</td>
-              <td style="padding:8px; text-align:right;">₹ ${(row.monthlyRate || 0).toLocaleString()}</td>
-              <td style="padding:8px; text-align:right; font-weight:600; color:#006db7;">₹ ${(row.salaryPaid || 0).toLocaleString()}</td>
-              <td style="padding:8px;">${row.remarks || '—'}</td>
-            </tr>
-          `).join('');
+          annexureTbody.innerHTML = annexArray.map((row) => {
+            let designation = row.designation;
+            let doj = row.dateOfJoining;
+
+            // Dynamically look up from master onboarding list if empty/missing/placeholder
+            if (!designation || designation === '—' || designation.trim() === '' || !doj || doj === '—' || doj.trim() === '') {
+              const matchedEmp = employees.find(e => String(e.employeeCode || '').trim() === String(row.employeeCode || '').trim());
+              if (matchedEmp) {
+                if (!designation || designation === '—' || designation.trim() === '') {
+                  designation = matchedEmp.employeeDesignation || '';
+                }
+                if (!doj || doj === '—' || doj.trim() === '') {
+                  doj = matchedEmp.dateOfJoining || '';
+                }
+              }
+            }
+
+            return `
+              <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding:8px;">${row.serialNo || row.sNo || '—'}</td>
+                <td style="padding:8px;">${row.employeeCode || '—'}</td>
+                <td style="padding:8px; font-weight:600;">${row.employeeName || '—'}</td>
+                <td style="padding:8px;">${designation || '—'}</td>
+                <td style="padding:8px;">${doj || '—'}</td>
+                <td style="padding:8px; text-align:center;">${row.paydays != null ? row.paydays : '—'}</td>
+                <td style="padding:8px; text-align:right;">₹ ${(row.monthlyRate || 0).toLocaleString()}</td>
+                <td style="padding:8px; text-align:right; font-weight:600; color:#006db7;">₹ ${(row.salaryPaid || 0).toLocaleString()}</td>
+                <td style="padding:8px;">${row.remarks || '—'}</td>
+              </tr>
+            `;
+          }).join('');
         }
 
         // Tab 3: Calculations panel
@@ -954,7 +983,7 @@
     window.downloadInvoicePDF = function () {
       const element = document.getElementById('popupInvoicePrintSheet');
       const opt = {
-        margin: 10,
+        margin: 5,
         filename: `Invoice_${window._selectedPopInvoice.invoiceNo || 'Draft'}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true },
@@ -1371,10 +1400,10 @@
         <!-- Tab 1: Tax Invoice Preview Sheet -->
         <div id="popupTabPanelInvoice" style="width:100%; max-width:800px; display:block;">
           <div id="popupInvoicePrintSheet"
-            style="background:#fff; width:100%; max-width:800px; margin:0 auto; padding:30px; font-family:'Inter', 'Segoe UI', Arial, sans-serif; color:#000; box-sizing:border-box; border:1px solid #000; box-shadow:0 4px 15px rgba(0,0,0,0.05);">
+            style="background:#fff; width:100%; max-width:800px; margin:0 auto; padding:20px; font-family:'Inter', 'Segoe UI', Arial, sans-serif; color:#000; box-sizing:border-box; border:1px solid #000; box-shadow:0 4px 15px rgba(0,0,0,0.05);">
 
             <!-- Top row: Tax Invoice Box (Top Right) -->
-            <div style="display:flex; justify-content:flex-end; margin-bottom:15px;">
+            <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
               <table style="border-collapse:collapse; width:280px; border:1px solid #000; font-size:12px;">
                 <tr>
                   <td colspan="2"
@@ -1398,7 +1427,7 @@
 
             <!-- Project Row -->
             <div
-              style="display:flex; border:1px solid #000; border-bottom:2px solid #000; font-size:13px; margin-bottom:15px; background:#fff; align-items:stretch;">
+              style="display:flex; border:1px solid #000; border-bottom:2px solid #000; font-size:13px; margin-bottom:10px; background:#fff; align-items:stretch;">
               <div
                 style="padding:8px 12px; font-weight:bold; border-right:2px solid #000; background:#f5f5f5; display:flex; align-items:center;">
                 Project</div>
@@ -1408,7 +1437,7 @@
 
             <!-- To section table -->
             <table
-              style="width:100%; border-collapse:collapse; border:1px solid #000; font-size:13px; margin-bottom:15px;">
+              style="width:100%; border-collapse:collapse; border:1px solid #000; font-size:13px; margin-bottom:10px;">
               <tr>
                 <td
                   style="border:1px solid #000; padding:6px 12px; font-weight:bold; width:80px; background:#f5f5f5; vertical-align:top;">
@@ -1452,13 +1481,13 @@
                 </tr>
               </thead>
               <tbody>
-                <tr style="height:120px; vertical-align:top;">
+                <tr style="height:70px; vertical-align:top;">
                   <td style="border:1px solid #000; padding:8px; text-align:center;">1</td>
                   <td style="border:1px solid #000; padding:8px;">CTC of the employees</td>
                   <td id="popSalaryBilled"
                     style="border:1px solid #000; padding:8px; text-align:right; font-weight:bold;">₹ 0.00</td>
                 </tr>
-                <tr style="height:120px; vertical-align:top;">
+                <tr style="height:70px; vertical-align:top;">
                   <td style="border:1px solid #000; padding:8px; text-align:center;">2</td>
                   <td style="border:1px solid #000; padding:8px;">Management Fees <span
                       id="popManagementFeePercentLabel">0.00</span>% on CTC</td>
@@ -1557,11 +1586,11 @@
 
               <!-- Signature Area Section -->
               <div
-                style="width:45%; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px; box-sizing:border-box; min-height:220px;">
+                style="width:45%; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px; box-sizing:border-box; min-height:160px;">
                 <!-- Signature Image Container -->
                 <div id="popSignatureContainer"
                   style="width:100%; height:100%; display:none; justify-content:center; align-items:center;">
-                  <img id="popSignatureImg" src="" style="width:75%; max-height:165px; object-fit:contain;"
+                  <img id="popSignatureImg" src="" style="width:75%; max-height:140px; object-fit:contain;"
                     alt="Signature & Stamp" />
                 </div>
               </div>
@@ -1590,7 +1619,6 @@
                   <th>Name</th>
                   <th>Designation</th>
                   <th>DOJ</th>
-                  <th>LWD</th>
                   <th>Paydays</th>
                   <th>Monthly Rate (₹)</th>
                   <th>Salary Paid (₹)</th>
@@ -1599,7 +1627,7 @@
               </thead>
               <tbody id="popAnnexureTbody">
                 <tr>
-                  <td colspan="10" style="text-align:center; padding:20px; color:#64748b;">No employee payroll records
+                  <td colspan="9" style="text-align:center; padding:20px; color:#64748b;">No employee payroll records
                     attached.</td>
                 </tr>
               </tbody>
