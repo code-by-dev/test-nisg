@@ -1001,9 +1001,9 @@
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;background:#f8fafc;text-align:right;font-weight:600;">
                 </div>
                 <div>
-                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Signature & Stamp Image *</label>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Signature & Stamp Image (Optional)</label>
                   <div style="position:relative; display:flex; align-items:center; gap:10px;">
-                    <input type="file" id="invSignatureFile" accept="image/*" required style="display:none;" onchange="handleSignatureFileChange(this)">
+                    <input type="file" id="invSignatureFile" accept="image/*" style="display:none;" onchange="handleSignatureFileChange(this)">
                     <button type="button" onclick="document.getElementById('invSignatureFile').click()"
                       style="flex-grow:1; padding:9px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; background:#fff; color:#2c3e50; cursor:pointer; font-weight:600; text-align:left; display:inline-flex; align-items:center; gap:8px; box-sizing:border-box; width:100%; border: 1px solid #d0d5dd; outline: none; transition: all 0.2s;">
                       <span>📷 Upload Signature & Stamp</span>
@@ -2651,11 +2651,6 @@
           return;
         }
 
-        if (!sigFileInput.files || sigFileInput.files.length === 0) {
-          alert('Please upload a Signature & Stamp image.');
-          return;
-        }
-
         const btn = document.getElementById('invSubmitBtn');
         const btnBank = document.getElementById('invSubmitBtnBank');
         if (btn) { btn.disabled = true; btn.textContent = 'Preparing Invoice...'; }
@@ -2770,40 +2765,44 @@
         }
 
         // 3. Upload Signature File
-        btn.textContent = 'Uploading Signature...';
         let signatureFileId = null;
-        const sigFile = sigFileInput.files[0];
-        const signatureFileName = sigFile.name;
+        let signatureFileName = "";
 
-        try {
-          const formData = new FormData();
-          formData.append('file', sigFile);
-          formData.append('category', 'other');
-          formData.append('relatedEntityType', 'Invoice');
+        if (sigFileInput.files && sigFileInput.files.length > 0) {
+          btn.textContent = 'Uploading Signature...';
+          const sigFile = sigFileInput.files[0];
+          signatureFileName = sigFile.name;
 
-          const fileRes = await fetch(`${API_BASE}/files/upload`, {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${localStorage.getItem('token')}`
-            },
-            body: formData
-          });
+          try {
+            const formData = new FormData();
+            formData.append('file', sigFile);
+            formData.append('category', 'other');
+            formData.append('relatedEntityType', 'Invoice');
 
-          const fileData = await fileRes.json();
-          if (!fileData.success) {
-            alert('Failed to upload signature image: ' + (fileData.message || 'Unknown error'));
+            const fileRes = await fetch(`${API_BASE}/files/upload`, {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+              },
+              body: formData
+            });
+
+            const fileData = await fileRes.json();
+            if (!fileData.success) {
+              alert('Failed to upload signature image: ' + (fileData.message || 'Unknown error'));
+              btn.disabled = false;
+              btn.textContent = 'Generate Invoice';
+              return;
+            }
+
+            signatureFileId = fileData.data.fileId || fileData.data._id;
+          } catch (fileErr) {
+            console.error("Error uploading signature file:", fileErr);
+            alert('Error uploading signature image. Please try again.');
             btn.disabled = false;
             btn.textContent = 'Generate Invoice';
             return;
           }
-
-          signatureFileId = fileData.data.fileId || fileData.data._id;
-        } catch (fileErr) {
-          console.error("Error uploading signature file:", fileErr);
-          alert('Error uploading signature image. Please try again.');
-          btn.disabled = false;
-          btn.textContent = 'Generate Invoice';
-          return;
         }
 
         // 4. Calculate Final Financials & Prepare Payload
