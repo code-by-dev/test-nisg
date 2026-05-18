@@ -4474,10 +4474,6 @@ function generateProjectRowHtml(p, options = {}) {
   }
   
   rowContent += `<td>${esc(rm)}</td>`;
-  
-  if (showFinancials) {
-    rowContent += `<td>${workOrderHtml}</td>`;
-  }
 
   // Action column logic — hidden for Vertical users on "All Projects" tab
   if (showAction) {
@@ -4518,7 +4514,6 @@ function syncProjectTableHeaders(tableId) {
     { id: "col-period", text: "Period" },
     { id: "col-am", text: "Account Manager" },
     { id: "col-rm", text: "Reporting Manager" },
-    { id: "col-wo", text: "Work Order" },
     { id: "col-action", text: "Action" }
   ];
 
@@ -4533,7 +4528,7 @@ function syncProjectTableHeaders(tableId) {
     let visible = true;
     if (!isFullAccess) {
       // Financial columns: only visible for Vertical Admin on "My Projects" tab
-      if (["col-revenue", "col-period", "col-wo"].includes(col.id)) {
+      if (["col-revenue", "col-period"].includes(col.id)) {
         visible = (isVerticalAdmin && currentTab === "my");
       }
       // Action column: hidden for Vertical users on "All Projects" tab (IT Admin-like)
@@ -4789,47 +4784,48 @@ window.addEventListener("load", function () {
 
 
 async function downloadProjectCodes() {
-  if (typeof XLSX === 'undefined') {
-    alert("Excel library not loaded. Please wait a moment or refresh.");
-    return;
+  const downloadBtn = document.querySelector("button[onclick='downloadProjectCodes()']");
+  let originalHtml = "";
+  if (downloadBtn) {
+    originalHtml = downloadBtn.innerHTML;
+    downloadBtn.innerHTML = `⏳ Downloading...`;
+    downloadBtn.disabled = true;
+    downloadBtn.style.opacity = "0.7";
+    downloadBtn.style.cursor = "not-allowed";
   }
+
   try {
-    const res = await fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() });
-    const data = await res.json();
+    const searchVal = document.getElementById("searchProjectCode")?.value || "";
+    const fyVal = document.getElementById("accFyFilter")?.value || "all";
+    const tabVal = window._currentProjectTab || "all";
 
-    if (!data.success || !Array.isArray(data.requests)) {
-      alert("Could not fetch project codes for download.");
-      return;
+    const res = await fetch(`${API_BASE}/project-codes/export?search=${encodeURIComponent(searchVal)}&fy=${encodeURIComponent(fyVal)}&tab=${encodeURIComponent(tabVal)}`, {
+      headers: getAuthHeaders()
+    });
+
+    if (!res.ok) {
+      throw new Error("Failed to generate download");
     }
 
-    const excelData = data.requests.map(r => ({
-      "Ministry/State": r.ministryState || "",
-      "Project Name": r.projectName || "",
-      "Project Code": r.generatedCode || "",
-      "Client": r.client || "",
-      "Project Short Name": r.projectShortForm || "",
-      "Base Location": r.baseLocation || "",
-      "Country": r.country || "",
-      "Billing State": r.billingState || "",
-      "Start Year": r.startYear || "",
-      "BU Code": r.buCode || "",
-      "Account Manager": r.accountManager || "",
-      "Reporting Manager": r.reportingManager || ""
-    }));
-
-    const worksheet = XLSX.utils.json_to_sheet(excelData);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Project Codes");
-
-    if (window.autoFitExcelColumns) {
-      window.autoFitExcelColumns(worksheet, excelData);
-    }
-
-    const fileName = `NISG_Project_Codes_${new Date().toISOString().slice(0, 10)}.xlsx`;
-    XLSX.writeFile(workbook, fileName);
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `NISG_Project_Codes_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
   } catch (err) {
     console.error("Download Error:", err);
     alert("Error generating Excel file. Please try again.");
+  } finally {
+    if (downloadBtn) {
+      downloadBtn.innerHTML = originalHtml;
+      downloadBtn.disabled = false;
+      downloadBtn.style.opacity = "";
+      downloadBtn.style.cursor = "";
+    }
   }
 }
 
