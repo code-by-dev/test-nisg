@@ -1270,12 +1270,18 @@
       const employeeType = localStorage.getItem("employeeType") || "";
       applySidebarVisibility(employeeType);
 
-      // Show Create Project Code card ONLY for HR Admin / Admin
+      // Show Create Project Code card ONLY for HR Admin / Admin, and strictly hide for HR User
       const isSuperUser = localStorage.getItem("isSuperUser") === "true";
       const isHrAdmin = (employeeType === "HR Admin");
-      if (isSuperUser || isHrAdmin) {
-        const createCard = document.getElementById("offerCardProjectCodeGeneration");
-        if (createCard) createCard.style.display = "";
+      const isRestrictedRole = (employeeType === "HR User" || employeeType === "HR");
+      
+      const createCard = document.getElementById("offerCardProjectCodeGeneration");
+      if (createCard) {
+        if (!isRestrictedRole && (isSuperUser || isHrAdmin)) {
+          createCard.style.display = "";
+        } else {
+          createCard.style.display = "none";
+        }
       }
 
       // Load projects for Project Onboarding autocomplete

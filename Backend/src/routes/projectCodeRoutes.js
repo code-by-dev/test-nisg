@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const multer = require("multer");
+const ExcelJS = require("exceljs");
 const ProjectCode = require("../models/ProjectCode");
 const ProjectCodeRequest = require("../models/ProjectCodeRequest");
 const User = require("../models/User");
@@ -31,6 +32,154 @@ function getBaseAbbr(baseLocation) {
   const bl = (baseLocation || "").toLowerCase().trim();
   return map[bl] || (baseLocation || "").substring(0, 2).toUpperCase();
 }
+
+// ── GET /api/project-codes/export (Optimized export API query)
+router.get("/export", protect, async (req, res) => {
+  try {
+    const { search, fy, tab } = req.query;
+    const filter = {};
+
+    // Role-based visibility filtering
+    const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin", "Vertical Admin", "Vertical Head", "Accounts", "IT Admin", "Office Admin"];
+    const isPowerUser = adminRoles.includes(req.userRole);
+
+    if (!isPowerUser) {
+      filter.submittedByEmail = { $regex: new RegExp(`^${req.user.email}$`, "i") };
+    }
+
+    if (tab === 'my') {
+      filter.submittedByEmail = { $regex: new RegExp(`^${req.user.email}$`, "i") };
+    }
+
+    if (fy && fy !== 'all') {
+      filter.period = fy;
+    }
+
+    if (search) {
+      const searchRegex = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+      filter.$or = [
+        { projectName: searchRegex },
+        { generatedCode: searchRegex },
+        { accountManager: searchRegex },
+        { reportingManager: searchRegex },
+        { period: searchRegex }
+      ];
+    }
+
+    // Roles that can see all columns
+    const fullAccessRoles = ["HR Admin", "Accounts"];
+    const isFullAccess = fullAccessRoles.includes(req.userRole);
+    
+    // Vertical Admin can see full details only for their own projects (My Projects)
+    const isVerticalAdmin = req.userRole === "Vertical Admin";
+    const showFinancials = isFullAccess || (isVerticalAdmin && tab === 'my');
+
+    // Return only required fields for export
+    const projection = {
+      projectName: 1,
+      generatedCode: 1,
+      client: 1,
+      ministryState: 1,
+      projectShortForm: 1,
+      baseLocation: 1,
+      country: 1,
+      billingState: 1,
+      startYear: 1,
+      buCode: 1,
+      accountManager: 1,
+      reportingManager: 1,
+    };
+
+    if (showFinancials) {
+      projection.revenueBooked = 1;
+      projection.period = 1;
+    }
+
+    // Optimized MongoDB query with lean() and projection
+    const list = await ProjectCode.find(filter, projection).sort({ createdAt: -1 }).lean();
+
+    // Normalize and sort by last 4 digits of project code
+    const normalized = list.map(item => {
+      const normalizedItem = {
+        projectName: item.projectName || item["Project Name"] || "",
+        projectShortForm: item.projectShortForm || "",
+        generatedCode: item.generatedCode || item["Project Code"] || "",
+        client: item.client || item["Client Name"] || item["Client"] || "",
+        ministryState: item.ministryState || item["Ministry/State"] || item["Ministry / State"] || "",
+        baseLocation: item.baseLocation || item["Base Location"] || "",
+        country: item.country || item["Country"] || "",
+        billingState: item.billingState || item["Billing State"] || "",
+        startYear: item.startYear || item["Start Year"] || "",
+        buCode: item.buCode || item["BU Code"] || "",
+        accountManager: item.accountManager || item["Account Manager"] || "",
+        reportingManager: item.reportingManager || item["Reporting Manager"] || "",
+      };
+
+      if (showFinancials) {
+        normalizedItem.revenueBooked = item.revenueBooked || "";
+        normalizedItem.period = item.period || "";
+      }
+
+      return normalizedItem;
+    }).sort((a, b) => {
+      const numA = parseInt((a.generatedCode || "").slice(-4), 10) || 0;
+      const numB = parseInt((b.generatedCode || "").slice(-4), 10) || 0;
+      return numB - numA;
+    });
+
+    // Create Excel Workbook
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet("Project Codes");
+
+    const columns = [
+      { header: "Ministry/State", key: "ministryState", width: 20 },
+      { header: "Project Name", key: "projectName", width: 25 },
+      { header: "Project Code", key: "generatedCode", width: 20 },
+      { header: "Client", key: "client", width: 20 },
+      { header: "Project Short Name", key: "projectShortForm", width: 20 },
+      { header: "Base Location", key: "baseLocation", width: 15 },
+      { header: "Country", key: "country", width: 10 },
+      { header: "Billing State", key: "billingState", width: 15 },
+      { header: "Start Year", key: "startYear", width: 12 },
+      { header: "BU Code", key: "buCode", width: 12 }
+    ];
+
+    if (showFinancials) {
+      columns.push(
+        { header: "Revenue Booked", key: "revenueBooked", width: 15 },
+        { header: "Period", key: "period", width: 15 }
+      );
+    }
+
+    columns.push(
+      { header: "Account Manager", key: "accountManager", width: 20 },
+      { header: "Reporting Manager", key: "reportingManager", width: 20 }
+    );
+
+    worksheet.columns = columns;
+
+    normalized.forEach(item => {
+      worksheet.addRow(item);
+    });
+
+    worksheet.getRow(1).font = { bold: true };
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename=NISG_Project_Codes_${new Date().toISOString().slice(0, 10)}.xlsx`
+    );
+
+    await workbook.xlsx.write(res);
+    res.end();
+  } catch (err) {
+    console.error("[Export Error]", err);
+    res.status(500).json({ success: false, message: "Export failed: " + err.message });
+  }
+});
 
 // ── GET /api/project-codes (Lists all approved project codes)
 router.get("/", protect, async (req, res) => {
