@@ -880,17 +880,36 @@
           </button>
         </div>
 
-        <!-- Tab: Raise Invoice Form -->
-        <div id="invPanelForm">
-          <div class="profile-panel vertical-form"
-            style="max-width: 800px; margin: 0; background: #fff; border-radius: 14px; padding: 28px 32px; box-shadow: 0 2px 12px rgba(0,0,0,.08); border: 1px solid #e8edf5;">
-            <h2 style="margin: 0 0 18px; color: #006db7">Raise Invoice Request</h2>
+        <!-- Form wrapping both Raise Invoice and Bank Details tabs to share validation and submit -->
+        <form id="raiseInvoiceForm" onsubmit="return false;">
+          <!-- Tab: Raise Invoice Form -->
+          <div id="invPanelForm">
+            <div class="profile-panel vertical-form"
+              style="max-width: 800px; margin: 0; background: #fff; border-radius: 14px; padding: 28px 32px; box-shadow: 0 2px 12px rgba(0,0,0,.08); border: 1px solid #e8edf5;">
+              <h2 style="margin: 0 0 18px; color: #006db7">Raise Invoice Request</h2>
 
-            <div id="invMessage"
-              style="display:none;margin-bottom:16px;padding:10px 14px;border-radius:8px;font-weight:700;"></div>
-
-            <form id="raiseInvoiceForm" onsubmit="return false;">
+              <div id="invMessage"
+                style="display:none;margin-bottom:16px;padding:10px 14px;border-radius:8px;font-weight:700;"></div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;">
+                <!-- Operating City Row -->
+                <div style="grid-column: span 2; display: flex; gap: 16px; align-items: flex-end; background: #f8fafc; border: 1px solid #e2e8f0; padding: 16px 20px; border-radius: 12px; margin-bottom: 8px;">
+                  <div style="flex: 1; max-width: 320px;">
+                    <label style="display:block; font-size:13px; font-weight:700; color:#475569; margin-bottom:8px; text-transform: uppercase; letter-spacing: 0.5px;">🏢 Operating City *</label>
+                    <select id="invMainCity" onchange="handleMainCityChange(this.value)"
+                      style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff; font-weight: 600; color: #1e293b; box-shadow: 0 1px 2px rgba(0,0,0,0.05); cursor: pointer;">
+                      <option value="Delhi">Delhi</option>
+                      <option value="Hyderabad">Hyderabad</option>
+                    </select>
+                  </div>
+                  <div>
+                    <button type="button" onclick="openAndEditBankDetails()"
+                      style="padding:10px 18px; background:#006db7; color:white; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; height:42px; display:inline-flex; align-items:center; gap:8px; box-shadow: 0 2px 6px rgba(0,109,183,0.15); transition: all 0.2s;"
+                      onmouseover="this.style.background='#005a96'" onmouseout="this.style.background='#006db7'">
+                      🏦 View/Edit Bank Details
+                    </button>
+                  </div>
+                </div>
+
                 <div>
                   <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Project
                     Name *</label>
@@ -995,65 +1014,6 @@
                 </div>
               </div>
 
-              <!-- Bank Details Section -->
-              <h3 style="margin: 24px 0 16px; color: #006db7; font-size: 16px; border-bottom: 2px solid #eef4fb; padding-bottom: 8px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
-                🏦 Bank Details
-              </h3>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px 22px; background: #fff; border: 1px solid #e8edf5; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); margin-bottom: 20px;">
-                <div>
-                  <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:4px;">Account Holder Name *</label>
-                  <input type="text" id="invBankAccountName" required placeholder="e.g. NISG"
-                    style="width:100%; padding:9px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
-                </div>
-                <div>
-                  <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:4px;">A/c No. *</label>
-                  <input type="text" id="invBankAccountNo" required placeholder="e.g. 1234567890"
-                    style="width:100%; padding:9px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
-                </div>
-                <div>
-                  <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:4px;">IFS Code *</label>
-                  <input type="text" id="invBankIfsc" required placeholder="e.g. SBIN0001234"
-                    style="width:100%; padding:9px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box; text-transform:uppercase;">
-                </div>
-                <div>
-                  <label style="display:block; font-size:13px; font-weight:600; color:#2c3e50; margin-bottom:4px;">Bank Name *</label>
-                  <input type="text" id="invBankName" required placeholder="e.g. State Bank of India"
-                    style="width:100%; padding:9px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; box-sizing:border-box;">
-                </div>
-              </div>
-
-              <!-- Registration Detail Subsection -->
-              <h4 style="margin: 20px 0 12px; color: #475569; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; padding-left: 4px;">
-                📋 Registration Detail
-              </h4>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px 22px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 20px; border-radius: 12px; margin-bottom: 24px;">
-                <div>
-                  <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">CIN *</label>
-                  <input type="text" id="invRegCin" required placeholder="e.g. U74140DL1998PLC093123"
-                    style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff; text-transform:uppercase;">
-                </div>
-                <div>
-                  <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">PAN No. *</label>
-                  <input type="text" id="invRegPan" required placeholder="e.g. ABCDE1234F"
-                    style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff; text-transform:uppercase;">
-                </div>
-                <div>
-                  <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">GSTN No. *</label>
-                  <input type="text" id="invRegGstn" required placeholder="e.g. 07AAAAA1111A1Z1"
-                    style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff; text-transform:uppercase;">
-                </div>
-                <div>
-                  <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">State Code *</label>
-                  <input type="text" id="invRegStateCode" required placeholder="e.g. 07"
-                    style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff;">
-                </div>
-                <div style="grid-column: span 2;">
-                  <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">HSN/SAC *</label>
-                  <input type="text" id="invRegHsnSac" required placeholder="e.g. 998311"
-                    style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff;">
-                </div>
-              </div>
-
               <h3
                 style="margin: 24px 0 16px; color: #2c3e50; font-size: 16px; border-bottom: 1px solid #e0e5f0; padding-bottom: 8px;">
                 Calculated Amounts</h3>
@@ -1094,9 +1054,11 @@
                 <button type="button" class="btn-secondary" style="border-radius:6px;"
                   onclick="document.getElementById('raiseInvoiceForm').reset(); calculateInvoice(); document.getElementById('invMessage').style.display='none';">Reset</button>
               </div>
-            </form>
+            </div>
           </div>
-        </div>
+
+          <!-- Bank Details panel is now replaced by the premium popup modal for a simplified sidebar/tab workflow -->
+        </form>
 
         <!-- Tab: Submitted Invoices -->
         <div id="invPanelList" style="display:none;">
@@ -1447,6 +1409,16 @@
         const employeeName = localStorage.getItem("employeeName") || "Admin";
         const adminNameEl = document.querySelector(".admin-name");
         if (adminNameEl) adminNameEl.textContent = employeeName;
+
+        // Prefill city selection and bank details from localStorage if available
+        try {
+          const lastCity = localStorage.getItem('nisg_selected_city') || "Delhi";
+          const mainCitySelect = document.getElementById('invMainCity');
+          if (mainCitySelect) mainCitySelect.value = lastCity;
+          handleCityChange(lastCity);
+        } catch (e) {
+          console.error("Error prefilling bank details:", e);
+        }
 
         // Setup role switcher
         setupRoleSwitcher();
@@ -2388,6 +2360,170 @@
 
       // ── Raise Invoice Logic ──────────────────────────────────────────────
 
+      const CITY_DEFAULTS = {
+        "Delhi": {
+          bankAccountName: "National Institute for Smart Government",
+          bankAccountNo: "10009891001",
+          bankName: "State Bank of India",
+          bankIfsc: "SBIN0004455",
+          regCin: "U74140DL1998PLC093123",
+          regPan: "AAACN0022P",
+          regGstn: "07AAACN0022P1Z2",
+          regStateCode: "07",
+          regHsnSac: "998311"
+        },
+        "Hyderabad": {
+          bankAccountName: "National Institute for Smart Government",
+          bankAccountNo: "20009891002",
+          bankName: "HDFC Bank",
+          bankIfsc: "HDFC0000045",
+          regCin: "U74140DL1998PLC093123",
+          regPan: "AAACN0022P",
+          regGstn: "36AAACN0022P1Z4",
+          regStateCode: "36",
+          regHsnSac: "998311"
+        }
+      };
+
+      async function handleCityChange(city) {
+        if (!city) {
+          clearBankFormFields();
+          return;
+        }
+
+        // Sync main city dropdown
+        const mainCitySelect = document.getElementById('invMainCity');
+        if (mainCitySelect && mainCitySelect.value !== city) mainCitySelect.value = city;
+
+        try {
+          const res = await fetch(`${API_BASE}/bank-details/${city}`, {
+            method: 'GET',
+            headers: getAuthHeaders()
+          });
+
+          if (res.ok) {
+            const data = await res.json();
+            if (data.success && data.bankDetail) {
+              fillBankFormFields(data.bankDetail);
+              return;
+            }
+          }
+        } catch (e) {
+          console.error("Error fetching bank details from backend for " + city, e);
+        }
+
+        // Fallback to presets
+        if (CITY_DEFAULTS[city]) {
+          fillBankFormFields(CITY_DEFAULTS[city]);
+        }
+      }
+
+      function handleMainCityChange(city) {
+        handleCityChange(city);
+      }
+
+      function openAndEditBankDetails() {
+        const city = document.getElementById('invMainCity').value || 'Delhi';
+        
+        // Update modal header city title
+        const cityTitleEl = document.getElementById('modalBankCityTitle');
+        if (cityTitleEl) cityTitleEl.textContent = `City: ${city}`;
+
+        handleCityChange(city);
+        
+        // Open modal
+        document.getElementById('bankDetailsModal').style.display = 'flex';
+      }
+
+      function closeBankDetailsModal() {
+        document.getElementById('bankDetailsModal').style.display = 'none';
+      }
+
+      async function saveBankDetailsFromModal() {
+        const city = document.getElementById('invMainCity').value || 'Delhi';
+        const bankAccountName = document.getElementById('invBankAccountName').value.trim();
+        const bankAccountNo = document.getElementById('invBankAccountNo').value.trim();
+        const bankIfsc = document.getElementById('invBankIfsc').value.trim().toUpperCase();
+        const bankName = document.getElementById('invBankName').value.trim();
+        const regCin = document.getElementById('invRegCin').value.trim().toUpperCase();
+        const regPan = document.getElementById('invRegPan').value.trim().toUpperCase();
+        const regGstn = document.getElementById('invRegGstn').value.trim().toUpperCase();
+        const regStateCode = document.getElementById('invRegStateCode').value.trim();
+        const regHsnSac = document.getElementById('invRegHsnSac').value.trim();
+
+        if (!bankAccountName || !bankAccountNo || !bankIfsc || !bankName || !regCin || !regPan || !regGstn || !regStateCode || !regHsnSac) {
+          alert('Please fill in all required bank and registration details before saving.');
+          return;
+        }
+
+        const payload = {
+          city,
+          bankAccountName,
+          bankAccountNo,
+          bankIfsc,
+          bankName,
+          regCin,
+          regPan,
+          regGstn,
+          regStateCode,
+          regHsnSac
+        };
+
+        const saveBtn = document.getElementById('invSaveBtnBankModal');
+        const originalText = saveBtn.textContent;
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving...';
+
+        try {
+          const res = await fetch(`${API_BASE}/bank-details`, {
+            method: 'POST',
+            headers: {
+              ...getAuthHeaders(),
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+
+          const data = await res.json();
+          if (data.success) {
+            localStorage.setItem('nisg_selected_city', city);
+            alert(`💾 Bank and Registration details for ${city} saved successfully in database!`);
+            closeBankDetailsModal();
+          } else {
+            alert(data.message || 'Failed to save bank details.');
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Connection error. Please try again.');
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = originalText;
+        }
+      }
+
+      function fillBankFormFields(data) {
+        if (!data) return;
+        if (document.getElementById('invBankAccountName')) document.getElementById('invBankAccountName').value = data.bankAccountName || '';
+        if (document.getElementById('invBankAccountNo')) document.getElementById('invBankAccountNo').value = data.bankAccountNo || '';
+        if (document.getElementById('invBankIfsc')) document.getElementById('invBankIfsc').value = data.bankIfsc || '';
+        if (document.getElementById('invBankName')) document.getElementById('invBankName').value = data.bankName || '';
+        if (document.getElementById('invRegCin')) document.getElementById('invRegCin').value = data.regCin || '';
+        if (document.getElementById('invRegPan')) document.getElementById('invRegPan').value = data.regPan || '';
+        if (document.getElementById('invRegGstn')) document.getElementById('invRegGstn').value = data.regGstn || '';
+        if (document.getElementById('invRegStateCode')) document.getElementById('invRegStateCode').value = data.regStateCode || '';
+        if (document.getElementById('invRegHsnSac')) document.getElementById('invRegHsnSac').value = data.regHsnSac || '';
+      }
+
+      function clearBankFormFields() {
+        const fields = [
+          'invBankAccountName', 'invBankAccountNo', 'invBankIfsc', 'invBankName',
+          'invRegCin', 'invRegPan', 'invRegGstn', 'invRegStateCode', 'invRegHsnSac'
+        ];
+        fields.forEach(fid => {
+          const el = document.getElementById(fid);
+          if (el) el.value = '';
+        });
+      }
 
       function switchInvTab(tab) {
         const pForm = document.getElementById('invPanelForm');
@@ -2525,8 +2661,9 @@
         }
 
         const btn = document.getElementById('invSubmitBtn');
-        btn.disabled = true;
-        btn.textContent = 'Preparing Invoice...';
+        const btnBank = document.getElementById('invSubmitBtnBank');
+        if (btn) { btn.disabled = true; btn.textContent = 'Preparing Invoice...'; }
+        if (btnBank) { btnBank.disabled = true; btnBank.textContent = 'Preparing Invoice...'; }
 
         const match = projectFull.match(/^(.*?) \((.*?)\)$/);
         const projectName = match ? match[1] : projectFull;
@@ -2727,7 +2864,8 @@
           generatedBy: localStorage.getItem('employeeName') || "Admin"
         };
 
-        btn.textContent = 'Saving Invoice...';
+        if (btn) btn.textContent = 'Saving Invoice...';
+        if (btnBank) btnBank.textContent = 'Saving Invoice...';
 
         try {
           const res = await fetch(`${API_BASE}/invoices`, {
@@ -2754,8 +2892,8 @@
           console.error(err);
           alert('Connection error. Please try again.');
         } finally {
-          btn.disabled = false;
-          btn.textContent = 'Generate Invoice';
+          if (btn) { btn.disabled = false; btn.textContent = 'Generate Invoice'; }
+          if (btnBank) { btnBank.disabled = false; btnBank.textContent = 'Generate Invoice'; }
         }
       }
 
@@ -2950,6 +3088,7 @@
         document.getElementById('prevAmountInWords').textContent = numberToIndianWords(totalAmount);
 
         // Bank Details
+        document.getElementById('prevBankHolderName').textContent = bankAccountName;
         document.getElementById('prevBankAccountNo').textContent = bankAccountNo;
         document.getElementById('prevBankIfsc').textContent = bankIfsc;
         document.getElementById('prevBankNameAndAddress').textContent = bankName;
@@ -3743,12 +3882,89 @@
           
         </div>
 
-        <!-- Modal Footer -->
-        <div class="no-print" style="text-align:right; border-top:1px solid #eef4fb; padding-top:12px; display:flex; justify-content:flex-end; gap:10px;">
-          <button type="button" onclick="closeInvoicePreviewModal()" style="padding:8px 18px; background:#f0f3f6; color:#2c3e50; border:none; border-radius:6px; font-weight:600; cursor:pointer; transition: all 0.2s;" onmouseover="this.style.background='#e2e6ea'" onmouseout="this.style.background='#f0f3f6'">Close</button>
-          <button type="button" onclick="printInvoice()" style="padding:8px 18px; background:#006db7; color:white; border:none; border-radius:6px; font-weight:600; cursor:pointer; transition: all 0.2s; display:inline-flex; align-items:center; gap:6px;" onmouseover="this.style.background='#005a96'" onmouseout="this.style.background='#006db7'">🖨️ Print / Download</button>
         </div>
         
+      </div>
+    </div>
+
+    <!-- Modal: Bank Details -->
+    <div id="bankDetailsModal" style="display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; overflow:auto; background-color: rgba(0,0,0,0.5); backdrop-filter: blur(4px); align-items:center; justify-content:center;">
+      <div style="background-color:#fff; margin: auto; padding:28px; border:1px solid #e8edf5; width:90%; max-width:800px; border-radius:14px; box-shadow:0 8px 30px rgba(0,0,0,0.15); animation: modalFadeIn 0.3s ease;">
+        
+        <!-- Modal Header -->
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eef4fb; padding-bottom:14px; margin-bottom:20px;">
+          <div>
+            <h2 style="margin:0; color:#006db7; font-size:20px; font-weight:700;">🏦 Bank & Registration Details</h2>
+            <p id="modalBankCityTitle" style="margin:4px 0 0; color:#475569; font-size:14px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">City: Delhi</p>
+          </div>
+          <span onclick="closeBankDetailsModal()" style="color:#aaa; font-size:28px; font-weight:bold; cursor:pointer; line-height:20px;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#aaa'">&times;</span>
+        </div>
+        
+        <!-- Modal Body -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px 20px; margin-bottom:24px;">
+          <!-- Left: Bank Details -->
+          <div style="grid-column: span 2;">
+            <h3 style="margin: 0 0 10px; color: #1e293b; font-size: 15px; font-weight: 700; border-left: 3px solid #006db7; padding-left: 8px;">Bank Account Information</h3>
+          </div>
+          <div>
+            <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">Account Holder Name *</label>
+            <input type="text" id="invBankAccountName" required placeholder="e.g. NATIONAL INSTITUTE FOR SMART GOVERNMENT"
+              style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff;">
+          </div>
+          <div>
+            <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">Account Number *</label>
+            <input type="text" id="invBankAccountNo" required placeholder="e.g. 10023948293"
+              style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff;">
+          </div>
+          <div>
+            <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">IFSC Code *</label>
+            <input type="text" id="invBankIfsc" required placeholder="e.g. SBIN0000691"
+              style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff; text-transform:uppercase;">
+          </div>
+          <div>
+            <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">Bank Name *</label>
+            <input type="text" id="invBankName" required placeholder="e.g. State Bank of India"
+              style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff;">
+          </div>
+
+          <!-- Right: Registration Details -->
+          <div style="grid-column: span 2; margin-top: 10px;">
+            <h3 style="margin: 0 0 10px; color: #1e293b; font-size: 15px; font-weight: 700; border-left: 3px solid #006db7; padding-left: 8px;">Registration & Tax Metrics</h3>
+          </div>
+          <div>
+            <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">CIN *</label>
+            <input type="text" id="invRegCin" required placeholder="e.g. U74140DL1998PLC093123"
+              style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff; text-transform:uppercase;">
+          </div>
+          <div>
+            <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">PAN Number *</label>
+            <input type="text" id="invRegPan" required placeholder="e.g. AAACN0022P"
+              style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff; text-transform:uppercase;">
+          </div>
+          <div>
+            <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">GSTIN *</label>
+            <input type="text" id="invRegGstn" required placeholder="e.g. 07AAACN0022P1Z4"
+              style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff; text-transform:uppercase;">
+          </div>
+          <div>
+            <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">State Code *</label>
+            <input type="text" id="invRegStateCode" required placeholder="e.g. 07"
+              style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff;">
+          </div>
+          <div style="grid-column: span 2;">
+            <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">HSN/SAC *</label>
+            <input type="text" id="invRegHsnSac" required placeholder="e.g. 998311"
+              style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff;">
+          </div>
+        </div>
+
+        <!-- Modal Actions -->
+        <div style="display:flex; justify-content:flex-end; gap:12px; border-top:1px solid #eef4fb; padding-top:16px;">
+          <button type="button" onclick="closeBankDetailsModal()" style="padding:10px 18px; border:1px solid #cbd5e1; background:white; color:#475569; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='white'">Cancel</button>
+          <button type="button" onclick="saveBankDetailsFromModal()" id="invSaveBtnBankModal" style="padding:10px 18px; background:#28a745; color:white; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(40,167,69,0.15); transition:all 0.2s;" onmouseover="this.style.background='#218838'" onmouseout="this.style.background='#28a745'">
+            💾 Save Details
+          </button>
+        </div>
       </div>
     </div>
 

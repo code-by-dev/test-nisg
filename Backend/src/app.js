@@ -22,6 +22,7 @@ const noteRoutes = require("./routes/noteRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const invoiceRoutes = require("./routes/invoiceRoutes");
 const invoiceDetailRoutes = require("./routes/invoiceDetailRoutes");
+const bankDetailRoutes = require("./routes/bankDetailRoutes");
 const fileRoutes = require("./routes/fileRoutes");
 const ProjectCode = require("./models/ProjectCode");
 const OnboardingSubmission = require("./models/OnboardingSubmission");
@@ -144,6 +145,7 @@ function createApp() {
   app.use("/api/jobs", jobRoutes);
   app.use("/api/invoices", invoiceRoutes);
   app.use("/api/invoice-details", invoiceDetailRoutes);
+  app.use("/api/bank-details", bankDetailRoutes);
 
   // ── GET /api/designations/:projectCode ──
   app.get("/api/designations/:projectCode", async (req, res) => {
