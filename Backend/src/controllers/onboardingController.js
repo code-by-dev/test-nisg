@@ -121,6 +121,7 @@ async function submitOnboarding(req, res) {
   const buildUpdatePayload = () => {
     const payload = {
       ...normalized,
+      monthlyCTC: req.body.monthlyCTC || req.body.ctc || normalized.monthlyCTC || normalized.ctc || "",
       documents: finalDocuments.filter(d => d && d.fileUrl), // Filter out empty slots
       status: nextStatus,
     };

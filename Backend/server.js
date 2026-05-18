@@ -22,6 +22,21 @@ async function start() {
   try {
     await connectDb(process.env.MONGO_URI);
     console.log("MongoDB Connected");
+
+    // Dynamic migration for legacy records (monthlyCTC = ctc)
+    const OnboardingSubmission = require("./src/models/OnboardingSubmission");
+    OnboardingSubmission.updateMany(
+      { monthlyCTC: { $exists: false }, ctc: { $exists: true } },
+      [ { $set: { monthlyCTC: "$ctc" } } ]
+    ).then(res => {
+      if (res.modifiedCount > 0) {
+        console.log(`[Migration] Successfully migrated ${res.modifiedCount} legacy records to monthlyCTC`);
+      } else {
+        console.log("[Migration] No legacy records require migration.");
+      }
+    }).catch(err => {
+      console.error("[Migration] Error migrating legacy records:", err.message);
+    });
   } catch (err) {
     console.error("DB connection failed:", err.message);
   }

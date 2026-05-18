@@ -2732,7 +2732,7 @@
             const remarks = saved ? (saved.remark || '') : '';
             const lastWorkingDay = saved ? (saved.lastWorkingDay || '') : '';
             
-            let monthlyRate = parseFloat(emp.ctc || emp.monthlySalary || 0);
+            let monthlyRate = parseFloat(emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0);
             if (monthlyRate > 100000) {
               monthlyRate = monthlyRate / 12;
             }
@@ -3244,11 +3244,11 @@
               </td>
               <td>
                 <input type="number" value="${currentPaydays}" 
-                  oninput="calculateRowSalary(this, ${r.ctc || 0}, ${daysInMonth})"
+                  oninput="calculateRowSalary(this, ${r.monthlyCTC || r.ctc || 0}, ${daysInMonth})"
                   style="width:60px; border:1px solid #d0d5dd; border-radius:4px; padding:4px 6px; font-size:12px; box-sizing:border-box; text-align:center;">
               </td>
-              <td>${r.ctc || '0.00'}</td>
-              <td class="row-salary-cell">${r.ctc || '0.00'}</td>
+              <td>${r.monthlyCTC || r.ctc || '0.00'}</td>
+              <td class="row-salary-cell">${r.monthlyCTC || r.ctc || '0.00'}</td>
               <td>
                 <input type="text" value="${r.remarks || ''}" 
                   style="width:100%; border:1px solid #d0d5dd; border-radius:4px; padding:4px 6px; font-size:12px; box-sizing:border-box;">
@@ -3430,7 +3430,7 @@
             const remarks = saved ? (saved.remark || '') : '';
             const lastWorkingDay = saved ? (saved.lastWorkingDay || '') : '';
             
-            let monthlyRate = parseFloat(emp.ctc || emp.monthlySalary || 0);
+            let monthlyRate = parseFloat(emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0);
             if (monthlyRate > 100000) {
               monthlyRate = monthlyRate / 12;
             }

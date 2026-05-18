@@ -704,6 +704,11 @@ const applyServerOnboardingToForm = (formEl, doc) => {
         el.value = String(v);
       }
     });
+
+    if (doc.ctc && !doc.monthlyCTC) {
+      const ctcEl = formEl.querySelector('[name="monthlyCTC"]');
+      if (ctcEl) ctcEl.value = String(doc.ctc);
+    }
   }
 };
 
@@ -928,7 +933,7 @@ const renderOnboardingDetailsHTML = (normalized, recordMeta) => {
           ${formatKvRowAlways('Bank Name', n.bankName)}
           ${formatKvRowAlways('Bank Account Number', n.bankAccountNumber)}
           ${formatKvRowAlways('IFSC Code', n.ifscCode)}
-          ${formatKvRowAlways('CTC', n.ctc)}
+          ${formatKvRowAlways('CTC', n.monthlyCTC || n.ctc)}
           ${formatKvRowAlways('Basic Pay', n.basic)}
           ${formatKvRowAlways('DA Allowance', n.daAllowance)}
           ${formatKvRowAlways('CCA', n.cca)}
@@ -1511,6 +1516,11 @@ document.addEventListener("DOMContentLoaded", () => {
           el.value = v;
         }
       });
+
+      if (draftObj.ctc && !draftObj.monthlyCTC) {
+        const ctcEl = onboardingForm.querySelector('[name="monthlyCTC"]');
+        if (ctcEl) ctcEl.value = draftObj.ctc;
+      }
     };
 
     // After submit, native `form.reset()` doesn't clear some dynamic containers
@@ -1682,6 +1692,7 @@ document.addEventListener("DOMContentLoaded", () => {
         console.log(pair[0] + ': ' + pair[1]);
       }
       console.log('-------------------------');
+      console.log('FormData Object:', Object.fromEntries(onboardingData.entries()));
 
       // Save to backend
       let result = null;
