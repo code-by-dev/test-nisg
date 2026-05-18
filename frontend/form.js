@@ -2844,7 +2844,7 @@ async function ensureProjectCodesLoaded() {
   // Otherwise load from backend once
   if (!_projectCodesLoaded) {
     try {
-      const res = await fetch(`${API_BASE}/project-codes`)
+      const res = await fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() });
       const data = await res.json();
       if (data.success && Array.isArray(data.requests)) {
         if (typeof _offerLetterProjects !== 'undefined') {
@@ -4249,7 +4249,7 @@ async function generateProjectCodeFromForm() {
   // ── Get all existing project codes to determine next sequential number ──
   let projectCodes = [];
   try {
-    const res = await fetch(`${API_BASE}/project-codes`)
+    const res = await fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() });
     const data = await res.json();
     if (data.success && Array.isArray(data.requests)) {
       projectCodes = data.requests.map(r => (r.generatedCode || r["Project Code"] || ""));
@@ -4300,7 +4300,7 @@ async function saveProjectCode() {
   const newSuffix = genCode.slice(-4);
   let existingCodes = [];
   try {
-    const res = await fetch(`${API_BASE}/project-codes`)
+    const res = await fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() });
     const data = await res.json();
     if (data.success && Array.isArray(data.requests)) {
       existingCodes = data.requests.map(r => r.generatedCode || r["Project Code"] || "");

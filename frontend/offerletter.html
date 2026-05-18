@@ -1330,7 +1330,10 @@
 
     async function loadApprovedProjectCodesForOfferLetter() {
       try {
-        const res = await fetch(`${API_BASE}/project-codes`);
+        const token = localStorage.getItem("token");
+        const res = await fetch(`${API_BASE}/project-codes`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
         const data = await res.json();
         if (data.success && Array.isArray(data.requests)) {
           _offerLetterProjects = data.requests;
