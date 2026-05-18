@@ -2834,6 +2834,7 @@ let projectSuggestionTimeout;
 // _offerLetterProjects is populated by loadApprovedProjectCodesForOfferLetter()
 // in offerletter.html. For pages that don't load it, we fetch once on demand.
 let _projectCodesLoaded = false;
+let _projectCodesPromise = null;
 
 async function ensureProjectCodesLoaded() {
   // If already loaded by offerletter.html script, use that
@@ -2841,8 +2842,14 @@ async function ensureProjectCodesLoaded() {
     _projectCodesLoaded = true;
     return _offerLetterProjects;
   }
-  // Otherwise load from backend once
-  if (!_projectCodesLoaded) {
+  if (_projectCodesLoaded) {
+    return (typeof _offerLetterProjects !== 'undefined') ? _offerLetterProjects : window._offerLetterProjects || [];
+  }
+  if (_projectCodesPromise) {
+    return _projectCodesPromise;
+  }
+
+  _projectCodesPromise = (async () => {
     try {
       const res = await fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() });
       const data = await res.json();
@@ -2857,14 +2864,21 @@ async function ensureProjectCodesLoaded() {
       }
     } catch (e) {
       console.error("Failed to load project codes for autocomplete", e);
+    } finally {
+      _projectCodesPromise = null;
     }
-  }
-  return (typeof _offerLetterProjects !== 'undefined') ? _offerLetterProjects : [];
+    return (typeof _offerLetterProjects !== 'undefined') ? _offerLetterProjects : window._offerLetterProjects || [];
+  })();
+
+  return _projectCodesPromise;
 }
 
 // ── Instant search from pre-loaded project codes (no API call per keystroke) ──
 function searchProjectCodes(query) {
-  const codes = (typeof _offerLetterProjects !== 'undefined') ? _offerLetterProjects : [];
+  let codes = [];
+  if (typeof _offerLetterProjects !== 'undefined') codes = _offerLetterProjects;
+  else if (typeof window._offerLetterProjects !== 'undefined') codes = window._offerLetterProjects;
+
   const q = query.trim().toLowerCase();
   if (!q) return [];
 
@@ -3012,7 +3026,7 @@ function autofillOnboardingProjectDetails(project) {
 
 
 
-function renderProjectSuggestions(query, inputElement, suggestionsElement, codeElement) {
+async function renderProjectSuggestions(query, inputElement, suggestionsElement, codeElement) {
   if (!suggestionsElement) return;
 
   suggestionsElement.innerHTML = '';
@@ -3021,6 +3035,9 @@ function renderProjectSuggestions(query, inputElement, suggestionsElement, codeE
     suggestionsElement.style.display = 'none';
     return;
   }
+
+  // Ensure project codes are loaded before searching
+  await ensureProjectCodesLoaded();
 
   // Instant search from pre-loaded project codes
   const projectCodeItems = searchProjectCodes(q);
@@ -3253,13 +3270,16 @@ if (onboardingProjectCodeInput && onboardingProjectCodeSuggestions) {
     clearTimeout(onboardingCodeSuggestionTimeout);
     const value = this.value;
 
-    onboardingCodeSuggestionTimeout = setTimeout(() => {
+    onboardingCodeSuggestionTimeout = setTimeout(async () => {
       const q = String(value || '').trim();
       if (!q) {
         onboardingProjectCodeSuggestions.style.display = 'none';
         onboardingProjectCodeSuggestions.innerHTML = '';
         return;
       }
+
+      // Ensure project codes are loaded before searching
+      await ensureProjectCodesLoaded();
 
       // Use searchProjectCodes (from /api/project-codes) which has all fields
       // instead of fetchProjectSuggestionsFromApi (from /api/projects) which is missing fields

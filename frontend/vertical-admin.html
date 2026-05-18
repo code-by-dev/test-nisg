@@ -2722,27 +2722,43 @@
           const attRes = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(projectCode)}&month=${encodeURIComponent(month)}&year=${encodeURIComponent(year)}`);
           const savedRecords = await attRes.json();
 
+          if (!savedRecords || savedRecords.length === 0) {
+            alert('⚠️ No saved attendance / monthly payout records found for this project in this month. Please fill and save the attendance sheet first.');
+            if (btn) { btn.disabled = false; btn.textContent = 'Generate Invoice'; }
+            if (btnBank) { btnBank.disabled = false; btnBank.textContent = 'Generate Invoice & Annexure (With Bank)'; }
+            return;
+          }
+
           const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
           const mIdx = monthNames.indexOf(month);
           const daysInMonth = new Date(parseInt(year), mIdx + 1, 0).getDate();
 
-          annexureData = employees.map((emp, idx) => {
-            const saved = savedRecords.find(r => r.employeeCode === emp.employeeCode);
-            const paydays = saved ? (saved.payday != null ? saved.payday : daysInMonth) : daysInMonth;
-            const remarks = saved ? (saved.remark || '') : '';
-            const lastWorkingDay = saved ? (saved.lastWorkingDay || '') : '';
+          annexureData = savedRecords.map((rec, idx) => {
+            const emp = employees.find(e => e.employeeCode === rec.employeeCode) || {};
+            const paydays = rec.payday != null ? rec.payday : daysInMonth;
+            const remarks = rec.remark || '';
+            const lastWorkingDay = rec.lastWorkingDay || emp.lastWorkingDay || '';
             
-            let monthlyRate = parseFloat(emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0);
-            if (monthlyRate > 100000) {
-              monthlyRate = monthlyRate / 12;
+            const rawRate = rec.monthlyCtc || rec.monthlyCTC;
+            let monthlyRate = 0;
+            if (rawRate) {
+              // Saved attendance record monthly rate is already monthly; do not divide by 12
+              monthlyRate = parseFloat(String(rawRate).replace(/,/g, '')) || 0;
+            } else {
+              // Fallback to master onboarding list: divide by 12 if annual (> 100,000)
+              const backupRate = emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0;
+              monthlyRate = parseFloat(String(backupRate).replace(/,/g, '')) || 0;
+              if (monthlyRate > 100000) {
+                monthlyRate = monthlyRate / 12;
+              }
             }
             
             const salaryPaid = daysInMonth > 0 ? (monthlyRate / daysInMonth) * paydays : 0;
 
             return {
               serialNo: idx + 1,
-              employeeCode: emp.employeeCode || '',
-              employeeName: emp.employeeName || '',
+              employeeCode: rec.employeeCode || '',
+              employeeName: rec.employeeName || emp.employeeName || '',
               designation: emp.employeeDesignation || '',
               dateOfJoining: emp.dateOfJoining || '',
               lastWorkingDay: lastWorkingDay || '—',
@@ -3410,8 +3426,8 @@
           const attRes = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(projectCode)}&month=${encodeURIComponent(month)}&year=${encodeURIComponent(year)}`);
           const savedRecords = await attRes.json();
 
-          if (employees.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding: 20px; color: #e74c3c; font-weight:600;">⚠️ No employees found in this project.</td></tr>';
+          if (!savedRecords || savedRecords.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding: 20px; color: #e74c3c; font-weight:600;">⚠️ No saved attendance / monthly payout records found for this project in this month. Please fill and save the attendance sheet first.</td></tr>';
             document.getElementById('modalTotalMonthlyRate').textContent = '₹ 0.00';
             document.getElementById('modalTotalSalaryPaid').textContent = '₹ 0.00';
             return;
@@ -3424,15 +3440,24 @@
           let totalSalaryPaid = 0;
 
           let html = '';
-          employees.forEach((emp, idx) => {
-            const saved = savedRecords.find(r => r.employeeCode === emp.employeeCode);
-            const paydays = saved ? (saved.payday != null ? saved.payday : daysInMonth) : daysInMonth;
-            const remarks = saved ? (saved.remark || '') : '';
-            const lastWorkingDay = saved ? (saved.lastWorkingDay || '') : '';
+          savedRecords.forEach((rec, idx) => {
+            const emp = employees.find(e => e.employeeCode === rec.employeeCode) || {};
+            const paydays = rec.payday != null ? rec.payday : daysInMonth;
+            const remarks = rec.remark || '';
+            const lastWorkingDay = rec.lastWorkingDay || emp.lastWorkingDay || '';
             
-            let monthlyRate = parseFloat(emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0);
-            if (monthlyRate > 100000) {
-              monthlyRate = monthlyRate / 12;
+            const rawRate = rec.monthlyCtc || rec.monthlyCTC;
+            let monthlyRate = 0;
+            if (rawRate) {
+              // Saved attendance record monthly rate is already monthly; do not divide by 12
+              monthlyRate = parseFloat(String(rawRate).replace(/,/g, '')) || 0;
+            } else {
+              // Fallback to master onboarding list: divide by 12 if annual (> 100,000)
+              const backupRate = emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0;
+              monthlyRate = parseFloat(String(backupRate).replace(/,/g, '')) || 0;
+              if (monthlyRate > 100000) {
+                monthlyRate = monthlyRate / 12;
+              }
             }
             
             const salaryPaid = daysInMonth > 0 ? (monthlyRate / daysInMonth) * paydays : 0;
@@ -3443,8 +3468,8 @@
             html += `
               <tr>
                 <td>${idx + 1}</td>
-                <td>${emp.employeeCode || '—'}</td>
-                <td>${emp.employeeName || ''}</td>
+                <td>${rec.employeeCode || '—'}</td>
+                <td>${rec.employeeName || emp.employeeName || ''}</td>
                 <td>${emp.employeeDesignation || ''}</td>
                 <td>${emp.dateOfJoining || ''}</td>
                 <td>${lastWorkingDay || '—'}</td>
