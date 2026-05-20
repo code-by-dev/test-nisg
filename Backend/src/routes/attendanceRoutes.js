@@ -1,8 +1,9 @@
 const express = require("express");
 const router = express.Router();
 const Attendance = require("../models/Attendance");
+const OnboardingSubmission = require("../models/OnboardingSubmission");
 
-// POST save attendance records for a project+month+year (idempotent, no overwrites)
+// POST save attendance records for a project+month+year (CTC is NOT saved here - it comes from OnboardingSubmission)
 router.post("/save", async (req, res) => {
   try {
     const { projectId, projectName, month, year, records } = req.body;
@@ -18,13 +19,18 @@ router.post("/save", async (req, res) => {
       const recordItems = records.map(r => ({
         employeeCode: r.employeeCode,
         employeeName: r.employeeName,
-        payday: Number(r.payday),
-        lop: Number(r.lop),
+        payday: r.payday !== undefined && r.payday !== '' ? Number(r.payday) : undefined,
+        lop: r.lop !== undefined && r.lop !== '' ? Number(r.lop) : undefined,
         remark: r.remark || "",
         hrSpoc: r.hrSpoc || "",
-        monthlyCtc: r.monthlyCtc || "",
+        dateOfJoining: r.dateOfJoining || "",
+        dateOfResign: r.dateOfResign || "",
+        dateOfLeaving: r.dateOfLeaving || "",
+        bankHold: r.bankHold || "",
+        resignRemarks: r.resignRemarks || "",
         savedBy: r.savedBy || "Admin",
         savedAt: new Date()
+        // NOTE: monthlyCtc is NOT saved here - it comes from OnboardingSubmission
       }));
 
       doc = new Attendance({
@@ -42,24 +48,51 @@ router.post("/save", async (req, res) => {
         const existingRecordIndex = doc.records.findIndex(existing => existing.employeeCode === r.employeeCode);
         if (existingRecordIndex !== -1) {
           // Update existing
-          doc.records[existingRecordIndex].employeeName = r.employeeName;
-          doc.records[existingRecordIndex].payday = Number(r.payday);
-          doc.records[existingRecordIndex].lop = Number(r.lop);
-          doc.records[existingRecordIndex].remark = r.remark || "";
-          doc.records[existingRecordIndex].hrSpoc = r.hrSpoc || "";
-          doc.records[existingRecordIndex].monthlyCtc = r.monthlyCtc || "";
-          doc.records[existingRecordIndex].savedBy = r.savedBy || "Admin";
-          doc.records[existingRecordIndex].savedAt = new Date();
+          const existing = doc.records[existingRecordIndex];
+          existing.employeeName = r.employeeName;
+          if (r.payday !== undefined && r.payday !== '') {
+            existing.payday = Number(r.payday);
+          }
+          if (r.lop !== undefined && r.lop !== '') {
+            existing.lop = Number(r.lop);
+          }
+          if ("remark" in r) {
+            existing.remark = r.remark || "";
+          }
+          if ("hrSpoc" in r) {
+            existing.hrSpoc = r.hrSpoc || "";
+          }
+          if ("dateOfJoining" in r) {
+            existing.dateOfJoining = r.dateOfJoining || "";
+          }
+          if ("dateOfResign" in r) {
+            existing.dateOfResign = r.dateOfResign || "";
+          }
+          if ("dateOfLeaving" in r) {
+            existing.dateOfLeaving = r.dateOfLeaving || "";
+          }
+          if ("bankHold" in r) {
+            existing.bankHold = r.bankHold || "";
+          }
+          if ("resignRemarks" in r) {
+            existing.resignRemarks = r.resignRemarks || "";
+          }
+          existing.savedBy = r.savedBy || "Admin";
+          existing.savedAt = new Date();
         } else {
           // Insert new
           doc.records.push({
             employeeCode: r.employeeCode,
             employeeName: r.employeeName,
-            payday: Number(r.payday),
-            lop: Number(r.lop),
+            payday: r.payday !== undefined && r.payday !== '' ? Number(r.payday) : undefined,
+            lop: r.lop !== undefined && r.lop !== '' ? Number(r.lop) : undefined,
             remark: r.remark || "",
             hrSpoc: r.hrSpoc || "",
-            monthlyCtc: r.monthlyCtc || "",
+            dateOfJoining: r.dateOfJoining || "",
+            dateOfResign: r.dateOfResign || "",
+            dateOfLeaving: r.dateOfLeaving || "",
+            bankHold: r.bankHold || "",
+            resignRemarks: r.resignRemarks || "",
             savedBy: r.savedBy || "Admin",
             savedAt: new Date()
           });
@@ -75,6 +108,7 @@ router.post("/save", async (req, res) => {
 });
 
 // GET attendance records for a project+month+year
+// CTC is fetched from OnboardingSubmission and added to each record
 router.get("/", async (req, res) => {
   try {
     const { projectId, month, year } = req.query;
@@ -84,7 +118,34 @@ router.get("/", async (req, res) => {
     }
 
     const doc = await Attendance.findOne({ projectId, month, year }).lean();
-    res.json(doc ? doc.records : []);
+    let records = doc ? doc.records : [];
+
+    // For each record, fetch the CTC from OnboardingSubmission (set once during onboarding)
+    if (records.length > 0) {
+      records = await Promise.all(records.map(async (record) => {
+        // Fetch from OnboardingSubmission using employeeCode and projectId
+        // Try matching by projectCode first, then by projectName if needed
+        const onboarding = await OnboardingSubmission.findOne({
+          employeeCode: record.employeeCode,
+          $or: [
+            { projectCode: projectId },
+            { projectCode: projectId.toUpperCase() },
+            { projectCode: projectId.toLowerCase() }
+          ]
+        }).lean();
+
+        if (onboarding) {
+          // Add CTC from OnboardingSubmission (either monthlyCTC or ctc field)
+          record.monthlyCtc = onboarding.monthlyCTC || onboarding.ctc || '';
+        } else {
+          record.monthlyCtc = '';
+        }
+        
+        return record;
+      }));
+    }
+
+    res.json(records);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

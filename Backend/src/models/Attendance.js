@@ -7,7 +7,11 @@ const attendanceRecordSchema = new mongoose.Schema({
   lop: Number,
   remark: String,
   hrSpoc: String,
-  monthlyCtc: String,
+  dateOfJoining: String,
+  dateOfResign: String,
+  dateOfLeaving: String,
+  bankHold: String,
+  resignRemarks: String,
   savedAt: { type: Date, default: Date.now },
   savedBy: String
 });
