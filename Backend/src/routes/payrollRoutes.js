@@ -2,7 +2,14 @@ const express = require("express");
 const router = express.Router();
 const Onboarding = require("../models/OnboardingSubmission");
 const Payroll = require("../models/Payroll");
-const { exportPayrollExcel } = require("../controllers/payrollController");
+const { protect } = require("../middleware/auth");
+const { authorizeHR } = require("../middleware/authorizeRole");
+const {
+  exportPayrollExcel,
+  getPayrollHistory,
+  getPayrollEntry,
+  updatePayrollEntry
+} = require("../controllers/payrollController");
 
 // POST /api/payroll/export-excel
 router.post("/payroll/export-excel", exportPayrollExcel);
@@ -28,10 +35,13 @@ router.get("/onboarding", async (req, res) => {
 // GET filtered payroll data
 const getPayrollData = async (req, res) => {
   try {
-    const { month, project } = req.query;
+    const { month, year, project } = req.query;
     let filter = {};
     if (month && month !== "all") {
       filter.month = month;
+    }
+    if (year && year !== "all") {
+      filter.year = year;
     }
     if (project && project !== "all") {
       filter.project = { $regex: project, $options: "i" };
@@ -43,8 +53,9 @@ const getPayrollData = async (req, res) => {
   }
 };
 
-router.get("/payroll/data", getPayrollData);
-router.get("/data", getPayrollData);
+router.get("/payroll/data", protect, authorizeHR, getPayrollData);
+router.get("/data", protect, authorizeHR, getPayrollData);
+router.get("/history", getPayrollHistory);
 
 // POST save payroll data
 const savePayrollData = async (req, res) => {
@@ -55,26 +66,35 @@ const savePayrollData = async (req, res) => {
     for (const item of data) {
       const filter = {
         project: item.project,
-        month: item.month
+        month: item.month,
+        year: item.year || ""
       };
 
-      if (item.employeeCode) {
+      if (item.employeeId) {
+        filter.employeeId = item.employeeId;
+      } else if (item.employeeCode) {
         filter.employeeCode = item.employeeCode;
       } else {
         filter.name = item.name;
       }
 
       const update = {
+        employeeId: item.employeeId || undefined,
         name: item.name,
         employeeCode: item.employeeCode || "",
         project: item.project,
+        projectName: item.projectName || item.project || "",
+        projectCode: item.projectCode || item.project || "",
         month: item.month,
+        year: item.year || "",
+        monthLabel: item.monthLabel || `${item.month || ""} ${item.year || ""}`.trim(),
         seatNo: item.seatNo,
         lastWorkingDay: item.lastWorkingDay || "",
-        leaveWithoutPay: item.leaveWithoutPay,
+        leaveWithoutPay: item.leaveWithoutPay || 0,
         exitDate: item.exitDate || "",
         hrSpoc: item.hrSpoc || "",
-        remark: item.remark || ""
+        remark: item.remark || "",
+        sheetName: item.sheetName || "Payroll Sheet"
       };
 
       const doc = await Payroll.findOneAndUpdate(filter, update, {
@@ -90,8 +110,10 @@ const savePayrollData = async (req, res) => {
   }
 };
 
-router.post("/payroll", savePayrollData);
-router.post("/", savePayrollData);
+router.post("/payroll", protect, authorizeHR, savePayrollData);
+router.post("/", protect, authorizeHR, savePayrollData);
+router.get("/:id", protect, authorizeHR, getPayrollEntry);
+router.patch("/:id", protect, authorizeHR, updatePayrollEntry);
 
 // GET all project suggestions
 router.get("/projects", async (req, res) => {

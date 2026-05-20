@@ -1438,22 +1438,28 @@
         // Populate datalists for auto-suggest from existing project codes
         fetchAndPopulateSuggestions();
 
-        // Raise Invoice Date logic
-        const dateInput = document.getElementById('invInvoiceDate');
+        // Sync Invoice Month from Month/Year selectors (do NOT derive from Invoice Date)
         const monthInput = document.getElementById('invInvoiceMonth');
-        if (dateInput && monthInput) {
-          dateInput.addEventListener('change', function () {
-            if (!this.value) {
-              monthInput.value = '';
-              return;
-            }
-            const d = new Date(this.value);
-            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-            const mStr = months[d.getMonth()];
-            const yStr = String(d.getFullYear()).slice(-2);
-            monthInput.value = `${mStr}-${yStr}`;
-          });
+
+        function syncInvoiceMonthFromSelectors() {
+          if (!monthInput) return;
+          const m = document.getElementById('invMonth') ? document.getElementById('invMonth').value : '';
+          const y = document.getElementById('invYear') ? document.getElementById('invYear').value : '';
+          if (!m || !y) {
+            monthInput.value = '';
+            return;
+          }
+          const shortMap = {
+            'January':'Jan','February':'Feb','March':'Mar','April':'Apr','May':'May','June':'Jun',
+            'July':'Jul','August':'Aug','September':'Sep','October':'Oct','November':'Nov','December':'Dec'
+          };
+          const mStr = shortMap[m] || m.slice(0,3);
+          const yStr = String(y).slice(-2);
+          monthInput.value = `${mStr}-${yStr}`;
         }
+
+        if (document.getElementById('invMonth')) document.getElementById('invMonth').addEventListener('change', syncInvoiceMonthFromSelectors);
+        if (document.getElementById('invYear')) document.getElementById('invYear').addEventListener('change', syncInvoiceMonthFromSelectors);
 
         // Populate year dropdown in Raise Invoice
         const invYearSel = document.getElementById('invYear');
@@ -1478,6 +1484,10 @@
         // Calculate initial working days based on default current month and year
         if (typeof updateWorkingDays === 'function') {
           updateWorkingDays();
+        }
+        // Ensure invoice month field reflects current Month/Year defaults
+        if (typeof syncInvoiceMonthFromSelectors === 'function') {
+          syncInvoiceMonthFromSelectors();
         }
 
         // Role-based setup

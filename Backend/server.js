@@ -27,7 +27,8 @@ async function start() {
     const OnboardingSubmission = require("./src/models/OnboardingSubmission");
     OnboardingSubmission.updateMany(
       { monthlyCTC: { $exists: false }, ctc: { $exists: true } },
-      [ { $set: { monthlyCTC: "$ctc" } } ]
+      [ { $set: { monthlyCTC: "$ctc" } } ],
+      { updatePipeline: true }
     ).then(res => {
       if (res.modifiedCount > 0) {
         console.log(`[Migration] Successfully migrated ${res.modifiedCount} legacy records to monthlyCTC`);

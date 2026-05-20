@@ -8,6 +8,7 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="config.js"></script>
   <script>
     (function () {
       const role = localStorage.getItem("employeeType");
@@ -298,6 +299,254 @@
       display: block;
     }
 
+    .payroll-action-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .view-data-btn {
+      background: #1f65ff;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .view-data-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(31, 101, 255, 0.2);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 25, 47, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    .modal-card {
+      width: min(1200px, 100%);
+      max-height: 90vh;
+      background: white;
+      border-radius: 22px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      padding: 24px 28px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 20px;
+      color: #0f2c57;
+    }
+
+    .modal-close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      background: #f0f3f7;
+      color: #2c3e50;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .modal-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 28px;
+      border-bottom: 1px solid #f0f3f7;
+      flex-wrap: wrap;
+    }
+
+    .modal-toolbar select,
+    .modal-toolbar input {
+      padding: 12px 14px;
+      border: 1px solid #d8dde6;
+      border-radius: 10px;
+      min-width: 160px;
+      font-size: 14px;
+    }
+
+    .modal-toolbar button {
+      background: #006db7;
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      overflow: hidden;
+      display: flex;
+      gap: 18px;
+      padding: 20px 28px 28px;
+      flex: 1;
+    }
+
+    .modal-table-wrapper {
+      flex: 3;
+      overflow: auto;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1000px;
+    }
+
+    .history-table th,
+    .history-table td {
+      padding: 14px 12px;
+      border-bottom: 1px solid #e8edf4;
+      text-align: left;
+      font-size: 13px;
+      color: #34495e;
+    }
+
+    .history-table th {
+      background: #f8fbff;
+      color: #1c3b6e;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .history-action-btn {
+      background: #006db7;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-right: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .history-action-btn:last-child {
+      margin-right: 0;
+    }
+
+    .history-table tr:hover {
+      background: #f7f9fd;
+    }
+
+    .history-sidebar {
+      flex: 1;
+      min-width: 300px;
+      max-height: calc(90vh - 180px);
+      overflow: auto;
+      padding: 20px;
+      border-radius: 18px;
+      background: #f6f8fc;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+    }
+
+    .history-sidebar h3 {
+      margin-top: 0;
+      font-size: 16px;
+      color: #112b50;
+    }
+
+    .history-detail-field {
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-detail-field label {
+      font-size: 13px;
+      color: #566d8b;
+      font-weight: 600;
+    }
+
+    .history-detail-field input,
+    .history-detail-field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #d6dbe5;
+      background: white;
+      color: #1f3249;
+      font-size: 14px;
+    }
+
+    .history-detail-field textarea {
+      min-height: 94px;
+      resize: vertical;
+    }
+
+    .history-sidebar-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .history-sidebar-footer button {
+      min-width: 140px;
+    }
+
+    .history-empty-state,
+    .history-loading-state {
+      text-align: center;
+      padding: 28px;
+      color: #6c7b95;
+      font-size: 15px;
+    }
+
+    .history-pagination {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 12px 0;
+      align-items: center;
+      font-size: 13px;
+      color: #34495e;
+    }
+
+    .history-pagination button {
+      background: #005a96;
+      color: white;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .history-pagination button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     /* ============================== */
   </style>
 
@@ -452,6 +701,10 @@
           style="background: white; padding: 15px; border-radius: 10px; border-left: 4px solid #006db7; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
           <h3 id="displayProjectName" style="margin: 0; color: #2c3e50;">Project Name</h3>
           <p id="displayProjectCode" style="margin: 5px 0 0; color: #7f8c8d; font-size: 14px;">Code: </p>
+        </div>
+
+        <div class="payroll-action-row">
+          <button class="view-data-btn" onclick="openPayrollHistory()">View Data</button>
         </div>
 
         <div style="display: flex; gap: 20px; margin-bottom: 20px; align-items: center;">
@@ -841,6 +1094,111 @@
         </div>
       </div>
     </div>
+
+    <div id="payrollHistoryModal" class="modal-overlay">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <h2>Payroll History</h2>
+            <p style="margin:8px 0 0; color:#5a6981; font-size:14px;">Filter saved payroll records, view details, and edit entries securely.</p>
+          </div>
+          <button class="modal-close-btn" onclick="closePayrollHistory()">×</button>
+        </div>
+        <div class="modal-toolbar">
+          <select id="historyMonthFilter" onchange="loadPayrollHistory(1)"></select>
+          <select id="historyYearFilter" onchange="loadPayrollHistory(1)"></select>
+          <input id="historySearchInput" type="search" placeholder="Search employee, project, or remark" oninput="loadPayrollHistory(1)">
+          <button onclick="loadPayrollHistory(1)">Refresh</button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-table-wrapper">
+            <div id="historyLoadingState" class="history-loading-state">Loading payroll history…</div>
+            <div id="historyEmptyState" class="history-empty-state" style="display:none;">No payroll records found.</div>
+            <div id="historyTableWrapper" style="display:none;">
+              <div style="overflow:auto; width:100%;">
+                <table class="history-table">
+                  <thead>
+                    <tr>
+                      <th>Employee Name</th>
+                      <th>Project</th>
+                      <th>Sheet</th>
+                      <th>Month / Year</th>
+                      <th>Pay Code</th>
+                      <th>LWP</th>
+                      <th>HR SPOC</th>
+                      <th>Remark</th>
+                      <th>Created</th>
+                      <th>Updated</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="payrollHistoryTableBody"></tbody>
+                </table>
+              </div>
+              <div id="historyPagination" class="history-pagination"></div>
+            </div>
+          </div>
+
+          <div id="historyDetailPanel" class="history-sidebar" style="display:none;">
+            <h3>Payroll Record Details</h3>
+            <div class="history-detail-field">
+              <label>Employee</label>
+              <div id="detailEmployeeName" style="font-weight:700; color:#172b4d;"></div>
+            </div>
+            <div class="history-detail-field">
+              <label>Project</label>
+              <div id="detailProjectName" style="font-weight:700; color:#172b4d;"></div>
+            </div>
+            <div class="history-detail-field">
+              <label>Sheet</label>
+              <div id="detailSheetName" style="font-weight:700; color:#172b4d;"></div>
+            </div>
+            <div class="history-detail-field">
+              <label>Month / Year</label>
+              <div id="detailMonth" style="font-weight:700; color:#172b4d;"></div>
+            </div>
+            <div class="history-detail-field">
+              <label>Created At</label>
+              <div id="detailCreatedAt" style="font-weight:700; color:#172b4d;"></div>
+            </div>
+            <div class="history-detail-field">
+              <label>Last Updated</label>
+              <div id="detailUpdatedAt" style="font-weight:700; color:#172b4d;"></div>
+            </div>
+            <div class="history-detail-field">
+              <label>Pay Code / Seat No</label>
+              <input id="detailSeatNo" type="text">
+            </div>
+            <div class="history-detail-field">
+              <label>Leave Without Pay</label>
+              <input id="detailLeaveWithoutPay" type="number">
+            </div>
+            <div class="history-detail-field">
+              <label>Last Working Day</label>
+              <input id="detailLastWorkingDay" type="date">
+            </div>
+            <div class="history-detail-field">
+              <label>Exit Date</label>
+              <input id="detailExitDate" type="date">
+            </div>
+            <div class="history-detail-field">
+              <label>HR SPOC</label>
+              <input id="detailHrSpoc" type="text">
+            </div>
+            <div class="history-detail-field">
+              <label>Remark</label>
+              <textarea id="detailRemark"></textarea>
+            </div>
+            <input id="detailPayrollRecordId" type="hidden">
+            <div class="history-sidebar-footer">
+              <button onclick="savePayrollHistoryDetail()" id="historyDetailSaveBtn" style="display:none;">Save Changes</button>
+              <button onclick="closePayrollHistoryDetail()" style="background:#bdc3c7;">Close Detail</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <script src="form.js"></script>
     <script>
       function updateUserProfile() {
@@ -880,6 +1238,17 @@
         if (payDaysInput) {
           payDaysInput.value = getDaysInMonth(select.value);
         }
+      }
+
+      const PAYROLL_API_BASE = window.API_BASE || `${window.location.origin}/api`;
+
+      function getAuthHeaders() {
+        const headers = {};
+        const token = localStorage.getItem('token');
+        const role = localStorage.getItem('employeeType');
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        if (role) headers['x-user-role'] = role;
+        return headers;
       }
 
       function formatHrSpocForDisplay(fullSpoc) {
@@ -945,21 +1314,260 @@
       let allProjects = [];
       let selectedProjectCode = "";
       let selectedProjectName = "";
+      let selectedEmployees = [];
+      let payrollHistoryRecordsMap = {};
+      let payrollHistoryCurrentPage = 1;
+      const payrollHistoryPageSize = 8;
+
+      function getMonthOptions() {
+        return [
+          { value: "all", label: "All Months" },
+          { value: "January", label: "January" },
+          { value: "February", label: "February" },
+          { value: "March", label: "March" },
+          { value: "April", label: "April" },
+          { value: "May", label: "May" },
+          { value: "June", label: "June" },
+          { value: "July", label: "July" },
+          { value: "August", label: "August" },
+          { value: "September", label: "September" },
+          { value: "October", label: "October" },
+          { value: "November", label: "November" },
+          { value: "December", label: "December" }
+        ];
+      }
+
+      function getYearOptions() {
+        const currentYear = new Date().getFullYear();
+        return Array.from({ length: 8 }, (_, index) => currentYear - 4 + index);
+      }
+
+      function renderPayrollHistoryFilters() {
+        const monthSelect = document.getElementById('historyMonthFilter');
+        const yearSelect = document.getElementById('historyYearFilter');
+        if (!monthSelect || !yearSelect) return;
+
+        monthSelect.innerHTML = getMonthOptions().map(opt => `<option value="${opt.value}">${opt.label}</option>`).join('');
+        const years = getYearOptions();
+        yearSelect.innerHTML = `<option value="all">All Years</option>${years.map(year => `<option value="${year}">${year}</option>`).join('')}`;
+
+        const now = new Date();
+        const currentMonth = getMonthOptions().find(opt => opt.value === now.toLocaleString('default', { month: 'long' }))?.value || 'all';
+        monthSelect.value = currentMonth;
+        yearSelect.value = now.getFullYear();
+      }
+
+      function setPayrollHistoryLoading(isLoading) {
+        document.getElementById('historyLoadingState').style.display = isLoading ? 'block' : 'none';
+        document.getElementById('historyTableWrapper').style.display = isLoading ? 'none' : 'block';
+      }
+
+      function showPayrollHistoryEmpty(message) {
+        const emptyState = document.getElementById('historyEmptyState');
+        emptyState.textContent = message || 'No payroll records found for the selected filters.';
+        emptyState.style.display = 'block';
+        document.getElementById('historyTableWrapper').style.display = 'none';
+      }
+
+      function hidePayrollHistoryEmpty() {
+        document.getElementById('historyEmptyState').style.display = 'none';
+      }
+
+      async function openPayrollHistory() {
+        document.getElementById('payrollHistoryModal').style.display = 'flex';
+        renderPayrollHistoryFilters();
+        await loadPayrollHistory(1);
+      }
+
+      function closePayrollHistory() {
+        document.getElementById('payrollHistoryModal').style.display = 'none';
+        document.getElementById('historyDetailPanel').style.display = 'none';
+      }
+
+      async function loadPayrollHistory(page = 1) {
+        payrollHistoryCurrentPage = page;
+        const monthFilter = document.getElementById('historyMonthFilter').value;
+        const yearFilter = document.getElementById('historyYearFilter').value;
+        const searchTerm = document.getElementById('historySearchInput').value.trim();
+
+        const params = new URLSearchParams();
+        params.set('page', page);
+        params.set('pageSize', payrollHistoryPageSize);
+
+        if (monthFilter && monthFilter !== 'all') params.set('month', monthFilter);
+        if (yearFilter && yearFilter !== 'all') params.set('year', yearFilter);
+        if (selectedProjectCode) params.set('projectCode', selectedProjectCode);
+        if (searchTerm) params.set('search', searchTerm);
+
+        const employeeIds = selectedEmployees.filter(e => e._id).map(e => e._id).join(',');
+        const employeeCodes = selectedEmployees.filter(e => e.employeeCode).map(e => e.employeeCode).join(',');
+        if (employeeIds) params.set('employeeIds', employeeIds);
+        if (!employeeIds && employeeCodes) params.set('employeeCodes', employeeCodes);
+        if (searchTerm) {
+          params.set('employeeName', searchTerm);
+          params.set('project', searchTerm);
+        }
+
+        setPayrollHistoryLoading(true);
+        hidePayrollHistoryEmpty();
+
+        try {
+          const url = `${PAYROLL_API_BASE}/payroll/history?${params.toString()}`;
+          const res = await fetch(url, {
+            headers: getAuthHeaders()
+          });
+          if (!res.ok) throw new Error('Unable to fetch history');
+          const result = await res.json();
+          let rows = result.items || [];
+          payrollHistoryRecordsMap = {};
+          const tbody = document.getElementById('payrollHistoryTableBody');
+          tbody.innerHTML = '';
+
+          if (rows.length === 0 && monthFilter && monthFilter !== 'all') {
+            // If current-month filter returns no data, fall back to showing all payroll history.
+            const fallbackParams = new URLSearchParams(params);
+            fallbackParams.delete('month');
+            fallbackParams.set('page', page);
+            const fallbackRes = await fetch(`${PAYROLL_API_BASE}/payroll/history?${fallbackParams.toString()}`, {
+              headers: getAuthHeaders()
+            });
+            if (fallbackRes.ok) {
+              const fallbackResult = await fallbackRes.json();
+              rows = fallbackResult.items || [];
+            }
+          }
+
+          if (rows.length === 0) {
+            showPayrollHistoryEmpty('No payroll history was found for the selected filters.');
+            setPayrollHistoryLoading(false);
+            renderPayrollHistoryPagination(0);
+            return;
+          }
+
+          rows.forEach(item => {
+            payrollHistoryRecordsMap[item._id] = item;
+            const displayMonth = item.monthLabel || `${item.month || ''} ${item.year || ''}`.trim();
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${item.employeeName || item.name || ''}</td>
+              <td>${item.projectName || item.project || ''}</td>
+              <td>${item.sheetName || 'Payroll Sheet'}</td>
+              <td>${displayMonth}</td>
+              <td>${item.seatNo || ''}</td>
+              <td>${item.leaveWithoutPay != null ? item.leaveWithoutPay : ''}</td>
+              <td>${item.hrSpoc || ''}</td>
+              <td>${item.remark || ''}</td>
+              <td>${item.createdAt ? new Date(item.createdAt).toLocaleString() : ''}</td>
+              <td>${item.updatedAt ? new Date(item.updatedAt).toLocaleString() : ''}</td>
+              <td>
+                <button class="history-action-btn" onclick="showPayrollHistoryDetail('${item._id}')">View</button>
+                <button class="history-action-btn" onclick="editPayrollHistoryRecord('${item._id}')">Edit</button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+
+          renderPayrollHistoryPagination(result.total || rows.length);
+        } catch (err) {
+          console.error(err);
+          showPayrollHistoryEmpty('Failed to load payroll history. Please refresh and try again.');
+        } finally {
+          setPayrollHistoryLoading(false);
+        }
+      }
+
+      function renderPayrollHistoryPagination(total) {
+        const pagination = document.getElementById('historyPagination');
+        const totalPages = Math.max(1, Math.ceil(total / payrollHistoryPageSize));
+        const current = Math.min(payrollHistoryCurrentPage, totalPages);
+
+        pagination.innerHTML = `
+          <button onclick="loadPayrollHistory(${Math.max(1, current - 1)})" ${current === 1 ? 'disabled' : ''}>Previous</button>
+          <span>Page ${current} of ${totalPages}</span>
+          <button onclick="loadPayrollHistory(${Math.min(totalPages, current + 1)})" ${current === totalPages ? 'disabled' : ''}>Next</button>
+        `;
+      }
+
+      function showPayrollHistoryDetail(recordId) {
+        const record = payrollHistoryRecordsMap[recordId];
+        if (!record) return;
+
+        const detailPanel = document.getElementById('historyDetailPanel');
+        detailPanel.style.display = 'block';
+        document.getElementById('detailEmployeeName').textContent = record.employeeName || record.name || 'N/A';
+        document.getElementById('detailProjectName').textContent = record.projectName || record.project || 'N/A';
+        document.getElementById('detailSheetName').textContent = record.sheetName || 'Payroll Sheet';
+        document.getElementById('detailMonth').textContent = record.monthLabel || `${record.month || ''} ${record.year || ''}`.trim();
+        document.getElementById('detailCreatedAt').textContent = record.createdAt ? new Date(record.createdAt).toLocaleString() : 'N/A';
+        document.getElementById('detailUpdatedAt').textContent = record.updatedAt ? new Date(record.updatedAt).toLocaleString() : 'N/A';
+        document.getElementById('detailSeatNo').value = record.seatNo || '';
+        document.getElementById('detailLeaveWithoutPay').value = record.leaveWithoutPay != null ? record.leaveWithoutPay : '';
+        document.getElementById('detailLastWorkingDay').value = record.lastWorkingDay || '';
+        document.getElementById('detailExitDate').value = record.exitDate || '';
+        document.getElementById('detailHrSpoc').value = record.hrSpoc || '';
+        document.getElementById('detailRemark').value = record.remark || '';
+        document.getElementById('detailPayrollRecordId').value = record._id;
+      }
+
+      async function editPayrollHistoryRecord(recordId) {
+        showPayrollHistoryDetail(recordId);
+        const saveButton = document.getElementById('historyDetailSaveBtn');
+        if (saveButton) {
+          saveButton.style.display = 'inline-flex';
+        }
+      }
+
+      async function savePayrollHistoryDetail() {
+        const recordId = document.getElementById('detailPayrollRecordId').value;
+        if (!recordId) return;
+
+        const payload = {
+          seatNo: document.getElementById('detailSeatNo').value,
+          leaveWithoutPay: Number(document.getElementById('detailLeaveWithoutPay').value) || 0,
+          lastWorkingDay: document.getElementById('detailLastWorkingDay').value,
+          exitDate: document.getElementById('detailExitDate').value,
+          hrSpoc: document.getElementById('detailHrSpoc').value,
+          remark: document.getElementById('detailRemark').value
+        };
+
+        try {
+          const res = await fetch(`${PAYROLL_API_BASE}/payroll/${recordId}`, {
+            method: 'PATCH',
+            headers: {
+              ...getAuthHeaders(),
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('Update failed');
+          const result = await res.json();
+          if (!result.success) throw new Error(result.message || 'Update failed');
+          await loadPayrollHistory(payrollHistoryCurrentPage);
+          alert('Payroll record updated successfully.');
+        } catch (err) {
+          console.error(err);
+          alert('Unable to save payroll history changes at this time.');
+        }
+      }
+
+      function closePayrollHistoryDetail() {
+        document.getElementById('historyDetailPanel').style.display = 'none';
+      }
 
       async function loadProjects() {
         const grid = document.getElementById("projectsGrid");
         try {
-          const res = await fetch(`${API_BASE}/projects`);
+          const res = await fetch(`${PAYROLL_API_BASE}/projects`);
           const data = await res.json();
           if (data.success) {
             allProjects = data.items || [];
             displayProjects(allProjects);
           } else {
-            grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #e74c3c;">Failed to load projects.</div>';
+            grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #e74c3c;">Failed to load projects. ${data.message || ''}</div>`;
           }
         } catch (err) {
           console.error(err);
-          grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #e74c3c;">Error connecting to server.</div>';
+          grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #e74c3c;">Error connecting to server: ${err.message}</div>`;
         }
       }
 
@@ -1034,7 +1642,7 @@
         tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 60px; color: #7f8c8d; background: white; border-radius: 12px;">Loading employees in project...</td></tr>';
 
         try {
-          const res = await fetch(`${API_BASE}/onboarding/list?project=${encodeURIComponent(projectName)}`);
+          const res = await fetch(`${PAYROLL_API_BASE}/onboarding/list?project=${encodeURIComponent(projectName)}`);
           const data = await res.json();
           projectEmployees = data.items || data || [];
           displayEmployeeSelection(projectEmployees);
@@ -1115,7 +1723,7 @@
 
         try {
           // Fetch already saved attendance data using the new API
-          const res = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(selectedProjectCode)}&month=${encodeURIComponent(selectedMonth)}&year=${encodeURIComponent(selectedYear)}`);
+          const res = await fetch(`${PAYROLL_API_BASE}/attendance?projectId=${encodeURIComponent(selectedProjectCode)}&month=${encodeURIComponent(selectedMonth)}&year=${encodeURIComponent(selectedYear)}`);
           const savedRecords = await res.json();
 
           const tbody = document.getElementById("tab1Body");
@@ -1283,7 +1891,7 @@
         saveBtn.disabled = true;
 
         try {
-          const res = await fetch(`${API_BASE}/attendance/save`, {
+          const res = await fetch(`${PAYROLL_API_BASE}/attendance/save`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
@@ -1352,7 +1960,7 @@
         let savedRecords = [];
         if (selectedProjectCode) {
           try {
-            const res = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(selectedProjectCode)}&month=${encodeURIComponent(selectedMonth)}&year=${encodeURIComponent(selectedYear)}`);
+            const res = await fetch(`${PAYROLL_API_BASE}/attendance?projectId=${encodeURIComponent(selectedProjectCode)}&month=${encodeURIComponent(selectedMonth)}&year=${encodeURIComponent(selectedYear)}`);
             savedRecords = await res.json();
           } catch (err) {
             console.error("Error fetching saved records:", err);
@@ -1373,6 +1981,7 @@
 
           // --- TAB 1: Attendance ---
           const row1 = document.createElement("tr");
+          row1.setAttribute("data-employee-id", emp._id || "");
 
           if (saved) {
             row1.setAttribute("data-saved", "true");
@@ -1613,13 +2222,17 @@
       // Save individual payroll row to backend
       async function savePayrollRow(btn) {
         const row = btn.closest('tr');
-        // New order: E.Code(0), Name(1), Payday(2-input), LOP(3-input), Month(4-select), Project(5), HR SPOC(6), Remark(7-input)
-        const employeeCode = row.children[0]?.innerText?.trim() || '';
-        const name = row.children[1]?.innerText?.trim() || '';
-        const project = row.children[5]?.innerText?.trim() || '';
-        const hrSpoc = row.querySelector('input[name="hrSpoc"]')?.value || row.children[6]?.innerText?.trim() || '';
+        const employeeId = row.dataset.employeeId || '';
+        const employeeCode = row.children[1]?.innerText?.trim() || row.children[2]?.innerText?.trim() || '';
+        const name = row.children[2]?.innerText?.trim() || row.children[1]?.innerText?.trim() || '';
+        const project = selectedProjectName || row.children[6]?.innerText?.trim() || '';
+        const hrSpoc = row.querySelector('input[name="hrSpoc"]')?.value || row.children[7]?.innerText?.trim() || '';
 
-        const month = row.querySelector('select[name="month"]')?.value || row.querySelector('input[name="month"]')?.value || '';
+        const monthSelect = document.getElementById('attendanceMonthSelect');
+        const yearSelect = document.getElementById('attendanceYearSelect');
+        const month = monthSelect ? monthSelect.value : row.querySelector('input[name="month"]')?.value || '';
+        const year = yearSelect ? yearSelect.value : '';
+        const monthLabel = `${month}${year ? ' ' + year : ''}`.trim();
         const payDay = row.querySelector('input[name="payDays"]')?.value || row.querySelector('input[name="payDay"]')?.value || '';
         const lwp = row.querySelector('input[name="noofLeaveswopay"]')?.value || row.querySelector('input[name="leavesWithoutPay"]')?.value || '0';
         const remark = row.querySelector('input[name="remark"]')?.value || '';
@@ -1635,19 +2248,30 @@
 
         try {
           const payrollData = [{
-            name: name,
-            project: project,
-            employeeCode: employeeCode,
-            month: month,
+            employeeId,
+            name,
+            employeeCode,
+            projectName: selectedProjectName || project,
+            projectCode: selectedProjectCode || project,
+            project,
+            month,
+            year,
+            monthLabel,
             seatNo: payDay,
             leaveWithoutPay: Number(lwp),
+            lastWorkingDay: row.querySelector('input[name="lastWorkingDay"]')?.value || '',
+            exitDate: row.querySelector('input[name="exitDate"]')?.value || '',
             hrSpoc: hrSpoc,
-            remark: remark
+            remark: remark,
+            sheetName: 'Payroll Sheet'
           }];
 
-          const res = await fetch(`${API_BASE}/payroll`, {
+          const res = await fetch(`${PAYROLL_API_BASE}/payroll`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              ...getAuthHeaders(),
+              'Content-Type': 'application/json'
+            },
             body: JSON.stringify(payrollData)
           });
 
