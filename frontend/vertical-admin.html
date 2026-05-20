@@ -3583,7 +3583,7 @@
             const emp = employees.find(e => String(e.employeeCode || '').trim() === String(rec.employeeCode || '').trim()) || {};
             const paydays = rec.payday != null ? rec.payday : daysInMonth;
             const remarks = rec.remark || '';
-            const lastWorkingDay = rec.lastWorkingDay || emp.lastWorkingDay || '';
+            const lastWorkingDay = rec.dateOfLeaving || emp.lastWorkingDay || '—';
             
             const rawRate = rec.monthlyCtc || rec.monthlyCTC;
             let monthlyRate = 0;

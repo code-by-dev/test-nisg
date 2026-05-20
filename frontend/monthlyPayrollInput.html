@@ -726,7 +726,13 @@
 
         <!-- TAB 6 -->
         <div id="tab6" class="tab-content">
-          <h3>Resigned Details</h3>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px;">
+            <h3>Resigned Details</h3>
+            <button id="saveResignedDetailsBtn" onclick="saveAllAttendance()" class="proceed-btn"
+              style="margin: 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #006db7, #005a96); display: flex; align-items: center; gap: 8px;">
+              💾 Save Resigned Details
+            </button>
+          </div>
           <table class="selection-table">
             <thead>
               <tr>
@@ -740,11 +746,12 @@
                 <th>Bank Hold(Yes/No)</th>
                 <th>Remarks</th>
                 <th>HR SPOC</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody id="tab6Body">
               <tr>
-                <td colspan="7">Data will load here</td>
+                <td colspan="10">Data will load here</td>
               </tr>
             </tbody>
           </table>
@@ -1206,6 +1213,85 @@
             }
           });
 
+          const tab6Body = document.getElementById("tab6Body");
+          if (tab6Body) {
+            Array.from(tab6Body.querySelectorAll("tr")).forEach(row => {
+              if (row.cells.length === 1 && row.cells[0].colSpan > 1) return;
+
+              const employeeCode = row.children[1]?.innerText?.trim() || '';
+              const saved = savedRecords.find(r => r.employeeCode === employeeCode);
+              const empData = projectEmployees.find(e => e.employeeCode === employeeCode);
+
+              const dojInput = row.querySelector('input[name="dateOfJoining"]');
+              const dorInput = row.querySelector('input[name="dateOfResign"]');
+              const dolInput = row.querySelector('input[name="dateOfLeaving"]');
+              const bankHoldSelect = row.querySelector('select[name="bankHold"]');
+              const remarksInput = row.querySelector('input[name="resignRemarks"]');
+              const hrSpocInput = row.querySelector('input[name="hrSpoc"]');
+              const actionTd = row.querySelector('button.update-row-btn')?.closest('td');
+
+              if (saved) {
+                if (dojInput) {
+                  dojInput.value = saved.dateOfJoining || empData?.dateOfJoining || '';
+                  dojInput.disabled = true;
+                }
+                if (dorInput) {
+                  dorInput.value = saved.dateOfResign || '';
+                  dorInput.disabled = true;
+                }
+                if (dolInput) {
+                  dolInput.value = saved.dateOfLeaving || '';
+                  dolInput.disabled = true;
+                }
+                if (bankHoldSelect) {
+                  bankHoldSelect.value = saved.bankHold || '';
+                  bankHoldSelect.disabled = true;
+                }
+                if (remarksInput) {
+                  remarksInput.value = saved.resignRemarks || '';
+                  remarksInput.disabled = true;
+                }
+                if (hrSpocInput) {
+                  hrSpocInput.value = saved.hrSpoc || '';
+                  hrSpocInput.disabled = true;
+                }
+                row.setAttribute("data-saved", "true");
+              } else {
+                if (dojInput) {
+                  dojInput.value = empData?.dateOfJoining || '';
+                  dojInput.disabled = true;
+                }
+                if (dorInput) {
+                  dorInput.value = '';
+                  dorInput.disabled = true;
+                }
+                if (dolInput) {
+                  dolInput.value = '';
+                  dolInput.disabled = true;
+                }
+                if (bankHoldSelect) {
+                  bankHoldSelect.value = '';
+                  bankHoldSelect.disabled = true;
+                }
+                if (remarksInput) {
+                  remarksInput.value = '';
+                  remarksInput.disabled = true;
+                }
+                if (hrSpocInput) {
+                  hrSpocInput.value = formatHrSpocForDisplay(empData?.hrSpoc);
+                  hrSpocInput.disabled = true;
+                }
+                row.setAttribute("data-saved", "false");
+              }
+
+              row.setAttribute("data-editing", "false");
+              row.style.background = "";
+              if (actionTd) {
+                actionTd.innerHTML = `<button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button>`;
+              }
+            });
+          }
+
         } catch (err) {
           console.error("Error changing period:", err);
         }
@@ -1218,9 +1304,9 @@
         // Mark row as editing
         row.setAttribute("data-editing", "true");
 
-        // Enable editable inputs
-        row.querySelectorAll('input[name="payDays"], input[name="noofLeaveswopay"], input[name="monthlyCtc"], input[name="hrSpoc"], input[name="remark"]').forEach(input => {
-          input.disabled = false;
+        // Enable editable inputs and selects in the row
+        row.querySelectorAll('input:not([type="checkbox"]), select').forEach(element => {
+          element.disabled = false;
         });
 
         // Soft yellow highlighting for edit mode
@@ -1231,12 +1317,14 @@
       }
 
       async function saveAllAttendance() {
-        const tbody = document.getElementById("tab1Body");
-        if (!tbody) return;
+        const rowBodies = [
+          document.getElementById("tab1Body"),
+          document.getElementById("tab6Body")
+        ].filter(Boolean);
 
-        const rows = Array.from(tbody.querySelectorAll("tr")).filter(row => {
-          return row.getAttribute("data-editing") === "true";
-        });
+        const rows = rowBodies.flatMap(tbody =>
+          Array.from(tbody.querySelectorAll("tr")).filter(row => row.getAttribute("data-editing") === "true")
+        );
 
         if (rows.length === 0) {
           alert("No rows have been edited or marked for update. Click 'Update' on a row to edit it.");
@@ -1251,22 +1339,42 @@
         for (const row of rows) {
           const employeeCode = row.children[1]?.innerText?.trim() || '';
           const name = row.children[2]?.innerText?.trim() || '';
-          const payDay = row.querySelector('input[name="payDays"]')?.value || '';
-          const lwp = row.querySelector('input[name="noofLeaveswopay"]')?.value || '0';
-          const monthlyCtc = row.querySelector('input[name="monthlyCtc"]')?.value || '';
-          const hrSpoc = row.querySelector('input[name="hrSpoc"]')?.value || '';
-          const remark = row.querySelector('input[name="remark"]')?.value || '';
 
-          records.push({
-            employeeCode: employeeCode,
-            employeeName: name,
-            payday: Number(payDay),
-            lop: Number(lwp),
-            monthlyCtc: monthlyCtc,
-            remark: remark,
-            hrSpoc: hrSpoc,
-            savedBy: "Admin"
-          });
+          if (row.parentElement?.id === "tab1Body") {
+            const payDay = row.querySelector('input[name="payDays"]')?.value;
+            const lwp = row.querySelector('input[name="noofLeaveswopay"]')?.value;
+            const hrSpoc = row.querySelector('input[name="hrSpoc"]')?.value || '';
+            const remark = row.querySelector('input[name="remark"]')?.value || '';
+
+            records.push({
+              employeeCode,
+              employeeName: name,
+              payday: payDay !== undefined && payDay !== '' ? Number(payDay) : undefined,
+              lop: lwp !== undefined && lwp !== '' ? Number(lwp) : undefined,
+              remark,
+              hrSpoc,
+              savedBy: "Admin"
+            });
+          } else if (row.parentElement?.id === "tab6Body") {
+            const dateOfJoining = row.querySelector('input[name="dateOfJoining"]')?.value || '';
+            const dateOfResign = row.querySelector('input[name="dateOfResign"]')?.value || '';
+            const dateOfLeaving = row.querySelector('input[name="dateOfLeaving"]')?.value || '';
+            const bankHold = row.querySelector('select[name="bankHold"]')?.value || '';
+            const resignRemarks = row.querySelector('input[name="resignRemarks"]')?.value || '';
+            const hrSpoc = row.querySelector('input[name="hrSpoc"]')?.value || '';
+
+            records.push({
+              employeeCode,
+              employeeName: name,
+              dateOfJoining,
+              dateOfResign,
+              dateOfLeaving,
+              bankHold,
+              resignRemarks,
+              hrSpoc,
+              savedBy: "Admin"
+            });
+          }
         }
 
         const payload = {
@@ -1274,7 +1382,7 @@
           projectName: selectedProjectName,
           month: selectedMonth,
           year: selectedYear,
-          records: records
+          records
         };
 
         const saveBtn = document.getElementById("saveAllAttendanceBtn");
@@ -1296,17 +1404,19 @@
             row.setAttribute("data-editing", "false");
             row.style.background = ""; // Reset highlighting
 
-            row.querySelectorAll('input[name="payDays"], input[name="noofLeaveswopay"], input[name="monthlyCtc"], input[name="hrSpoc"], input[name="remark"]').forEach(input => {
-              input.disabled = true;
+            row.querySelectorAll('input:not([type="checkbox"]), select').forEach(element => {
+              element.disabled = true;
             });
 
-            const actionTd = row.children[10];
-            if (actionTd) {
-              actionTd.innerHTML = `<button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button>`;
+            const actionButton = row.querySelector("button.update-row-btn");
+            if (actionButton) {
+              actionButton.textContent = "Update";
+              actionButton.disabled = false;
+              actionButton.style.opacity = "1";
             }
           });
 
-          alert(`Successfully saved ${rows.length} attendance record(s).`);
+          alert(`Successfully saved ${rows.length} record(s).`);
         } catch (err) {
           console.error(err);
           alert('Error saving attendance data. Please try again.');
@@ -1501,22 +1611,26 @@
 
           // --- TAB 6: Resigned Details ---
           const row6 = document.createElement("tr");
+          row6.setAttribute("data-saved", "false");
+          row6.setAttribute("data-editing", "false");
+          if (saved) row6.setAttribute("data-saved", "true");
           row6.innerHTML = `
             <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
             <td>${emp.employeeCode || ''}</td>
             <td>${emp.employeeName || ''}</td>
-            <td><input type="date" value="${emp.dateOfJoining || ''}"></td>
-            <td><input type="date"></td>
-            <td><input type="date"></td>
+            <td><input type="date" name="dateOfJoining" value="${saved?.dateOfJoining || emp.dateOfJoining || ''}" disabled></td>
+            <td><input type="date" name="dateOfResign" value="${saved?.dateOfResign || ''}" disabled></td>
+            <td><input type="date" name="dateOfLeaving" value="${saved?.dateOfLeaving || ''}" disabled></td>
             <td>
-              <select name="bankHold" style="padding: 4px; border-radius: 4px; border: 1px solid #ddd;">
+              <select name="bankHold" style="padding: 4px; border-radius: 4px; border: 1px solid #ddd;" disabled>
                 <option value="">Select</option>
-                <option value="Yes">Yes</option>
-                <option value="No">No</option>
+                <option value="Yes"${saved?.bankHold === 'Yes' ? ' selected' : ''}>Yes</option>
+                <option value="No"${saved?.bankHold === 'No' ? ' selected' : ''}>No</option>
               </select>
             </td>
-            <td><input type="text" name="remarks" placeholder="Remarks" style="padding: 6px; width: 100px;" /></td>
-            <td><input type="text" name="hrSpoc" value="${formatHrSpocForDisplay(emp.hrSpoc)}" placeholder="HR SPOC" style="padding: 6px; width: 120px;" /></td>
+            <td><input type="text" name="resignRemarks" value="${saved?.resignRemarks || ''}" placeholder="Remarks" style="padding: 6px; width: 100px;" disabled /></td>
+            <td><input type="text" name="hrSpoc" value="${saved?.hrSpoc || formatHrSpocForDisplay(emp.hrSpoc)}" placeholder="HR SPOC" style="padding: 6px; width: 120px;" disabled /></td>
+            <td><button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button></td>
           `;
           document.getElementById("tab6Body").appendChild(row6);
 
