@@ -5,6 +5,18 @@ const ProjectCode = require("../models/ProjectCode");
 const multer = require("multer");
 const { saveFileToMongo } = require("../config/multer");
 const { protect } = require("../middleware/auth");
+const { sendMail, sendMailAsUser } = require("../utils/mailer");
+
+// Helper to send email as user, falling back to system SMTP
+async function sendMailWithFallback(userId, mailOptions) {
+  try {
+    return await sendMailAsUser(userId, mailOptions);
+  } catch (err) {
+    console.warn(`[Mailer Fallback] Failed to send as user ${userId}, falling back to system SMTP. Error:`, err.message);
+    return await sendMail(mailOptions);
+  }
+}
+
 
 // Memory storage — files go to MongoDB, not disk
 const storage = multer.memoryStorage();
@@ -60,47 +72,68 @@ router.post("/", protect, upload.single("workOrder"), async (req, res) => {
     // Remove code generation on creation. It should only be generated upon approval.
     const doc = await ProjectCodeRequest.create(data);
 
-    // Send email notification using the user's connected Outlook account
+    // Send email notification to Project Admin
     try {
-      const { sendMailAsUser } = require("../utils/mailer");
+      const submittedBy = doc.submittedBy || "A user";
+      const submittedByEmail = doc.submittedByEmail || "";
+      const projectName = doc.projectName || "N/A";
+      const adminEmail = process.env.PROJECT_ADMIN_EMAIL || "admin@example.com"; // Fallback if env not set
 
-      const submittedBy = data.submittedBy || "A user";
-      const submittedByEmail = data.submittedByEmail || "";
-      const projectName = data.projectName || "N/A";
-      const clientName = data.client || "N/A";
-      const adminEmail = process.env.PROJECT_ADMIN_EMAIL || "admin@example.com"; // Fallback for testing if env not set
+      const requestEmailHtml = `
+      <div style="font-family: Arial, sans-serif; font-size: 14px; line-height: 1.5; color: #333333; max-width: 800px; margin: 0 auto;">
+        <p>Dear Sir,</p>
+        <p>I am forwarding herewith the required information regarding the creation of new project code. Kindly go through the details provided and initiate the necessary action at your end for creating the same.</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 12px; font-family: Arial, sans-serif;">
+          <thead>
+            <tr style="background-color: #f1b513; color: #000000; text-align: center; font-weight: bold;">
+              <th style="border: 1px solid #999; padding: 10px; width: 4%;">SN</th>
+              <th style="border: 1px solid #999; padding: 10px;">Ministry / State</th>
+              <th style="border: 1px solid #999; padding: 10px;">Client</th>
+              <th style="border: 1px solid #999; padding: 10px;">Project Name</th>
+              <th style="border: 1px solid #999; padding: 10px;">Base Location</th>
+              <th style="border: 1px solid #999; padding: 10px;">Country</th>
+              <th style="border: 1px solid #999; padding: 10px;">Billing State</th>
+              <th style="border: 1px solid #999; padding: 10px;">Start Year</th>
+              <th style="border: 1px solid #999; padding: 10px;">BU Code</th>
+              <th style="border: 1px solid #999; padding: 10px;">Account Manager</th>
+              <th style="border: 1px solid #999; padding: 10px;">Reporting Manager</th>
+              <th style="border: 1px solid #999; padding: 10px;">Project Code</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="text-align: center; background-color: #ffffff;">
+              <td style="border: 1px solid #999; padding: 8px;">1</td>
+              <td style="border: 1px solid #999; padding: 8px; text-align: left;">${doc.ministryState || ""}</td>
+              <td style="border: 1px solid #999; padding: 8px; text-align: left;">${doc.client || ""}</td>
+              <td style="border: 1px solid #999; padding: 8px;"><b>${doc.projectName || ""}</b></td>
+              <td style="border: 1px solid #999; padding: 8px;">${doc.baseLocation || ""}</td>
+              <td style="border: 1px solid #999; padding: 8px;">${doc.country || ""}</td>
+              <td style="border: 1px solid #999; padding: 8px;">${doc.billingState || ""}</td>
+              <td style="border: 1px solid #999; padding: 8px;">${doc.startYear || ""}</td>
+              <td style="border: 1px solid #999; padding: 8px;">${doc.buCode || ""}</td>
+              <td style="border: 1px solid #999; padding: 8px; text-align: left;">${doc.accountManager || ""}</td>
+              <td style="border: 1px solid #999; padding: 8px; text-align: left;">${doc.reportingManager || ""}</td>
+              <td style="border: 1px solid #999; padding: 8px; font-style: italic; color: #888888;">Pending Approval</td>
+            </tr>
+          </tbody>
+        </table>
 
-      await sendMailAsUser(req.user._id, {
+        <p>Please log in to the <a href="https://saral.nisg.org" style="color: #006db7; text-decoration: underline;">Saral Portal</a> to review and approve or reject this request.</p>
+        <hr style="border: 0; border-top: 1px solid #eeeeee; margin: 20px 0;">
+        <p style="color: #888888; font-size: 11px;">This is an automated notification from Saral Portal.</p>
+      </div>
+      `;
+
+      await sendMailWithFallback(req.user._id, {
         to: adminEmail,
-        subject: `New Project Code Request from ${submittedBy}`,
-        html: `
-        <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;">
-          <h2 style="color:#1a2e5a;">New Project Code Request</h2>
-          <p>Hi,</p>
-          <p>You have received a new project code creation request.</p>
-          <table style="width:100%;border-collapse:collapse;margin:16px 0;">
-            <tr>
-              <td style="padding:8px;background:#f5f5f5;font-weight:bold;width:40%;">Requested By</td>
-              <td style="padding:8px;">${submittedBy} (${submittedByEmail})</td>
-            </tr>
-            <tr>
-              <td style="padding:8px;background:#f5f5f5;font-weight:bold;">Project Name</td>
-              <td style="padding:8px;">${projectName}</td>
-            </tr>
-            <tr>
-              <td style="padding:8px;background:#f5f5f5;font-weight:bold;">Client Name</td>
-              <td style="padding:8px;">${clientName}</td>
-            </tr>
-          </table>
-          <p>Please log in to the <a href="https://saral.nisg.org">Saral Portal</a> to review and approve or reject this request.</p>
-          <p style="color:#888;font-size:12px;">This is an automated notification from Saral Portal.</p>
-        </div>
-      `,
-        text: `New project code request from ${submittedBy} (${submittedByEmail}). Project: ${projectName}, Client: ${clientName}. Please log in to Saral Portal to review.`
+        subject: `New Project Code Request: ${projectName} from ${submittedBy}`,
+        html: requestEmailHtml,
+        text: `New project code request from ${submittedBy} (${submittedByEmail}) for project "${projectName}". Please log in to Saral Portal to review.`
       });
-      console.log(`[projectCodeRequest] Notification sent to ${adminEmail} via user's Outlook`);
+      console.log(`[projectCodeRequest] Notification sent to ${adminEmail}`);
     } catch (mailErr) {
-      console.error("[projectCodeRequest] Failed to send notification via user Outlook:", mailErr.message);
+      console.error("[projectCodeRequest] Failed to send notification email:", mailErr.message);
     }
 
     res.json({ success: true, request: doc });
@@ -172,8 +205,9 @@ router.get("/:id", protect, async (req, res) => {
 router.patch("/:id/approve", protect, async (req, res) => {
   try {
     // Restrict to admin roles
-    const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin"];
-    if (!adminRoles.includes(req.userRole)) {
+    const currentRole = (req.userRole || "").trim().toLowerCase();
+    const adminRoles = ["hr admin", "hr user", "hr", "project admin", "admin", "system admin"];
+    if (!adminRoles.includes(currentRole)) {
       return res.status(403).json({ success: false, message: "Forbidden: Only admins can approve requests" });
     }
 
@@ -218,6 +252,83 @@ router.patch("/:id/approve", protect, async (req, res) => {
     // Remove from the requests table since it's now approved
     await ProjectCodeRequest.findByIdAndDelete(req.params.id);
 
+    // Send approval email to both the requester and the approving admin
+    try {
+      const recipients = [...new Set([
+        approvedCodeDoc.submittedByEmail,
+        req.user.email
+      ].filter(Boolean))];
+
+      const projectName = approvedCodeDoc.projectName || "N/A";
+      const generatedCode = approvedCodeDoc.generatedCode || "N/A";
+      const submittedBy = approvedCodeDoc.submittedBy || "N/A";
+
+      const approvalEmailHtml = `
+      <div style="font-family: Arial, sans-serif; font-size: 14px; line-height: 1.5; color: #333333; max-width: 800px; margin: 0 auto;">
+        <p>Dear Sir/Madam,</p>
+        <p>The project code creation request has been <strong>approved</strong>. The generated project code and details are provided below:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 12px; font-family: Arial, sans-serif;">
+          <thead>
+            <tr style="background-color: #f1b513; color: #000000; text-align: center; font-weight: bold;">
+              <th style="border: 1px solid #999; padding: 10px; width: 4%;">SN</th>
+              <th style="border: 1px solid #999; padding: 10px;">Ministry / State</th>
+              <th style="border: 1px solid #999; padding: 10px;">Client</th>
+              <th style="border: 1px solid #999; padding: 10px;">Project Name</th>
+              <th style="border: 1px solid #999; padding: 10px;">Base Location</th>
+              <th style="border: 1px solid #999; padding: 10px;">Country</th>
+              <th style="border: 1px solid #999; padding: 10px;">Billing State</th>
+              <th style="border: 1px solid #999; padding: 10px;">Start Year</th>
+              <th style="border: 1px solid #999; padding: 10px;">BU Code</th>
+              <th style="border: 1px solid #999; padding: 10px;">Account Manager</th>
+              <th style="border: 1px solid #999; padding: 10px;">Reporting Manager</th>
+              <th style="border: 1px solid #999; padding: 10px;">Project Code</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="text-align: center; background-color: #ffffff;">
+              <td style="border: 1px solid #999; padding: 8px;">1</td>
+              <td style="border: 1px solid #999; padding: 8px; text-align: left;">${approvedCodeDoc.ministryState || ""}</td>
+              <td style="border: 1px solid #999; padding: 8px; text-align: left;">${approvedCodeDoc.client || ""}</td>
+              <td style="border: 1px solid #999; padding: 8px;"><b>${approvedCodeDoc.projectName || ""}</b></td>
+              <td style="border: 1px solid #999; padding: 8px;">${approvedCodeDoc.baseLocation || ""}</td>
+              <td style="border: 1px solid #999; padding: 8px;">${approvedCodeDoc.country || ""}</td>
+              <td style="border: 1px solid #999; padding: 8px;">${approvedCodeDoc.billingState || ""}</td>
+              <td style="border: 1px solid #999; padding: 8px;">${approvedCodeDoc.startYear || ""}</td>
+              <td style="border: 1px solid #999; padding: 8px;">${approvedCodeDoc.buCode || ""}</td>
+              <td style="border: 1px solid #999; padding: 8px; text-align: left;">${approvedCodeDoc.accountManager || ""}</td>
+              <td style="border: 1px solid #999; padding: 8px; text-align: left;">${approvedCodeDoc.reportingManager || ""}</td>
+              <td style="border: 1px solid #999; padding: 8px; font-weight: bold; color: #006db7;">${generatedCode}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>Approved by: <strong>${req.user.employeeName || req.user.email}</strong></p>
+        <p>Requested by: <strong>${submittedBy} (${approvedCodeDoc.submittedByEmail || ""})</strong></p>
+        <p>You can view this project code on the <a href="https://saral.nisg.org" style="color: #006db7; text-decoration: underline;">Saral Portal</a>.</p>
+        <hr style="border: 0; border-top: 1px solid #eeeeee; margin: 20px 0;">
+        <p style="color: #888888; font-size: 11px;">This is an automated notification from Saral Portal.</p>
+      </div>
+      `;
+
+      for (const recipient of recipients) {
+        try {
+          await sendMailWithFallback(req.user._id, {
+            to: recipient,
+            cc: process.env.PROJECT_ADMIN_EMAIL,
+            subject: `Project Code Approved: ${projectName} [${generatedCode}]`,
+            html: approvalEmailHtml,
+            text: `Project code request for "${projectName}" has been approved. Generated Code: ${generatedCode}. Requested by: ${submittedBy}. Approved by: ${req.user.employeeName || req.user.email}.`
+          });
+          console.log(`[projectCodeRequest] Approval email sent to ${recipient} (CC: ${process.env.PROJECT_ADMIN_EMAIL})`);
+        } catch (mailErr) {
+          console.error(`[projectCodeRequest] Failed to send approval email to ${recipient}:`, mailErr.message);
+        }
+      }
+    } catch (mailErr) {
+      console.error("[projectCodeRequest] Failed to send approval notification:", mailErr.message);
+    }
+
     res.json({ success: true, request: approvedCodeDoc });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -241,6 +352,65 @@ router.patch("/:id/reject", protect, async (req, res) => {
     doc.status = "rejected";
     doc.rejectionReason = req.body.reason || "";
     await doc.save();
+
+    // Send rejection email to both the requester and the rejecting admin
+    try {
+      const recipients = [...new Set([
+        doc.submittedByEmail,
+        req.user.email
+      ].filter(Boolean))];
+
+      const projectName = doc.projectName || "N/A";
+      const submittedBy = doc.submittedBy || "N/A";
+      const reason = doc.rejectionReason || "No reason provided";
+
+      const emailHtml = `
+      <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;">
+        <h2 style="color:#dc3545;">❌ Project Code Request Rejected</h2>
+        <p>The following project code request has been <strong>rejected</strong>.</p>
+        <table style="width:100%;border-collapse:collapse;margin:16px 0;">
+          <tr>
+            <td style="padding:8px;background:#f5f5f5;font-weight:bold;width:40%;">Project Name</td>
+            <td style="padding:8px;">${projectName}</td>
+          </tr>
+          <tr>
+            <td style="padding:8px;background:#f5f5f5;font-weight:bold;">Client</td>
+            <td style="padding:8px;">${doc.client || "N/A"}</td>
+          </tr>
+          <tr>
+            <td style="padding:8px;background:#f5f5f5;font-weight:bold;">Requested By</td>
+            <td style="padding:8px;">${submittedBy} (${doc.submittedByEmail || ""})</td>
+          </tr>
+          <tr>
+            <td style="padding:8px;background:#f5f5f5;font-weight:bold;">Rejected By</td>
+            <td style="padding:8px;">${req.user.employeeName || req.user.email}</td>
+          </tr>
+          <tr>
+            <td style="padding:8px;background:#f5f5f5;font-weight:bold;">Reason</td>
+            <td style="padding:8px;color:#dc3545;">${reason}</td>
+          </tr>
+        </table>
+        <p>You can update and resubmit the request on the <a href="https://saral.nisg.org">Saral Portal</a>.</p>
+        <p style="color:#888;font-size:12px;">This is an automated notification from Saral Portal.</p>
+      </div>
+      `;
+
+      for (const recipient of recipients) {
+        try {
+          await sendMailWithFallback(req.user._id, {
+            to: recipient,
+            subject: `Project Code Request Rejected: ${projectName}`,
+            html: emailHtml,
+            text: `Project code request for "${projectName}" has been rejected. Reason: ${reason}. Requested by: ${submittedBy}. Rejected by: ${req.user.employeeName || req.user.email}.`
+          });
+          console.log(`[projectCodeRequest] Rejection email sent to ${recipient}`);
+        } catch (mailErr) {
+          console.error(`[projectCodeRequest] Failed to send rejection email to ${recipient}:`, mailErr.message);
+        }
+      }
+    } catch (mailErr) {
+      console.error("[projectCodeRequest] Failed to send rejection notification:", mailErr.message);
+    }
 
     res.json({ success: true, request: doc });
   } catch (err) {
