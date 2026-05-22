@@ -3,6 +3,14 @@ const router = express.Router();
 const Attendance = require("../models/Attendance");
 const OnboardingSubmission = require("../models/OnboardingSubmission");
 
+const normalizeString = (value) => String(value || "").trim();
+const escapeRegExp = (value) => String(value || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const normalizeNumericCtc = (value) => {
+  const text = String(value || "").trim();
+  if (!text) return "";
+  return text.replace(/,/g, "").replace(/[^\d.\-]/g, "");
+};
+
 // POST save attendance records for a project+month+year (CTC is NOT saved here - it comes from OnboardingSubmission)
 router.post("/save", async (req, res) => {
   try {
@@ -156,24 +164,36 @@ router.get("/", async (req, res) => {
     // For each record, fetch the CTC from OnboardingSubmission (set once during onboarding)
     if (records.length > 0) {
       records = await Promise.all(records.map(async (record) => {
-        // Fetch from OnboardingSubmission using employeeCode and projectId
-        // Try matching by projectCode first, then by projectName if needed
-        const onboarding = await OnboardingSubmission.findOne({
-          employeeCode: record.employeeCode,
-          $or: [
-            { projectCode: projectId },
-            { projectCode: projectId.toUpperCase() },
-            { projectCode: projectId.toLowerCase() }
-          ]
-        }).lean();
+        const employeeCode = normalizeString(record.employeeCode);
+        const projectCode = normalizeString(projectId);
 
-        if (onboarding) {
-          // Add CTC from OnboardingSubmission (either monthlyCTC or ctc field)
-          record.monthlyCtc = onboarding.monthlyCTC || onboarding.ctc || '';
-        } else {
-          record.monthlyCtc = '';
+        let onboarding = null;
+        if (employeeCode) {
+          const employeeCodeRegex = new RegExp(`^${escapeRegExp(employeeCode)}$`, "i");
+          const baseQuery = { employeeCode: employeeCodeRegex };
+
+          if (projectCode) {
+            const projectCodeRegex = new RegExp(`^${escapeRegExp(projectCode)}$`, "i");
+            onboarding = await OnboardingSubmission.findOne({
+              ...baseQuery,
+              $or: [
+                { projectCode: projectCodeRegex },
+                { projectName: projectCodeRegex }
+              ]
+            }).lean();
+          }
+
+          if (!onboarding) {
+            onboarding = await OnboardingSubmission.findOne(baseQuery).lean();
+          }
         }
-        
+
+        const rawRecordCtc = record.monthlyCTC || record.monthlyCtc || "";
+        const rawCtc = onboarding ? (onboarding.monthlyCTC || onboarding.ctc || rawRecordCtc) : rawRecordCtc;
+        const cleanedCtc = normalizeNumericCtc(rawCtc);
+        record.monthlyCtc = cleanedCtc;
+        record.monthlyCTC = cleanedCtc;
+
         return record;
       }));
     }

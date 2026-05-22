@@ -67,8 +67,16 @@ const OnboardingSubmissionSchema = new mongoose.Schema(
     bankName: { type: String, trim: true },
     bankAccountNumber: { type: String, trim: true },
     ifscCode: { type: String, trim: true },
-    monthlyCTC: { type: String, trim: true },
-    ctc: { type: String, trim: true },
+    monthlyCTC: {
+      type: String,
+      trim: true,
+      set: v => String(v || "").replace(/,/g, "").replace(/[^\d.\-]/g, "")
+    },
+    ctc: {
+      type: String,
+      trim: true,
+      set: v => String(v || "").replace(/,/g, "").replace(/[^\d.\-]/g, "")
+    },
     basic: { type: String, trim: true },
     daAllowance: { type: String, trim: true },
     cca: { type: String, trim: true },

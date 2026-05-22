@@ -15,6 +15,12 @@ function normalizeMobile(v) {
   return String(v || "").replace(/[^\d]/g, "");
 }
 
+function normalizeNumericString(value) {
+  const text = String(value || "").trim();
+  if (!text) return "";
+  return text.replace(/,/g, "").replace(/[^\d.\-]/g, "");
+}
+
 function getBearerToken(req) {
   const auth = req.headers.authorization || "";
   return auth.startsWith("Bearer ") ? auth.slice("Bearer ".length) : null;
@@ -119,9 +125,12 @@ async function submitOnboarding(req, res) {
 
 
   const buildUpdatePayload = () => {
+    const rawMonthlyCTC = req.body.monthlyCTC || req.body.ctc || normalized.monthlyCTC || normalized.ctc || "";
+    const rawCtc = req.body.ctc || req.body.monthlyCTC || normalized.ctc || normalized.monthlyCTC || "";
     const payload = {
       ...normalized,
-      monthlyCTC: req.body.monthlyCTC || req.body.ctc || normalized.monthlyCTC || normalized.ctc || "",
+      monthlyCTC: normalizeNumericString(rawMonthlyCTC),
+      ctc: normalizeNumericString(rawCtc),
       documents: finalDocuments.filter(d => d && d.fileUrl), // Filter out empty slots
       status: nextStatus,
     };
