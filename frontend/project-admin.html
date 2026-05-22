@@ -1217,8 +1217,10 @@
         // Shared auth header helper
         function getAuthHeaders(includeContentType) {
             const token = localStorage.getItem("token");
+            const activeRole = localStorage.getItem("employeeType") || "";
             const headers = {
-                "Authorization": "Bearer " + token
+                "Authorization": "Bearer " + token,
+                "x-user-role": activeRole
             };
             if (includeContentType !== false) headers["Content-Type"] = "application/json";
             return headers;
