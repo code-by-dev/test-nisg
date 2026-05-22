@@ -117,8 +117,41 @@ router.get("/", async (req, res) => {
       return res.status(400).json({ error: "Missing query parameters: projectId, month, year" });
     }
 
-    const doc = await Attendance.findOne({ projectId, month, year }).lean();
-    let records = doc ? doc.records : [];
+    // Map short month names to full ones to handle robust multi-select months query
+    const shortToFullMonth = {
+      'jan': 'January', 'feb': 'February', 'mar': 'March', 'apr': 'April', 'may': 'May', 'jun': 'June',
+      'jul': 'July', 'aug': 'August', 'sep': 'September', 'oct': 'October', 'nov': 'November', 'dec': 'December'
+    };
+
+    const monthsInput = Array.isArray(month) ? month : [month];
+    const months = monthsInput.map(m => {
+      if (!m) return m;
+      const lower = m.toLowerCase().trim();
+      return shortToFullMonth[lower] || shortToFullMonth[lower.slice(0, 3)] || m;
+    });
+
+    const docs = await Attendance.find({
+      projectId,
+      month: { $in: months },
+      year
+    }).lean();
+
+    // Merge all records across months, latest record wins per employee
+    const merged = {};
+    docs.forEach(doc => {
+      if (doc && doc.records) {
+        doc.records.forEach(r => {
+          merged[r.employeeCode] = { 
+            ...(merged[r.employeeCode] || {}), 
+            ...r,
+            month: doc.month,
+            year: doc.year
+          };
+        });
+      }
+    });
+
+    let records = Object.values(merged);
 
     // For each record, fetch the CTC from OnboardingSubmission (set once during onboarding)
     if (records.length > 0) {
@@ -145,7 +178,12 @@ router.get("/", async (req, res) => {
       }));
     }
 
-    res.json(records);
+    // Support both the legacy direct array response and the new { success: true, data: [...] } wrapper
+    if (Array.isArray(month)) {
+      res.json({ success: true, data: records });
+    } else {
+      res.json(records);
+    }
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

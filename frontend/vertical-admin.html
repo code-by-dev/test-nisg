@@ -457,6 +457,74 @@
         display: none !important;
       }
     }
+
+    /* Custom Multi-select Month Dropdown styling */
+    .custom-multiselect {
+      position: relative;
+      width: 100%;
+    }
+    .custom-multiselect button {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      box-sizing: border-box;
+      background: #fff;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      color: #1e293b;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .custom-multiselect button:focus {
+      border-color: #006db7;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0, 109, 183, 0.15);
+    }
+    .custom-multiselect-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 8px 12px;
+      margin-top: 4px;
+      box-sizing: border-box;
+      animation: fadeSlide 0.15s ease;
+    }
+    .custom-multiselect-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #334155;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+    .custom-multiselect-option:hover {
+      background: #f1f5f9;
+    }
+    .custom-multiselect-option input[type="checkbox"] {
+      cursor: pointer;
+      width: 16px;
+      height: 16px;
+      accent-color: #006db7;
+    }
   </style>
 </head>
 
@@ -893,7 +961,7 @@
                 <!-- Operating City Row -->
                 <div style="grid-column: span 2; display: flex; gap: 16px; align-items: flex-end; background: #f8fafc; border: 1px solid #e2e8f0; padding: 16px 20px; border-radius: 12px; margin-bottom: 8px;">
                   <div style="flex: 1; max-width: 320px;">
-                    <label style="display:block; font-size:13px; font-weight:700; color:#475569; margin-bottom:8px; text-transform: uppercase; letter-spacing: 0.5px;">🏢 Operating City *</label>
+                    <label style="display:block; font-size:13px; font-weight:700; color:#475569; margin-bottom:8px; text-transform: uppercase; letter-spacing: 0.5px;">🏢 City *</label>
                     <select id="invMainCity" onchange="handleMainCityChange(this.value)"
                       style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff; font-weight: 600; color: #1e293b; box-shadow: 0 1px 2px rgba(0,0,0,0.05); cursor: pointer;">
                       <option value="Delhi">Delhi</option>
@@ -917,24 +985,15 @@
                   <datalist id="list_inv_projectName"></datalist>
                 </div>
                 <div>
-                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Month
-                    *</label>
-                  <select id="invMonth" required onchange="updateWorkingDays(); checkShowViewFinalTable();"
-                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
-                    <option value="">Select Month</option>
-                    <option value="January">January</option>
-                    <option value="February">February</option>
-                    <option value="March">March</option>
-                    <option value="April">April</option>
-                    <option value="May">May</option>
-                    <option value="June">June</option>
-                    <option value="July">July</option>
-                    <option value="August">August</option>
-                    <option value="September">September</option>
-                    <option value="October">October</option>
-                    <option value="November">November</option>
-                    <option value="December">December</option>
-                  </select>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Month *</label>
+                  <div class="custom-multiselect" id="invMonthContainer">
+                    <button type="button" id="invMonthBtn" onclick="toggleMonthDropdown(event)">
+                      <span id="invMonthSelectedText">Select Month</span>
+                      <span>▼</span>
+                    </button>
+                    <div id="invMonthDropdownList" class="custom-multiselect-dropdown"></div>
+                  </div>
+                  <input type="hidden" id="invMonth" required value="" />
                 </div>
                 <div>
                   <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Year
@@ -1439,23 +1498,37 @@
         fetchAndPopulateSuggestions();
 
         // Sync Invoice Month from Month/Year selectors (do NOT derive from Invoice Date)
-        const monthInput = document.getElementById('invInvoiceMonth');
-
-        function syncInvoiceMonthFromSelectors() {
+        window.syncInvoiceMonthFromSelectors = function() {
+          const monthInput = document.getElementById('invInvoiceMonth');
           if (!monthInput) return;
-          const m = document.getElementById('invMonth') ? document.getElementById('invMonth').value : '';
+
+          let selectedMonths = [];
+          if (typeof getSelectedMonths === 'function') {
+            selectedMonths = getSelectedMonths();
+          } else {
+            const m = document.getElementById('invMonth') ? document.getElementById('invMonth').value : '';
+            if (m) selectedMonths = [m];
+          }
+          
           const y = document.getElementById('invYear') ? document.getElementById('invYear').value : '';
-          if (!m || !y) {
+          
+          if (selectedMonths.length === 0 || !y) {
             monthInput.value = '';
             return;
           }
-          const shortMap = {
-            'January':'Jan','February':'Feb','March':'Mar','April':'Apr','May':'May','June':'Jun',
-            'July':'Jul','August':'Aug','September':'Sep','October':'Oct','November':'Nov','December':'Dec'
-          };
-          const mStr = shortMap[m] || m.slice(0,3);
-          const yStr = String(y).slice(-2);
-          monthInput.value = `${mStr}-${yStr}`;
+          
+          if (typeof getFormattedInvoiceMonth === 'function') {
+            monthInput.value = getFormattedInvoiceMonth(selectedMonths, y);
+          } else {
+            const m = selectedMonths[0];
+            const shortMap = {
+              'January':'Jan','February':'Feb','March':'Mar','April':'Apr','May':'May','June':'Jun',
+              'July':'Jul','August':'Aug','September':'Sep','October':'Oct','November':'Nov','December':'Dec'
+            };
+            const mStr = shortMap[m] || String(m).slice(0,3);
+            const yStr = String(y).slice(-2);
+            monthInput.value = `${mStr}-${yStr}`;
+          }
         }
 
         if (document.getElementById('invMonth')) document.getElementById('invMonth').addEventListener('change', syncInvoiceMonthFromSelectors);
@@ -1474,11 +1547,8 @@
         }
 
         // Set default month in Raise Invoice to current month
-        const invMonthSel = document.getElementById('invMonth');
-        if (invMonthSel) {
-          const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-          const curMonth = monthNames[new Date().getMonth()];
-          invMonthSel.value = curMonth;
+        if (typeof initMonthDropdown === 'function') {
+          initMonthDropdown();
         }
 
         // Calculate initial working days based on default current month and year
@@ -2577,24 +2647,212 @@
         }
       }
 
+      // Custom Multi-select Dropdown helpers
+      function initMonthDropdown() {
+        const list = document.getElementById('invMonthDropdownList');
+        if (!list) return;
+        list.innerHTML = '';
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const curMonthIndex = new Date().getMonth();
+        const curMonthName = monthNames[curMonthIndex];
+        
+        monthNames.forEach(m => {
+          const div = document.createElement('div');
+          div.className = 'custom-multiselect-option';
+          div.onclick = (e) => {
+            if (e.target.tagName !== 'INPUT') {
+              const cb = div.querySelector('input');
+              if (cb) {
+                cb.checked = !cb.checked;
+                cb.dispatchEvent(new Event('change'));
+              }
+            }
+          };
+          
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.value = m;
+          cb.checked = (m === curMonthName);
+          cb.onchange = () => {
+            updateMonthDropdownLabel();
+            updateWorkingDays();
+            checkShowViewFinalTable();
+            if (window.syncInvoiceMonthFromSelectors) window.syncInvoiceMonthFromSelectors();
+          };
+          
+          const label = document.createElement('span');
+          label.textContent = m;
+          
+          div.appendChild(cb);
+          div.appendChild(label);
+          list.appendChild(div);
+        });
+        
+        updateMonthDropdownLabel();
+      }
+
+      window.toggleMonthDropdown = function(event) {
+        if (event) event.stopPropagation();
+        const dropdown = document.getElementById('invMonthDropdownList');
+        if (dropdown) {
+          const isOpen = dropdown.style.display === 'block';
+          dropdown.style.display = isOpen ? 'none' : 'block';
+        }
+      };
+
+      document.addEventListener('click', function(event) {
+        const container = document.getElementById('invMonthContainer');
+        if (container && !container.contains(event.target)) {
+          const dropdown = document.getElementById('invMonthDropdownList');
+          if (dropdown) dropdown.style.display = 'none';
+        }
+      });
+
+      function getSelectedMonths() {
+        const list = document.getElementById('invMonthDropdownList');
+        if (!list) return [];
+        const checkboxes = list.querySelectorAll('input[type="checkbox"]:checked');
+        return Array.from(checkboxes).map(cb => cb.value);
+      }
+
+      function setSelectedMonths(months) {
+        const list = document.getElementById('invMonthDropdownList');
+        if (!list) return;
+        const checkboxes = list.querySelectorAll('input[type="checkbox"]');
+        checkboxes.forEach(cb => {
+          cb.checked = months.includes(cb.value);
+        });
+        updateMonthDropdownLabel();
+        updateWorkingDays();
+        checkShowViewFinalTable();
+        syncInvoiceMonthFromSelectors();
+      }
+
+      function updateMonthDropdownLabel() {
+        const selected = getSelectedMonths();
+        const shortMap = {
+          'January':'Jan','February':'Feb','March':'Mar','April':'Apr','May':'May','June':'Jun',
+          'July':'Jul','August':'Aug','September':'Sep','October':'Oct','November':'Nov','December':'Dec'
+        };
+        const btnText = document.getElementById('invMonthSelectedText');
+        const hiddenInput = document.getElementById('invMonth');
+        if (!btnText || !hiddenInput) return;
+        
+        hiddenInput.value = selected.join(',');
+        
+        if (selected.length === 0) {
+          btnText.textContent = "Select Month";
+        } else if (selected.length <= 3) {
+          btnText.textContent = selected.map(m => shortMap[m] || m.slice(0,3)).join(', ');
+        } else {
+          btnText.textContent = `${selected.length} months selected`;
+        }
+      }
+
+      function getFormattedInvoiceMonth(selectedMonths, baseYear) {
+        if (!selectedMonths || selectedMonths.length === 0) return '';
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const shortMap = {
+          'January':'Jan','February':'Feb','March':'Mar','April':'Apr','May':'May','June':'Jun',
+          'July':'Jul','August':'Aug','September':'Sep','October':'Oct','November':'Nov','December':'Dec'
+        };
+        
+        if (selectedMonths.length === 1) {
+          const m = selectedMonths[0];
+          const mStr = shortMap[m] || m.slice(0,3);
+          const yStr = String(baseYear).slice(-2);
+          return `${mStr}-${yStr}`;
+        }
+        
+        const indices = selectedMonths.map(m => monthNames.indexOf(m)).filter(idx => idx > -1);
+        if (indices.length === 0) return '';
+        
+        let bestStart = indices[0];
+        let minSpan = 12;
+        
+        for (let s of indices) {
+          let maxOffset = 0;
+          for (let m of indices) {
+            let offset = (m - s + 12) % 12;
+            if (offset > maxOffset) maxOffset = offset;
+          }
+          if (maxOffset < minSpan) {
+            minSpan = maxOffset;
+            bestStart = s;
+          }
+        }
+        
+        const sortedIndices = [...indices].sort((a, b) => {
+          let offsetA = (a - bestStart + 12) % 12;
+          let offsetB = (b - bestStart + 12) % 12;
+          return offsetA - offsetB;
+        });
+        
+        const firstIdx = sortedIndices[0];
+        const lastIdx = sortedIndices[sortedIndices.length - 1];
+        
+        const firstMonthName = monthNames[firstIdx];
+        const lastMonthName = monthNames[lastIdx];
+        
+        const firstMStr = shortMap[firstMonthName] || firstMonthName.slice(0, 3);
+        const lastMStr = shortMap[lastMonthName] || lastMonthName.slice(0, 3);
+        
+        const lastOffset = (lastIdx - firstIdx + 12) % 12;
+        const lastYear = parseInt(baseYear) + Math.floor((firstIdx + lastOffset) / 12);
+        const yStr = String(lastYear).slice(-2);
+        
+        return `${firstMStr}-${lastMStr}-${yStr}`;
+      }
+
+      function getSelectedMonthsWithYears(selectedMonths, baseYear) {
+        if (!selectedMonths || selectedMonths.length === 0) return [];
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const indices = selectedMonths.map(m => monthNames.indexOf(m)).filter(idx => idx > -1);
+        if (indices.length === 0) return [];
+        
+        let bestStart = indices[0];
+        let minSpan = 12;
+        for (let s of indices) {
+          let maxOffset = 0;
+          for (let m of indices) {
+            let offset = (m - s + 12) % 12;
+            if (offset > maxOffset) maxOffset = offset;
+          }
+          if (maxOffset < minSpan) {
+            minSpan = maxOffset;
+            bestStart = s;
+          }
+        }
+        
+        return selectedMonths.map(m => {
+          const idx = monthNames.indexOf(m);
+          const offset = (idx - bestStart + 12) % 12;
+          const year = parseInt(baseYear) + Math.floor((bestStart + offset) / 12);
+          return { month: m, year: year };
+        });
+      }
+
       function updateWorkingDays() {
-        const monthStr = document.getElementById('invMonth').value;
-        if (!monthStr) {
+        const monthInput = document.getElementById('invMonth');
+        const yearInput = document.getElementById('invYear');
+        if (!monthInput || !monthInput.value || !yearInput || !yearInput.value) {
           document.getElementById('invWorkingDays').value = '';
           document.getElementById('invPaydays').value = '';
           calculateInvoice();
           return;
         }
-        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-        const monthIndex = monthNames.indexOf(monthStr);
-        if (monthIndex === -1) return;
-
-        const year = new Date().getFullYear();
-        // Get the number of days in the selected month
-        const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-
-        document.getElementById('invWorkingDays').value = daysInMonth;
-        document.getElementById('invPaydays').value = daysInMonth;
+        
+        const selected = monthInput.value.split(',').filter(Boolean);
+        const baseYear = yearInput.value;
+        const monthsWithYears = getSelectedMonthsWithYears(selected, baseYear);
+        
+        let totalDays = 0;
+        monthsWithYears.forEach(my => {
+          totalDays += getDaysInMonthForYear(my.month, my.year);
+        });
+        
+        document.getElementById('invWorkingDays').value = totalDays;
+        document.getElementById('invPaydays').value = totalDays;
         calculateInvoice();
       }
 
@@ -2721,8 +2979,15 @@
           const empData = await empRes.json();
           const employees = empData.items || empData || [];
 
-          const attRes = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(projectCode)}&month=${encodeURIComponent(month)}&year=${encodeURIComponent(year)}`);
-          const savedRecords = await attRes.json();
+          const monthArr = month.split(',').filter(Boolean);
+          let monthQuery = '';
+          monthArr.forEach(m => {
+            monthQuery += `&month[]=${encodeURIComponent(m)}`;
+          });
+
+          const attRes = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(projectCode)}${monthQuery}&year=${encodeURIComponent(year)}`);
+          const responseData = await attRes.json();
+          const savedRecords = responseData.success ? responseData.data : responseData;
 
           if (!savedRecords || savedRecords.length === 0) {
             alert('⚠️ No saved attendance / monthly payout records found for this project in this month. Please fill and save the attendance sheet first.');
@@ -2731,13 +2996,14 @@
             return;
           }
 
-          const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-          const mIdx = monthNames.indexOf(month);
-          const daysInMonth = new Date(parseInt(year), mIdx + 1, 0).getDate();
-
           annexureData = savedRecords.map((rec, idx) => {
             const emp = employees.find(e => String(e.employeeCode || '').trim() === String(rec.employeeCode || '').trim()) || {};
-            const paydays = rec.payday != null ? rec.payday : daysInMonth;
+            
+            const recMonth = rec.month || monthArr[0];
+            const recYear = rec.year || year;
+            const recDaysInMonth = getDaysInMonthForYear(recMonth, parseInt(recYear));
+            
+            const paydays = rec.payday != null ? rec.payday : recDaysInMonth;
             const remarks = rec.remark || '';
             const lastWorkingDay = rec.lastWorkingDay || emp.lastWorkingDay || '';
             
@@ -2755,7 +3021,7 @@
               }
             }
             
-            const salaryPaid = daysInMonth > 0 ? (monthlyRate / daysInMonth) * paydays : 0;
+            const salaryPaid = recDaysInMonth > 0 ? (monthlyRate / recDaysInMonth) * paydays : 0;
 
             return {
               serialNo: idx + 1,
@@ -2827,7 +3093,7 @@
 
         const payload = {
           // Old fields for backward-compatibility
-          month,
+          month: getSelectedMonths().join(', '),
           projectName,
           ctc,
           workingDays,
@@ -3499,7 +3765,7 @@
 
       function checkShowViewFinalTable() {
         const project = document.getElementById('invProjectName').value;
-        const month = document.getElementById('invMonth').value;
+        const months = getSelectedMonths();
         const year = document.getElementById('invYear').value;
         const container = document.getElementById('raiseInvoiceButtonsContainer');
         const btnFinalTable = document.getElementById('btnViewFinalTable');
@@ -3509,7 +3775,7 @@
           if (container) container.style.display = 'inline-flex';
           if (btnInvDetails) btnInvDetails.style.display = 'inline-flex';
           
-          if (month && year) {
+          if (months.length > 0 && year) {
             if (btnFinalTable) btnFinalTable.style.display = 'inline-flex';
           } else {
             if (btnFinalTable) btnFinalTable.style.display = 'none';
@@ -3523,13 +3789,23 @@
         document.getElementById('finalTableModal').style.display = 'none';
       }
 
+      // Global state for Final Table Modal
+      window.currentModalMonthsList = [];
+      window.currentModalMonthIndex = 0;
+      window.currentModalDataMap = {};
+      window.currentModalMonthTotalsMap = {};
+      window.currentModalYear = "";
+      window.currentModalEmployees = [];
+      window.currentModalProjectCode = "";
+      window.currentModalProjectName = "";
+
       async function openFinalTableModal() {
         const projectFull = document.getElementById('invProjectName').value;
-        const month = document.getElementById('invMonth').value;
+        const monthArr = getSelectedMonths();
         const year = document.getElementById('invYear').value;
 
-        if (!projectFull || !month || !year) {
-          alert('Please select Project Name, Month, and Year first.');
+        if (!projectFull || monthArr.length === 0 || !year) {
+          alert('Please select Project Name, at least one Month, and Year first.');
           return;
         }
 
@@ -3554,104 +3830,54 @@
         
         // Show modal
         document.getElementById('finalTableModal').style.display = 'flex';
+        document.getElementById('modalMonthNav').style.display = 'none'; // Hide until loaded
+        document.getElementById('modalMonthTitle').textContent = `Loading...`;
 
-        // Update titles
-        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-        const monthShorts = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        const mIdx = monthNames.indexOf(month);
-        const mStr = mIdx > -1 ? monthShorts[mIdx] : month.slice(0, 3);
-        const yStr = year.slice(-2);
-        const headerStr = `${mStr}-${yStr}`;
-        document.getElementById('modalMonthTitle').textContent = `For the Month of ${headerStr}`;
+        // Sort months chronologically
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        monthArr.sort((a, b) => monthNames.indexOf(a) - monthNames.indexOf(b));
+
+        // Initialize state
+        window.currentModalMonthsList = monthArr;
+        window.currentModalYear = year;
+        window.currentModalProjectCode = projectCode;
+        window.currentModalProjectName = projectName;
+        window.currentModalDataMap = {};
+        window.currentModalMonthTotalsMap = {};
 
         try {
           // Fetch employee list for the project
           const empRes = await fetch(`${API_BASE}/onboarding/list?projectCode=${encodeURIComponent(projectCode)}`);
           const empData = await empRes.json();
-          const employees = empData.items || empData || [];
+          window.currentModalEmployees = empData.items || empData || [];
 
-          // Fetch saved attendance records
-          const attRes = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(projectCode)}&month=${encodeURIComponent(month)}&year=${encodeURIComponent(year)}`);
-          const savedRecords = await attRes.json();
-          window.currentModalRecords = savedRecords;
-
-          if (!savedRecords || savedRecords.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding: 20px; color: #e74c3c; font-weight:600;">⚠️ No saved attendance / monthly payout records found for this project in this month. Please fill and save the attendance sheet first.</td></tr>';
-            document.getElementById('modalTotalMonthlyRate').textContent = '₹ 0.00';
-            document.getElementById('modalTotalSalaryPaid').textContent = '₹ 0.00';
-            return;
-          }
-
-          // Calculate days in month
-          const daysInMonth = new Date(parseInt(year), mIdx + 1, 0).getDate();
-
-          let totalMonthlyRate = 0;
-          let totalSalaryPaid = 0;
-
-          let html = '';
-          savedRecords.forEach((rec, idx) => {
-            const emp = employees.find(e => String(e.employeeCode || '').trim() === String(rec.employeeCode || '').trim()) || {};
-            const paydays = rec.payday != null ? rec.payday : daysInMonth;
-            const remarks = rec.remark || '';
-            const lastWorkingDay = rec.dateOfLeaving || emp.lastWorkingDay || '—';
+          // Fetch attendance for each month individually
+          const fetchPromises = monthArr.map(async (m) => {
+            const attRes = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(projectCode)}&month=${encodeURIComponent(m)}&year=${encodeURIComponent(year)}`);
+            const responseData = await attRes.json();
+            const savedRecords = responseData.success ? responseData.data : responseData;
+            window.currentModalDataMap[m] = savedRecords || [];
             
-            const rawRate = rec.monthlyCtc || rec.monthlyCTC;
-            let monthlyRate = 0;
-            if (rawRate) {
-              // Saved attendance record monthly rate is already monthly; do not divide by 12
-              monthlyRate = parseFloat(String(rawRate).replace(/,/g, '')) || 0;
-            } else {
-              // Fallback to master onboarding list: divide by 12 if annual (> 100,000)
-              const backupRate = emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0;
-              monthlyRate = parseFloat(String(backupRate).replace(/,/g, '')) || 0;
-              if (monthlyRate > 100000) {
-                monthlyRate = monthlyRate / 12;
-              }
+            // Pre-calculate total for this month if records exist
+            let monthTotal = 0;
+            if (savedRecords && savedRecords.length > 0) {
+                savedRecords.forEach(rec => {
+                  const emp = window.currentModalEmployees.find(e => String(e.employeeCode || '').trim() === String(rec.employeeCode || '').trim()) || {};
+                  const recDaysInMonth = getDaysInMonthForYear(m, parseInt(year));
+                  const paydays = rec.payday != null ? rec.payday : recDaysInMonth;
+                  const rawRate = rec.monthlyCtc || rec.monthlyCTC;
+                  let monthlyRate = parseFloat(String(rawRate || '').replace(/,/g, '')) || parseFloat(String(emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0).replace(/,/g, '')) || 0;
+                  if (monthlyRate > 100000 && !rawRate) monthlyRate = monthlyRate / 12;
+                  monthTotal += recDaysInMonth > 0 ? (monthlyRate / recDaysInMonth) * paydays : 0;
+                });
             }
-            
-            const salaryPaid = daysInMonth > 0 ? (monthlyRate / daysInMonth) * paydays : 0;
-
-            totalMonthlyRate += monthlyRate;
-            totalSalaryPaid += salaryPaid;
-
-            html += `
-              <tr>
-                <td>${idx + 1}</td>
-                <td>${rec.employeeCode || '—'}</td>
-                <td>${rec.employeeName || emp.employeeName || ''}</td>
-                <td>${emp.employeeDesignation || ''}</td>
-                <td>${emp.dateOfJoining || ''}</td>
-                <td>${lastWorkingDay || '—'}</td>
-                <td>
-                  <input type="number" class="modal-payday-input" 
-                    value="${paydays}"
-                    data-employee-code="${rec.employeeCode || ''}"
-                    data-monthly-rate="${monthlyRate}"
-                    data-days-in-month="${daysInMonth}"
-                    oninput="calculateModalRowSalary(this)"
-                    disabled
-                    style="width: 60px; text-align: center; border: 1px solid #d0d5dd; border-radius: 4px; padding: 4px; box-sizing: border-box; background: transparent;"
-                  >
-                </td>
-                <td>₹ ${monthlyRate.toFixed(2)}</td>
-                <td class="modal-salary-cell">₹ ${salaryPaid.toFixed(2)}</td>
-                <td>${remarks || '—'}</td>
-              </tr>
-            `;
+            window.currentModalMonthTotalsMap[m] = monthTotal;
           });
 
-          tbody.innerHTML = html;
-          document.getElementById('modalTotalMonthlyRate').textContent = `₹ ${totalMonthlyRate.toFixed(2)}`;
-          document.getElementById('modalTotalSalaryPaid').textContent = `₹ ${totalSalaryPaid.toFixed(2)}`;
+          await Promise.all(fetchPromises);
 
-          // Auto-populate the total calculated salary into the CTC field of the form
-          const ctcInput = document.getElementById('invCTC');
-          if (ctcInput) {
-            ctcInput.value = totalSalaryPaid.toFixed(2);
-            if (typeof calculateInvoice === 'function') {
-              calculateInvoice();
-            }
-          }
+          window.currentModalMonthIndex = 0;
+          renderFinalTableMonth(window.currentModalMonthIndex);
 
         } catch (err) {
           console.error("Error loading final table data:", err);
@@ -3659,6 +3885,152 @@
           document.getElementById('modalTotalMonthlyRate').textContent = '₹ 0.00';
           document.getElementById('modalTotalSalaryPaid').textContent = '₹ 0.00';
         }
+      }
+
+      function nextFinalTableMonth() {
+        if (window.currentModalMonthIndex < window.currentModalMonthsList.length - 1) {
+          window.currentModalMonthIndex++;
+          renderFinalTableMonth(window.currentModalMonthIndex);
+        }
+      }
+
+      function prevFinalTableMonth() {
+        if (window.currentModalMonthIndex > 0) {
+          window.currentModalMonthIndex--;
+          renderFinalTableMonth(window.currentModalMonthIndex);
+        }
+      }
+
+      function updateInvoiceCTCField(currentTableTotal) {
+        let overallTotal = 0;
+        window.currentModalMonthsList.forEach((m, idx) => {
+          if (idx === window.currentModalMonthIndex) {
+            overallTotal += currentTableTotal;
+          } else {
+            overallTotal += (window.currentModalMonthTotalsMap[m] || 0);
+          }
+        });
+        
+        const ctcInput = document.getElementById('invCTC');
+        if (ctcInput) {
+          ctcInput.value = overallTotal.toFixed(2);
+          if (typeof calculateInvoice === 'function') {
+            calculateInvoice();
+          }
+        }
+      }
+
+      function renderFinalTableMonth(index) {
+        const month = window.currentModalMonthsList[index];
+        const year = window.currentModalYear;
+        const employees = window.currentModalEmployees;
+        const savedRecords = window.currentModalDataMap[month] || [];
+        window.currentModalRecords = savedRecords; // For saveModalChanges compatibility
+
+        // Update Nav UI
+        const navEl = document.getElementById('modalMonthNav');
+        if (window.currentModalMonthsList.length > 1) {
+          navEl.style.display = 'flex';
+          const shortYear = year.toString().slice(-2);
+          document.getElementById('modalMonthIndicator').textContent = `${month}-${shortYear} (${index + 1} of ${window.currentModalMonthsList.length})`;
+          
+          document.getElementById('modalPrevBtn').disabled = (index === 0);
+          document.getElementById('modalPrevBtn').style.opacity = (index === 0) ? '0.5' : '1';
+          document.getElementById('modalPrevBtn').style.cursor = (index === 0) ? 'not-allowed' : 'pointer';
+
+          document.getElementById('modalNextBtn').disabled = (index === window.currentModalMonthsList.length - 1);
+          document.getElementById('modalNextBtn').style.opacity = (index === window.currentModalMonthsList.length - 1) ? '0.5' : '1';
+          document.getElementById('modalNextBtn').style.cursor = (index === window.currentModalMonthsList.length - 1) ? 'not-allowed' : 'pointer';
+        } else {
+          navEl.style.display = 'none';
+        }
+
+        document.getElementById('modalMonthTitle').textContent = `For the Month of ${month} ${year}`;
+
+        const tbody = document.getElementById('modalTableBody');
+
+        if (!savedRecords || savedRecords.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding: 20px; color: #e74c3c; font-weight:600;">⚠️ No saved attendance / monthly payout records found for ${month} ${year}. Please fill and save the attendance sheet first.</td></tr>`;
+          document.getElementById('modalTotalMonthlyRate').textContent = '₹ 0.00';
+          document.getElementById('modalTotalSalaryPaid').textContent = '₹ 0.00';
+          
+          const updateBtn = document.getElementById('modalUpdateBtn');
+          if(updateBtn) updateBtn.style.display = 'none';
+          
+          window.currentModalMonthTotalsMap[month] = 0;
+          updateInvoiceCTCField(0);
+          return;
+        }
+
+        // Restore update button
+        const updateBtn = document.getElementById('modalUpdateBtn');
+        const saveBtn = document.getElementById('modalSaveBtn');
+        if (updateBtn) updateBtn.style.display = 'inline-block';
+        if (saveBtn) saveBtn.style.display = 'none';
+
+        let totalMonthlyRate = 0;
+        let totalSalaryPaid = 0;
+        let html = '';
+
+        savedRecords.forEach((rec, idx) => {
+          const emp = employees.find(e => String(e.employeeCode || '').trim() === String(rec.employeeCode || '').trim()) || {};
+          
+          const recDaysInMonth = getDaysInMonthForYear(month, parseInt(year));
+          const paydays = rec.payday != null ? rec.payday : recDaysInMonth;
+          const remarks = rec.remark || '';
+          const lastWorkingDay = rec.dateOfLeaving || emp.lastWorkingDay || '—';
+          
+          const rawRate = rec.monthlyCtc || rec.monthlyCTC;
+          let monthlyRate = 0;
+          if (rawRate) {
+            monthlyRate = parseFloat(String(rawRate).replace(/,/g, '')) || 0;
+          } else {
+            const backupRate = emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0;
+            monthlyRate = parseFloat(String(backupRate).replace(/,/g, '')) || 0;
+            if (monthlyRate > 100000) {
+              monthlyRate = monthlyRate / 12;
+            }
+          }
+          
+          const salaryPaid = recDaysInMonth > 0 ? (monthlyRate / recDaysInMonth) * paydays : 0;
+
+          totalMonthlyRate += monthlyRate;
+          totalSalaryPaid += salaryPaid;
+
+          html += `
+            <tr>
+              <td>${idx + 1}</td>
+              <td>${rec.employeeCode || '—'}</td>
+              <td>${rec.employeeName || emp.employeeName || ''}</td>
+              <td>${emp.employeeDesignation || ''}</td>
+              <td>${emp.dateOfJoining || ''}</td>
+              <td>${lastWorkingDay || '—'}</td>
+              <td>
+                <input type="number" class="modal-payday-input" 
+                  value="${paydays}"
+                  data-employee-code="${rec.employeeCode || ''}"
+                  data-monthly-rate="${monthlyRate}"
+                  data-days-in-month="${recDaysInMonth}"
+                  data-record-month="${month}"
+                  data-record-year="${year}"
+                  oninput="calculateModalRowSalary(this)"
+                  disabled
+                  style="width: 60px; text-align: center; border: 1px solid #d0d5dd; border-radius: 4px; padding: 4px; box-sizing: border-box; background: transparent;"
+                >
+              </td>
+              <td>₹ ${monthlyRate.toFixed(2)}</td>
+              <td class="modal-salary-cell">₹ ${salaryPaid.toFixed(2)}</td>
+              <td>${remarks || '—'}</td>
+            </tr>
+          `;
+        });
+
+        tbody.innerHTML = html;
+        document.getElementById('modalTotalMonthlyRate').textContent = `₹ ${totalMonthlyRate.toFixed(2)}`;
+        document.getElementById('modalTotalSalaryPaid').textContent = `₹ ${totalSalaryPaid.toFixed(2)}`;
+
+        window.currentModalMonthTotalsMap[month] = totalSalaryPaid;
+        updateInvoiceCTCField(totalSalaryPaid);
       }
 
       function calculateModalRowSalary(inputEl) {
@@ -3697,13 +4069,8 @@
         document.getElementById('modalTotalSalaryPaid').textContent = `₹ ${totalSalaryPaid.toFixed(2)}`;
         
         // Auto-populate the total calculated salary into the CTC field of the form
-        const ctcInput = document.getElementById('invCTC');
-        if (ctcInput) {
-          ctcInput.value = totalSalaryPaid.toFixed(2);
-          if (typeof calculateInvoice === 'function') {
-            calculateInvoice();
-          }
-        }
+        window.currentModalMonthTotalsMap[window.currentModalMonthsList[window.currentModalMonthIndex]] = totalSalaryPaid;
+        updateInvoiceCTCField(totalSalaryPaid);
       }
 
       function enableModalEditing() {
@@ -3718,24 +4085,32 @@
         // Show Save button, Hide Update button
         document.getElementById('modalUpdateBtn').style.display = 'none';
         document.getElementById('modalSaveBtn').style.display = 'inline-block';
+        
+        // Disable navigation while editing
+        const prevBtn = document.getElementById('modalPrevBtn');
+        const nextBtn = document.getElementById('modalNextBtn');
+        if(prevBtn) { prevBtn.disabled = true; prevBtn.style.opacity = '0.5'; prevBtn.style.cursor = 'not-allowed'; }
+        if(nextBtn) { nextBtn.disabled = true; nextBtn.style.opacity = '0.5'; nextBtn.style.cursor = 'not-allowed'; }
       }
       
       async function saveModalChanges() {
-        const projectFull = document.getElementById('invProjectName').value;
-        const month = document.getElementById('invMonth').value;
-        const year = document.getElementById('invYear').value;
+        const projectCode = window.currentModalProjectCode;
+        const projectName = window.currentModalProjectName;
         
-        const match = projectFull.match(/^(.*?) \((.*?)\)$/);
-        const projectName = match ? match[1] : projectFull;
-        const projectCode = match ? match[2] : "";
-        
+        if (!projectCode) {
+          alert('Invalid project code.');
+          return;
+        }
+
         const saveBtn = document.getElementById('modalSaveBtn');
         saveBtn.disabled = true;
         saveBtn.textContent = 'Saving...';
         
         try {
-          // Construct record payload from the table state
-          const records = [];
+          const currentMonth = window.currentModalMonthsList[window.currentModalMonthIndex];
+          const currentYear = window.currentModalYear;
+          const recordsToSave = [];
+          
           document.querySelectorAll('#modalTableBody tr').forEach(row => {
             const input = row.querySelector('.modal-payday-input');
             if (input) {
@@ -3743,9 +4118,11 @@
               const payday = parseFloat(input.value) || 0;
               
               // Find matching saved record to keep other details intact
-              const existingRecord = (window.currentModalRecords || []).find(r => String(r.employeeCode).trim() === String(employeeCode).trim()) || {};
+              const existingRecord = (window.currentModalRecords || []).find(r => 
+                String(r.employeeCode).trim() === String(employeeCode).trim()
+              ) || {};
               
-              records.push({
+              recordsToSave.push({
                 employeeCode: employeeCode,
                 employeeName: existingRecord.employeeName || row.querySelectorAll('td')[2]?.textContent || '',
                 payday: payday,
@@ -3761,39 +4138,31 @@
           const payload = {
             projectId: projectCode,
             projectName: projectName,
-            month: month,
-            year: year,
-            records: records
+            month: currentMonth,
+            year: currentYear,
+            records: recordsToSave
           };
-          
+
           const res = await fetch(`${API_BASE}/attendance/save`, {
             method: 'POST',
             headers: getAuthHeaders(),
             body: JSON.stringify(payload)
           });
           
-          const data = await res.json();
-          if (data.success) {
-            alert('✅ Attendance records successfully saved!');
-            // Re-disable input fields
-            const inputs = document.querySelectorAll('.modal-payday-input');
-            inputs.forEach(input => {
-              input.disabled = true;
-              input.style.border = '1px solid #d0d5dd';
-              input.style.background = 'transparent';
-            });
-            // Update global saved records variable
-            window.currentModalRecords = data.doc ? data.doc.records : records;
-            
-            // Show Update button, Hide Save button
-            document.getElementById('modalUpdateBtn').style.display = 'inline-block';
-            document.getElementById('modalSaveBtn').style.display = 'none';
-          } else {
-            alert('❌ Failed to save changes: ' + (data.message || data.error || 'Unknown error'));
-          }
+          if (!res.ok) throw new Error(`Failed to save for ${currentMonth} ${currentYear}`);
+          
+          alert('✅ Attendance records successfully saved!');
+          
+          // Re-fetch this month's data and re-render
+          const attRes = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(projectCode)}&month=${encodeURIComponent(currentMonth)}&year=${encodeURIComponent(currentYear)}`);
+          const responseData = await attRes.json();
+          window.currentModalDataMap[currentMonth] = responseData.success ? responseData.data : responseData;
+          
+          renderFinalTableMonth(window.currentModalMonthIndex);
+          
         } catch (err) {
           console.error("Error saving modal changes:", err);
-          alert('❌ Connection error. Failed to save attendance changes.');
+          alert('❌ Failed to save attendance changes: ' + err.message);
         } finally {
           saveBtn.disabled = false;
           saveBtn.textContent = 'Save';
@@ -3912,6 +4281,11 @@
           <div>
             <h2 style="margin:0; color:#006db7; font-size:20px; font-weight:700;">Annexure – I</h2>
             <p id="modalMonthTitle" style="margin:4px 0 0; color:#666; font-size:14px; font-weight:600;">For the Month of </p>
+          </div>
+          <div id="modalMonthNav" style="display:none; align-items:center; gap:12px; background:#f8fafc; padding:6px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+            <button type="button" id="modalPrevBtn" onclick="prevFinalTableMonth()" style="padding:4px 10px; background:#fff; border:1px solid #cbd5e1; border-radius:4px; cursor:pointer; color:#475569; font-weight:600; font-size:13px;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#fff'">← Previous</button>
+            <span id="modalMonthIndicator" style="font-size:14px; font-weight:600; color:#1e293b; min-width:120px; text-align:center;">Month 1 of 3</span>
+            <button type="button" id="modalNextBtn" onclick="nextFinalTableMonth()" style="padding:4px 10px; background:#fff; border:1px solid #cbd5e1; border-radius:4px; cursor:pointer; color:#475569; font-weight:600; font-size:13px;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#fff'">Next →</button>
           </div>
           <span onclick="closeFinalTableModal()" style="color:#aaa; font-size:28px; font-weight:bold; cursor:pointer; line-height:20px;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#aaa'">&times;</span>
         </div>
@@ -4254,7 +4628,7 @@
         <!-- Modal Header -->
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eef4fb; padding-bottom:14px; margin-bottom:20px;">
           <div>
-            <h2 style="margin:0; color:#006db7; font-size:20px; font-weight:700;">🏦 Bank & Registration Details</h2>
+            <h2 style="margin:0; color:#006db7; font-size:20px; font-weight:700;">🏦 Bank Details</h2>
             <p id="modalBankCityTitle" style="margin:4px 0 0; color:#475569; font-size:14px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">City: Delhi</p>
           </div>
           <span onclick="closeBankDetailsModal()" style="color:#aaa; font-size:28px; font-weight:bold; cursor:pointer; line-height:20px;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#aaa'">&times;</span>
@@ -4289,7 +4663,7 @@
 
           <!-- Right: Registration Details -->
           <div style="grid-column: span 2; margin-top: 10px;">
-            <h3 style="margin: 0 0 10px; color: #1e293b; font-size: 15px; font-weight: 700; border-left: 3px solid #006db7; padding-left: 8px;">Registration & Tax Metrics</h3>
+            <h3 style="margin: 0 0 10px; color: #1e293b; font-size: 15px; font-weight: 700; border-left: 3px solid #006db7; padding-left: 8px;">Registration Details</h3>
           </div>
           <div>
             <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">CIN *</label>
