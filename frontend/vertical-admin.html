@@ -2607,13 +2607,18 @@
         let salaryBilled = ctc;
 
         const adminFee = (adminFeePercent / 100) * salaryBilled;
-        const gst = 0.18 * (salaryBilled + adminFee);
-        const totalAmount = salaryBilled + adminFee + gst;
+        const salaryToBeBilled = salaryBilled + adminFee;
+        const gst = 0.18 * salaryToBeBilled;
+        const totalAmount = salaryToBeBilled + gst;
 
-        document.getElementById('invCalcSalary').value = salaryBilled ? salaryBilled.toFixed(2) : '0.00';
-        document.getElementById('invCalcAdminFee').value = adminFee ? adminFee.toFixed(2) : '0.00';
+        const roundedCtc = Math.round(salaryBilled);
+        const roundedAdminFee = Math.round(adminFee);
+        const roundedTotal = Math.round(totalAmount);
+
+        document.getElementById('invCalcSalary').value = roundedCtc;
+        document.getElementById('invCalcAdminFee').value = roundedAdminFee;
         document.getElementById('invCalcGST').value = gst ? gst.toFixed(2) : '0.00';
-        document.getElementById('invCalcTotal').value = totalAmount ? totalAmount.toFixed(2) : '0.00';
+        document.getElementById('invCalcTotal').value = roundedTotal.toFixed(2);
       }
 
       function showInvMessage(text, type) {
@@ -2816,12 +2821,12 @@
         }
 
         // 4. Calculate Final Financials & Prepare Payload
-        const salaryBilled = parseFloat(document.getElementById('invCalcSalary').value);
-        const adminFee = parseFloat(document.getElementById('invCalcAdminFee').value);
-        const gst = parseFloat(document.getElementById('invCalcGST').value);
-        const totalAmount = parseFloat(document.getElementById('invCalcTotal').value);
+        const salaryBilled = parseFloat(document.getElementById('invCalcSalary').value); // Rounded CTC
+        const adminFee = parseFloat(document.getElementById('invCalcAdminFee').value); // Rounded Admin Fee
+        const gst = parseFloat(document.getElementById('invCalcGST').value); // Decimal GST
+        const totalAmount = parseFloat(document.getElementById('invCalcTotal').value); // Rounded Total
 
-        const subTotal = salaryBilled + adminFee;
+        const subTotal = salaryBilled + adminFee; // Rounded Sub Total
         const cgst = gst / 2;
         const sgst = gst / 2;
 
@@ -2829,7 +2834,7 @@
           // Old fields for backward-compatibility
           month,
           projectName,
-          ctc,
+          ctc: salaryBilled, // Use rounded value for consistency
           workingDays,
           payDays,
           adminFeePercent,
@@ -3096,6 +3101,10 @@
         const cgst = gst / 2;
         const sgst = gst / 2;
 
+        // Calculate round off: difference between rounded total and exact unrounded total
+        const exactTotal = subTotal + cgst + sgst;
+        const roundOff = totalAmount - exactTotal;
+
         document.getElementById('prevAdminFeePercentLabel').textContent = adminFeePercent;
         
         document.getElementById('prevCtcAmount').textContent = formatIndianCurrency(salaryBilled);
@@ -3103,7 +3112,8 @@
         document.getElementById('prevSubTotalAmount').textContent = formatIndianCurrency(subTotal);
         document.getElementById('prevCgstAmount').textContent = formatIndianCurrency(cgst);
         document.getElementById('prevSgstAmount').textContent = formatIndianCurrency(sgst);
-        document.getElementById('prevTotalAmount').textContent = formatIndianCurrency(totalAmount);
+        document.getElementById('prevRoundOff').textContent = (roundOff >= 0 ? "+" : "") + roundOff.toFixed(2);
+        document.getElementById('prevTotalAmount').textContent = formatIndianCurrency(totalAmount, false) + ".00";
         
         // Amount in words
         document.getElementById('prevAmountInWords').textContent = numberToIndianWords(totalAmount);
@@ -3172,10 +3182,10 @@
               <tr style="border-bottom: 1px solid #e0e5f0;">
                 <td>${inv.month}</td>
                 <td>${inv.projectName}</td>
-                <td>${inv.salaryBilled.toFixed(2)}</td>
-                <td>${inv.adminFee.toFixed(2)}</td>
-                <td>${inv.gst.toFixed(2)}</td>
-                <td style="font-weight:bold;color:#006db7;">${inv.totalAmount.toFixed(2)}</td>
+                <td>${formatIndianCurrency(inv.salaryBilled || inv.ctcAmount || 0)}</td>
+                <td>${formatIndianCurrency(inv.adminFee || inv.managementFeesAmount || 0)}</td>
+                <td>${formatIndianCurrency(inv.gst || 0)}</td>
+                <td style="font-weight:bold;color:#006db7;">${formatIndianCurrency(inv.totalAmount || inv.total || 0, false)}.00</td>
                 <td style="text-align:center; position:relative;">
                   <div style="position:relative; display:inline-block;">
                     <button type="button" onclick="toggleInvoiceActionDropdown(event, '${inv._id}')" style="padding:6px 12px; font-size:12px; background:#006db7; color:white; border:none; border-radius:6px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:4px; transition: all 0.2s;" onmouseover="this.style.background='#005a96'" onmouseout="this.style.background='#006db7'">
@@ -3235,7 +3245,7 @@
         document.getElementById('calcModalSalary').textContent = '₹ ' + formatIndianCurrency(inv.salaryBilled || 0);
         document.getElementById('calcModalAdminFee').textContent = '₹ ' + formatIndianCurrency(inv.adminFee || 0);
         document.getElementById('calcModalGST').textContent = '₹ ' + formatIndianCurrency(inv.gst || 0);
-        document.getElementById('calcModalTotal').textContent = '₹ ' + formatIndianCurrency(inv.totalAmount || 0);
+        document.getElementById('calcModalTotal').textContent = '₹ ' + formatIndianCurrency(inv.totalAmount || 0, false) + '.00';
         document.getElementById('invoiceCalculationsModal').style.display = 'flex';
       }
 
@@ -3275,7 +3285,13 @@
         const sgst = (inv.gst || 0) / 2;
         document.getElementById('prevCgstAmount').textContent = formatIndianCurrency(cgst);
         document.getElementById('prevSgstAmount').textContent = formatIndianCurrency(sgst);
-        document.getElementById('prevTotalAmount').textContent = formatIndianCurrency(inv.totalAmount || inv.total || 0);
+
+        // Calculate round off for submitted invoice
+        const finalTotal = inv.totalAmount || inv.total || 0;
+        const exactTotal = sub + cgst + sgst;
+        const roundOff = finalTotal - exactTotal;
+        document.getElementById('prevRoundOff').textContent = (roundOff >= 0 ? "+" : "") + roundOff.toFixed(2);
+        document.getElementById('prevTotalAmount').textContent = formatIndianCurrency(finalTotal, false) + ".00";
         document.getElementById('prevAmountInWords').textContent = inv.amountInWords || numberToIndianWords(inv.totalAmount || 0);
         
         // Bank Details
@@ -4168,6 +4184,10 @@
                 <tr>
                   <td colspan="2" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">SGST @9%</td>
                   <td id="prevSgstAmount" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;"></td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">Round Off</td>
+                  <td id="prevRoundOff" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;"></td>
                 </tr>
                 <tr>
                   <td colspan="2" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold; font-size:14px;">Total</td>
