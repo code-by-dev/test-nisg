@@ -7,6 +7,12 @@ const attendanceRecordSchema = new mongoose.Schema({
   lop: Number,
   remark: String,
   hrSpoc: String,
+  // Salary revision fields
+  oldCtc: String,
+  newCtc: String,
+  revisedFrom: String,        // ISO date string of effectiveFrom
+  ctcApplicable: String,      // The CTC actually used for that month's payroll
+  revisionRemarks: String,
   dateOfJoining: String,
   dateOfResign: String,
   dateOfLeaving: String,

@@ -850,7 +850,13 @@
 
         <!-- TAB 3 -->
         <div id="tab3" class="tab-content">
-          <h3>Salary Revision</h3>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3 style="margin: 0;">Salary Revision</h3>
+            <button id="saveSalaryRevisionBtn" onclick="saveSalaryRevision()" class="proceed-btn"
+              style="margin: 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #006db7, #005a96); display: flex; align-items: center; gap: 8px;">
+              💾 Save All
+            </button>
+          </div>
           <table class="selection-table">
             <thead>
               <tr>
@@ -862,11 +868,12 @@
                 <th>Old CTC</th>
                 <th>New CTC</th>
                 <th>Remarks</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody id="tab3Body">
               <tr>
-                <td colspan="6">Data will load here</td>
+                <td colspan="8">Data will load here</td>
               </tr>
             </tbody>
           </table>
@@ -1912,8 +1919,8 @@
         // Mark row as editing
         row.setAttribute("data-editing", "true");
 
-        // Enable editable inputs and selects in the row
-        row.querySelectorAll('input:not([type="checkbox"]), select').forEach(element => {
+        // Enable editable inputs and selects in the row, excluding read-only fields like oldCtc
+        row.querySelectorAll('input:not([type="checkbox"]):not([name="oldCtc"]), select').forEach(element => {
           element.disabled = false;
         });
 
@@ -2167,10 +2174,11 @@
             <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
             <td>${emp.employeeName || ''}</td>
             <td>${emp.employeeCode || ''}</td>
-            <td><input type="date"></td>
-            <td><input type="text" style="width:80px;"></td>
-            <td><input type="text" style="width:80px;"></td>
-            <td><input type="text" style="width:120px;"></td>
+            <td><input type="date" disabled></td>
+            <td><input type="text" name="oldCtc" value="${emp.ctc || ''}" style="width:80px;" disabled></td>
+            <td><input type="text" name="newCtc" style="width:80px;" disabled></td>
+            <td><input type="text" name="remarks" style="width:120px;" disabled></td>
+            <td><button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button></td>
           `;
           document.getElementById("tab3Body").appendChild(row3);
 
@@ -2402,6 +2410,112 @@
           btn.style.opacity = '1';
           btn.disabled = false;
           alert('Error saving payroll data. Please try again.');
+        }
+      }
+
+
+
+      async function saveSalaryRevision() {
+        const tbody = document.getElementById("tab3Body");
+        if (!tbody) return;
+        const rows = tbody.querySelectorAll("tr");
+        const revisions = [];
+        
+        let validationError = false;
+        
+        rows.forEach(row => {
+          if (row.cells.length === 1 && row.cells[0].colSpan > 1) return;
+          if (row.getAttribute("data-editing") !== "true") return;
+          
+          const employeeName = row.children[1]?.innerText?.trim() || '';
+          const employeeCode = row.children[2]?.innerText?.trim() || '';
+          const wef = row.querySelector('input[type="date"]')?.value || '';
+          const oldCtc = row.querySelector('input[name="oldCtc"]')?.value || '';
+          const newCtc = row.querySelector('input[name="newCtc"]')?.value || '';
+          const remarks = row.querySelector('input[name="remarks"]')?.value || '';
+          
+          if (!wef || !newCtc) {
+            alert(`Please fill in both WEF date and New CTC for employee ${employeeName} (${employeeCode}).`);
+            validationError = true;
+            return;
+          }
+          revisions.push({
+            employeeName,
+            employeeCode,
+            wef,
+            oldCtc,
+            newCtc,
+            remarks
+          });
+        });
+        
+        if (validationError) return;
+        
+        if (revisions.length === 0) {
+          alert("No salary revisions to save. Please click 'Update' on an employee's row, enter a WEF date and New CTC, then click 'Save All'.");
+          return;
+        }
+
+        const saveBtn = document.getElementById("saveSalaryRevisionBtn");
+        const originalHtml = saveBtn.innerHTML;
+        saveBtn.innerHTML = `⏳ Saving...`;
+        saveBtn.disabled = true;
+
+        try {
+          const payload = {
+            projectId: selectedProjectCode,
+            projectName: selectedProjectName,
+            revisions
+          };
+
+          const res = await fetch(`${PAYROLL_API_BASE}/attendance/salary-revision`, {
+            method: 'POST',
+            headers: { 
+              ...getAuthHeaders(),
+              'Content-Type': 'application/json' 
+            },
+            body: JSON.stringify(payload)
+          });
+
+          if (!res.ok) {
+            const errData = await res.json();
+            throw new Error(errData.error || 'Failed to save salary revision');
+          }
+
+          rows.forEach(row => {
+            if (row.getAttribute("data-editing") === "true") {
+              row.setAttribute("data-editing", "false");
+              row.style.background = "";
+              
+              // Disable inputs in this row
+              row.querySelectorAll('input:not([type="checkbox"]), select').forEach(element => {
+                element.disabled = true;
+              });
+
+              // Reset update button
+              const actionBtn = row.querySelector("button.update-row-btn");
+              if (actionBtn) {
+                actionBtn.textContent = "Update";
+                actionBtn.disabled = false;
+                actionBtn.style.opacity = "1";
+              }
+              
+              // Proactively update Old CTC
+              const newCtcVal = row.querySelector('input[name="newCtc"]')?.value || '';
+              const oldCtcInput = row.querySelector('input[name="oldCtc"]');
+              if (newCtcVal && oldCtcInput) {
+                oldCtcInput.value = newCtcVal;
+              }
+            }
+          });
+
+          alert(`Successfully saved ${revisions.length} salary revision(s).`);
+        } catch (err) {
+          console.error(err);
+          alert(`Error saving salary revision: ${err.message}`);
+        } finally {
+          saveBtn.innerHTML = originalHtml;
+          saveBtn.disabled = false;
         }
       }
 

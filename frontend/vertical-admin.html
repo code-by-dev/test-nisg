@@ -2804,6 +2804,78 @@
         return `${firstMStr}-${lastMStr}-${yStr}`;
       }
 
+      function calculateProRataSalary(rec, month, year, paydays, empBackupRate = 0) {
+        const monthsList = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const recordMonthIndex = monthsList.indexOf(month) !== -1 ? monthsList.indexOf(month) : shortMonths.indexOf(month);
+        const recordYear = parseInt(year);
+        
+        const recDaysInMonth = getDaysInMonthForYear(month, recordYear);
+        const effectivePaydays = paydays != null ? paydays : recDaysInMonth;
+
+        // 1. Fallback / base rate calculation if revision fields aren't active
+        const rawRate = rec.monthlyCtc || rec.monthlyCTC;
+        let monthlyRate = 0;
+        if (rawRate) {
+          monthlyRate = parseFloat(String(rawRate).replace(/,/g, '')) || 0;
+        } else {
+          monthlyRate = parseFloat(String(empBackupRate).replace(/,/g, '')) || 0;
+          if (monthlyRate > 100000) {
+            monthlyRate = monthlyRate / 12;
+          }
+        }
+
+        // 2. Check for mid-month salary revision
+        if (rec.revisedFrom && rec.oldCtc && rec.newCtc) {
+          const revDateStr = String(rec.revisedFrom).trim();
+          if (revDateStr.length >= 10) {
+            const revYear = parseInt(revDateStr.substring(0, 4));
+            const revMonthIndex = parseInt(revDateStr.substring(5, 7)) - 1;
+            const revDay = parseInt(revDateStr.substring(8, 10));
+
+            if (revYear === recordYear && revMonthIndex === recordMonthIndex) {
+              // Yes, this is a mid-month salary revision!
+              const oldCtcVal = parseFloat(String(rec.oldCtc).replace(/,/g, '')) || 0;
+              const newCtcVal = parseFloat(String(rec.newCtc).replace(/,/g, '')) || 0;
+
+              const daysBefore = revDay - 1;
+              const daysAfter = recDaysInMonth - daysBefore;
+
+              const amountBefore = (oldCtcVal / recDaysInMonth) * daysBefore;
+              const amountAfter = (newCtcVal / recDaysInMonth) * daysAfter;
+              const fullMonthTotal = amountBefore + amountAfter;
+
+              // Scale by effectivePaydays
+              const salaryPaid = recDaysInMonth > 0 ? (fullMonthTotal / recDaysInMonth) * effectivePaydays : 0;
+
+              const shortMonthName = shortMonths[recordMonthIndex] || month.substring(0, 3);
+              const zeroPad = (num) => String(num).padStart(2, '0');
+              const proRataRemarks = `Pro-rata: 01-${shortMonthName} to ${zeroPad(daysBefore)}-${shortMonthName} (${daysBefore} days @ ₹${oldCtcVal.toLocaleString()}) + ${zeroPad(revDay)}-${shortMonthName} to ${zeroPad(recDaysInMonth)}-${shortMonthName} (${daysAfter} days @ ₹${newCtcVal.toLocaleString()})`;
+
+              return {
+                isProRata: true,
+                salaryPaid: salaryPaid,
+                monthlyRate: fullMonthTotal, // The blended rate for the full month
+                proRataRemarks: proRataRemarks,
+                daysBefore,
+                daysAfter,
+                oldCtcVal,
+                newCtcVal
+              };
+            }
+          }
+        }
+
+        // Not pro-rata: use standard calculation
+        const salaryPaid = recDaysInMonth > 0 ? (monthlyRate / recDaysInMonth) * effectivePaydays : 0;
+        return {
+          isProRata: false,
+          salaryPaid: salaryPaid,
+          monthlyRate: monthlyRate,
+          proRataRemarks: ""
+        };
+      }
+
       function getSelectedMonthsWithYears(selectedMonths, baseYear) {
         if (!selectedMonths || selectedMonths.length === 0) return [];
         const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -3009,24 +3081,19 @@
             const recDaysInMonth = getDaysInMonthForYear(recMonth, parseInt(recYear));
             
             const paydays = rec.payday != null ? rec.payday : recDaysInMonth;
-            const remarks = rec.remark || '';
+            let remarks = rec.remark || '';
             const lastWorkingDay = rec.lastWorkingDay || emp.lastWorkingDay || '';
             
-            const rawRate = rec.monthlyCtc || rec.monthlyCTC;
-            let monthlyRate = 0;
-            if (rawRate) {
-              // Saved attendance record monthly rate is already monthly; do not divide by 12
-              monthlyRate = parseFloat(String(rawRate).replace(/,/g, '')) || 0;
-            } else {
-              // Fallback to master onboarding list: divide by 12 if annual (> 100,000)
-              const backupRate = emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0;
-              monthlyRate = parseFloat(String(backupRate).replace(/,/g, '')) || 0;
-              if (monthlyRate > 100000) {
-                monthlyRate = monthlyRate / 12;
-              }
-            }
+            const backupRate = emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0;
+            const calcResult = calculateProRataSalary(rec, recMonth, recYear, paydays, backupRate);
             
-            const salaryPaid = recDaysInMonth > 0 ? (monthlyRate / recDaysInMonth) * paydays : 0;
+            const monthlyRate = calcResult.monthlyRate;
+            const salaryPaid = calcResult.salaryPaid;
+            
+            let displayRemarks = remarks;
+            if (calcResult.isProRata) {
+              displayRemarks = calcResult.proRataRemarks + (remarks ? " | " + remarks : "");
+            }
 
             return {
               serialNo: idx + 1,
@@ -3038,7 +3105,7 @@
               paydays: paydays,
               monthlyRate: monthlyRate,
               salaryPaid: salaryPaid,
-              remarks: remarks
+              remarks: displayRemarks
             };
           });
         } catch (annexErr) {
@@ -3881,10 +3948,9 @@
                   const emp = window.currentModalEmployees.find(e => String(e.employeeCode || '').trim() === String(rec.employeeCode || '').trim()) || {};
                   const recDaysInMonth = getDaysInMonthForYear(m, parseInt(year));
                   const paydays = rec.payday != null ? rec.payday : recDaysInMonth;
-                  const rawRate = rec.monthlyCtc || rec.monthlyCTC;
-                  let monthlyRate = parseFloat(String(rawRate || '').replace(/,/g, '')) || parseFloat(String(emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0).replace(/,/g, '')) || 0;
-                  if (monthlyRate > 100000 && !rawRate) monthlyRate = monthlyRate / 12;
-                  monthTotal += recDaysInMonth > 0 ? (monthlyRate / recDaysInMonth) * paydays : 0;
+                  const backupRate = emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0;
+                  const calcResult = calculateProRataSalary(rec, m, year, paydays, backupRate);
+                  monthTotal += calcResult.salaryPaid;
                 });
             }
             window.currentModalMonthTotalsMap[m] = monthTotal;
@@ -3993,22 +4059,19 @@
           
           const recDaysInMonth = getDaysInMonthForYear(month, parseInt(year));
           const paydays = rec.payday != null ? rec.payday : recDaysInMonth;
-          const remarks = rec.remark || '';
+          let remarks = rec.remark || '';
           const lastWorkingDay = rec.dateOfLeaving || emp.lastWorkingDay || '—';
           
-          const rawRate = rec.monthlyCtc || rec.monthlyCTC;
-          let monthlyRate = 0;
-          if (rawRate) {
-            monthlyRate = parseFloat(String(rawRate).replace(/,/g, '')) || 0;
-          } else {
-            const backupRate = emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0;
-            monthlyRate = parseFloat(String(backupRate).replace(/,/g, '')) || 0;
-            if (monthlyRate > 100000) {
-              monthlyRate = monthlyRate / 12;
-            }
-          }
+          const backupRate = emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0;
+          const calcResult = calculateProRataSalary(rec, month, year, paydays, backupRate);
           
-          const salaryPaid = recDaysInMonth > 0 ? (monthlyRate / recDaysInMonth) * paydays : 0;
+          const monthlyRate = calcResult.monthlyRate;
+          const salaryPaid = calcResult.salaryPaid;
+          
+          let displayRemarks = remarks;
+          if (calcResult.isProRata) {
+            displayRemarks = calcResult.proRataRemarks + (remarks ? " | " + remarks : "");
+          }
 
           totalMonthlyRate += monthlyRate;
           totalSalaryPaid += salaryPaid;
@@ -4029,14 +4092,16 @@
                   data-days-in-month="${recDaysInMonth}"
                   data-record-month="${month}"
                   data-record-year="${year}"
+                  data-is-pro-rata="${calcResult.isProRata}"
+                  data-pro-rata-remarks="${calcResult.proRataRemarks}"
                   oninput="calculateModalRowSalary(this)"
                   disabled
                   style="width: 60px; text-align: center; border: 1px solid #d0d5dd; border-radius: 4px; padding: 4px; box-sizing: border-box; background: transparent;"
                 >
               </td>
               <td>₹ ${monthlyRate.toFixed(2)}</td>
-              <td class="modal-salary-cell">₹ ${salaryPaid.toFixed(2)}</td>
-              <td>${remarks || '—'}</td>
+              <td class="modal-salary-cell">₹ ${salaryPaid.toFixed(2)}${calcResult.isProRata ? `<br><small style="color: #64748b; font-size: 11px; font-weight: 500;">${calcResult.proRataRemarks}</small>` : ''}</td>
+              <td>${displayRemarks || '—'}</td>
             </tr>
           `;
         });
@@ -4053,6 +4118,8 @@
         const paydays = parseFloat(inputEl.value) || 0;
         const monthlyRate = parseFloat(inputEl.getAttribute('data-monthly-rate')) || 0;
         const daysInMonth = parseFloat(inputEl.getAttribute('data-days-in-month')) || 30;
+        const isProRata = inputEl.getAttribute('data-is-pro-rata') === 'true';
+        const proRataRemarks = inputEl.getAttribute('data-pro-rata-remarks') || '';
         
         const salaryPaid = daysInMonth > 0 ? (monthlyRate / daysInMonth) * paydays : 0;
         
@@ -4060,7 +4127,7 @@
         const tr = inputEl.closest('tr');
         const salaryCell = tr.querySelector('.modal-salary-cell');
         if (salaryCell) {
-          salaryCell.textContent = `₹ ${salaryPaid.toFixed(2)}`;
+          salaryCell.innerHTML = `₹ ${salaryPaid.toFixed(2)}${isProRata ? `<br><small style="color: #64748b; font-size: 11px; font-weight: 500;">${proRataRemarks}</small>` : ''}`;
         }
         
         // Recalculate totals for the whole modal
@@ -4076,7 +4143,9 @@
             totalMonthlyRate += val;
           }
           if (sPaidEl) {
-            const val = parseFloat(sPaidEl.textContent.replace(/[₹\s,]/g, '')) || 0;
+            const firstNode = sPaidEl.firstChild;
+            const valText = firstNode ? firstNode.textContent : sPaidEl.textContent;
+            const val = parseFloat(valText.replace(/[₹\s,]/g, '')) || 0;
             totalSalaryPaid += val;
           }
         });

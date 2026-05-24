@@ -36,6 +36,101 @@
     .main {
       background: #f7f9fc;
     }
+
+    .project-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .project-card {
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .project-card:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        -12px 0 18px rgba(173, 216, 230, 1),
+        12px 0 18px rgba(255, 182, 193, 1),
+        0 14px 24px rgba(0, 0, 0, 0.10);
+    }
+
+    .project-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .project-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin: 0;
+    }
+
+    .project-code-badge {
+      background: #f0f0f0;
+      color: #666;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .project-label {
+      background: #e3f2fd;
+      color: #1976d2;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      display: inline-block;
+      width: max-content;
+    }
+
+    .employee-count {
+      color: #666;
+      font-size: 14px;
+      margin-top: auto;
+      padding-top: 15px;
+      border-top: 1px solid #f0f0f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .view-table-link {
+      color: #1976d2;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .back-button {
+      background: none;
+      border: none;
+      color: #1976d2;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0;
+      margin-bottom: 15px;
+    }
+
+    .back-button:hover {
+      text-decoration: underline;
+    }
   </style>
 
 </head>
@@ -104,7 +199,7 @@
 
       <div id="onboardingSection" data-section="onboarding" class="onboarding-management">
 
-        <h1>Employee Information Form</h1>
+        <h1 id="onboardingPageTitle">Employee Information Form</h1>
 
         <!-- TOP ACTION BAR -->
 
@@ -119,33 +214,41 @@
             <input type="text" id="searchProject" placeholder="Search Project Name/Code"
               style="height: 35px; box-sizing: border-box;">
 
-            <input type="text" id="searchEmployee" placeholder="Search Employee Name"
-              style="height: 35px; box-sizing: border-box;">
-
-            <select id="statusFilter" style="height: 38px; box-sizing: border-box;">
-              <option value="all">All Status</option>
-              <option value="sent">Form Sent</option>
-              <option value="waiting">Waiting for Response</option>
-              <option value="submitted">Submitted</option>
-              <option value="review">Under Review</option>
-              <option value="department">Sent to Department</option>
-              <option value="completed">Completed</option>
-            </select>
-
           </div>
 
         </div>
 
         <!-- ONBOARDING STATUS TABLE -->
 
-        <div class="onboarding-table">
+        <div id="projectCardsView" class="project-cards-grid">
+          <!-- Cards will be injected here by JS -->
+        </div>
 
+        <div class="onboarding-table" id="onboardingTableView" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <button class="back-button" onclick="showCardsView()" style="margin-bottom: 0;">
+              ← Back to Projects
+            </button>
+            <div class="filters" style="display: flex; gap: 10px;">
+              <input type="text" id="searchEmployee" placeholder="Search Employee Name"
+                style="height: 35px; box-sizing: border-box;">
+
+              <select id="statusFilter" style="height: 38px; box-sizing: border-box;">
+                <option value="all">All Status</option>
+                <option value="sent">Form Sent</option>
+                <option value="waiting">Waiting for Response</option>
+                <option value="submitted">Submitted</option>
+                <option value="review">Under Review</option>
+                <option value="department">Sent to Department</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+          </div>
           <table>
 
             <thead>
               <tr>
                 <th>Employee Name</th>
-                <th>Project Name (Code)</th>
                 <th>Email</th>
                 <th>Date Sent</th>
                 <th>Status</th>

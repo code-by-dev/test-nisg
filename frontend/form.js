@@ -1008,31 +1008,10 @@ const renderOnboardingDetailsHTML = (normalized, recordMeta) => {
       `;
 };
 
-const renderOnboardingTableIfAny = async () => {
-  const tbody = document.getElementById('onboardingTableBody');
-  if (!tbody) return;
+let currentOnboardingData = [];
+let activeProjectTable = null;
 
-  const searchProjectEl = document.getElementById('searchProject');
-  const searchEl = document.getElementById('searchEmployee');
-  const statusEl = document.getElementById('statusFilter');
-  const projectSearchTerm = (searchProjectEl?.value || '').trim().toLowerCase();
-  const searchTerm = (searchEl?.value || '').trim().toLowerCase();
-  const statusFilter = statusEl?.value || 'all';
-
-  const mapStatusFilterToRecord = (value) => {
-    if (!value) return null;
-    if (value === 'all') return null;
-    if (value === 'sent') return 'sent';
-    if (value === 'waiting') return 'waiting';
-    if (value === 'submitted') return 'submitted';
-    if (value === 'department') return 'sent';
-    if (value === 'review') return 'submitted';
-    if (value === 'completed') return 'submitted';
-    return null;
-  };
-
-  const mappedStatus = mapStatusFilterToRecord(statusFilter);
-
+const fetchOnboardingData = async () => {
   let listAll = [];
   const token = localStorage.getItem('token');
   try {
@@ -1091,15 +1070,167 @@ const renderOnboardingTableIfAny = async () => {
             : 'Draft',
     }));
   }
+  currentOnboardingData = listAll;
+  return listAll;
+};
+
+const renderProjectCards = async () => {
+  const cardsContainer = document.getElementById('projectCardsView');
+  if (!cardsContainer) return;
+  const data = currentOnboardingData.length ? currentOnboardingData : await fetchOnboardingData();
+  
+  const searchProjectEl = document.getElementById('searchProject');
+  const projectSearchTerm = (searchProjectEl?.value || '').trim().toLowerCase();
+
+  const grouped = {};
+  data.forEach(o => {
+    const pName = o.projectName || 'Unassigned';
+    const pCode = o.projectCode || '';
+    const key = `${pName}::${pCode}`;
+    if (!grouped[key]) {
+      grouped[key] = { name: pName, code: pCode, count: 0 };
+    }
+    grouped[key].count++;
+  });
+
+  cardsContainer.innerHTML = '';
+  
+  const sortedKeys = Object.keys(grouped).sort((a, b) => grouped[a].name.localeCompare(grouped[b].name));
+  
+  let hasMatches = false;
+  sortedKeys.forEach(key => {
+    const p = grouped[key];
+    if (projectSearchTerm) {
+      if (!p.name.toLowerCase().includes(projectSearchTerm) && !p.code.toLowerCase().includes(projectSearchTerm)) {
+        return;
+      }
+    }
+    hasMatches = true;
+
+    const div = document.createElement('div');
+    div.className = 'project-card';
+    div.onclick = () => showProjectTable(p.name, p.code);
+    div.innerHTML = `
+      <div class="project-card-header">
+        <h3 class="project-name">${escapeHtml(p.name)}</h3>
+        ${p.code ? `<span class="project-code-badge">${escapeHtml(p.code)}</span>` : ''}
+      </div>
+      <div class="project-label">NISG Project</div>
+      <div class="employee-count">
+        <span>${p.count} Employee${p.count !== 1 ? 's' : ''}</span>
+        <span class="view-table-link">View Table &rarr;</span>
+      </div>
+    `;
+    cardsContainer.appendChild(div);
+  });
+
+  if (!hasMatches) {
+    cardsContainer.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: #7f8c8d; padding: 40px;">No projects found matching the search.</div>';
+  }
+};
+
+const showProjectTable = (projectName, projectCode) => {
+  activeProjectTable = { name: projectName, code: projectCode };
+  document.getElementById('projectCardsView').style.display = 'none';
+  document.getElementById('onboardingTableView').style.display = 'block';
+  
+  const searchProjectEl = document.getElementById('searchProject');
+  if (searchProjectEl) {
+    searchProjectEl.value = '';
+    searchProjectEl.placeholder = "Search disabled in table view";
+    searchProjectEl.disabled = true;
+    searchProjectEl.style.display = 'none';
+  }
+
+  const createBtn = document.querySelector('.create-form-btn');
+  if (createBtn) {
+    createBtn.style.display = 'none';
+  }
+
+  const titleEl = document.getElementById('onboardingPageTitle');
+  if (titleEl) {
+    titleEl.textContent = `${projectName}${projectCode ? ` (${projectCode})` : ''}`;
+  }
+  
+  renderOnboardingTableIfAny();
+};
+
+const showCardsView = () => {
+  activeProjectTable = null;
+  document.getElementById('projectCardsView').style.display = 'grid';
+  document.getElementById('onboardingTableView').style.display = 'none';
+  
+  const searchProjectEl = document.getElementById('searchProject');
+  if (searchProjectEl) {
+    searchProjectEl.placeholder = "Search Project Name/Code";
+    searchProjectEl.disabled = false;
+    searchProjectEl.value = '';
+    searchProjectEl.style.display = 'inline-block';
+  }
+
+  const createBtn = document.querySelector('.create-form-btn');
+  if (createBtn) {
+    createBtn.style.display = 'inline-block';
+  }
+
+  const titleEl = document.getElementById('onboardingPageTitle');
+  if (titleEl) {
+    titleEl.textContent = 'Employee Information Form';
+  }
+  
+  const searchEl = document.getElementById('searchEmployee');
+  if (searchEl) {
+    searchEl.value = '';
+  }
+
+  const statusEl = document.getElementById('statusFilter');
+  if (statusEl) {
+    statusEl.value = 'all';
+  }
+  
+  renderProjectCards();
+};
+
+const renderOnboardingTableIfAny = async () => {
+  const tbody = document.getElementById('onboardingTableBody');
+  if (!tbody) return;
+
+  const searchEl = document.getElementById('searchEmployee');
+  const statusEl = document.getElementById('statusFilter');
+  const searchTerm = (searchEl?.value || '').trim().toLowerCase();
+  const statusFilter = statusEl?.value || 'all';
+
+  const mapStatusFilterToRecord = (value) => {
+    if (!value) return null;
+    if (value === 'all') return null;
+    if (value === 'sent') return 'sent';
+    if (value === 'waiting') return 'waiting';
+    if (value === 'submitted') return 'submitted';
+    if (value === 'department') return 'sent';
+    if (value === 'review') return 'submitted';
+    if (value === 'completed') return 'submitted';
+    return null;
+  };
+
+  const mappedStatus = mapStatusFilterToRecord(statusFilter);
+
+  // If table view is not active, we don't render table
+  if (!activeProjectTable) {
+     return;
+  }
+
+  const listAll = currentOnboardingData.length ? currentOnboardingData : await fetchOnboardingData();
 
   window.__nisgOnboardingTableCache = {};
 
   const list = listAll.filter((o) => {
-    if (projectSearchTerm) {
-      const pName = String(o.projectName || '').toLowerCase();
-      const pCode = String(o.projectCode || '').toLowerCase();
-      if (!pName.includes(projectSearchTerm) && !pCode.includes(projectSearchTerm)) return false;
+    const pName = o.projectName || 'Unassigned';
+    const pCode = o.projectCode || '';
+    
+    if (pName !== activeProjectTable.name || pCode !== activeProjectTable.code) {
+       return false;
     }
+
     if (searchTerm) {
       const name = String(o.employeeName || '').toLowerCase();
       const email = String(o.email || '').toLowerCase();
@@ -1148,11 +1279,10 @@ const renderOnboardingTableIfAny = async () => {
     tr.dataset.projectCode = o.projectCode || '';
     tr.innerHTML = `
           <td>${escapeHtml(o.employeeName || '')}</td>
-          <td>${escapeHtml(o.projectName || '')}${o.projectCode ? ' (' + escapeHtml(o.projectCode) + ')' : ''}</td>
           <td>${escapeHtml(o.email || '')}</td>
           <td>${escapeHtml(o.dateSent || '')}</td>
           <td class="status ${statusClass}">${escapeHtml(o.statusText || '')}</td>
-          <td><button type="button" class="${isReminder ? 'reminder-btn' : 'notify-btn'}" data-onboarding-id="${escapeHtml(o.id)}" ${actionDisabled} style="${isReminder ? 'background:#ffc107;color:#000;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;' : ''}">${actionLabel}</button></td>
+          <td><button type="button" class="${isReminder ? 'reminder-btn' : 'notify-btn'}" data-onboarding-id="${escapeHtml(o.id)}" ${actionDisabled} style="border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;${isReminder ? 'background:#ffc107;color:#000;' : 'background:#007bff;color:#fff;'}">${actionLabel}</button></td>
           <td><button type="button" class="view-form-btn" data-view-id="${escapeHtml(o.id)}" style="background:#17a2b8;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;">View</button></td>
         `;
     tbody.appendChild(tr);
@@ -1356,7 +1486,7 @@ const renderOnboardingTableIfAny = async () => {
 
 document.addEventListener("DOMContentLoaded", () => {
   // Render HR table (onboarding management page)
-  renderOnboardingTableIfAny().catch(() => { });
+  showCardsView();
 
   // Hook up top filters (search + status)
   const searchProjectInput = document.getElementById('searchProject');
@@ -1366,7 +1496,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const handleFilterInput = () => {
     clearTimeout(_filterTimer);
-    _filterTimer = setTimeout(() => renderOnboardingTableIfAny().catch(() => { }), 250);
+    _filterTimer = setTimeout(() => {
+      if (activeProjectTable) {
+        renderOnboardingTableIfAny().catch(() => { });
+      } else {
+        renderProjectCards().catch(() => { });
+      }
+    }, 250);
   };
 
   if (searchProjectInput) {
@@ -1376,7 +1512,13 @@ document.addEventListener("DOMContentLoaded", () => {
     searchInput.addEventListener('input', handleFilterInput);
   }
   if (statusFilter) {
-    statusFilter.addEventListener('change', () => renderOnboardingTableIfAny().catch(() => { }));
+    statusFilter.addEventListener('change', () => {
+       if (activeProjectTable) {
+         renderOnboardingTableIfAny().catch(() => { });
+       } else {
+         renderProjectCards().catch(() => { });
+       }
+    });
   }
 });
 
