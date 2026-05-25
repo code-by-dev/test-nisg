@@ -466,7 +466,7 @@
             }
         }
 
-        function renderSubmittedInvoices() {
+        async function renderSubmittedInvoices() {
             const tbody = document.getElementById('submittedInvoicesBody');
             tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Loading...</td></tr>';
 
@@ -513,7 +513,7 @@
             }
         }
 
-        function submitInvoiceRequest() {
+        async function submitInvoiceRequest() {
             const month = document.getElementById('invMonth').value;
             const projectFull = document.getElementById('invProjectName').value.trim();
             const ctc = parseFloat(document.getElementById('invCTC').value);
@@ -829,7 +829,7 @@
             document.getElementById('invCalcTotal').value = roundedTotal.toFixed(2);
         }
 
-        function previewInvoice() {
+        async function previewInvoice() {
             const month = document.getElementById('invMonth').value;
             const projectFull = document.getElementById('invProjectName').value.trim();
             const ctc = parseFloat(document.getElementById('invCTC').value);
@@ -987,7 +987,7 @@
             window.print();
         }
 
-        function openInvoiceDetailsModal() {
+        async function openInvoiceDetailsModal() {
             const projectFull = document.getElementById('invProjectName').value;
             if (!projectFull) {
                 alert('Please select a Project Name first.');
@@ -1047,7 +1047,7 @@
             document.getElementById('invoicePreviewModal').style.display = 'none';
         }
 
-        function submitInvoiceDetails() {
+        async function submitInvoiceDetails() {
             const g = (id) => (document.getElementById(id)?.value || '').trim();
 
             const payload = {
@@ -1101,7 +1101,7 @@
             }
         }
 
-        function saveInvoiceDetailsModal() {
+        async function saveInvoiceDetailsModal() {
             const g = (id) => (document.getElementById(id)?.value || '').trim();
 
             const payload = {

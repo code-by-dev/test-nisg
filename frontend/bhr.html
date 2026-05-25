@@ -368,6 +368,50 @@
         window.location.href = 'index.html';
       }
     })();
+
+    // Defined early so inline onload attributes on iframes don't throw ReferenceErrors
+    function onIframeLoad(iframe, loaderId) {
+      const loader = document.getElementById(loaderId);
+      if (loader) loader.classList.add("hidden");
+
+      try {
+        const iw = iframe.contentWindow;
+        if (iw) {
+          iw.localStorage.setItem("token", localStorage.getItem("token") || "");
+          iw.localStorage.setItem("employeeType", localStorage.getItem("employeeType") || "BHR");
+          iw.localStorage.setItem("employeeName", localStorage.getItem("employeeName") || "");
+          iw.localStorage.setItem("email", localStorage.getItem("email") || "");
+          iw.localStorage.setItem("userId", localStorage.getItem("userId") || "");
+        }
+
+        const iDoc = iframe.contentDocument || (iw ? iw.document : null);
+        if (iDoc) {
+          // Hide inner sidebar and reset margin
+          const innerSidebar = iDoc.querySelector('.sidebar');
+          const innerMain = iDoc.querySelector('.main');
+          if (innerSidebar) innerSidebar.style.display = 'none';
+          if (innerMain) innerMain.style.marginLeft = '0';
+
+          // Hide inner navbar if any
+          const innerNav = iDoc.querySelector("nav, .navbar, .topbar, header");
+          if (innerNav) innerNav.style.display = "none";
+
+          // Special logic for specific sections if needed
+          if (iframe.id === 'iframeInvoice') {
+            if (iw && typeof iw.showSection === 'function') {
+              iw.showSection('raiseInvoice');
+            }
+            const invoiceSection = iDoc.getElementById('raiseInvoiceSection');
+            if (invoiceSection) {
+              iDoc.querySelectorAll('.content-section').forEach(s => s.style.display = 'none');
+              invoiceSection.style.display = 'block';
+            }
+          }
+        }
+      } catch (e) {
+        console.warn("iframe setup skipped:", e.message);
+      }
+    }
   </script>
 
   <div class="dashboard">
@@ -468,7 +512,8 @@
             <div class="loader-spinner"></div>
             <span class="loader-text">Loading Raise Invoice...</span>
           </div>
-          <iframe id="iframeInvoice" class="iframe-section" data-src="raise-invoice.html">
+          <iframe id="iframeInvoice" class="iframe-section" data-src="raise-invoice.html"
+            onload="onIframeLoad(this, 'loaderInvoice')">
           </iframe>
         </div>
       </div>
@@ -543,43 +588,6 @@
     });
 
     // ── IFRAME HELPERS ──────────────────────────────────────────
-
-    /**
-     * Called when an iframe finishes loading.
-     * 1. Hides the spinner.
-     * 2. Injects auth token into the iframe's localStorage.
-     * 3. Hides the inner page's own sidebar so there's no double sidebar.
-     */
-    function onIframeLoad(iframe, loaderId) {
-      // Hide spinner
-      const loader = document.getElementById(loaderId);
-      if (loader) loader.classList.add("hidden");
-
-      // Inject auth into iframe
-      try {
-        const iw = iframe.contentWindow;
-        iw.localStorage.setItem("token", localStorage.getItem("token") || "");
-        iw.localStorage.setItem("employeeType", localStorage.getItem("employeeType") || "BHR");
-        iw.localStorage.setItem("employeeName", localStorage.getItem("employeeName") || "");
-        iw.localStorage.setItem("email", localStorage.getItem("email") || "");
-        iw.localStorage.setItem("userId", localStorage.getItem("userId") || "");
-
-        // Hide the embedded page's own sidebar & reset its margin
-        const iDoc = iframe.contentDocument || iw.document;
-        const innerSidebar = iDoc.querySelector(".sidebar");
-        const innerMain = iDoc.querySelector(".main");
-        if (innerSidebar) innerSidebar.style.display = "none";
-        if (innerMain) innerMain.style.marginLeft = "0";
-
-        // Also hide any top navbar if present
-        const innerNav = iDoc.querySelector("nav, .navbar, .topbar, header");
-        if (innerNav) innerNav.style.display = "none";
-
-      } catch (e) {
-        // Cross-origin or other error — log but don't crash
-        console.warn("iframe injection skipped:", e.message);
-      }
-    }
 
     /**
      * Lazy-loads an iframe: sets its src only the first time its section is shown.
@@ -658,38 +666,7 @@
       }
     });
 
-    // In bhr.html onIframeLoad(), after hiding sidebar:
-    function onIframeLoad(iframe, loaderId) {
-      const loader = document.getElementById(loaderId);
-      if (loader) loader.classList.add('hidden');
 
-      try {
-        const iDoc = iframe.contentDocument || iframe.contentWindow.document;
-        const iWin = iframe.contentWindow;
-
-        // Hide inner sidebar and reset margin
-        const innerSidebar = iDoc.querySelector('.sidebar');
-        const innerMain = iDoc.querySelector('.main');
-        if (innerSidebar) innerSidebar.style.display = 'none';
-        if (innerMain) innerMain.style.marginLeft = '0';
-
-        // If this is the invoice iframe, activate the Raise Invoice section
-        if (iframe.id === 'iframeInvoice') {
-          // Call the inner page's own showSection or tab function
-          if (typeof iWin.showSection === 'function') {
-            iWin.showSection('raiseInvoice'); // use whatever the section ID is in vertical-admin.html
-          }
-          // OR directly show the element
-          const invoiceSection = iDoc.getElementById('raiseInvoiceSection'); // check actual ID in vertical-admin.html
-          if (invoiceSection) {
-            iDoc.querySelectorAll('.content-section').forEach(s => s.style.display = 'none');
-            invoiceSection.style.display = 'block';
-          }
-        }
-      } catch (e) {
-        console.warn('iframe manipulation failed:', e.message);
-      }
-    }
 
   </script>
 </body>
