@@ -1070,6 +1070,17 @@
                     <span id="invSignatureFileName" style="font-size:12px; color:#64748b; font-weight:600; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">No file chosen</span>
                   </div>
                 </div>
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Document Upload (Optional)</label>
+                  <div style="position:relative; display:flex; align-items:center; gap:10px;">
+                    <input type="file" id="invDocumentFile" accept="*/*" style="display:none;" onchange="handleDocumentFileChange(this)">
+                    <button type="button" onclick="document.getElementById('invDocumentFile').click()"
+                      style="flex-grow:1; padding:9px 12px; border:1px solid #d0d5dd; border-radius:8px; font-size:14px; background:#fff; color:#2c3e50; cursor:pointer; font-weight:600; text-align:left; display:inline-flex; align-items:center; gap:8px; box-sizing:border-box; width:100%; border: 1px solid #d0d5dd; outline: none; transition: all 0.2s;">
+                      <span>📄 Upload Document</span>
+                    </button>
+                    <span id="invDocumentFileName" style="font-size:12px; color:#64748b; font-weight:600; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">No file chosen</span>
+                  </div>
+                </div>
               </div>
 
               <h3
@@ -2841,11 +2852,13 @@
               const daysBefore = revDay - 1;
               const daysAfter = recDaysInMonth - daysBefore;
 
-              const amountBefore = (oldCtcVal / recDaysInMonth) * daysBefore;
-              const amountAfter = (newCtcVal / recDaysInMonth) * daysAfter;
-              const fullMonthTotal = amountBefore + amountAfter;
+              const oldCtcPerDay = oldCtcVal / recDaysInMonth;
+              const newCtcPerDay = newCtcVal / recDaysInMonth;
 
-              // Scale by effectivePaydays
+              // Compute full salary for each period and add
+              const fullMonthTotal = (oldCtcPerDay * daysBefore) + (newCtcPerDay * daysAfter);
+
+              // Scale by effectivePaydays if different from full month
               const salaryPaid = recDaysInMonth > 0 ? (fullMonthTotal / recDaysInMonth) * effectivePaydays : 0;
 
               const shortMonthName = shortMonths[recordMonthIndex] || month.substring(0, 3);
@@ -3239,6 +3252,10 @@
             document.getElementById('raiseInvoiceForm').reset();
             document.getElementById('invSignatureFileName').textContent = 'No file chosen';
             document.getElementById('invSignatureFileName').style.color = '#64748b';
+            if(document.getElementById('invDocumentFileName')) {
+              document.getElementById('invDocumentFileName').textContent = 'No file chosen';
+              document.getElementById('invDocumentFileName').style.color = '#64748b';
+            }
             calculateInvoice();
 
             setTimeout(() => {
@@ -3257,6 +3274,18 @@
       }
 
       window._previewSignatureUrl = "";
+
+      function handleDocumentFileChange(input) {
+        const span = document.getElementById('invDocumentFileName');
+        if (input.files && input.files[0]) {
+          span.textContent = input.files[0].name;
+          span.style.color = '#28a745';
+        } else {
+          span.textContent = 'No file chosen';
+          span.style.color = '#64748b';
+        }
+      }
+
       function handleSignatureFileChange(input) {
         const span = document.getElementById('invSignatureFileName');
         if (input.files && input.files[0]) {

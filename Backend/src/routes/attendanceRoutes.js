@@ -294,6 +294,8 @@ router.get("/", async (req, res) => {
         record.monthlyCtc = cleanedCtc;
         record.monthlyCTC = cleanedCtc;
 
+        // Populate revision details from the actual attendance record
+        // if they were saved during salary-revision
         return record;
       }));
     }

@@ -2175,7 +2175,7 @@
             <td>${emp.employeeName || ''}</td>
             <td>${emp.employeeCode || ''}</td>
             <td><input type="date" disabled></td>
-            <td><input type="text" name="oldCtc" value="${emp.ctc || ''}" style="width:80px;" disabled></td>
+            <td><input type="text" name="oldCtc" value="${emp.monthlyCTC || emp.ctc || ''}" style="width:80px;" disabled></td>
             <td><input type="text" name="newCtc" style="width:80px;" disabled></td>
             <td><input type="text" name="remarks" style="width:120px;" disabled></td>
             <td><button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button></td>
