@@ -968,8 +968,8 @@
             }
           }
 
-          // Completely hide Pending Requests for HR User
-          if (employeeType === "HR User" || employeeType === "HR") {
+          // Completely hide Pending Requests for HR User / HR / BHR
+          if (employeeType === "HR User" || employeeType === "HR" || employeeType === "BHR") {
             const tabPending = document.getElementById("tabPending");
             if (tabPending) tabPending.style.display = "none";
           }
