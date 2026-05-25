@@ -40,7 +40,7 @@ router.get("/export", protect, async (req, res) => {
     const filter = {};
 
     // Role-based visibility filtering
-    const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin", "Vertical Admin", "Vertical Head", "Accounts", "IT Admin", "Office Admin"];
+    const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin", "Vertical Admin", "Vertical Head", "Accounts", "IT Admin", "Office Admin", "BHR", "BHR User"];
     const isPowerUser = adminRoles.includes(req.userRole);
 
     if (!isPowerUser) {
@@ -187,7 +187,7 @@ router.get("/", protect, async (req, res) => {
     const filter = {};
 
     // Role-based visibility filtering
-    const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin", "Vertical Admin", "Vertical Head", "Accounts", "IT Admin", "Office Admin"];
+    const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin", "Vertical Admin", "Vertical Head", "Accounts", "IT Admin", "Office Admin", "BHR", "BHR User"];
     const isPowerUser = adminRoles.includes(req.userRole);
 
     if (!isPowerUser) {

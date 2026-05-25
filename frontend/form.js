@@ -4580,7 +4580,7 @@ function generateProjectRowHtml(p, options = {}) {
   const fullAccessRoles = ["HR Admin", "Accounts"];
   const isFullAccess = fullAccessRoles.includes(activeRole);
   const isVerticalAdmin = activeRole === "Vertical Admin";
-  const isVerticalHead = activeRole === "Vertical Head";
+  const isVerticalHead = activeRole === "Vertical Head" || activeRole === "BHR";
   const currentTab = window._currentProjectTab || options.currentTab || 'all';
 
   const name = p.projectName || p["Project Name"] || "";
@@ -4597,7 +4597,7 @@ function generateProjectRowHtml(p, options = {}) {
     ? `<a href="${p.workOrderPath ? (window.NISG_API_ORIGIN + '/api/' + p.workOrderPath) : (p.workOrderUrl || p.workOrder)}" target="_blank" style="color:#006db7;text-decoration:underline;">📂 View Document</a>`
     : `<span style="color:#999;">—</span>`;
 
-  const isVerticalUser = ["Vertical Admin", "Vertical Head"].includes(activeRole);
+  const isVerticalUser = ["Vertical Admin", "Vertical Head", "BHR"].includes(activeRole);
   const selectionCompleted = localStorage.getItem("projectSelectionCompleted") === "true";
 
   // Full access for HR Admin and Accounts.
@@ -4675,7 +4675,7 @@ function syncProjectTableHeaders(tableId) {
   const fullAccessRoles = ["HR Admin", "Accounts"];
   const isFullAccess = fullAccessRoles.includes(activeRole);
   const isVerticalAdmin = activeRole === "Vertical Admin";
-  const isVerticalHead = activeRole === "Vertical Head";
+  const isVerticalHead = activeRole === "Vertical Head" || activeRole === "BHR";
   const isVerticalUser = isVerticalAdmin || isVerticalHead;
   const selectionCompleted = localStorage.getItem("projectSelectionCompleted") === "true";
   const currentTab = window._currentProjectTab || 'all';
