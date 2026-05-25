@@ -343,11 +343,16 @@
         <div id="reqDetailInner" style="transition: max-width 0.3s ease;">
           <button class="modal-close-btn" onclick="closeDetailModal()">×</button>
           <h3>Project Code Request — Details</h3>
-          
+
           <!-- Dynamic Modal Tab Bar (shown only if authorized) -->
-          <div id="modalTabBar" style="display: none; gap: 15px; border-bottom: 2px solid #e0e5f0; margin-bottom: 15px; margin-top: 10px;">
-            <button class="modal-tab-btn active" id="btnModalTabInfo" onclick="switchModalTab('info')" style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid #006db7; color: #006db7; margin-bottom: -2px; transition: all 0.2s;">ℹ️ Project Info</button>
-            <button class="modal-tab-btn" id="btnModalTabAttendance" onclick="switchModalTab('attendance')" style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; color: #666; margin-bottom: -2px; transition: all 0.2s;">📅 Attendance</button>
+          <div id="modalTabBar"
+            style="display: none; gap: 15px; border-bottom: 2px solid #e0e5f0; margin-bottom: 15px; margin-top: 10px;">
+            <button class="modal-tab-btn active" id="btnModalTabInfo" onclick="switchModalTab('info')"
+              style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid #006db7; color: #006db7; margin-bottom: -2px; transition: all 0.2s;">ℹ️
+              Project Info</button>
+            <button class="modal-tab-btn" id="btnModalTabAttendance" onclick="switchModalTab('attendance')"
+              style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; color: #666; margin-bottom: -2px; transition: all 0.2s;">📅
+              Attendance</button>
           </div>
 
           <!-- Tab Content: Info -->
@@ -359,10 +364,13 @@
           <!-- Tab Content: Attendance -->
           <div id="modalPanelAttendance" style="display: none;">
             <!-- Attendance Header & Period Selectors -->
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
               <div style="display: flex; gap: 10px; align-items: center;">
-                <label for="modalMonthSelect" style="font-weight: 700; color: #003a8f; font-size: 13px; margin: 0;">Month:</label>
-                <select id="modalMonthSelect" onchange="loadModalAttendance()" style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; font-size: 13px; font-weight: 600;">
+                <label for="modalMonthSelect"
+                  style="font-weight: 700; color: #003a8f; font-size: 13px; margin: 0;">Month:</label>
+                <select id="modalMonthSelect" onchange="loadModalAttendance()"
+                  style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; font-size: 13px; font-weight: 600;">
                   <option value="January">January</option>
                   <option value="February">February</option>
                   <option value="March">March</option>
@@ -376,9 +384,11 @@
                   <option value="November">November</option>
                   <option value="December">December</option>
                 </select>
-                
-                <label for="modalYearSelect" style="font-weight: 700; color: #003a8f; font-size: 13px; margin: 0; margin-left: 5px;">Year:</label>
-                <select id="modalYearSelect" onchange="loadModalAttendance()" style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; font-size: 13px; font-weight: 600;">
+
+                <label for="modalYearSelect"
+                  style="font-weight: 700; color: #003a8f; font-size: 13px; margin: 0; margin-left: 5px;">Year:</label>
+                <select id="modalYearSelect" onchange="loadModalAttendance()"
+                  style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; font-size: 13px; font-weight: 600;">
                   <option value="2023">2023</option>
                   <option value="2024">2024</option>
                   <option value="2025">2025</option>
@@ -386,20 +396,24 @@
                   <option value="2027">2027</option>
                 </select>
               </div>
-              <button id="modalSaveAttendanceBtn" onclick="saveModalAttendance()" style="margin: 0; padding: 8px 16px; font-size: 12px; background: #28a745; border: none; color: white; border-radius: 6px; cursor: pointer; font-weight: 700;">
+              <button id="modalSaveAttendanceBtn" onclick="saveModalAttendance()"
+                style="margin: 0; padding: 8px 16px; font-size: 12px; background: #28a745; border: none; color: white; border-radius: 6px; cursor: pointer; font-weight: 700;">
                 💾 Save All
               </button>
             </div>
 
             <!-- Empty State & Table -->
-            <div id="modalAttendanceEmpty" style="text-align: center; padding: 25px; color: #64748b; font-weight: 600; display: none;">
+            <div id="modalAttendanceEmpty"
+              style="text-align: center; padding: 25px; color: #64748b; font-weight: 600; display: none;">
               No attendance data found for this month.
             </div>
             <div id="modalAttendanceTableWrapper" style="overflow-x: auto;">
-              <table border="1" cellpadding="8" style="width:100%; border-collapse:collapse; font-size: 13px; text-align: left;">
+              <table border="1" cellpadding="8"
+                style="width:100%; border-collapse:collapse; font-size: 13px; text-align: left;">
                 <thead>
                   <tr style="background:#f1f5f9;">
-                    <th style="text-align:center; width: 40px;"><input type="checkbox" id="modalSelectAllCheckbox" checked onchange="toggleModalSelectAll(this.checked)" /></th>
+                    <th style="text-align:center; width: 40px;"><input type="checkbox" id="modalSelectAllCheckbox"
+                        checked onchange="toggleModalSelectAll(this.checked)" /></th>
                     <th>E.Code</th>
                     <th>Name</th>
                     <th>Payday</th>
@@ -422,6 +436,17 @@
       <script src="form.js" defer></script>
 
       <script>
+
+        // Hide own sidebar when running inside bhr.html iframe
+        if (window.self !== window.top) {
+          document.addEventListener('DOMContentLoaded', () => {
+            const sidebar = document.querySelector('.sidebar');
+            const main = document.querySelector('.main');
+            if (sidebar) sidebar.style.display = 'none';
+            if (main) main.style.marginLeft = '0';
+          });
+        }
+
         let _allRequests = [];
         let _currentTab = 'approved';
 
@@ -665,7 +690,7 @@
           document.getElementById('reqDetailModal').classList.add('open');
         }
 
-        window.switchModalTab = function(tab) {
+        window.switchModalTab = function (tab) {
           const infoBtn = document.getElementById('btnModalTabInfo');
           const attBtn = document.getElementById('btnModalTabAttendance');
           const infoPanel = document.getElementById('modalPanelInfo');
@@ -700,38 +725,38 @@
           }
         }
 
-        window.toggleModalSelectAll = function(checked) {
-            const tbody = document.getElementById("modalAttendanceBody");
-            if (!tbody) return;
-            tbody.querySelectorAll(".modal-row-cb").forEach(cb => {
-                cb.checked = checked;
-            });
+        window.toggleModalSelectAll = function (checked) {
+          const tbody = document.getElementById("modalAttendanceBody");
+          if (!tbody) return;
+          tbody.querySelectorAll(".modal-row-cb").forEach(cb => {
+            cb.checked = checked;
+          });
         }
 
         function formatHrSpocForDisplay(fullSpoc) {
-            if (!fullSpoc) return '';
-            if (fullSpoc.includes(' (')) {
-                return fullSpoc.split(' (')[0].trim();
-            }
-            if (typeof hrUsersList !== 'undefined' && Array.isArray(hrUsersList)) {
-                const user = hrUsersList.find(u => u.email.toLowerCase() === fullSpoc.toLowerCase().trim());
-                if (user) return user.name;
-            }
-            if (fullSpoc.includes('@')) {
-                const part = fullSpoc.split('@')[0];
-                return part.charAt(0).toUpperCase() + part.slice(1);
-            }
-            return fullSpoc.trim();
+          if (!fullSpoc) return '';
+          if (fullSpoc.includes(' (')) {
+            return fullSpoc.split(' (')[0].trim();
+          }
+          if (typeof hrUsersList !== 'undefined' && Array.isArray(hrUsersList)) {
+            const user = hrUsersList.find(u => u.email.toLowerCase() === fullSpoc.toLowerCase().trim());
+            if (user) return user.name;
+          }
+          if (fullSpoc.includes('@')) {
+            const part = fullSpoc.split('@')[0];
+            return part.charAt(0).toUpperCase() + part.slice(1);
+          }
+          return fullSpoc.trim();
         }
 
         function getDaysInMonthForYear(monthName, year) {
-            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-            const monthIndex = months.indexOf(monthName);
-            const targetYear = year || new Date().getFullYear();
-            return new Date(targetYear, monthIndex + 1, 0).getDate();
+          const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+          const monthIndex = months.indexOf(monthName);
+          const targetYear = year || new Date().getFullYear();
+          return new Date(targetYear, monthIndex + 1, 0).getDate();
         }
 
-        window.loadModalAttendance = async function() {
+        window.loadModalAttendance = async function () {
           const monthSelect = document.getElementById("modalMonthSelect");
           const yearSelect = document.getElementById("modalYearSelect");
           if (!monthSelect || !yearSelect || !window._selectedModalProject) return;
@@ -819,7 +844,7 @@
           }
         }
 
-        window.enableModalRowEditing = function(btn) {
+        window.enableModalRowEditing = function (btn) {
           const row = btn.closest("tr");
           if (!row) return;
 
@@ -833,7 +858,7 @@
           btn.style.display = "none";
         }
 
-        window.saveModalAttendance = async function() {
+        window.saveModalAttendance = async function () {
           const tbody = document.getElementById("modalAttendanceBody");
           if (!tbody) return;
 

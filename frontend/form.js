@@ -1157,8 +1157,10 @@ const showProjectTable = (projectName, projectCode) => {
 
 const showCardsView = () => {
   activeProjectTable = null;
-  document.getElementById('projectCardsView').style.display = 'grid';
-  document.getElementById('onboardingTableView').style.display = 'none';
+  const cardsView = document.getElementById('projectCardsView');
+  const tableView = document.getElementById('onboardingTableView');
+  if (cardsView) cardsView.style.display = 'grid';
+  if (tableView) tableView.style.display = 'none';
   
   const searchProjectEl = document.getElementById('searchProject');
   if (searchProjectEl) {

@@ -775,6 +775,17 @@
 
 
           <script>
+
+            // Hide own sidebar when running inside bhr.html iframe
+            if (window.self !== window.top) {
+              document.addEventListener('DOMContentLoaded', () => {
+                const sidebar = document.querySelector('.sidebar');
+                const main = document.querySelector('.main');
+                if (sidebar) sidebar.style.display = 'none';
+                if (main) main.style.marginLeft = '0';
+              });
+            }
+
             function updateUserProfile() {
               const employeeName = localStorage.getItem("employeeName") || "Staff";
               const email = localStorage.getItem("email") || "";

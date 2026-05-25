@@ -49,6 +49,7 @@ const UserSchema = new mongoose.Schema(
         "System Admin",
         "Project Admin",
         "Accounts",
+        "BHR",
       ],
 
       default: "HR",
@@ -71,6 +72,7 @@ const UserSchema = new mongoose.Schema(
           "System Admin",
           "Project Admin",
           "Accounts",
+          "BHR",
         ]
 
       }],

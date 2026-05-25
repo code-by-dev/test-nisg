@@ -10,6 +10,17 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="config.js"></script>
   <script>
+
+    // Hide own sidebar when running inside bhr.html iframe
+    if (window.self !== window.top) {
+      document.addEventListener('DOMContentLoaded', () => {
+        const sidebar = document.querySelector('.sidebar');
+        const main = document.querySelector('.main');
+        if (sidebar) sidebar.style.display = 'none';
+        if (main) main.style.marginLeft = '0';
+      });
+    }
+
     (function () {
       const role = localStorage.getItem("employeeType");
       const actor = localStorage.getItem("nisg_actor");
@@ -464,7 +475,7 @@
       padding: 20px;
       border-radius: 18px;
       background: #f6f8fc;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
     }
 
     .history-sidebar h3 {
@@ -986,7 +997,8 @@
 
         <!-- TAB 6 -->
         <div id="tab6" class="tab-content">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px;">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px;">
             <h3>Resigned Details</h3>
             <button id="saveResignedDetailsBtn" onclick="saveAllAttendance()" class="proceed-btn"
               style="margin: 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #006db7, #005a96); display: flex; align-items: center; gap: 8px;">
@@ -1114,20 +1126,23 @@
         <div class="modal-header">
           <div>
             <h2>Payroll History</h2>
-            <p style="margin:8px 0 0; color:#5a6981; font-size:14px;">Filter saved payroll records, view details, and edit entries securely.</p>
+            <p style="margin:8px 0 0; color:#5a6981; font-size:14px;">Filter saved payroll records, view details, and
+              edit entries securely.</p>
           </div>
           <button class="modal-close-btn" onclick="closePayrollHistory()">×</button>
         </div>
         <div class="modal-toolbar">
           <select id="historyMonthFilter" onchange="loadPayrollHistory(1)"></select>
           <select id="historyYearFilter" onchange="loadPayrollHistory(1)"></select>
-          <input id="historySearchInput" type="search" placeholder="Search employee, project, or remark" oninput="loadPayrollHistory(1)">
+          <input id="historySearchInput" type="search" placeholder="Search employee, project, or remark"
+            oninput="loadPayrollHistory(1)">
           <button onclick="loadPayrollHistory(1)">Refresh</button>
         </div>
         <div class="modal-body">
           <div class="modal-table-wrapper">
             <div id="historyLoadingState" class="history-loading-state">Loading payroll history…</div>
-            <div id="historyEmptyState" class="history-empty-state" style="display:none;">No payroll records found.</div>
+            <div id="historyEmptyState" class="history-empty-state" style="display:none;">No payroll records found.
+            </div>
             <div id="historyTableWrapper" style="display:none;">
               <div style="overflow:auto; width:100%;">
                 <table class="history-table">
@@ -1205,7 +1220,8 @@
             </div>
             <input id="detailPayrollRecordId" type="hidden">
             <div class="history-sidebar-footer">
-              <button onclick="savePayrollHistoryDetail()" id="historyDetailSaveBtn" style="display:none;">Save Changes</button>
+              <button onclick="savePayrollHistoryDetail()" id="historyDetailSaveBtn" style="display:none;">Save
+                Changes</button>
               <button onclick="closePayrollHistoryDetail()" style="background:#bdc3c7;">Close Detail</button>
             </div>
           </div>
@@ -2420,20 +2436,20 @@
         if (!tbody) return;
         const rows = tbody.querySelectorAll("tr");
         const revisions = [];
-        
+
         let validationError = false;
-        
+
         rows.forEach(row => {
           if (row.cells.length === 1 && row.cells[0].colSpan > 1) return;
           if (row.getAttribute("data-editing") !== "true") return;
-          
+
           const employeeName = row.children[1]?.innerText?.trim() || '';
           const employeeCode = row.children[2]?.innerText?.trim() || '';
           const wef = row.querySelector('input[type="date"]')?.value || '';
           const oldCtc = row.querySelector('input[name="oldCtc"]')?.value || '';
           const newCtc = row.querySelector('input[name="newCtc"]')?.value || '';
           const remarks = row.querySelector('input[name="remarks"]')?.value || '';
-          
+
           if (!wef || !newCtc) {
             alert(`Please fill in both WEF date and New CTC for employee ${employeeName} (${employeeCode}).`);
             validationError = true;
@@ -2448,9 +2464,9 @@
             remarks
           });
         });
-        
+
         if (validationError) return;
-        
+
         if (revisions.length === 0) {
           alert("No salary revisions to save. Please click 'Update' on an employee's row, enter a WEF date and New CTC, then click 'Save All'.");
           return;
@@ -2470,9 +2486,9 @@
 
           const res = await fetch(`${PAYROLL_API_BASE}/attendance/salary-revision`, {
             method: 'POST',
-            headers: { 
+            headers: {
               ...getAuthHeaders(),
-              'Content-Type': 'application/json' 
+              'Content-Type': 'application/json'
             },
             body: JSON.stringify(payload)
           });
@@ -2486,7 +2502,7 @@
             if (row.getAttribute("data-editing") === "true") {
               row.setAttribute("data-editing", "false");
               row.style.background = "";
-              
+
               // Disable inputs in this row
               row.querySelectorAll('input:not([type="checkbox"]), select').forEach(element => {
                 element.disabled = true;
@@ -2499,7 +2515,7 @@
                 actionBtn.disabled = false;
                 actionBtn.style.opacity = "1";
               }
-              
+
               // Proactively update Old CTC
               const newCtcVal = row.querySelector('input[name="newCtc"]')?.value || '';
               const oldCtcInput = row.querySelector('input[name="oldCtc"]');

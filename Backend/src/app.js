@@ -24,6 +24,7 @@ const invoiceRoutes = require("./routes/invoiceRoutes");
 const invoiceDetailRoutes = require("./routes/invoiceDetailRoutes");
 const bankDetailRoutes = require("./routes/bankDetailRoutes");
 const fileRoutes = require("./routes/fileRoutes");
+const bhrRoutes = require("./routes/bhrRoutes");
 const ProjectCode = require("./models/ProjectCode");
 const OnboardingSubmission = require("./models/OnboardingSubmission");
 
@@ -120,6 +121,11 @@ function createApp() {
   app.post("/api/files/upload", uploadLimiter);
   app.get("/api/files/download/:fileId", downloadLimiter);
   app.use("/api/files", fileRoutes);
+
+  // =========================
+  // 🏢 BHR ROUTES (Role-Protected)
+  // =========================
+  app.use("/api/bhr", bhrRoutes);
 
   // =========================
   // 📦 MAIN ROUTES
