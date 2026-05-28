@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Onboarding Projects</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background:#f7f9fc; font-family: Arial, sans-serif; padding: 20px; }
+    h1 { color:#2c3e50; }
+    .project-cards-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap:18px; margin-top:16px; }
+    .project-card { background:#fff; border-radius:10px; padding:18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); cursor:pointer; }
+    .project-card h3{ margin:0 0 8px 0; font-size:16px }
+    .project-card .meta{ color:#666; font-size:13px }
+  </style>
+</head>
+<body>
+  <h1>Onboarding - Projects</h1>
+  <p style="color:#555">Click a project to open its onboarding list.</p>
+  <div id="projectCardsView" class="project-cards-grid"></div>
+
+  <script>
+    const SAMPLE_PROJECTS = [
+      { name: 'Project Alpha', code: 'ALPHA001', client: 'Client A', employees: 5 },
+      { name: 'Project Beta', code: 'BETA002', client: 'Client B', employees: 3 },
+      { name: 'Project Gamma', code: 'GAMMA003', client: 'Client C', employees: 8 }
+    ];
+
+    function renderCards() {
+      const container = document.getElementById('projectCardsView');
+      container.innerHTML = '';
+      SAMPLE_PROJECTS.forEach(p => {
+        const el = document.createElement('div');
+        el.className = 'project-card';
+        el.innerHTML = `<h3>${p.name}</h3><div class="meta">Code: ${p.code} • ${p.client}</div><div style="margin-top:12px;color:#1976d2;font-weight:600">Employees: ${p.employees}</div>`;
+        el.onclick = () => { window.location.href = 'project_onboarding.html?code=' + encodeURIComponent(p.code); };
+        container.appendChild(el);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', renderCards);
+  </script>
+</body>
+</html>
