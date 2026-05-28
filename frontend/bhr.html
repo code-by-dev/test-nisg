@@ -10,356 +10,81 @@
   <link rel="stylesheet" href="global-ui.css" />
   <script src="config.js"></script>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      background: #f7f9fc;
-      font-family: Arial, sans-serif;
-    }
-
-    .dashboard {
-      background: #f7f9fc;
-    }
-
-    .main {
-      background: #f7f9fc;
-      margin-left: 300px;
-      padding: 0;
-      overflow-y: auto;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #f7f9fc; font-family: Arial, sans-serif; }
+    .dashboard { background: #f7f9fc; }
+    .main { background: #f7f9fc; margin-left: 300px; padding: 0; overflow-y: auto; }
 
     .sidebar {
-      width: 260px;
-      height: calc(100vh - 40px);
-      position: fixed;
-      top: 20px;
-      left: 20px;
-      z-index: 100;
-      padding: 28px 18px 22px;
-      border-radius: 26px;
-      overflow: hidden;
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
+      width: 260px; height: calc(100vh - 40px); position: fixed;
+      top: 20px; left: 20px; z-index: 100; padding: 28px 18px 22px;
+      border-radius: 26px; overflow: hidden; box-sizing: border-box;
+      display: flex; flex-direction: column;
       background: linear-gradient(180deg, #1d3d8f 0%, #0d57bb 38%, #0b86d8 72%, #1db0e8 100%);
-      box-shadow: 12px 0 26px rgba(0, 68, 140, 0.2);
+      box-shadow: 12px 0 26px rgba(0,68,140,0.2);
     }
-
     .sidebar::after {
-      content: "";
-      position: absolute;
-      left: -25%;
-      bottom: -90px;
-      width: 150%;
-      height: 230px;
-      background:
-        radial-gradient(140% 90% at 50% 0%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.12) 35%, rgba(255, 255, 255, 0.03) 60%, rgba(255, 255, 255, 0) 75%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 100%);
-      border-radius: 50% 50% 0 0;
-      pointer-events: none;
+      content: ""; position: absolute; left: -25%; bottom: -90px;
+      width: 150%; height: 230px;
+      background: radial-gradient(140% 90% at 50% 0%, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.12) 35%, rgba(255,255,255,0.03) 60%, rgba(255,255,255,0) 75%),
+        linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 100%);
+      border-radius: 50% 50% 0 0; pointer-events: none;
     }
 
-    .bhr-profile {
-      position: relative;
-      z-index: 1;
-      margin-bottom: 30px;
-      text-align: center;
-      cursor: pointer;
-      padding: 10px;
-      border-radius: 15px;
-      transition: background 0.3s;
-    }
+    .bhr-profile { position: relative; z-index: 1; margin-bottom: 30px; text-align: center; cursor: pointer; padding: 10px; border-radius: 15px; transition: background 0.3s; }
+    .bhr-profile:hover { background: rgba(255,255,255,0.1); }
+    .bhr-img { width: 65px; height: 65px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.75); object-fit: cover; }
+    .bhr-name { margin-top: 12px; font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+    .bhr-email { font-size: 11px; color: rgba(255,255,255,0.8); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .bhr-profile:hover {
-      background: rgba(255, 255, 255, 0.1);
-    }
+    .sidebar-menu { position: relative; z-index: 1; list-style: none; padding: 0; margin: 0 0 auto; }
+    .sidebar-menu li { margin-bottom: 12px; }
+    .sidebar-menu a { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; color: rgba(255,255,255,0.85); text-decoration: none; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+    .sidebar-menu a:hover, .sidebar-menu a.active { background: rgba(255,255,255,0.2); color: #fff; }
+    .sidebar-menu .icon { font-size: 18px; }
 
-    .bhr-img {
-      width: 65px;
-      height: 65px;
-      border-radius: 50%;
-      border: 3px solid rgba(255, 255, 255, 0.75);
-      object-fit: cover;
-    }
+    .logout-btn { position: relative; z-index: 1; padding: 12px 16px; margin-top: 20px; border: 1px solid rgba(255,255,255,0.3); border-radius: 10px; background: rgba(255,255,255,0.1); color: #fff; font-weight: 600; cursor: pointer; transition: all 0.3s; font-size: 14px; }
+    .logout-btn:hover { background: rgba(255,255,255,0.2); }
 
-    .bhr-name {
-      margin-top: 12px;
-      font-size: 16px;
-      font-weight: 700;
-      color: #fff;
-      margin-bottom: 2px;
-    }
+    .content-section { display: none; min-height: calc(100vh - 80px); }
+    .content-section.active { display: block; }
+    .content-section.padded { padding: 30px 40px; }
 
-    .bhr-email {
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.8);
-      margin: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .iframe-section { width: 100%; height: 100%; border: none; display: block; }
 
-    .sidebar-menu {
-      position: relative;
-      z-index: 1;
-      list-style: none;
-      padding: 0;
-      margin: 0 0 auto;
-    }
+    .section-header { color: #006db7; font-size: 28px; margin-bottom: 30px; font-weight: 700; border-bottom: 2px solid #006db7; padding-bottom: 10px; }
 
-    .sidebar-menu li {
-      margin-bottom: 12px;
-    }
+    .dashboard-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; margin-top: 30px; }
+    .dashboard-card { background: white; border-radius: 16px; padding: 40px; text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,0.08); border: 1px solid #e8edf5; transition: transform 0.22s ease, box-shadow 0.22s ease; }
+    .dashboard-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
+    .dashboard-card .icon { font-size: 48px; margin-bottom: 15px; }
+    .dashboard-card h3 { color: #2c3e50; font-size: 18px; margin-bottom: 10px; font-weight: 700; }
+    .dashboard-card p { color: #7f8c8d; font-size: 14px; }
 
-    .sidebar-menu a {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      border-radius: 10px;
-      color: rgba(255, 255, 255, 0.85);
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s;
-    }
+    .workspace-cards { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin-top: 28px; }
+    .workspace-card { position: relative; min-height: 130px; border-radius: 16px; padding: 26px 20px 20px; background: radial-gradient(circle at 50% -20%, #e0e2e8 10%, #8fa7ff 60%, #5174f3 100%); border: 1px solid #e3dacb; cursor: pointer; transition: transform 0.22s ease, box-shadow 0.22s ease; }
+    .workspace-card:hover { transform: translateY(-5px); box-shadow: -12px 0 18px rgba(173,216,230,1), 12px 0 18px rgba(255,182,193,1), 0 14px 24px rgba(0,0,0,.10); }
+    .workspace-card .card-icon { height: 44px; width: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 10px; background: #006db7; color: #fff; }
+    .workspace-card h3 { color: #2f2a24; margin: 2px 0 6px; font-size: 18px; font-weight: 700; }
+    .workspace-card p { margin: 0; color: #5b5248; font-size: 12px; line-height: 1.4; }
 
-    .sidebar-menu a:hover,
-    .sidebar-menu a.active {
-      background: rgba(255, 255, 255, 0.2);
-      color: #fff;
-    }
-
-    .sidebar-menu .icon {
-      font-size: 18px;
-    }
-
-    .logout-btn {
-      position: relative;
-      z-index: 1;
-      padding: 12px 16px;
-      margin-top: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s;
-      font-size: 14px;
-    }
-
-    .logout-btn:hover {
-      background: rgba(255, 255, 255, 0.2);
-    }
-
-    /* Content sections */
-    .content-section {
-      display: none;
-      min-height: calc(100vh - 80px);
-    }
-
-    .content-section.active {
-      display: block;
-    }
-
-    /* Dashboard & workspace sections get padding, iframe sections get none */
-    .content-section.padded {
-      padding: 30px 40px;
-    }
-
-    /* Iframe sections: full height, no padding */
-    .iframe-section {
-      width: 100%;
-      height: calc(100vh - 40px);
-      border: none;
-      display: block;
-    }
-
-    .section-header {
-      color: #006db7;
-      font-size: 28px;
-      margin-bottom: 30px;
-      font-weight: 700;
-      border-bottom: 2px solid #006db7;
-      padding-bottom: 10px;
-    }
-
-    /* Dashboard Cards */
-    .dashboard-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 24px;
-      margin-top: 30px;
-    }
-
-    .dashboard-card {
-      background: white;
-      border-radius: 16px;
-      padding: 40px;
-      text-align: center;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-      border: 1px solid #e8edf5;
-      transition: transform 0.22s ease, box-shadow 0.22s ease;
-    }
-
-    .dashboard-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
-    }
-
-    .dashboard-card .icon {
-      font-size: 48px;
-      margin-bottom: 15px;
-    }
-
-    .dashboard-card h3 {
-      color: #2c3e50;
-      font-size: 18px;
-      margin-bottom: 10px;
-      font-weight: 700;
-    }
-
-    .dashboard-card p {
-      color: #7f8c8d;
-      font-size: 14px;
-    }
-
-    /* Workspace Cards */
-    .workspace-cards {
-      display: grid;
-      gap: 20px;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      margin-top: 28px;
-    }
-
-    .workspace-card {
-      position: relative;
-      min-height: 130px;
-      border-radius: 16px;
-      padding: 26px 20px 20px;
-      background: radial-gradient(circle at 50% -20%, #e0e2e8 10%, #8fa7ff 60%, #5174f3 100%);
-      border: 1px solid #e3dacb;
-      cursor: pointer;
-      transition: transform 0.22s ease, box-shadow 0.22s ease;
-    }
-
-    .workspace-card:hover {
-      transform: translateY(-5px);
-      box-shadow: -12px 0 18px rgba(173, 216, 230, 1), 12px 0 18px rgba(255, 182, 193, 1), 0 14px 24px rgba(0, 0, 0, .10);
-    }
-
-    .workspace-card .card-icon {
-      height: 44px;
-      width: 44px;
-      border-radius: 12px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      margin-bottom: 10px;
-      background: #006db7;
-      color: #fff;
-    }
-
-    .workspace-card h3 {
-      color: #2f2a24;
-      margin: 2px 0 6px;
-      font-size: 18px;
-      font-weight: 700;
-    }
-
-    .workspace-card p {
-      margin: 0;
-      color: #5b5248;
-      font-size: 12px;
-      line-height: 1.4;
-    }
-
-    /* Loading overlay for iframes */
-    .iframe-wrapper {
-      position: relative;
-      width: 100%;
-      height: calc(100vh - 40px);
-    }
-
-    .iframe-loader {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #f7f9fc;
-      flex-direction: column;
-      gap: 16px;
-      z-index: 10;
-    }
-
-    .iframe-loader.hidden {
-      display: none;
-    }
-
-    .loader-spinner {
-      width: 44px;
-      height: 44px;
-      border: 4px solid #e0e5f0;
-      border-top-color: #006db7;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-
-    .loader-text {
-      color: #006db7;
-      font-weight: 600;
-      font-size: 14px;
-    }
-
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    .iframe-section {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
+    .iframe-wrapper { position: relative; width: 100%; height: calc(100vh - 40px); }
+    .iframe-loader { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #f7f9fc; flex-direction: column; gap: 16px; z-index: 10; }
+    .iframe-loader.hidden { display: none; }
+    .loader-spinner { width: 44px; height: 44px; border: 4px solid #e0e5f0; border-top-color: #006db7; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    .loader-text { color: #006db7; font-weight: 600; font-size: 14px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     @media (max-width: 768px) {
-      .main {
-        margin-left: 0;
-      }
-
-      .sidebar {
-        width: 100%;
-        height: auto;
-        position: relative;
-        top: 0;
-        left: 0;
-        margin-bottom: 20px;
-      }
-
-      .content-section.padded {
-        padding: 20px;
-      }
-
-      .dashboard-cards,
-      .workspace-cards {
-        grid-template-columns: 1fr;
-      }
+      .main { margin-left: 0; }
+      .sidebar { width: 100%; height: auto; position: relative; top: 0; left: 0; margin-bottom: 20px; }
+      .content-section.padded { padding: 20px; }
+      .dashboard-cards, .workspace-cards { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 
 <body>
-  <!-- IMMEDIATE AUTH CHECK before any content renders -->
   <script>
     (function immediateAuthCheck() {
       const token = localStorage.getItem('token');
@@ -369,11 +94,9 @@
       }
     })();
 
-    // Defined early so inline onload attributes on iframes don't throw ReferenceErrors
     function onIframeLoad(iframe, loaderId) {
       const loader = document.getElementById(loaderId);
       if (loader) loader.classList.add("hidden");
-
       try {
         const iw = iframe.contentWindow;
         if (iw) {
@@ -383,30 +106,14 @@
           iw.localStorage.setItem("email", localStorage.getItem("email") || "");
           iw.localStorage.setItem("userId", localStorage.getItem("userId") || "");
         }
-
         const iDoc = iframe.contentDocument || (iw ? iw.document : null);
         if (iDoc) {
-          // Hide inner sidebar and reset margin
           const innerSidebar = iDoc.querySelector('.sidebar');
           const innerMain = iDoc.querySelector('.main');
           if (innerSidebar) innerSidebar.style.display = 'none';
           if (innerMain) innerMain.style.marginLeft = '0';
-
-          // Hide inner navbar if any
           const innerNav = iDoc.querySelector("nav, .navbar, .topbar, header");
           if (innerNav) innerNav.style.display = "none";
-
-          // Special logic for specific sections if needed
-          if (iframe.id === 'iframeInvoice') {
-            if (iw && typeof iw.showSection === 'function') {
-              iw.showSection('raiseInvoice');
-            }
-            const invoiceSection = iDoc.getElementById('raiseInvoiceSection');
-            if (invoiceSection) {
-              iDoc.querySelectorAll('.content-section').forEach(s => s.style.display = 'none');
-              invoiceSection.style.display = 'block';
-            }
-          }
         }
       } catch (e) {
         console.warn("iframe setup skipped:", e.message);
@@ -423,31 +130,11 @@
       </div>
 
       <ul class="sidebar-menu">
-        <li>
-          <a href="#" onclick="showSection('dashboard', event)" id="navDashboard" class="active">
-            <span class="icon">🏠</span> Dashboard
-          </a>
-        </li>
-        <li>
-          <a href="#" onclick="showSection('workspace', event)" id="navWorkspace">
-            <span class="icon">🔒</span> My Workspace
-          </a>
-        </li>
-        <li>
-          <a href="#" onclick="showSection('invoice', event)" id="navInvoice">
-            <span class="icon">📄</span> Raise Invoice
-          </a>
-        </li>
-        <li>
-          <a href="#" onclick="showSection('onboarding', event)" id="navOnboarding">
-            <span class="icon">📋</span> Employee Form
-          </a>
-        </li>
-        <li>
-          <a href="#" onclick="showSection('payroll', event)" id="navPayroll">
-            <span class="icon">💰</span> Monthly Payroll
-          </a>
-        </li>
+        <li><a href="#" onclick="showSection('dashboard', event)" id="navDashboard" class="active"><span class="icon">&#127968;</span> Dashboard</a></li>
+        <li><a href="#" onclick="showSection('workspace', event)" id="navWorkspace"><span class="icon">&#128274;</span> My Workspace</a></li>
+        <li><a href="#" onclick="showSection('invoice', event)" id="navInvoice"><span class="icon">&#128196;</span> Raise Invoice</a></li>
+        <li><a href="#" onclick="showSection('onboarding', event)" id="navOnboarding"><span class="icon">&#128203;</span> Employee Form</a></li>
+        <li><a href="#" onclick="showSection('payroll', event)" id="navPayroll"><span class="icon">&#128176;</span> Monthly Payroll</a></li>
       </ul>
 
       <button class="logout-btn" onclick="logout()">Logout</button>
@@ -455,220 +142,172 @@
 
     <div class="main">
 
-      <!-- ── DASHBOARD ── -->
+      <!-- DASHBOARD -->
       <div id="sectionDashboard" class="content-section padded active">
         <h1 class="section-header">Dashboard</h1>
         <p style="color:#2c3e50;font-size:16px;margin-bottom:30px;">Welcome to BHR Dashboard</p>
         <div class="dashboard-cards">
-          <div class="dashboard-card">
-            <div class="icon">📊</div>
-            <h3>Projects Overview</h3>
-            <p>Coming Soon</p>
-          </div>
-          <div class="dashboard-card">
-            <div class="icon">👥</div>
-            <h3>Employees</h3>
-            <p>Coming Soon</p>
-          </div>
-          <div class="dashboard-card">
-            <div class="icon">📄</div>
-            <h3>Invoices</h3>
-            <p>Coming Soon</p>
-          </div>
-          <div class="dashboard-card">
-            <div class="icon">💼</div>
-            <h3>Modules</h3>
-            <p>Updating Modules</p>
-          </div>
+          <div class="dashboard-card"><div class="icon">&#128202;</div><h3>Projects Overview</h3><p>Coming Soon</p></div>
+          <div class="dashboard-card"><div class="icon">&#128101;</div><h3>Employees</h3><p>Coming Soon</p></div>
+          <div class="dashboard-card"><div class="icon">&#128196;</div><h3>Invoices</h3><p>Coming Soon</p></div>
+          <div class="dashboard-card"><div class="icon">&#128188;</div><h3>Modules</h3><p>Updating Modules</p></div>
         </div>
       </div>
 
-      <!-- ── MY WORKSPACE ── -->
+      <!-- MY WORKSPACE — multiple cards (project onboarding + onboarding list + project codes) -->
       <div id="sectionWorkspace" class="content-section padded">
         <h1 class="section-header">My Workspace</h1>
         <div class="workspace-cards">
+          <div class="workspace-card" onclick="showSection('projectOnboarding', event)">
+            <div class="card-icon">&#128221;</div>
+            <h3>Project Onboarding</h3>
+            <p>Create / manage onboarding for a specific project</p>
+          </div>
+
+          <div class="workspace-card" onclick="showSection('onboardingProjects', event)">
+            <div class="card-icon">&#128230;</div>
+            <h3>Onboarding Projects</h3>
+            <p>List of projects with onboarding forms</p>
+          </div>
+
           <div class="workspace-card" onclick="showSection('projectCodes', event)">
-            <div class="card-icon">📋</div>
-            <h3>List of Project Codes</h3>
+            <div class="card-icon">&#128203;</div>
+            <h3>List of All Projects</h3>
             <p>View and manage all project codes</p>
           </div>
-          <div class="workspace-card" onclick="showSection('offerLetter', event)">
-            <div class="card-icon">🚀</div>
-            <h3>Project Onboarding</h3>
-            <p>Onboard new projects</p>
-          </div>
-          <div class="workspace-card" onclick="showSection('offerLetter', event)">
-            <div class="card-icon">✅</div>
-            <h3>List of Onboarded Projects</h3>
-            <p>View all onboarded projects</p>
-          </div>
         </div>
       </div>
 
-      <!-- ── RAISE INVOICE (iframe → vertical-admin.html) ── -->
+      <!-- RAISE INVOICE -->
       <div id="sectionInvoice" class="content-section">
         <div class="iframe-wrapper">
-          <div class="iframe-loader" id="loaderInvoice">
-            <div class="loader-spinner"></div>
-            <span class="loader-text">Loading Raise Invoice...</span>
-          </div>
-          <iframe id="iframeInvoice" class="iframe-section" data-src="raise-invoice.html"
-            onload="onIframeLoad(this, 'loaderInvoice')">
-          </iframe>
+          <div class="iframe-loader" id="loaderInvoice"><div class="loader-spinner"></div><span class="loader-text">Loading Raise Invoice...</span></div>
+          <iframe id="iframeInvoice" class="iframe-section" data-src="raise-invoice.html" onload="onIframeLoad(this, 'loaderInvoice')"></iframe>
         </div>
       </div>
 
-      <!-- ── EMPLOYEE INFORMATION FORM (iframe → onboardingform.html) ── -->
+      <!-- EMPLOYEE FORM -->
       <div id="sectionOnboarding" class="content-section">
         <div class="iframe-wrapper">
-          <div class="iframe-loader" id="loaderOnboarding">
-            <div class="loader-spinner"></div>
-            <span class="loader-text">Loading Employee Form...</span>
-          </div>
-          <iframe id="iframeOnboarding" class="iframe-section" data-src="onboardingform.html"
-            onload="onIframeLoad(this, 'loaderOnboarding')"></iframe>
+          <div class="iframe-loader" id="loaderOnboarding"><div class="loader-spinner"></div><span class="loader-text">Loading Employee Form...</span></div>
+          <iframe id="iframeOnboarding" class="iframe-section" data-src="onboardingform.html" onload="onIframeLoad(this, 'loaderOnboarding')"></iframe>
         </div>
       </div>
 
-      <!-- ── MONTHLY PAYROLL (iframe → monthlyPayrollInput.html) ── -->
+      <!-- MONTHLY PAYROLL -->
       <div id="sectionPayroll" class="content-section">
         <div class="iframe-wrapper">
-          <div class="iframe-loader" id="loaderPayroll">
-            <div class="loader-spinner"></div>
-            <span class="loader-text">Loading Monthly Payroll...</span>
-          </div>
-          <iframe id="iframePayroll" class="iframe-section" data-src="monthlyPayrollInput.html"
-            onload="onIframeLoad(this, 'loaderPayroll')"></iframe>
+          <div class="iframe-loader" id="loaderPayroll"><div class="loader-spinner"></div><span class="loader-text">Loading Monthly Payroll...</span></div>
+          <iframe id="iframePayroll" class="iframe-section" data-src="monthlyPayrollInput.html" onload="onIframeLoad(this, 'loaderPayroll')"></iframe>
         </div>
       </div>
 
-      <!-- ── PROJECT CODES (iframe → ProjectCodes.html) ── -->
+      <!-- PROJECT CODES -->
       <div id="sectionProjectCodes" class="content-section">
         <div class="iframe-wrapper">
-          <div class="iframe-loader" id="loaderProjectCodes">
-            <div class="loader-spinner"></div>
-            <span class="loader-text">Loading Project Codes...</span>
-          </div>
-          <iframe id="iframeProjectCodes" class="iframe-section" data-src="ProjectCodes.html"
-            onload="onIframeLoad(this, 'loaderProjectCodes')"></iframe>
+          <div class="iframe-loader" id="loaderProjectCodes"><div class="loader-spinner"></div><span class="loader-text">Loading Project Codes...</span></div>
+          <iframe id="iframeProjectCodes" class="iframe-section" data-src="ProjectCodes.html" onload="onIframeLoad(this, 'loaderProjectCodes')"></iframe>
         </div>
       </div>
 
-      <!-- ── OFFER LETTER / ONBOARDED PROJECTS (iframe → offerletter.html) ── -->
-      <div id="sectionOfferLetter" class="content-section">
+      <!-- ONBOARDING PROJECTS (cards list) -->
+      <div id="sectionOnboardingProjects" class="content-section">
         <div class="iframe-wrapper">
-          <div class="iframe-loader" id="loaderOfferLetter">
-            <div class="loader-spinner"></div>
-            <span class="loader-text">Loading Onboarded Projects...</span>
-          </div>
-          <iframe id="iframeOfferLetter" class="iframe-section" data-src="projects.html"
-            onload="onIframeLoad(this, 'loaderOfferLetter')"></iframe>
+          <div class="iframe-loader" id="loaderOnboardingProjects"><div class="loader-spinner"></div><span class="loader-text">Loading Onboarding Projects...</span></div>
+          <iframe id="iframeOnboardingProjects" class="iframe-section" data-src="onboarding_projects.html" onload="onIframeLoad(this, 'loaderOnboardingProjects')"></iframe>
         </div>
       </div>
 
-    </div><!-- /.main -->
-  </div><!-- /.dashboard -->
+      <!-- PROJECT ONBOARDING (single project list) -->
+      <div id="sectionProjectOnboarding" class="content-section">
+        <div class="iframe-wrapper">
+          <div class="iframe-loader" id="loaderProjectOnboarding"><div class="loader-spinner"></div><span class="loader-text">Loading Project Onboarding...</span></div>
+          <iframe id="iframeProjectOnboarding" class="iframe-section" data-src="project_onboarding.html" onload="onIframeLoad(this, 'loaderProjectOnboarding')"></iframe>
+        </div>
+      </div>
+
+    </div>
+  </div>
 
   <script>
-    // ── CONFIG ──────────────────────────────────────────────────
-    if (typeof API_BASE === "undefined") {
-      window.API_BASE = ["localhost", "127.0.0.1"].includes(window.location.hostname)
-        ? `http://${window.location.hostname}:5000`
-        : (window.location.hostname === "43.231.249.169"
-          ? "http://43.231.249.169:5000"
-          : "https://saral.nisg.org");
+    if (typeof window.API_BASE === "undefined") {
+      window.API_BASE = ["localhost","127.0.0.1"].includes(window.location.hostname)
+        ? "http://" + window.location.hostname + ":5000"
+        : "https://saral.nisg.org";
     }
 
-    // ── INIT ────────────────────────────────────────────────────
     document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("userDisplayName").textContent =
-        localStorage.getItem("employeeName") || "BHR User";
-      document.getElementById("userDisplayEmail").textContent =
-        localStorage.getItem("email") || "user@nisg.org";
+      document.getElementById("userDisplayName").textContent = localStorage.getItem("employeeName") || "BHR User";
+      document.getElementById("userDisplayEmail").textContent = localStorage.getItem("email") || "user@nisg.org";
     });
 
-    // ── IFRAME HELPERS ──────────────────────────────────────────
-
-    /**
-     * Lazy-loads an iframe: sets its src only the first time its section is shown.
-     */
-    // In bhr.html, change lazyLoadIframe() to inject token before setting src
     function lazyLoadIframe(iframeId) {
       const iframe = document.getElementById(iframeId);
       if (!iframe || iframe.dataset.loaded) return;
       iframe.dataset.loaded = 'true';
-
-      // Pre-set localStorage in the iframe's origin BEFORE loading
-      // Since same origin, we can set it directly — the page will read it on load
-      localStorage.setItem('token', localStorage.getItem('token'));
-      localStorage.setItem('employeeType', localStorage.getItem('employeeType'));
-      localStorage.setItem('employeeName', localStorage.getItem('employeeName'));
-      localStorage.setItem('email', localStorage.getItem('email'));
-
       iframe.src = iframe.dataset.src;
     }
 
-    // ── NAVIGATION ──────────────────────────────────────────────
-
-    // Map sectionId → { navId, iframeId }
     const SECTION_MAP = {
-      dashboard: { navId: "navDashboard" },
-      workspace: { navId: "navWorkspace" },
-      invoice: { navId: "navInvoice", iframeId: "iframeInvoice" },
-      onboarding: { navId: "navOnboarding", iframeId: "iframeOnboarding" },
-      payroll: { navId: "navPayroll", iframeId: "iframePayroll" },
-      projectCodes: { iframeId: "iframeProjectCodes" },
-      offerLetter: { iframeId: "iframeOfferLetter" },
+      dashboard:        { navId: "navDashboard" },
+      workspace:        { navId: "navWorkspace" },
+      invoice:          { navId: "navInvoice",    iframeId: "iframeInvoice" },
+      onboarding:       { navId: "navOnboarding", iframeId: "iframeOnboarding" },
+      payroll:          { navId: "navPayroll",     iframeId: "iframePayroll" },
+      projectCodes:     { iframeId: "iframeProjectCodes" },
+      onboardingProjects: { iframeId: "iframeOnboardingProjects" },
+      projectOnboarding:  { iframeId: "iframeProjectOnboarding" },
     };
 
-    function showSection(sectionId, event) {
+    function showSection(sectionId, event, replaceHistory) {
       if (event) event.preventDefault();
 
-      // Update URL hash
-      window.history.replaceState({}, "", `bhr.html#${sectionId}`);
+      const state = { sectionId };
+      const url = "bhr-dashboard.html#" + sectionId;
+      if (replaceHistory) { window.history.replaceState(state, "", url); }
+      else                { window.history.pushState(state, "", url); }
 
-      // Hide all sections & deactivate all nav links
-      document.querySelectorAll(".content-section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".content-section").forEach(s => {
+        s.classList.remove("active");
+        s.style.display = "none";
+      });
       document.querySelectorAll(".sidebar-menu a").forEach(a => a.classList.remove("active"));
 
-      // Show target section
       const key = sectionId.charAt(0).toUpperCase() + sectionId.slice(1);
-      const target = document.getElementById(`section${key}`);
-      if (target) target.classList.add("active");
+      const target = document.getElementById("section" + key);
+      if (target) {
+        target.classList.add("active");
+        target.style.display = "block";
+      }
 
-      // Activate correct nav link
       const meta = SECTION_MAP[sectionId];
       if (meta && meta.navId) {
         const navEl = document.getElementById(meta.navId);
         if (navEl) navEl.classList.add("active");
       }
-
-      // Lazy-load iframe if this section has one
       if (meta && meta.iframeId) {
         lazyLoadIframe(meta.iframeId);
       }
     }
 
-    // ── LOGOUT ──────────────────────────────────────────────────
+    window.addEventListener('popstate', event => {
+      const sectionId = (event.state && event.state.sectionId)
+        || window.location.hash.replace('#','') || 'dashboard';
+      if (SECTION_MAP[sectionId]) showSection(sectionId, null, true);
+    });
+
     function logout() {
       if (confirm("Are you sure you want to logout?")) {
-        ["token", "userId", "employeeName", "email", "employeeType", "userRoles"]
-          .forEach(k => localStorage.removeItem(k));
+        ["token","userId","employeeName","email","employeeType","userRoles"].forEach(k => localStorage.removeItem(k));
         window.location.href = "index.html";
       }
     }
 
-    // ── RESTORE SECTION FROM HASH ON LOAD ───────────────────────
     document.addEventListener("DOMContentLoaded", () => {
-      const hash = window.location.hash.replace("#", "");
-      if (hash && SECTION_MAP[hash]) {
-        showSection(hash, null);
-      }
+      const hash = window.location.hash.replace("#","");
+      if (hash && SECTION_MAP[hash]) { showSection(hash, null, true); }
+      else { showSection('dashboard', null, true); }
     });
-
-
-
   </script>
 </body>
-
 </html>

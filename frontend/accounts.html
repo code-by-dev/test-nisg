@@ -1084,7 +1084,7 @@
         ['Generated Code', r.generatedCode || r["Project Code"] || '(not yet generated)'],
         ['Work Order', (r.workOrderPath || r.workOrderUrl || r.workOrder) ? (function () {
           const path = r.workOrderPath || r.workOrderUrl || r.workOrder;
-          const fullUrl = path.startsWith('http') ? path : `${window.NISG_API_ORIGIN}/api/${path.startsWith('/') ? path.substring(1) : path}`;
+          const fullUrl = path.startsWith('http') ? path : (path.startsWith('/api') || path.startsWith('api') ? `${window.NISG_API_ORIGIN}/${path.startsWith('/') ? path.substring(1) : path}` : `${window.NISG_API_ORIGIN}/api/${path.startsWith('/') ? path.substring(1) : path}`);
           return `<a href="${fullUrl}" target="_blank" download style="color:#006db7;font-weight:700;">📂 Download Work Order</a>`;
         })() : '—'],
       ];

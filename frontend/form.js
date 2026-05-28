@@ -4572,6 +4572,52 @@ function esc(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+// Resolve work order path from project object by checking known keys and scanning recursively for file view URLs
+function resolveWorkOrderPath(obj) {
+  if (!obj) return '';
+
+  const isFileString = (s) => typeof s === 'string' && (s.includes('/api/files/view') || s.includes('/files/view'));
+
+  const candidates = ['workOrderPath','workOrderUrl','workOrder','workOrderPathFull','work_order_path','work_order'];
+  try {
+    for (const k of candidates) {
+      const v = obj[k];
+      if (!v) continue;
+      if (typeof v === 'string' && isFileString(v)) return v;
+      if (typeof v === 'string' && (v.startsWith('http') || v.startsWith('/') || v.startsWith('uploads/'))) return v;
+    }
+
+    const seen = new Set();
+    function scan(v) {
+      if (!v || seen.has(v)) return '';
+      seen.add(v);
+      if (typeof v === 'string') {
+        if (isFileString(v)) return v;
+        if (v.startsWith('http') && v.includes('/files/view')) return v;
+        return '';
+      }
+      if (Array.isArray(v)) {
+        for (const it of v) {
+          const r = scan(it);
+          if (r) return r;
+        }
+        return '';
+      }
+      if (typeof v === 'object') {
+        for (const key in v) {
+          const r = scan(v[key]);
+          if (r) return r;
+        }
+      }
+      return '';
+    }
+
+    return scan(obj) || '';
+  } catch (e) {
+    return '';
+  }
+}
+
 // ── generateProjectRowHtml: returns <tr> content based on role and options ──
 function generateProjectRowHtml(p, options = {}) {
   const activeRole = localStorage.getItem("employeeType") || "";
@@ -4593,9 +4639,7 @@ function generateProjectRowHtml(p, options = {}) {
   const rm = p.reportingManager || p["Reporting Manager"] || "—";
   const docId = p._id || "";
 
-  const workOrderHtml = (p.workOrderPath || p.workOrderUrl || p.workOrder)
-    ? `<a href="${p.workOrderPath ? (window.NISG_API_ORIGIN + '/api/' + p.workOrderPath) : (p.workOrderUrl || p.workOrder)}" target="_blank" style="color:#006db7;text-decoration:underline;">📂 View Document</a>`
-    : `<span style="color:#999;">—</span>`;
+
 
   const isVerticalUser = ["Vertical Admin", "Vertical Head", "BHR"].includes(activeRole);
   const selectionCompleted = localStorage.getItem("projectSelectionCompleted") === "true";
@@ -5201,8 +5245,9 @@ function removeHRSpoc(button) {
 function toggleRemoveButtons() {
   const rows = document.querySelectorAll(".hrSpoc-row");
 
-  rows.forEach((row, index) => {
+  rows.forEach((row) => {
     const btn = row.querySelector(".remove-btn");
+    if (!btn) return;
 
     if (rows.length > 1) {
       btn.style.display = "inline-block";

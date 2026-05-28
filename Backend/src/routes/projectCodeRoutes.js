@@ -238,8 +238,14 @@ router.get("/", protect, async (req, res) => {
         // Vertical Head and other non-admin roles: strip sensitive fields
         delete normalizedItem.revenueBooked;
         delete normalizedItem.period;
-        delete normalizedItem.workOrderPath;
-        delete normalizedItem.workOrderUrl;
+        
+        // Keep workOrderPath and workOrderUrl for admin-like roles and the creator
+        const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin", "Vertical Admin", "Vertical Head", "Accounts", "IT Admin", "Office Admin", "BHR", "BHR User"];
+        const isOwner = (item.submittedByEmail || "").toLowerCase() === (req.user.email || "").toLowerCase();
+        if (!adminRoles.includes(req.userRole) && !isOwner) {
+          delete normalizedItem.workOrderPath;
+          delete normalizedItem.workOrderUrl;
+        }
       }
 
       return normalizedItem;

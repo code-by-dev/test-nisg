@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Project Onboarding</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background:#f7f9fc; font-family: Arial, sans-serif; padding:20px }
+    h1{ color:#2c3e50 }
+    table{ width:100%; border-collapse: collapse; background:#fff; border-radius:8px; overflow:hidden }
+    th, td{ padding:10px; border-bottom:1px solid #eef2f6; text-align:left }
+    th{ background:#f6f9fc; color:#333 }
+    .back{ color:#1976d2; cursor:pointer; margin-bottom:12px; display:inline-block }
+  </style>
+</head>
+<body>
+  <div>
+    <span class="back" onclick="goBack()">← Back</span>
+    <h1 id="title">Project Onboarding</h1>
+    <p id="subtitle" style="color:#666"></p>
+
+    <div id="tableWrap" style="margin-top:14px">
+      <table>
+        <thead>
+          <tr><th>Employee</th><th>Email</th><th>Date Sent</th><th>Status</th></tr>
+        </thead>
+        <tbody id="onboardingTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    function goBack(){ history.back(); }
+
+    function qs(name){ const u=new URL(window.location.href); return u.searchParams.get(name); }
+
+    const SAMPLE_EMPLOYEES = {
+      ALPHA001: [ ['Amit Kumar','amit@ex.com','2026-05-01','sent'], ['Sonia Rao','sonia@ex.com','2026-05-03','submitted'] ],
+      BETA002: [ ['Rahul Verma','rahul@ex.com','2026-03-11','waiting'] ],
+      GAMMA003: [ ['Neha Singh','neha@ex.com','2026-04-22','completed'], ['Karan Patel','karan@ex.com','2026-04-25','review'] ]
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const code = qs('code') || 'UNKNOWN';
+      document.getElementById('title').textContent = 'Project Onboarding — ' + code;
+      document.getElementById('subtitle').textContent = 'List of onboarding forms for project ' + code;
+      const rows = SAMPLE_EMPLOYEES[code] || [];
+      const tbody = document.getElementById('onboardingTableBody');
+      if(rows.length === 0){ tbody.innerHTML = '<tr><td colspan="4" style="color:#666">No onboarding records found for this project.</td></tr>'; }
+      else {
+        tbody.innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+      }
+    });
+  </script>
+</body>
+</html>

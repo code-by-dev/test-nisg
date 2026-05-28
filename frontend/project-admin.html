@@ -959,6 +959,7 @@
                                 <th>Account Manager</th>
                                 <th>Reporting Manager</th>
                                 <th>Action</th>
+                                
                             </tr>
                         </thead>
                         <tbody id="approvedCodesBody"></tbody>
@@ -1814,15 +1815,17 @@
         }
 
         async function loadApprovedCodes() {
-
             try {
                 const [resReq, resApp] = await Promise.all([
                     fetch(`${API_BASE}/project-code-requests`, { headers: getAuthHeaders() }),
                     fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() })
                 ]);
 
-                const dataReq = await resReq.json();
-                const dataApp = await resApp.json();
+                // Attempt to parse responses safely
+                let dataReq = {};
+                let dataApp = {};
+                try { dataReq = await resReq.json(); } catch(e) { console.warn('project-code-requests JSON parse failed', e); }
+                try { dataApp = await resApp.json(); } catch(e) { console.warn('project-codes JSON parse failed', e); }
 
                 const requests = dataReq.success && Array.isArray(dataReq.requests) ? dataReq.requests : [];
                 const approved = dataApp.success && Array.isArray(dataApp.requests)
@@ -1830,9 +1833,28 @@
                     : [];
 
                 _allCodes = [...requests, ...approved];
+                // Expose to window for debugging and consistency with other pages
+                try { window._allCodes = _allCodes; } catch (e) { /* ignore */ }
+
+                // If API returned nothing, try fallback to localStorage cache
+                if ((!_allCodes || _allCodes.length === 0)) {
+                    console.warn('API returned no project codes; falling back to localStorage.projectCodes');
+                    const cached = JSON.parse(localStorage.getItem('projectCodes') || '[]');
+                    if (Array.isArray(cached) && cached.length > 0) {
+                        _allCodes = cached.map(r => ({ ...r, status: r.status || 'approved' }));
+                        try { window._allCodes = _allCodes; } catch (e) {}
+                    }
+                }
+
+                console.log('loadApprovedCodes: _allCodes length=', _allCodes.length);
                 renderApprovedCodesTable();
             } catch (err) {
                 console.error("Error loading project codes:", err);
+                // On error, try localStorage fallback
+                const cached = JSON.parse(localStorage.getItem('projectCodes') || '[]');
+                _allCodes = Array.isArray(cached) ? cached.map(r => ({ ...r, status: r.status || 'approved' })) : [];
+                console.log('Fallback _allCodes length=', _allCodes.length);
+                renderApprovedCodesTable();
             }
         }
 
@@ -1875,7 +1897,8 @@
 
             const list = _allCodes.filter(r => {
                 if (_currentVaTab === 'rejected' && r.status !== 'rejected') return false;
-                if (_currentVaTab === 'all' && r.status !== 'approved') return false;
+                // For 'all' tab, include approved projects OR projects that have an uploaded work order
+                if (_currentVaTab === 'all' && !(r.status === 'approved' || (typeof resolveWorkOrderPath === 'function' && !!resolveWorkOrderPath(r)))) return false;
 
                 if (!term) return true;
                 return (r.projectName || '').toLowerCase().includes(term) ||
@@ -1888,7 +1911,7 @@
             }
 
             tbody.innerHTML = "";
-            list.forEach(p => {
+                list.forEach(p => {
                 const row = document.createElement("tr");
                 row.innerHTML = generateProjectRowHtml(p, {
                     renderActions: (item) => {
@@ -1936,7 +1959,11 @@
                 ['Status', r.status],
                 ...(r.status === 'approved' ? [['Generated Code', r.generatedCode || '(not yet generated)']] : []),
                 ['Rejection Reason', r.rejectionReason || '—'],
-                ['Work Order', r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/api/${r.workOrderPath}" target="_blank" download style="color:#006db7; font-weight:bold;">View PDF</a>` : '—'],
+                ['Work Order', (r.workOrderPath || r.workOrderUrl || r.workOrder) ? (function () {
+                    const path = r.workOrderPath || r.workOrderUrl || r.workOrder;
+                    const fullUrl = path.startsWith('http') ? path : (path.startsWith('/api') || path.startsWith('api') ? `${window.NISG_API_ORIGIN}/${path.startsWith('/') ? path.substring(1) : path}` : `${window.NISG_API_ORIGIN}/api/${path.startsWith('/') ? path.substring(1) : path}`);
+                    return `<a href="${fullUrl}" target="_blank" download style="color:#006db7;font-weight:700;">📂 Download Work Order</a>`;
+                })() : '—'],
             ];
 
             document.getElementById('reqDetailContent').innerHTML = rows.map(([label, val]) => `
@@ -1961,7 +1988,7 @@
 
             // Check active role and show/hide tab bar
             const activeRole = localStorage.getItem("employeeType");
-            const canViewAttendance = ["Project Admin", "Vertical Admin", "Vertical Head", "Accounts"].includes(activeRole);
+            const canViewAttendance = ["Vertical Admin", "Vertical Head", "Accounts"].includes(activeRole);
             const tabBar = document.getElementById("modalTabBar");
             if (tabBar) {
                 tabBar.style.display = (canViewAttendance && r.status === 'approved') ? "flex" : "none";
@@ -2036,6 +2063,54 @@
             const monthIndex = months.indexOf(monthName);
             const targetYear = year || new Date().getFullYear();
             return new Date(targetYear, monthIndex + 1, 0).getDate();
+        }
+
+        // Resolve work order path by checking common keys and scanning recursively for file view URLs
+        function resolveWorkOrderPath(obj) {
+            if (!obj) return '';
+
+            const isFileString = (s) => typeof s === 'string' && (s.includes('/api/files/view') || s.includes('/files/view'));
+
+            // Known candidate keys to check first
+            const candidates = ['workOrderPath','workOrderUrl','workOrder','workOrderPathFull','work_order_path','work_order'];
+            try {
+                for (const k of candidates) {
+                    const v = obj[k];
+                    if (!v) continue;
+                    if (typeof v === 'string' && isFileString(v)) return v;
+                    if (typeof v === 'string' && (v.startsWith('http') || v.startsWith('/') || v.startsWith('uploads/'))) return v;
+                }
+
+                // Recursive scan for any string containing file view path
+                const seen = new Set();
+                function scan(v) {
+                    if (!v || seen.has(v)) return '';
+                    seen.add(v);
+                    if (typeof v === 'string') {
+                        if (isFileString(v)) return v;
+                        if (v.startsWith('http') && v.includes('/files/view')) return v;
+                        return '';
+                    }
+                    if (Array.isArray(v)) {
+                        for (const it of v) {
+                            const r = scan(it);
+                            if (r) return r;
+                        }
+                        return '';
+                    }
+                    if (typeof v === 'object') {
+                        for (const key in v) {
+                            const r = scan(v[key]);
+                            if (r) return r;
+                        }
+                    }
+                    return '';
+                }
+
+                return scan(obj) || '';
+            } catch (e) {
+                return '';
+            }
         }
 
         window.loadModalAttendance = async function() {
