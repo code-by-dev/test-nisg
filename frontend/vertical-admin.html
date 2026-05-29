@@ -3169,8 +3169,9 @@
           const backupRate = emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0;
           const calcResult = calculateProRataSalary(rec, recMonth, recYear, paydays, backupRate);
 
-          const monthlyRate = calcResult.monthlyRate;
-          const salaryPaid = calcResult.salaryPaid;
+          // Prefer the saved monthlyRate from Attendance Sheet (Tab 1)
+          const monthlyRate = (rec.monthlyRate != null && rec.monthlyRate !== '') ? parseFloat(rec.monthlyRate) : calcResult.monthlyRate;
+          const salaryPaid = (recDaysInMonth > 0) ? (monthlyRate / recDaysInMonth) * paydays : 0;
 
           let displayRemarks = remarks;
           if (calcResult.isProRata) {
@@ -4163,8 +4164,9 @@
         const backupRate = emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0;
         const calcResult = calculateProRataSalary(rec, month, year, paydays, backupRate);
 
-        const monthlyRate = calcResult.monthlyRate;
-        const salaryPaid = calcResult.salaryPaid;
+        // Prefer the saved monthlyRate from Attendance Sheet (Tab 1), fall back to calculated
+        const monthlyRate = (rec.monthlyRate != null && rec.monthlyRate !== '') ? parseFloat(rec.monthlyRate) : calcResult.monthlyRate;
+        const salaryPaid = (recDaysInMonth > 0) ? (monthlyRate / recDaysInMonth) * paydays : 0;
 
         let displayRemarks = remarks;
         if (calcResult.isProRata) {
@@ -4197,7 +4199,18 @@
                   style="width: 60px; text-align: center; border: 1px solid #d0d5dd; border-radius: 4px; padding: 4px; box-sizing: border-box; background: transparent;"
                 >
               </td>
-              <td>₹ ${monthlyRate.toFixed(2)}</td>
+              <td>
+                <input type="number" class="modal-monthly-rate-input"
+                  value="${monthlyRate.toFixed(2)}"
+                  data-employee-code="${rec.employeeCode || ''}"
+                  data-days-in-month="${recDaysInMonth}"
+                  data-is-pro-rata="${calcResult.isProRata}"
+                  data-pro-rata-remarks="${calcResult.proRataRemarks}"
+                  oninput="calculateModalRowSalary(this)"
+                  disabled
+                  style="width: 90px; text-align: right; border: 1px solid #d0d5dd; border-radius: 4px; padding: 4px; box-sizing: border-box; background: transparent;"
+                >
+              </td>
               <td class="modal-salary-cell">₹ ${salaryPaid.toFixed(2)}${calcResult.isProRata ? `<br><small style="color: #64748b; font-size: 11px; font-weight: 500;">${calcResult.proRataRemarks}</small>` : ''}</td>
               <td>${displayRemarks || '—'}</td>
             </tr>
@@ -4213,19 +4226,28 @@
     }
 
     function calculateModalRowSalary(inputEl) {
-      const paydays = parseFloat(inputEl.value) || 0;
-      const monthlyRate = parseFloat(inputEl.getAttribute('data-monthly-rate')) || 0;
+      // Find the closest row
+      const tr = inputEl.closest('tr');
+      const paydayInput = tr.querySelector('.modal-payday-input');
+      const monthlyRateInput = tr.querySelector('.modal-monthly-rate-input');
+
+      const paydays = parseFloat(paydayInput ? paydayInput.value : 0) || 0;
+      const monthlyRate = parseFloat(monthlyRateInput ? monthlyRateInput.value : 0) || 0;
       const daysInMonth = parseFloat(inputEl.getAttribute('data-days-in-month')) || 30;
       const isProRata = inputEl.getAttribute('data-is-pro-rata') === 'true';
       const proRataRemarks = inputEl.getAttribute('data-pro-rata-remarks') || '';
 
       const salaryPaid = daysInMonth > 0 ? (monthlyRate / daysInMonth) * paydays : 0;
 
-      // Find the closest tr
-      const tr = inputEl.closest('tr');
+      // Update salary cell
       const salaryCell = tr.querySelector('.modal-salary-cell');
       if (salaryCell) {
         salaryCell.innerHTML = `₹ ${salaryPaid.toFixed(2)}${isProRata ? `<br><small style="color: #64748b; font-size: 11px; font-weight: 500;">${proRataRemarks}</small>` : ''}`;
+      }
+
+      // Sync the data-monthly-rate attribute on payday input so totals remain accurate
+      if (paydayInput) {
+        paydayInput.setAttribute('data-monthly-rate', monthlyRate);
       }
 
       // Recalculate totals for the whole modal
@@ -4233,11 +4255,11 @@
       let totalSalaryPaid = 0;
 
       document.querySelectorAll('#modalTableBody tr').forEach(row => {
-        const mRateEl = row.querySelectorAll('td')[7]; // Monthly Rate column (₹ XXX.XX)
+        const rateInput = row.querySelector('.modal-monthly-rate-input');
         const sPaidEl = row.querySelector('.modal-salary-cell');
 
-        if (mRateEl) {
-          const val = parseFloat(mRateEl.textContent.replace(/[₹\s,]/g, '')) || 0;
+        if (rateInput) {
+          const val = parseFloat(rateInput.value) || 0;
           totalMonthlyRate += val;
         }
         if (sPaidEl) {
@@ -4257,12 +4279,21 @@
     }
 
     function enableModalEditing() {
-      // Enable input fields
+      // Enable payday input fields
       const inputs = document.querySelectorAll('.modal-payday-input');
       inputs.forEach(input => {
         input.disabled = false;
         input.style.border = '1px solid #006db7';
         input.style.background = '#fff';
+      });
+
+      // Enable monthly rate input fields
+      const rateInputs = document.querySelectorAll('.modal-monthly-rate-input');
+      rateInputs.forEach(input => {
+        input.disabled = false;
+        input.style.border = '1px solid #e67e22';
+        input.style.background = '#fffbf5';
+        input.title = 'Edit Monthly Rate (will update Salary Paid)';
       });
 
       // Show Save button, Hide Update button
@@ -4296,16 +4327,18 @@
 
         document.querySelectorAll('#modalTableBody tr').forEach(row => {
           const input = row.querySelector('.modal-payday-input');
+          const rateInput = row.querySelector('.modal-monthly-rate-input');
           if (input) {
             const employeeCode = input.getAttribute('data-employee-code');
             const payday = parseFloat(input.value) || 0;
+            const editedMonthlyRate = rateInput ? (parseFloat(rateInput.value) || 0) : null;
 
             // Find matching saved record to keep other details intact
             const existingRecord = (window.currentModalRecords || []).find(r =>
               String(r.employeeCode).trim() === String(employeeCode).trim()
             ) || {};
 
-            recordsToSave.push({
+            const recordEntry = {
               employeeCode: employeeCode,
               employeeName: existingRecord.employeeName || row.querySelectorAll('td')[2]?.textContent || '',
               payday: payday,
@@ -4314,7 +4347,14 @@
               hrSpoc: existingRecord.hrSpoc || '',
               monthlyCtc: existingRecord.monthlyCtc || existingRecord.monthlyCTC || '',
               savedBy: existingRecord.savedBy || 'Admin'
-            });
+            };
+
+            // Include edited monthlyRate if user changed it
+            if (editedMonthlyRate !== null) {
+              recordEntry.monthlyRate = editedMonthlyRate;
+            }
+
+            recordsToSave.push(recordEntry);
           }
         });
 

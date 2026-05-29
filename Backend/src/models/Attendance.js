@@ -5,6 +5,7 @@ const attendanceRecordSchema = new mongoose.Schema({
   employeeName: String,
   payday: Number,
   lop: Number,
+  monthlyRate: Number,
   remark: String,
   hrSpoc: String,
   // Salary revision fields

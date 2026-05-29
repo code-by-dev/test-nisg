@@ -44,6 +44,10 @@ const payrollSchema = new mongoose.Schema({
     type: Number,
     default: 0
   },
+  monthlyRate: {
+    type: Number,
+    default: 0
+  },
   exitDate: String,
   hrSpoc: String,
   remark: String,

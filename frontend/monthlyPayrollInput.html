@@ -803,6 +803,7 @@
                 <th>Month</th>
                 <th>Project</th>
                 <th>Monthly CTC</th>
+                <th>Monthly Rate</th>
                 <th>HR SPOC</th>
                 <th>Remark</th>
                 <th>Action</th>
@@ -1773,6 +1774,7 @@
             const payDaysInput = row.querySelector('input[name="payDays"]');
             const lopInput = row.querySelector('input[name="noofLeaveswopay"]');
             const monthlyCtcInput = row.querySelector('input[name="monthlyCtc"]');
+            const monthlyRateInput = row.querySelector('input[name="monthlyRate"]');
             const hrSpocInput = row.querySelector('input[name="hrSpoc"]');
             const remarkInput = row.querySelector('input[name="remark"]');
             const monthSpan = row.querySelector('.row-month-year');
@@ -1799,6 +1801,10 @@
                 monthlyCtcInput.value = saved.monthlyCtc || defaultCtc || '';
                 monthlyCtcInput.disabled = true;
               }
+              if (monthlyRateInput) {
+                monthlyRateInput.value = saved.monthlyRate != null ? saved.monthlyRate : '';
+                monthlyRateInput.disabled = true;
+              }
               if (hrSpocInput) {
                 hrSpocInput.value = saved.hrSpoc || '';
                 hrSpocInput.disabled = true;
@@ -1823,6 +1829,10 @@
               if (monthlyCtcInput) {
                 monthlyCtcInput.value = defaultCtc || '';
                 monthlyCtcInput.disabled = true;
+              }
+              if (monthlyRateInput) {
+                monthlyRateInput.value = '';
+                monthlyRateInput.disabled = true;
               }
               if (remarkInput) {
                 remarkInput.value = '';
@@ -1920,11 +1930,39 @@
               if (actionTd) {
                 actionTd.innerHTML = `<button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button>`;
               }
+              
+              calculateRowMonthlyRate(row);
             });
           }
 
         } catch (err) {
           console.error("Error changing period:", err);
+        }
+      }
+
+      function calculateRowMonthlyRate(row) {
+        if (!row) return;
+        const ctcInput = row.querySelector('input[name="monthlyCtc"]');
+        const payDaysInput = row.querySelector('input[name="payDays"]');
+        const rateInput = row.querySelector('input[name="monthlyRate"]');
+        
+        if (!ctcInput || !payDaysInput || !rateInput) return;
+        
+        const ctcVal = parseFloat(ctcInput.value.replace(/,/g, ''));
+        const payDaysVal = parseFloat(payDaysInput.value);
+        
+        const monthSelect = document.getElementById("attendanceMonthSelect");
+        const yearSelect = document.getElementById("attendanceYearSelect");
+        const selectedMonth = monthSelect ? monthSelect.value : new Date().toLocaleString("en-US", { month: "long" });
+        const selectedYear = yearSelect ? parseInt(yearSelect.value) : new Date().getFullYear();
+        
+        const daysInMonth = getDaysInMonthForYear(selectedMonth, selectedYear);
+        
+        if (!isNaN(ctcVal) && !isNaN(payDaysVal) && daysInMonth > 0) {
+          let rate = (ctcVal / daysInMonth) * payDaysVal;
+          rateInput.value = Number.isInteger(rate) ? rate : rate.toFixed(2);
+        } else {
+          rateInput.value = '';
         }
       }
 
@@ -1935,8 +1973,8 @@
         // Mark row as editing
         row.setAttribute("data-editing", "true");
 
-        // Enable editable inputs and selects in the row, excluding read-only fields like oldCtc
-        row.querySelectorAll('input:not([type="checkbox"]):not([name="oldCtc"]), select').forEach(element => {
+        // Enable editable inputs and selects in the row, excluding read-only fields like oldCtc and monthlyRate
+        row.querySelectorAll('input:not([type="checkbox"]):not([name="oldCtc"]):not([name="monthlyRate"]), select').forEach(element => {
           element.disabled = false;
         });
 
@@ -1974,6 +2012,7 @@
           if (row.parentElement?.id === "tab1Body") {
             const payDay = row.querySelector('input[name="payDays"]')?.value;
             const lwp = row.querySelector('input[name="noofLeaveswopay"]')?.value;
+            const monthlyRate = row.querySelector('input[name="monthlyRate"]')?.value;
             const hrSpoc = row.querySelector('input[name="hrSpoc"]')?.value || '';
             const remark = row.querySelector('input[name="remark"]')?.value || '';
 
@@ -1982,6 +2021,7 @@
               employeeName: name,
               payday: payDay !== undefined && payDay !== '' ? Number(payDay) : undefined,
               lop: lwp !== undefined && lwp !== '' ? Number(lwp) : undefined,
+              monthlyRate: monthlyRate !== undefined && monthlyRate !== '' ? Number(monthlyRate) : undefined,
               remark,
               hrSpoc,
               savedBy: "Admin"
@@ -2123,11 +2163,12 @@
               <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
               <td>${emp.employeeCode || ''}</td>
               <td>${emp.employeeName || ''}</td>
-              <td><input type="number" name="payDays" value="${saved.payday != null ? saved.payday : ''}" placeholder="0" style="padding: 6px; width: 60px;" disabled /></td>
+              <td><input type="number" name="payDays" oninput="calculateRowMonthlyRate(this.closest('tr'))" value="${saved.payday != null ? saved.payday : ''}" placeholder="0" style="padding: 6px; width: 60px;" disabled /></td>
               <td><input type="number" name="noofLeaveswopay" class="noofLeaveswopay" value="${saved.lop != null ? saved.lop : ''}" style="padding: 6px; width: 60px;" disabled /></td>
               <td><span class="row-month-year" style="font-weight: 600; color: #2c3e50;">${period}</span></td>
               <td>${emp.projectName || emp.projectCode || ''}</td>
-              <td><input type="text" name="monthlyCtc" value="${saved.monthlyCtc || emp.monthlyCTC || emp.ctc || ''}" placeholder="CTC" style="padding: 6px; width: 80px;" disabled /></td>
+              <td><input type="text" name="monthlyCtc" oninput="calculateRowMonthlyRate(this.closest('tr'))" value="${saved.monthlyCtc || emp.monthlyCTC || emp.ctc || ''}" placeholder="CTC" style="padding: 6px; width: 80px;" disabled /></td>
+              <td><input type="number" name="monthlyRate" value="${saved.monthlyRate != null ? saved.monthlyRate : ''}" placeholder="Rate" style="padding: 6px; width: 80px;" disabled readonly /></td>
               <td><input type="text" name="hrSpoc" value="${saved.hrSpoc || ''}" placeholder="HR SPOC" style="padding: 6px; width: 100px;" disabled /></td>
               <td><input type="text" name="remark" value="${saved.remark || ''}" placeholder="Remark" style="padding: 6px; width: 100px;" disabled /></td>
               <td><button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button></td>
@@ -2140,17 +2181,21 @@
               <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
               <td>${emp.employeeCode || ''}</td>
               <td>${emp.employeeName || ''}</td>
-              <td><input type="number" name="payDays" value="${daysInMonth}" placeholder="0" style="padding: 6px; width: 60px;" disabled /></td>
+              <td><input type="number" name="payDays" oninput="calculateRowMonthlyRate(this.closest('tr'))" value="${daysInMonth}" placeholder="0" style="padding: 6px; width: 60px;" disabled /></td>
               <td><input type="number" name="noofLeaveswopay" class="noofLeaveswopay" style="padding: 6px; width: 60px;" disabled /></td>
               <td><span class="row-month-year" style="font-weight: 600; color: #2c3e50;">${period}</span></td>
               <td>${emp.projectName || emp.projectCode || ''}</td>
-              <td><input type="text" name="monthlyCtc" value="${emp.monthlyCTC || emp.ctc || ''}" placeholder="CTC" style="padding: 6px; width: 80px;" disabled /></td>
+              <td><input type="text" name="monthlyCtc" oninput="calculateRowMonthlyRate(this.closest('tr'))" value="${emp.monthlyCTC || emp.ctc || ''}" placeholder="CTC" style="padding: 6px; width: 80px;" disabled /></td>
+              <td><input type="number" name="monthlyRate" value="" placeholder="Rate" style="padding: 6px; width: 80px;" disabled readonly /></td>
               <td><input type="text" name="hrSpoc" value="${formatHrSpocForDisplay(emp.hrSpoc)}" placeholder="HR SPOC" style="padding: 6px; width: 100px;" disabled /></td>
               <td><input type="text" name="remark" placeholder="Remark" style="padding: 6px; width: 100px;" disabled /></td>
               <td><button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button></td>
             `;
           }
           document.getElementById("tab1Body").appendChild(row1);
+          if (!saved) {
+            calculateRowMonthlyRate(row1);
+          }
 
           // --- TAB 2: New Joiner Pay Master ---
           const row2 = document.createElement("tr");
