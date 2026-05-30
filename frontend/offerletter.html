@@ -705,13 +705,18 @@
 
         <script>
 
-          // Hide own sidebar when running inside bhr.html iframe
+          // Hide own sidebar/cards/preview when running inside bhr.html iframe
           if (window.self !== window.top) {
-            document.addEventListener('DOMContentLoaded', () => {
-              const sidebar = document.querySelector('.sidebar');
-              const main = document.querySelector('.main');
+            document.addEventListener('DOMContentLoaded', function() {
+              var sidebar = document.querySelector('.sidebar');
+              var main = document.querySelector('.main');
+              var offerSection = document.getElementById('offerSection');
+              var letterPreview = document.getElementById('letterPreview');
+
               if (sidebar) sidebar.style.display = 'none';
               if (main) main.style.marginLeft = '0';
+              if (offerSection) offerSection.style.display = 'none';   // hide HR workspace cards
+              if (letterPreview) letterPreview.style.display = 'none'; // hide offer letter pages
             });
           }
 

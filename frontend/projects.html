@@ -249,6 +249,18 @@
 
   <script src="form.js"></script>
   <script>
+    // Hide sidebar and Back button when running inside bhr.html iframe
+    if (window.self !== window.top) {
+      document.addEventListener('DOMContentLoaded', function() {
+        var sidebar = document.querySelector('.sidebar');
+        var main = document.querySelector('.main');
+        if (sidebar) sidebar.style.display = 'none';
+        if (main) main.style.marginLeft = '0';
+        document.querySelectorAll('.back-btn').forEach(function(btn) {
+          btn.style.display = 'none';
+        });
+      });
+    }
     let currentFieldInput = null;
     function viewFieldModal(element, title) {
       currentFieldInput = element.tagName === 'INPUT' ? element : element.parentElement.querySelector('input');

@@ -437,13 +437,16 @@
 
       <script>
 
-        // Hide own sidebar when running inside bhr.html iframe
+        // Hide own sidebar and Back buttons when running inside bhr.html iframe
         if (window.self !== window.top) {
           document.addEventListener('DOMContentLoaded', () => {
             const sidebar = document.querySelector('.sidebar');
             const main = document.querySelector('.main');
             if (sidebar) sidebar.style.display = 'none';
             if (main) main.style.marginLeft = '0';
+            document.querySelectorAll('.back-btn').forEach(btn => {
+              btn.style.display = 'none';
+            });
           });
         }
 
