@@ -803,7 +803,7 @@
                 <th>Month</th>
                 <th>Project</th>
                 <th>Monthly CTC</th>
-                <th>Monthly Rate</th>
+                <th>Monthly Amount</th>
                 <th>HR SPOC</th>
                 <th>Remark</th>
                 <th>Action</th>
@@ -1930,7 +1930,7 @@
               if (actionTd) {
                 actionTd.innerHTML = `<button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button>`;
               }
-              
+
               calculateRowMonthlyRate(row);
             });
           }
@@ -1945,19 +1945,19 @@
         const ctcInput = row.querySelector('input[name="monthlyCtc"]');
         const payDaysInput = row.querySelector('input[name="payDays"]');
         const rateInput = row.querySelector('input[name="monthlyRate"]');
-        
+
         if (!ctcInput || !payDaysInput || !rateInput) return;
-        
+
         const ctcVal = parseFloat(ctcInput.value.replace(/,/g, ''));
         const payDaysVal = parseFloat(payDaysInput.value);
-        
+
         const monthSelect = document.getElementById("attendanceMonthSelect");
         const yearSelect = document.getElementById("attendanceYearSelect");
         const selectedMonth = monthSelect ? monthSelect.value : new Date().toLocaleString("en-US", { month: "long" });
         const selectedYear = yearSelect ? parseInt(yearSelect.value) : new Date().getFullYear();
-        
+
         const daysInMonth = getDaysInMonthForYear(selectedMonth, selectedYear);
-        
+
         if (!isNaN(ctcVal) && !isNaN(payDaysVal) && daysInMonth > 0) {
           let rate = (ctcVal / daysInMonth) * payDaysVal;
           rateInput.value = Number.isInteger(rate) ? rate : rate.toFixed(2);

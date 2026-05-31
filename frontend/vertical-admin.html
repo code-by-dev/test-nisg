@@ -1041,9 +1041,20 @@
                 </div>
 
                 <div>
-                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">CTC (₹)
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Base
+                    Amount to be Billed (₹)
                     *</label>
                   <input type="number" id="invCTC" required min="0" step="0.01" oninput="calculateInvoice()"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Other Amount (₹)</label>
+                  <input type="number" id="invOtherAmount" min="0" step="0.01" oninput="calculateInvoice()"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Other Amount Description</label>
+                  <input type="text" id="invOtherAmountDesc"
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                 </div>
                 <div>
@@ -1113,6 +1124,12 @@
                       style="font-size:12px; color:#64748b; font-weight:600; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">No
                       file chosen</span>
                   </div>
+                </div>
+
+                <div style="grid-column: span 2;">
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Remarks</label>
+                  <textarea id="invRemarks" rows="2"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;resize:vertical;"></textarea>
                 </div>
               </div>
 
@@ -3012,6 +3029,7 @@
 
     function calculateInvoice() {
       const ctc = parseFloat(document.getElementById('invCTC').value) || 0;
+      const otherAmount = parseFloat(document.getElementById('invOtherAmount').value) || 0;
       const workingDays = parseFloat(document.getElementById('invWorkingDays').value) || 0;
       const payDays = parseFloat(document.getElementById('invPaydays').value) || 0;
       const adminFeePercent = parseFloat(document.getElementById('invAdminFeePercent').value) || 0;
@@ -3020,8 +3038,8 @@
 
       const adminFee = (adminFeePercent / 100) * salaryBilled;
       const salaryToBeBilled = salaryBilled + adminFee;
-      const gst = 0.18 * salaryToBeBilled;
-      const totalAmount = salaryToBeBilled + gst;
+      const gst = 0.18 * (salaryToBeBilled + otherAmount);
+      const totalAmount = salaryToBeBilled + otherAmount + gst;
 
       const roundedCtc = Math.round(salaryBilled);
       const roundedAdminFee = Math.round(adminFee);
@@ -3275,6 +3293,7 @@
 
         // New fields
         projectId: projectCode,
+        projectCode: projectCode,
         year,
         to: {
           name: toName,
@@ -3810,7 +3829,7 @@
         // Update titles
         const monthYearStr = `${month}-${year.slice(-2)}`;
         document.getElementById('ctcMonthTitle').textContent = `For the Month of ${monthYearStr}`;
-        document.getElementById('ctcSalaryHeader').textContent = `Salary to be Paid ${monthYearStr}`;
+        document.getElementById('ctcSalaryHeader').textContent = `Amount to be Billed ${monthYearStr}`;
 
         // Calculate days in month
         const monthMap = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
@@ -4543,7 +4562,7 @@
               <th>Last Working Day</th>
               <th>No. of Paydays</th>
               <th>Monthly Rate</th>
-              <th>Salary to be Paid</th>
+              <th>Amount to be billed</th>
               <th>Remarks</th>
             </tr>
           </thead>
@@ -4830,8 +4849,8 @@
               </tr>
               <tr style="height:70px; vertical-align:top;">
                 <td style="border:1px solid #000; padding:8px; text-align:center;">2</td>
-                <td style="border:1px solid #000; padding:8px;">Management Fees <span
-                    id="prevAdminFeePercentLabel"></span>% on CTC</td>
+                <td style="border:1px solid #000; padding:8px;">NISG Administration Fee <span
+                    id="prevAdminFeePercentLabel"></span>%</td>
                 <td id="prevAdminFeeAmount"
                   style="border:1px solid #000; padding:8px; text-align:right; font-weight:bold;"></td>
               </tr>
