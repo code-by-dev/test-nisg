@@ -16,22 +16,39 @@
       box-sizing: border-box;
     }
 
+    /* Override global style.css dark background for BHR page only */
     body {
-      background: #f7f9fc;
-      font-family: Arial, sans-serif;
+      background: #f7f9fc !important;
+      background-image: none !important;
     }
 
-    .sidebar::after {
-      content: "";
-      position: absolute;
-      left: -25%;
-      bottom: -90px;
-      width: 150%;
-      height: 230px;
-      background: radial-gradient(140% 90% at 50% 0%, rgb(246, 242, 242) 0%, rgba(235, 233, 233, 0.952)) 35%, rgba(255, 255, 255, 0.93) 60%, rgba(255, 255, 255, 0.952)952) 75%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 100%);
-      border-radius: 50% 50% 0 0;
-      pointer-events: none;
+    .dashboard {
+      background: #f7f9fc !important;
+    }
+
+    .main {
+      background: #f7f9fc !important;
+      margin-left: 300px;
+      padding: 0;
+      overflow-y: auto;
+    }
+
+    /* Fix sidebar — keep it blue gradient, not affected by above */
+    .sidebar {
+      width: 260px;
+      height: calc(100vh);
+      position: fixed;
+      top: 0px;
+      left: 0px;
+      z-index: 100;
+      padding: 28px 18px 22px;
+      border-radius: 26px;
+      overflow: hidden;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #1d3d8f 0%, #0d57bb 38%, #0b86d8 72%, #1db0e8 100%) !important;
+      box-shadow: 12px 0 26px rgba(0, 68, 140, 1);
     }
 
     .bhr-profile {
@@ -83,18 +100,18 @@
     }
 
     .sidebar-menu li {
-      margin-bottom: 12px;
+      margin-bottom: 16px;
     }
 
     .sidebar-menu a {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 12px 16px;
-      border-radius: 10px;
+      padding: 20px 24px;
+      border-radius: 14px;
       color: rgba(255, 255, 255, 0.85);
       text-decoration: none;
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.3s;
@@ -318,7 +335,7 @@
     .offer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.28);
+      background: rgba(0, 0, 0, 0.28);
       backdrop-filter: blur(4px);
       z-index: 1400;
       display: none;
@@ -328,11 +345,13 @@
     #sectionOfferLetter.offer-modal {
       position: fixed;
       inset: 0;
-      display: none; /* toggled to flex when active */
+      display: none;
+      /* toggled to flex when active */
       align-items: center;
       justify-content: center;
       z-index: 1500;
-      pointer-events: none; /* allow backdrop to catch clicks */
+      pointer-events: none;
+      /* allow backdrop to catch clicks */
       background: transparent;
     }
 
@@ -342,7 +361,7 @@
       max-width: calc(100% - 40px);
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 18px 48px rgba(0,0,0,0.28);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
       pointer-events: auto;
       background: #fff;
     }
@@ -353,6 +372,112 @@
       height: 100%;
       border: none;
       display: block;
+    }
+
+    /* Role Switcher */
+    .role-switcher-sidebar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .role-switch-btn {
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: linear-gradient(165deg, rgba(96, 124, 250, 0.9), rgba(26, 52, 156, 0.92));
+      border: 1px solid rgba(120, 146, 255, 0.35);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 14px rgba(27, 42, 100, 0.3);
+    }
+
+    .role-switch-btn:hover {
+      box-shadow: 0 6px 20px rgba(27, 42, 100, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .role-switch-btn .arrow {
+      font-size: 10px;
+      transition: transform 0.2s;
+    }
+
+    .role-switch-btn.open .arrow {
+      transform: rotate(180deg);
+    }
+
+    .role-switch-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 200px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+      z-index: 999;
+    }
+
+    .role-switch-dropdown.show {
+      display: block;
+      animation: fadeSlide 0.15s ease;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .role-switch-item {
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #2c3e50;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .role-switch-item:last-child {
+      border-bottom: none;
+    }
+
+    .role-switch-item:hover {
+      background: #eef2ff;
+    }
+
+    .role-switch-item.active {
+      background: #e8edff;
+      color: #1a3f9e;
+    }
+
+    .role-switch-item .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #bdc3c7;
+    }
+
+    .role-switch-item.active .dot {
+      background: #3498db;
+      box-shadow: 0 0 6px rgba(52, 152, 219, 0.5);
     }
   </style>
 </head>
@@ -540,51 +665,53 @@
 
       <!-- DASHBOARD -->
       <div id="sectionDashboard" class="content-section padded active">
-        <h1 class="section-header">Dashboard</h1>
-        <p style="color:#2c3e50;font-size:16px;margin-bottom:30px;">Welcome to BHR Dashboard</p>
-        <div class="dashboard-cards">
-          <div class="dashboard-card">
-            <div class="icon">&#128202;</div>
-            <h3>Projects Overview</h3>
-            <p>Coming Soon</p>
+        <div class="profile-panel"
+          style="background: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); padding: 30px; max-width: 1000px; margin: 0 auto;">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #006db7; padding-bottom: 10px;">
+            <h2 style="margin: 0; color: #006db7; font-size: 28px; border: none; background: transparent; padding: 0;">
+              Dashboard</h2>
+
+            <div style="display: flex; gap: 12px; align-items: center;">
+              <div class="sidebar-tools" style="margin: 0;">
+                <button class="tool-icon" id="notifBell" onclick="toggleNotifications()">🔔<span
+                    class="notification-badge" id="notifBadge" style="display: none;">0</span></button>
+                <button class="tool-icon" onclick="openNotepad()">📝</button>
+              </div>
+              <div class="role-switcher-sidebar" id="roleSwitcherSidebar">
+                <button class="role-switch-btn" id="roleSwitchBtn" onclick="toggleRoleDropdown()">
+                  <span>🔄 <span id="currentRoleText">BHR</span></span>
+                  <span class="arrow">▼</span>
+                </button>
+                <div class="role-switch-dropdown" id="roleSwitchDropdown"></div>
+              </div>
+            </div>
           </div>
-          <div class="dashboard-card">
-            <div class="icon">&#128101;</div>
-            <h3>Employees</h3>
-            <p>Coming Soon</p>
-          </div>
-          <div class="dashboard-card">
-            <div class="icon">&#128196;</div>
-            <h3>Invoices</h3>
-            <p>Coming Soon</p>
-          </div>
-          <div class="dashboard-card">
-            <div class="icon">&#128188;</div>
-            <h3>Modules</h3>
-            <p>Updating Modules</p>
-        // Listen for iframe popup open/close events and toggle overlay
-        window.addEventListener('message', function (ev) {
-          try {
-            var data = ev.data || {};
-            if (data && data.type === 'offerPopupOpened') {
-              // ensure overlay/backdrop is visible
-              var backdrop = document.getElementById('offerBackdrop');
-              var sec = document.getElementById('sectionOfferLetter');
-              if (!backdrop) {
-                backdrop = document.createElement('div');
-                backdrop.id = 'offerBackdrop';
-                backdrop.className = 'offer-backdrop';
-                document.body.appendChild(backdrop);
-                backdrop.addEventListener('click', function () { hideOfferOverlay(); });
-              }
-              backdrop.style.display = 'block';
-              if (sec) { sec.classList.add('offer-modal'); sec.style.display = 'flex'; }
-            } else if (data && data.type === 'offerPopupClosed') {
-              // hide overlay when iframe notifies popup closed
-              hideOfferOverlay();
-            }
-          } catch (e) { }
-        });
+
+          <p style="color: #2c3e50; font-size: 16px; margin-bottom: 30px;">Welcome back</p>
+
+          <div
+            style="background: white; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); padding: 40px; text-align: center; border-top: 4px solid #8c9eff; position: relative; overflow: hidden; margin: 0 auto; max-width: 800px;">
+            <div style="font-size: 48px; margin-bottom: 15px;">🚀</div>
+            <h3 style="color: #2c3e50; font-size: 22px; margin-bottom: 10px; font-weight: 700;">System Enhancement in
+              Progress</h3>
+            <p style="color: #7f8c8d; font-size: 15px; margin-bottom: 30px;">Advanced analytics and real-time tracking
+              modules are being integrated.</p>
+
+            <div
+              style="background: #f8f9fa; border-radius: 10px; padding: 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px;">
+              <div style="flex: 1; text-align: left;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                  <span style="font-weight: 700; color: #34495e; font-size: 14px;">Core Modules</span>
+                  <span style="font-weight: 700; color: #34495e; font-size: 14px;">65%</span>
+                </div>
+                <div style="height: 8px; background: #e0e5ec; border-radius: 4px; overflow: hidden;">
+                  <div
+                    style="height: 100%; width: 65%; background: linear-gradient(90deg, #8c9eff, #5174f3); border-radius: 4px;">
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -674,8 +801,12 @@
       <div id="sectionOnboarded" class="content-section padded">
         <h1 class="section-header">List of Onboarded Projects</h1>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
-          <input id="onboardedSearch" type="text" placeholder="Search projects..." style="padding:10px; border-radius:6px; border:1px solid #ccc; width:320px;" oninput="populateOnboardedTable(this.value)">
-          <button onclick="showSection('workspace', event)" style="padding:8px 12px; border-radius:8px; background:#fff; border:1px solid #d0d5dd; cursor:pointer;">← Back to Workspace</button>
+          <input id="onboardedSearch" type="text" placeholder="Search projects..."
+            style="padding:10px; border-radius:6px; border:1px solid #ccc; width:320px;"
+            oninput="populateOnboardedTable(this.value)">
+          <button onclick="showSection('workspace', event)"
+            style="padding:8px 12px; border-radius:8px; background:#fff; border:1px solid #d0d5dd; cursor:pointer;">←
+            Back to Workspace</button>
         </div>
 
         <table id="projectTable" style="width:100%; border-collapse:collapse;">
@@ -761,16 +892,19 @@
 
         </div>
         <div class="designation-wrapper">
-          <div class="designation-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+          <div class="designation-header"
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
             <label style="margin-top: 0;">Project Roles (Designations, Qualifications & Experience)</label>
-            <button type="button" class="add-btn" onclick="addRow()" style="margin-top: 0; width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; border-radius: 50%;">+</button>
+            <button type="button" class="add-btn" onclick="addRow()"
+              style="margin-top: 0; width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; border-radius: 50%;">+</button>
           </div>
 
           <div id="designationContainer">
             <div class="resource-block">
               <div class="resource-header">
                 <span class="resource-title">Project Role #1</span>
-                <button type="button" class="remove-btn" onclick="removeRow(this)" style="display:none; width: 24px; height: 24px; padding: 0; align-items: center; justify-content: center; font-size: 16px; border-radius: 4px;">-</button>
+                <button type="button" class="remove-btn" onclick="removeRow(this)"
+                  style="display:none; width: 24px; height: 24px; padding: 0; align-items: center; justify-content: center; font-size: 16px; border-radius: 4px;">-</button>
               </div>
 
               <div class="designation-row" style="display:flex; gap:8px; align-items:center; margin-bottom:15px;">
@@ -781,8 +915,11 @@
                 <div style="flex:1;">
                   <label style="font-size: 12px; margin-top:0;">Job Responsibilities</label>
                   <div style="display:flex; gap:5px; align-items: center;">
-                    <input type="text" name="jobResponsibilities[]" placeholder="Job Responsibilities" style="flex:1; cursor:pointer;" readonly onclick="viewResourceField(this, 'Job Responsibilities')">
-                    <button type="button" onclick="viewResourceField(this, 'Job Responsibilities')" style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
+                    <input type="text" name="jobResponsibilities[]" placeholder="Job Responsibilities"
+                      style="flex:1; cursor:pointer;" readonly
+                      onclick="viewResourceField(this, 'Job Responsibilities')">
+                    <button type="button" onclick="viewResourceField(this, 'Job Responsibilities')"
+                      style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
                   </div>
                 </div>
               </div>
@@ -791,21 +928,27 @@
                 <div class="resource-field-group">
                   <label>Educational Qualification Required</label>
                   <div style="display:flex; gap:5px; align-items: center;">
-                    <input type="text" name="educationalQualificationRequired[]" placeholder="e.g. B.Tech / MBA" style="flex:1; cursor:pointer;" readonly onclick="viewResourceField(this, 'Educational Qualification')">
-                    <button type="button" onclick="viewResourceField(this, 'Educational Qualification')" style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
+                    <input type="text" name="educationalQualificationRequired[]" placeholder="e.g. B.Tech / MBA"
+                      style="flex:1; cursor:pointer;" readonly
+                      onclick="viewResourceField(this, 'Educational Qualification')">
+                    <button type="button" onclick="viewResourceField(this, 'Educational Qualification')"
+                      style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
                   </div>
                 </div>
                 <div class="resource-field-group">
                   <label>Relevant Experience Required</label>
                   <div style="display:flex; gap:5px; align-items: center;">
-                    <input type="text" name="relevantExperienceRequired[]" placeholder="e.g. 5+ Years" style="flex:1; cursor:pointer;" readonly onclick="viewResourceField(this, 'Relevant Experience')">
-                    <button type="button" onclick="viewResourceField(this, 'Relevant Experience')" style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
+                    <input type="text" name="relevantExperienceRequired[]" placeholder="e.g. 5+ Years"
+                      style="flex:1; cursor:pointer;" readonly onclick="viewResourceField(this, 'Relevant Experience')">
+                    <button type="button" onclick="viewResourceField(this, 'Relevant Experience')"
+                      style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
                   </div>
                 </div>
                 <div class="resource-field-group">
                   <label>Work Location</label>
                   <div style="display:flex; gap:5px; align-items: center;">
-                    <input type="text" name="designationWorkLocation[]" placeholder="e.g. Hyderabad / Delhi" style="flex:1; border:1.5px solid #ccc; border-radius:6px; padding:6px 10px; font-size:13px;">
+                    <input type="text" name="designationWorkLocation[]" placeholder="e.g. Hyderabad / Delhi"
+                      style="flex:1; border:1.5px solid #ccc; border-radius:6px; padding:6px 10px; font-size:13px;">
                   </div>
                 </div>
               </div>
@@ -853,8 +996,15 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("userDisplayName").textContent = localStorage.getItem("employeeName") || "BHR User";
-      document.getElementById("userDisplayEmail").textContent = localStorage.getItem("email") || "user@nisg.org";
+      const nameEl = document.getElementById("userDisplayName");
+      const emailEl = document.getElementById("userDisplayEmail");
+      if (nameEl) nameEl.textContent = localStorage.getItem("employeeName") || "User";
+      if (emailEl) emailEl.textContent = localStorage.getItem("email") || "user@nisg.org";
+      
+      // Populate the role switcher dropdown
+      if (typeof populateRoleSwitcher === 'function') {
+        populateRoleSwitcher();
+      }
     });
 
     function lazyLoadIframe(iframeId) {
@@ -944,81 +1094,81 @@
     // Listen for iframe popup open/close events and toggle overlay
     window.addEventListener('message', function (ev) {
 
-    // Actions for onboarded project rows
-    async function handleProjectAction(action, projectId) {
-      if (!action) return;
-      const projects = JSON.parse(localStorage.getItem('projects') || '[]');
-      const project = projects.find(p => p._id === projectId) || {};
+      // Actions for onboarded project rows
+      async function handleProjectAction(action, projectId) {
+        if (!action) return;
+        const projects = JSON.parse(localStorage.getItem('projects') || '[]');
+        const project = projects.find(p => p._id === projectId) || {};
 
-      if (action === 'delete') {
-        if (!confirm('Delete this project?')) return;
-        try {
-          const res = await fetch(`${API_BASE}/projects/${projectId}`, {
-            method: 'DELETE',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('token') },
-            body: JSON.stringify({ adminId: localStorage.getItem('userId') })
-          });
-          const data = await res.json();
-          if (data.success) {
-            alert('Project deleted!');
-            // reload local cache from backend if possible
-            try { loadProjectsFromBackend(); } catch (e) { /* ignore */ }
-            populateOnboardedTable(document.getElementById('onboardedSearch')?.value || '');
-          } else {
-            alert('Error: ' + (data.message || 'Delete failed'));
+        if (action === 'delete') {
+          if (!confirm('Delete this project?')) return;
+          try {
+            const res = await fetch(`${API_BASE}/projects/${projectId}`, {
+              method: 'DELETE',
+              headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('token') },
+              body: JSON.stringify({ adminId: localStorage.getItem('userId') })
+            });
+            const data = await res.json();
+            if (data.success) {
+              alert('Project deleted!');
+              // reload local cache from backend if possible
+              try { loadProjectsFromBackend(); } catch (e) { /* ignore */ }
+              populateOnboardedTable(document.getElementById('onboardedSearch')?.value || '');
+            } else {
+              alert('Error: ' + (data.message || 'Delete failed'));
+            }
+          } catch (err) {
+            console.error(err);
+            alert('Connection error! Failed to delete.');
           }
-        } catch (err) {
-          console.error(err);
-          alert('Connection error! Failed to delete.');
+        }
+
+        if (action === 'update') {
+          editProject(projectId);
         }
       }
 
-      if (action === 'update') {
-        editProject(projectId);
+      function editProject(projectId) {
+        const projects = JSON.parse(localStorage.getItem('projects') || '[]');
+        const data = projects.find(p => p._id === projectId);
+        if (!data) { alert('Project not found'); return; }
+
+        // Fill the inline project form (po* fields)
+        try {
+          document.getElementById('poProjectCode').value = data.projectCode || '';
+          document.getElementById('poProjectName').value = data.projectName || '';
+          document.getElementById('poLocation').value = data.location || '';
+          document.getElementById('poClientName').value = data.clientName || data.departmentName || '';
+          document.getElementById('poAccountManager').value = data.accountManager || '';
+          const completionEl = document.querySelector('#projectFormPopup input[name="projectCompletionDate"]');
+          if (completionEl) {
+            try { completionEl.value = data.projectCompletionDate ? new Date(data.projectCompletionDate).toISOString().split('T')[0] : (data.completionDate || ''); } catch (e) { completionEl.value = data.completionDate || ''; }
+          }
+
+          // Reset and populate HR SPOC selects
+          const hrContainer = document.getElementById('hrSpocContainer');
+          hrContainer.innerHTML = '';
+          const spocs = (data.hrSpoc || '').split(',').map(s => s.trim()).filter(Boolean);
+          if (spocs.length === 0) {
+            hrContainer.innerHTML = `<div class="hrSpoc-row"><select name="hrSpoc[]" class="hrSpocSelect"><option value="">Select HR SPOC</option></select><button type="button" class="remove-btn" onclick="removeHRSpoc(this)">−</button></div>`;
+          } else {
+            spocs.forEach(s => {
+              const row = document.createElement('div'); row.className = 'hrSpoc-row';
+              row.innerHTML = `<select name="hrSpoc[]" class="hrSpocSelect"><option value="">Select HR SPOC</option></select><button type="button" class="remove-btn" onclick="removeHRSpoc(this)">−</button>`;
+              hrContainer.appendChild(row);
+            });
+          }
+          populateAllSpocDropdowns();
+          // Set selected values
+          const selects = hrContainer.querySelectorAll('.hrSpocSelect');
+          selects.forEach((sel, idx) => { if (spocs[idx]) sel.value = spocs[idx]; });
+
+          // Set global editing id so save uses PUT
+          window._editingProjectId = projectId;
+          // Open popup
+          const popup = document.getElementById('projectFormPopup'); if (popup) popup.style.display = 'flex';
+        } catch (e) { console.error(e); }
       }
-    }
-
-    function editProject(projectId) {
-      const projects = JSON.parse(localStorage.getItem('projects') || '[]');
-      const data = projects.find(p => p._id === projectId);
-      if (!data) { alert('Project not found'); return; }
-
-      // Fill the inline project form (po* fields)
-      try {
-        document.getElementById('poProjectCode').value = data.projectCode || '';
-        document.getElementById('poProjectName').value = data.projectName || '';
-        document.getElementById('poLocation').value = data.location || '';
-        document.getElementById('poClientName').value = data.clientName || data.departmentName || '';
-        document.getElementById('poAccountManager').value = data.accountManager || '';
-        const completionEl = document.querySelector('#projectFormPopup input[name="projectCompletionDate"]');
-        if (completionEl) {
-          try { completionEl.value = data.projectCompletionDate ? new Date(data.projectCompletionDate).toISOString().split('T')[0] : (data.completionDate || ''); } catch (e) { completionEl.value = data.completionDate || ''; }
-        }
-
-        // Reset and populate HR SPOC selects
-        const hrContainer = document.getElementById('hrSpocContainer');
-        hrContainer.innerHTML = '';
-        const spocs = (data.hrSpoc || '').split(',').map(s => s.trim()).filter(Boolean);
-        if (spocs.length === 0) {
-          hrContainer.innerHTML = `<div class="hrSpoc-row"><select name="hrSpoc[]" class="hrSpocSelect"><option value="">Select HR SPOC</option></select><button type="button" class="remove-btn" onclick="removeHRSpoc(this)">−</button></div>`;
-        } else {
-          spocs.forEach(s => {
-            const row = document.createElement('div'); row.className = 'hrSpoc-row';
-            row.innerHTML = `<select name="hrSpoc[]" class="hrSpocSelect"><option value="">Select HR SPOC</option></select><button type="button" class="remove-btn" onclick="removeHRSpoc(this)">−</button>`;
-            hrContainer.appendChild(row);
-          });
-        }
-        populateAllSpocDropdowns();
-        // Set selected values
-        const selects = hrContainer.querySelectorAll('.hrSpocSelect');
-        selects.forEach((sel, idx) => { if (spocs[idx]) sel.value = spocs[idx]; });
-
-        // Set global editing id so save uses PUT
-        window._editingProjectId = projectId;
-        // Open popup
-        const popup = document.getElementById('projectFormPopup'); if (popup) popup.style.display = 'flex';
-      } catch (e) { console.error(e); }
-    }
       try {
         var data = ev.data || {};
         if (data && data.type === 'offerPopupOpened') {

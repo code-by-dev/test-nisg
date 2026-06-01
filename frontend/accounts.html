@@ -792,9 +792,7 @@
         const ctcAmt = inv.ctcAmount || inv.ctc || 0;
         const mgmtFeesPercent = inv.managementFeesPercent || inv.adminFeePercent || 0;
         const mgmtFeesAmt = inv.managementFeesAmount || inv.adminFee || 0;
-        const subTotal = inv.subTotal || (ctcAmt + mgmtFeesAmt);
-        const cgst = inv.cgst || (inv.gst ? inv.gst / 2 : 0);
-        const sgst = inv.sgst || (inv.gst ? inv.gst / 2 : 0);
+        const otherAmt = inv.otherAmount || 0;
         const total = inv.total || inv.totalAmount || 0;
 
         // Description
@@ -812,7 +810,6 @@
         }
 
         // Other Amount row
-        const otherAmt = inv.otherAmount || 0;
         const popOtherAmountRow = document.getElementById('popOtherAmountRow');
         if (popOtherAmountRow) {
           if (!otherAmt || otherAmt === 0) {
