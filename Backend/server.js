@@ -13,17 +13,8 @@ if (fs.existsSync(backendEnvPath)) {
   require("dotenv").config();
 }
 
-const {
-  createApp,
-  attachErrorHandlers,
-  registerVendorInvoiceWorkflowRoutes,
-} = require("./src/app");
+const { createApp } = require("./src/app");
 const { connectDb } = require("./src/config/db");
-const { protect } = require("./src/middleware/auth");
-const {
-  listReceivedVendorInvoices,
-  repairAccountsInvoiceQueue,
-} = require("./src/controllers/vendorInvoiceController");
 
 async function start() {
   const port = process.env.PORT || 5000;
@@ -51,12 +42,9 @@ async function start() {
     console.error("DB connection failed:", err.message);
   }
 
-  const app = createApp({ skipErrorHandlers: true });
+  const app = createApp();
 
-  registerVendorInvoiceWorkflowRoutes(app);
-  app.get("/api/vendor-invoices/received", protect, listReceivedVendorInvoices);
-  app.post("/api/vendor-invoices/repair-queue", protect, repairAccountsInvoiceQueue);
-
+  // Health routes
   app.get("/", (req, res) => {
     res.send("Saral Backend Running");
   });
@@ -65,13 +53,8 @@ async function start() {
     res.json({ success: true, message: "API running" });
   });
 
-  attachErrorHandlers(app);
-
   app.listen(port, "0.0.0.0", () => {
     console.log(`Server running on port ${port}`);
-    console.log(
-      "[vendor-invoices] Approve: POST /api/vendor-invoices/approve-payment/:invoiceId (workflow v5)"
-    );
   });
 }
 

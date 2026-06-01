@@ -434,7 +434,7 @@
             <h3>Login</h3>
             <div id="message" class="message"></div>
             <form id="loginForm">
-                <input type="text" id="email" placeholder="Login ID (Email or Vendor username)" required>
+                <input type="text" id="email" placeholder="Login ID (Email)" required>
                 <div class="password-wrapper">
                     <input type="password" id="password" placeholder="Enter Password" required>
                     <i class="fa-solid fa-eye-slash password-toggle" id="togglePassword"></i>
@@ -824,8 +824,6 @@
                                 window.location.href = "it-admin.html";
                             } else if (mainRole === "Employee") {
                                 window.location.href = "dashbboard.html";
-                            } else if (mainRole === "Vendor") {
-                                window.location.href = "vendor-portal.html";
                             } else {
                                 window.location.href = "dashbboard.html";
                             }

@@ -1000,7 +1000,7 @@
       const emailEl = document.getElementById("userDisplayEmail");
       if (nameEl) nameEl.textContent = localStorage.getItem("employeeName") || "User";
       if (emailEl) emailEl.textContent = localStorage.getItem("email") || "user@nisg.org";
-      
+
       // Populate the role switcher dropdown
       if (typeof populateRoleSwitcher === 'function') {
         populateRoleSwitcher();
