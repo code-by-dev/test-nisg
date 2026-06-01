@@ -15,6 +15,26 @@ const emailRoutes = require("./routes/emailRoutes");
 const profileRoutes = require("./routes/profileRoutes");
 const projectCodeRequestRoutes = require("./routes/projectCodeRequestRoutes");
 const projectCodeRoutes = require("./routes/projectCodeRoutes");
+const vendorRegistrationRoutes = require("./routes/vendorRegistrationRoutes");
+const { protect } = require("./middleware/auth");
+const handleVendorUpdate = vendorRegistrationRoutes.handleVendorUpdate;
+const handleMyProfileUpdate = vendorRegistrationRoutes.handleMyProfileUpdate;
+const vendorInvoiceRoutes = require("./routes/vendorInvoiceRoutes");
+const invoiceUpload = vendorInvoiceRoutes.invoiceUpload;
+const paymentInvoiceUpload = vendorInvoiceRoutes.paymentInvoiceUpload;
+const paymentApproveUpload = vendorInvoiceRoutes.paymentApproveUpload;
+const optionalPaymentUpload = vendorInvoiceRoutes.optionalPaymentUpload;
+const approvePaymentUpload = vendorInvoiceRoutes.approvePaymentUpload;
+const {
+  listVerticalVendorInvoices,
+  listAccountsVendorInvoices,
+  getVendorInvoiceById,
+  assignVendorInvoiceProject,
+  forwardVendorInvoiceToAccounts,
+  updateVerticalVendorInvoice,
+  approveVendorInvoiceWithPayment,
+  resubmitVendorInvoice,
+} = require("./controllers/vendorInvoiceController");
 const emailAccountRoutes = require("./routes/emailAccountRoutes");
 const noteRoutes = require("./routes/noteRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
@@ -23,7 +43,74 @@ const OnboardingSubmission = require("./models/OnboardingSubmission");
 
 
 
-function createApp() {
+function attachErrorHandlers(app) {
+  app.use((req, res) => {
+    res.status(404).json({
+      success: false,
+      message: "Route not found",
+    });
+  });
+
+  app.use((err, _req, res, _next) => {
+    console.error("Error:", err);
+    res.status(500).json({
+      success: false,
+      message: err.message || "Internal server error",
+    });
+  });
+}
+
+function registerVendorInvoiceWorkflowRoutes(app) {
+  app.get("/api/vendor-invoices/accounts", protect, listAccountsVendorInvoices);
+  app.get("/api/vendor-invoices/vertical", protect, listVerticalVendorInvoices);
+  app.get("/api/vendor-invoices/:id/detail", protect, getVendorInvoiceById);
+  app.put("/api/vendor-invoices/:id/assign-project", protect, assignVendorInvoiceProject);
+  app.post(
+    "/api/vendor-invoices/approve-payment/:invoiceId",
+    protect,
+    approvePaymentUpload,
+    (req, res) => {
+      req.params.id = req.params.invoiceId;
+      return approveVendorInvoiceWithPayment(req, res);
+    }
+  );
+  app.post(
+    "/api/vendor-registrations/invoices/approve-payment/:invoiceId",
+    protect,
+    approvePaymentUpload,
+    (req, res) => {
+      req.params.id = req.params.invoiceId;
+      return approveVendorInvoiceWithPayment(req, res);
+    }
+  );
+  app.post("/api/vendor-invoices/:id/forward", protect, forwardVendorInvoiceToAccounts);
+  app.post(
+    "/api/vendor-invoices/:id/approve",
+    protect,
+    approvePaymentUpload,
+    approveVendorInvoiceWithPayment
+  );
+  app.put("/api/vendor-invoices/:id/vertical-review", protect, updateVerticalVendorInvoice);
+  app.get(
+    "/api/vendor-registrations/invoices/accounts",
+    protect,
+    listAccountsVendorInvoices
+  );
+  app.post(
+    "/api/vendor-registrations/invoices/:id/forward",
+    protect,
+    forwardVendorInvoiceToAccounts
+  );
+  app.post(
+    "/api/vendor-registrations/invoices/:id/approve",
+    protect,
+    approvePaymentUpload,
+    approveVendorInvoiceWithPayment
+  );
+}
+
+function createApp(options = {}) {
+  const { skipErrorHandlers = false } = options;
   const app = express();
 
   // Ensure uploads directories exist
@@ -39,7 +126,13 @@ function createApp() {
   "http://127.0.0.1:5500",
   "http://localhost:5500",
   "http://127.0.0.1:5501",
-  "http://localhost:5501",      
+  "http://localhost:5501",
+  "http://127.0.0.1:5173",
+  "http://localhost:5173",
+  "http://127.0.0.1:3000",
+  "http://localhost:3000",
+  "http://127.0.0.1:8080",
+  "http://localhost:8080",
   "http://43.231.249.169:9461",
   "https://saral.nisg.org",
   "http://saral.nisg.org"
@@ -98,6 +191,53 @@ function createApp() {
 
   app.use("/api/project-code-requests", projectCodeRequestRoutes);
   app.use("/api/project-codes", projectCodeRoutes);
+
+  // Quick check whether this deployment supports vendor-registration update routes
+  app.get("/api/meta/vendor-registration-update-v2", (_req, res) =>
+    res.json({
+      success: true,
+      postUpdatePathPattern: "/api/vendor-registrations/update/:id",
+      legacyPostUpdatePathPattern: "/api/vendor-registrations/:id/update",
+    })
+  );
+
+  // Vendor multipart update (literal "update" before :id — avoids ambiguous matching on some Express setups)
+  app.post("/api/vendor-registrations/update/:id", protect, handleVendorUpdate);
+  app.post("/api/vendor-registrations/my-profile/update", protect, handleMyProfileUpdate);
+  app.patch("/api/vendor-registrations/my-profile", protect, handleMyProfileUpdate);
+  app.put("/api/vendor-registrations/my-profile", protect, handleMyProfileUpdate);
+
+  // Vertical admin invoice review (explicit — same pattern as vendor-registrations update)
+  app.get(
+    "/api/vendor-registrations/invoices/vertical",
+    protect,
+    listVerticalVendorInvoices
+  );
+  app.get(
+    "/api/vendor-registrations/invoices/accounts",
+    protect,
+    listAccountsVendorInvoices
+  );
+  app.put(
+    "/api/vendor-registrations/invoices/:id/vertical-review",
+    protect,
+    updateVerticalVendorInvoice
+  );
+  app.use("/api/vendor-registrations", vendorRegistrationRoutes);
+  // Explicit update route (multipart) — ensures update works even if nested router order differs
+  app.post(
+    "/api/vendor-registrations/:id/update",
+    protect,
+    handleVendorUpdate
+  );
+  registerVendorInvoiceWorkflowRoutes(app);
+  app.post(
+    "/api/vendor-invoices/:id/resubmit",
+    protect,
+    invoiceUpload,
+    resubmitVendorInvoice
+  );
+  app.use("/api/vendor-invoices", vendorInvoiceRoutes);
 
   app.use("/api/notes", noteRoutes);
   app.use("/api/notifications", notificationRoutes);
@@ -171,29 +311,11 @@ function createApp() {
 
 
 
-  // =========================
-  // ❗ 404 HANDLER
-  // =========================
-  app.use((req, res) => {
-    res.status(404).json({
-      success: false,
-      message: "Route not found"
-    });
-  });
-
-  // =========================
-  // ❗ ERROR HANDLER
-  // =========================
-  app.use((err, _req, res, _next) => {
-    console.error("Error:", err);
-
-    res.status(500).json({
-      success: false,
-      message: err.message || "Internal server error"
-    });
-  });
+  if (!skipErrorHandlers) {
+    attachErrorHandlers(app);
+  }
 
   return app;
 }
 
-module.exports = { createApp };
+module.exports = { createApp, attachErrorHandlers, registerVendorInvoiceWorkflowRoutes };

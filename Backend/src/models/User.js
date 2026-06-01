@@ -49,6 +49,7 @@ const UserSchema = new mongoose.Schema(
         "System Admin",
         "Project Admin",
         "Accounts",
+        "Vendor",
       ],
 
       default: "HR",
@@ -71,10 +72,15 @@ const UserSchema = new mongoose.Schema(
           "System Admin",
           "Project Admin",
           "Accounts",
-        ]
-
+          "Vendor",
+        ],
       }],
       default: [],
+    },
+    vendorRegistrationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "VendorRegistration",
+      default: null,
     },
     isSuperUser: {
       type: Boolean,

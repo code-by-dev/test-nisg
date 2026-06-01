@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vertical Admin</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="global-ui.css" />
+  <script src="config.js"></script>
+  <style>
+    /* Page background only (leave sidebar as-is) */
+    body {
+      background: #f7f9fc;
+    }
+
+    .dashboard {
+      background: #f7f9fc;
+    }
+
+    .main {
+      background: #f7f9fc;
+    }
+
+    .vertical-form {
+      max-width: 900px;
+      margin: 30px auto 0;
+    }
+
+    /* Workspace section */
+    .workspace-cards {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      margin-top: 28px;
+    }
+
+    .workspace-card {
+      position: relative;
+      min-height: 130px;
+      border-radius: 16px;
+      padding: 26px 20px 20px;
+      background: radial-gradient(circle at 50% -20%, #e0e2e8 10%, #8fa7ff 60%, #5174f3 100%);
+      border: 1px solid #e3dacb;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .workspace-card:hover {
+      transform: translateY(-5px);
+      box-shadow: -12px 0 18px rgba(173, 216, 230, 1), 12px 0 18px rgba(255, 182, 193, 1), 0 14px 24px rgba(0, 0, 0, .10);
+    }
+
+    .workspace-card .card-icon {
+      height: 44px;
+      width: 44px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 10px;
+      background: #006db7;
+      color: #fff;
+    }
+
+    .workspace-card h3 {
+      color: #2f2a24;
+      margin: 2px 0 6px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .workspace-card p {
+      margin: 0;
+      color: #5b5248;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    /* Popup */
+    .popup-container {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .55);
+      z-index: 1500;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .popup-container.open {
+      display: flex;
+    }
+
+    .popup-form {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 28px 28px 24px;
+      position: relative;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, .22);
+    }
+
+    .popup-form h2 {
+      color: #006db7;
+      margin: 0 0 18px;
+      font-size: 20px;
+    }
+
+    .popup-form label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #2c3e50;
+      margin: 12px 0 4px;
+    }
+
+    .popup-form input,
+    .popup-form select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #d0d5dd;
+      border-radius: 8px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+
+    .popup-close {
+      position: absolute;
+      right: 16px;
+      top: 14px;
+      background: none;
+      border: none;
+      font-size: 26px;
+      cursor: pointer;
+      color: #555;
+      line-height: 1;
+    }
+
+    .popup-close:hover {
+      color: #000;
+    }
+
+    #reqMessage {
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      display: none;
+    }
+
+    #reqMessage.success {
+      background: #d4edda;
+      border: 1px solid #c3e6cb;
+      color: #155724;
+    }
+
+    #reqMessage.error {
+      background: #f8d7da;
+      border: 1px solid #f5c6cb;
+      color: #721c24;
+    }
+
+    /* Status pills */
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill-pending {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .pill-approved {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .pill-rejected {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    /* Action buttons */
+    .act-btn {
+      border: none;
+      padding: 6px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background 0.2s;
+    }
+
+    .act-view {
+      background: #17a2b8;
+      color: #fff;
+    }
+
+    .act-view:hover {
+      background: #138496;
+    }
+
+    /* Detail modal (reusing styles from main admin) */
+    #reqDetailModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .55);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    #reqDetailModal.open {
+      display: flex;
+    }
+
+    #reqDetailInner {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 28px;
+      position: relative;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, .22);
+    }
+
+    #reqDetailInner h3 {
+      color: #006db7;
+      margin: 0 0 16px;
+    }
+
+    .detail-row {
+      display: flex;
+      gap: 14px;
+      margin: 7px 0;
+      font-size: 13px;
+    }
+
+    .detail-label {
+      min-width: 180px;
+      font-weight: 700;
+      color: #006db7;
+    }
+
+    .detail-value {
+      color: #222;
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .modal-close-btn {
+      position: absolute;
+      right: 16px;
+      top: 14px;
+      background: none;
+      border: none;
+      font-size: 28px;
+      cursor: pointer;
+      color: #555;
+      line-height: 1;
+    }
+
+    .modal-close-btn:hover {
+      color: #000;
+    }
+
+    .vertical-actions {
+      margin-top: 22px;
+      display: flex;
+      gap: 12px;
+      justify-content: flex-start;
+    }
+
+    .btn-primary {
+      background: #006db7;
+      color: #fff;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: #0055aa;
+    }
+
+    .btn-secondary {
+      background: #e9ecef;
+      color: #111;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .btn-secondary:hover {
+      background: #dfe3e6;
+    }
+
+    /* Role Switcher */
+    .role-switcher-sidebar {
+      position: relative;
+      margin: 14px 0;
+      z-index: 10;
+    }
+
+    .role-switch-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(96, 124, 255, 0.34), rgba(129, 109, 255, 0.24));
+      border: 1px solid rgba(151, 172, 255, 0.44);
+      color: #f7f9ff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .role-switch-btn:hover {
+      background: linear-gradient(90deg, rgba(96, 124, 255, 0.5), rgba(129, 109, 255, 0.4));
+    }
+
+    .role-switch-btn .arrow {
+      font-size: 10px;
+      transition: transform 0.2s;
+    }
+
+    .role-switch-btn.open .arrow {
+      transform: rotate(180deg);
+    }
+
+    .role-switch-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+      z-index: 999;
+    }
+
+    .role-switch-dropdown.show {
+      display: block;
+      animation: fadeSlide 0.15s ease;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .role-switch-item {
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #2c3e50;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .role-switch-item:last-child {
+      border-bottom: none;
+    }
+
+    .role-switch-item:hover {
+      background: #eef2ff;
+    }
+
+    .role-switch-item.active {
+      background: #e8edff;
+      color: #1a3f9e;
+    }
+
+    .role-switch-item .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #bdc3c7;
+    }
+
+    .role-switch-item.active .dot {
+      background: #3498db;
+      box-shadow: 0 0 6px rgba(52, 152, 219, 0.5);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard">
+    <div class="sidebar">
+      <div class="admin-profile" onclick="goToProfile()">
+        <img src="image.png" alt="Admin" class="admin-img" />
+        <p class="admin-name">Vinay/Dev</p>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li>
+          <a href="#" id="sidebarCreateUser" onclick="showSection('create')">
+            <span class="icon">➕</span> Create Vertical User
+          </a>
+        </li>
+        <li>
+          <a href="#" id="sidebarWorkspace" onclick="showSection('workspace')">
+            <span class="icon">🔒</span> My Work Space
+          </a>
+        </li>
+      </ul>
+
+      <!-- Role Switcher -->
+      <div class="role-switcher-sidebar" id="roleSwitcherSidebar">
+        <button class="role-switch-btn" id="roleSwitchBtn" onclick="toggleRoleDropdown()">
+          <span>🔄 <span id="currentRoleText">Vertical Admin</span></span>
+          <span class="arrow">▼</span>
+        </button>
+        <div class="role-switch-dropdown" id="roleSwitchDropdown">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="main">
+      <!-- Create Vertical User Section -->
+      <div id="sectionCreate" class="profile-panel vertical-form">
+        <h2 style="margin: 0 0 18px; color: #006db7">Create Vertical User</h2>
+
+        <div id="message" class="message" style="display:none; margin-bottom: 14px"></div>
+
+        <form id="verticalUserForm">
+          <label for="vName">Name *</label>
+          <input type="text" id="vName" required />
+
+          <label for="vEmail">Email *</label>
+          <input type="email" id="vEmail" required />
+
+          <label for="vPassword">Password *</label>
+          <input type="password" id="vPassword" required />
+
+          <label for="vPhone">Phone Number *</label>
+          <input type="text" id="vPhone" required placeholder="e.g., 9876543210" inputmode="numeric" />
+
+          <div class="form-group">
+            <label>Reporting Manager</label>
+            <input type="text" id="reportingManager" required>
+          </div>
+
+          <label for="vEmployeeCode">Employee Code *</label>
+          <input type="text" id="vEmployeeCode" required />
+
+          <div class="form-group">
+            <label>Employee Type</label>
+            <select id="EmployeeType" required onchange="updateEmployeeOptions()">
+              <option value="">Select Type</option>
+              <option value="core">Core</option>
+              <option value="non-core">Non-Core</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Sub-Employee Type</label>
+            <select id="subemployeeCategory" required>
+              <option value="">Select Category</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Vertical User</label>
+            <select id="employeeType" required>
+              <option value="">Select Type</option>
+              <option value="HR Admin">Accounts & Finance - Ajay Agarwal</option>
+              <option value="HR Admin">Admin - Delhi</option>
+              <option value="HR Admin">Admin - Hyderabad</option>
+              <option value="HR Admin">CBKM - Chamu</option>
+              <option value="HR Admin">Consulting - BHR - Delhi(Bipin)</option>
+              <option value="HR Admin">Consulting - BHR - Hyderabad</option>
+              <option value="HR Admin">Consulting - Manish Kumar</option>
+              <option value="HR Admin">Consulting - Murali</option>
+              <option value="HR Admin">Consulting - Shrinath</option>
+              <option value="HR Admin">Consulting - Veerraju</option>
+              <option value="HR Admin">Consulting - Vinay Kumar</option>
+              <option value="HR Admin">HR - Shrawan</option>
+              <option value="HR Admin">IT - Delhi</option>
+              <option value="HR Admin">IT - Hyderabad</option>
+            </select>
+          </div>
+
+          <label for="vDesignation">Designation *</label>
+          <input type="text" id="vDesignation" required />
+
+          <div class="vertical-actions">
+            <button type="submit" class="btn-primary">Create User</button>
+            <button type="button" class="btn-secondary" onclick="document.getElementById('verticalUserForm').reset()">
+              Reset
+            </button>
+          </div>
+        </form>
+      </div><!-- /sectionCreate -->
+
+      <!-- My Work Space Section -->
+      <div id="sectionWorkspace" style="display:none; padding: 0px 0px 0;">
+
+        <!-- Inner tab bar -->
+        <div style="display:flex; gap:6px; border-bottom:2px solid #e0e5f0; margin-bottom:24px;">
+          <button id="wsTabRequest" onclick="switchWsTab('request')" style="padding:9px 20px;border:none;background:none;font-size:14px;font-weight:600;
+                     color:#006db7;border-bottom:3px solid #006db7;margin-bottom:-2px;
+                     border-radius:6px 6px 0 0;background:#eef4fb;cursor:pointer;">
+            🔎 Request for Project Code
+          </button>
+          <button id="wsTabList" onclick="switchWsTab('list')" style="padding:9px 20px;border:none;background:none;font-size:14px;font-weight:600;
+                     color:#666;border-bottom:3px solid transparent;margin-bottom:-2px;
+                     border-radius:6px 6px 0 0;cursor:pointer;">
+            🧾 List of Project Codes
+          </button>
+          <button id="wsTabList" onclick="switchWsTab('list')" style="padding:9px 20px;border:none;background:none;font-size:14px;font-weight:600;
+                     color:#666;border-bottom:3px solid transparent;margin-bottom:-2px;
+                     border-radius:6px 6px 0 0;cursor:pointer;">
+            🧾 Vendor Registration Form
+          </button>
+        </div>
+
+        <!-- Tab: Request for Project Code (inline form) -->
+        <div id="wsPanelRequest">
+          <div style="background:#fff;border-radius:14px;padding:28px 32px;max-width:700px;
+                      box-shadow:0 2px 12px rgba(0,0,0,.08);border:1px solid #e8edf5;">
+
+            <div id="reqMessage" style="display:none;margin-bottom:16px;padding:10px 14px;
+                 border-radius:8px;font-weight:700;"></div>
+
+            <form id="projectCodeRequestForm" onsubmit="return false;">
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;">
+
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Ministry
+                    /
+                    State *</label>
+                  <input type="text" id="req_ministryState" list="list_req_ministryState" required
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                  <datalist id="list_req_ministryState"></datalist>
+                </div>
+
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Client
+                    Name
+                    *</label>
+                  <input type="text" id="req_client" list="list_req_client" required
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                  <datalist id="list_req_client"></datalist>
+                </div>
+
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Project
+                    Name *</label>
+                  <input type="text" id="req_projectName" list="list_req_projectName" required
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                  <datalist id="list_req_projectName"></datalist>
+                </div>
+
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">
+                    Short Name of Client (if any)</label>
+                  <input type="text" id="req_projectShortForm"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">NISG Base
+                    Location *</label>
+                  <select id="req_baseLocation" required
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                    <option value="">Select</option>
+                    <option>Delhi</option>
+                    <option>Hyderabad</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Country
+                    *</label>
+                  <input type="text" id="req_country" placeholder="India" required
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Billing
+                    State *</label>
+                  <select id="req_billingState" required
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                    <option value="">Select State</option>
+                    <option value="AN">Andaman and Nicobar Islands</option>
+                    <option value="AP">Andhra Pradesh</option>
+                    <option value="AR">Arunachal Pradesh</option>
+                    <option value="AS">Assam</option>
+                    <option value="BR">Bihar</option>
+                    <option value="CH">Chandigarh</option>
+                    <option value="CT">Chhattisgarh</option>
+                    <option value="DN">Dadra and Nagar Haveli and Daman and Diu</option>
+                    <option value="DL">Delhi</option>
+                    <option value="GA">Goa</option>
+                    <option value="GJ">Gujarat</option>
+                    <option value="HR">Haryana</option>
+                    <option value="HP">Himachal Pradesh</option>
+                    <option value="JK">Jammu and Kashmir</option>
+                    <option value="JH">Jharkhand</option>
+                    <option value="KA">Karnataka</option>
+                    <option value="KL">Kerala</option>
+                    <option value="LA">Ladakh</option>
+                    <option value="LD">Lakshadweep</option>
+                    <option value="MP">Madhya Pradesh</option>
+                    <option value="MH">Maharashtra</option>
+                    <option value="MN">Manipur</option>
+                    <option value="ML">Meghalaya</option>
+                    <option value="MZ">Mizoram</option>
+                    <option value="NL">Nagaland</option>
+                    <option value="OR">Odisha</option>
+                    <option value="PY">Puducherry</option>
+                    <option value="PB">Punjab</option>
+                    <option value="RJ">Rajasthan</option>
+                    <option value="SK">Sikkim</option>
+                    <option value="TN">Tamil Nadu</option>
+                    <option value="TG">Telangana</option>
+                    <option value="TR">Tripura</option>
+                    <option value="UP">Uttar Pradesh</option>
+                    <option value="UT">Uttarakhand</option>
+                    <option value="WB">West Bengal</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Start
+                    Year
+                    *</label>
+                  <select id="req_startYear" required
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                    <option value="">Select Year</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">BU Code
+                    *</label>
+                  <select id="req_buCode" required
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                    <option value="">Select</option>
+                    <option>Consulting</option>
+                    <option>BHRB</option>
+                    <option>CBKM</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Account
+                    Manager *</label>
+                  <input type="text" id="req_accountManager" required
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Reporting
+                    Manager *</label>
+                  <input type="text" id="req_reportingManager" required
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Work
+                    Order (PDF) *</label>
+                  <input type="file" id="req_workOrder" accept=".pdf" required
+                    style="width:100%;padding:7px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+
+              </div><!-- /grid -->
+
+              <div style="margin-top:24px;display:flex;gap:12px;">
+                <button type="button" onclick="submitProjectCodeRequest()" class="btn-primary" id="reqSubmitBtn">Submit
+                  Request</button>
+                <button type="button" class="btn-secondary" style="border-radius:6px;" onclick="document.getElementById('projectCodeRequestForm').reset();
+                           document.getElementById('reqMessage').style.display='none';">Reset</button>
+              </div>
+
+            </form>
+          </div>
+        </div><!-- /wsPanelRequest -->
+
+
+ <!-- Tab: Vendor Registration Form (inline form) -->
+        <div id="wsPanelVendorRequest">
+          <div style="background:#fff;border-radius:14px;padding:28px 32px;max-width:700px;
+                      box-shadow:0 2px 12px rgba(0,0,0,.08);border:1px solid #e8edf5;">
+
+            <div id="reqMessage" style="display:none;margin-bottom:16px;padding:10px 14px;
+                 border-radius:8px;font-weight:700;"></div>
+
+            <form id="projectCodeRequestForm" onsubmit="return false;">
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;">
+
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Name of Firm/Service Provider
+                    
+                 *</label>
+                  <input type="text" id="req_firmserviceprovider" 
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                 
+                 </div>
+
+                <div>
+                   <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">
+                   Name of Proprietor/Partner/Directory Owner</label>
+                  <input type="text" id="req_nameowner"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+                <div>
+                 <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">
+                  Details of Firm/Service Provider</label>
+                  <input type="text" id="req_detailsserviceprovider"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+               <div>
+                 <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">
+                  PAN of Firm/Service Provider</label>
+                  <input type="text" id="req_pan"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div> 
+                <div>
+                 <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">
+                  TAN of Firm/Service Provider</label>
+                  <input type="text" id="req_tan"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+                  <div>
+                 <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">
+                  GST of Firm/Service Provider</label>
+                  <input type="text" id="req_gst"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+
+                <div>
+                 <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">
+                  Address of Firm/Service Provider</label>
+                  <input type="text" id="req_address"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+
+                <div>
+                 <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">
+                  Registration number of Firm/Service Provider</label>
+                  <input type="text" id="req_registrationnumber"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+                <div>
+                 <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">
+                  Mobile Number</label>
+                  <input type="text" id="req_mobilenumber"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>  
+                 <div>
+                 <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">
+                  Alternative Mobile Number</label>
+                  <input type="text" id="req_alternativemobilenumber"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>  
+                    
+
+                <div class="form-group">
+  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:6px;">
+    Name of the services provided to NISG *
+  </label>
+
+  <div class="multi-select-wrapper" id="servicesMultiSelect">
+    
+    <!-- Button -->
+    <div class="multi-select-btn" id="servicesBtn" onclick="toggleServicesDropdown()">
+      Select Services
+    </div>
+
+    <!-- Dropdown with checkboxes -->
+    <div class="multi-select-dropdown" id="servicesDropdown" style="display:none;">
+      <label><input type="checkbox" value="Taxi"> Taxi</label>
+      <label><input type="checkbox" value="Ticketing(Air/Train/Bus)"> Ticketing (Air/Train/Bus)</label>
+      <label><input type="checkbox" value="Water Supply"> Water Supply</label>
+      <label><input type="checkbox" value="Manpower"> Manpower</label>
+      <label><input type="checkbox" value="Consultancy Services"> Consultancy Services</label>
+      <label><input type="checkbox" value="Software"> Software</label>
+      <label><input type="checkbox" value="Hardware"> Hardware</label>
+    </div>
+
+  </div>
+
+  <!-- Selected values display -->
+  <div class="selected-roles-tags" id="selectedServicesTags"></div>
+</div>
+
+                 
+                <div>
+                 <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">
+                  Copy of the Work Order issued</label>
+                  <input type="text" id="req_copyofworkorder"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+                
+                <div>
+                <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Date of start of service </label>
+                <input type="date" name="dateofstartservice" style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+              </div>
+
+              <div>
+                <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Date of completion of service </label>
+                <input type="date" name="dateofcompletionservice" style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+              </div>
+               <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Payment
+                     Mode*</label>
+                  <select id="req_paymentmode" required
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                    <option value="">Select</option>
+                    <option>Weekly</option>
+                    <option>Monthly</option>
+                    <option>Quarterly</option>
+                    <option>Annually</option>
+                     </select>
+                </div>
+                 <div>
+                 <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">
+                  Place of Supply</label>
+                  <input type="text" id="req_placeofsupply"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+                <div>
+                 <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">
+                  Bank Account Number</label>
+                  <input type="text" id="req_bankaccountnumber"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+                <div>
+                 <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">
+                  IFSC Code</label>
+                  <input type="text" id="req_ifsccode"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+                <div>
+                 <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">
+                  Copy of Cancelled Cheque </label>
+                  <input type="text" id="req_cancelledcheque"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+
+                <div style="margin-top:24px;display:flex;gap:12px;">
+                <button type="button"  class="btn-primary" id="req_submitvendor">Submit
+                  </button>        
+              </div>
+            </div><!-- /grid -->
+            </form>
+          </div>
+        </div><!-- /wsPanelvendorRequest -->
+
+
+
+        <!-- Tab: List of Approved Project Codes -->
+        <div id="wsPanelList" style="display:none;">
+          <div style="display:flex; gap:6px; border-bottom:2px solid #e0e5f0; margin-bottom:14px;">
+            <button id="vaTabAll" onclick="switchVaTab('all')" style="padding:9px 20px;border:none;background:#eef4fb;font-size:14px;font-weight:600;
+                     color:#006db7;border-bottom:3px solid #006db7;margin-bottom:-2px;
+                     border-radius:6px 6px 0 0;cursor:pointer;">
+              All Projects
+            </button>
+            <button id="vaTabPending" onclick="switchVaTab('pending')" style="padding:9px 20px;border:none;background:none;font-size:14px;font-weight:600;
+                     color:#666;border-bottom:3px solid transparent;margin-bottom:-2px;
+                     border-radius:6px 6px 0 0;cursor:pointer;">
+              Pending Requests
+            </button>
+            <button id="vaTabRejected" onclick="switchVaTab('rejected')" style="padding:9px 20px;border:none;background:none;font-size:14px;font-weight:600;
+                     color:#666;border-bottom:3px solid transparent;margin-bottom:-2px;
+                     border-radius:6px 6px 0 0;cursor:pointer;">
+              Rejected Projects
+            </button>
+          </div>
+
+          <div style="margin-bottom:14px; display:flex; justify-content:flex-end;">
+            <input type="text" id="wsSearchCode" placeholder="Search by Project Name or Code"
+              oninput="renderApprovedCodesTable()"
+              style="padding:9px 12px;border-radius:6px;border:1px solid #ccc;width:280px;font-size:14px;">
+          </div>
+          <table id="approvedCodesTable" border="1" cellpadding="10" style="width:100%;">
+            <thead>
+              <tr>
+                <th>Ministry/State</th>
+                <th>Project Name</th>
+                <th id="vaThCode">Code</th>
+                <th>Client</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="approvedCodesBody"></tbody>
+          </table>
+        </div><!-- /wsPanelList -->
+
+      </div><!-- /sectionWorkspace -->
+
+    </div><!-- /main -->
+  </div><!-- /dashboard -->
+
+  <!-- Detail Modal -->
+  <div id="reqDetailModal" onclick="handleModalBgClick(event)">
+    <div id="reqDetailInner">
+      <button class="modal-close-btn" onclick="closeDetailModal()">×</button>
+      <h3>Project Details</h3>
+      <div id="reqDetailContent"></div>
+    </div>
+  </div>
+
+  <script src="form.js"></script>
+  <script>
+
+    // API variable is inherited from form.js
+
+    // Authentication check with backend verification
+    async function checkAuth() {
+      const token = localStorage.getItem("token");
+      const isSuperUser = localStorage.getItem("isSuperUser") === "true";
+
+      if (!token) {
+        window.location.href = "index.html";
+        return false;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE}/profile`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          }
+        });
+
+        const data = await response.json();
+
+        if (!data.success) {
+          localStorage.clear();
+          window.location.href = "index.html";
+          return false;
+        }
+
+        // Optional: Display employee name if element exists
+        const nameEl = document.getElementById("employeeName");
+        if (nameEl) {
+          nameEl.textContent = data.name || "User";
+        }
+
+        // Removed hardcoded admin redirect
+
+        // Role guard
+        const activeRole = localStorage.getItem("employeeType");
+        const userRoles = JSON.parse(localStorage.getItem("userRoles") || "[]");
+        const allowedRoles = ["Vertical Admin", "Vertical Head", "Admin", "System Admin"];
+        
+        const hasAccess = allowedRoles.includes(activeRole) || userRoles.some(r => allowedRoles.includes(r));
+        
+        if (!hasAccess) {
+          switchRole(activeRole || "Employee");
+          return false;
+        }
+
+        // Sync active role if needed
+        if (!["Vertical Admin", "Vertical Head"].includes(activeRole) && userRoles.some(r => ["Vertical Admin", "Vertical Head"].includes(r))) {
+          const newActive = userRoles.find(r => ["Vertical Admin", "Vertical Head"].includes(r));
+          localStorage.setItem("employeeType", newActive);
+        }
+
+        return true;
+      } catch (error) {
+        console.error("Authentication error:", error);
+        window.location.href = "index.html";
+        return false;
+      }
+    }
+
+    // Inherits API from form.js
+    function normalizePhone(v) {
+      return String(v || "").replace(/[^\d]/g, "");
+    }
+
+    function showMessage(text, type) {
+      const el = document.getElementById("message");
+      if (!el) return;
+      el.style.display = "block";
+      el.textContent = text;
+      el.style.padding = "10px 12px";
+      el.style.borderRadius = "8px";
+      el.style.fontWeight = "700";
+      if (type === "error") {
+        el.style.background = "#f8d7da";
+        el.style.border = "1px solid #f5c6cb";
+        el.style.color = "#721c24";
+      } else {
+        el.style.background = "#d4edda";
+        el.style.border = "1px solid #c3e6cb";
+        el.style.color = "#155724";
+      }
+    }
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "index.html";
+    }
+
+    function goToProfile() {
+      // Vertical Admin currently only has create-user functionality.
+      // Keeping the click inert avoids accidental navigation.
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      // Update profile name
+      const employeeName = localStorage.getItem("employeeName") || "Admin";
+      const adminNameEl = document.querySelector(".admin-name");
+      if (adminNameEl) adminNameEl.textContent = employeeName;
+
+      // Setup role switcher
+      setupRoleSwitcher();
+      populateRoleSwitcher();
+      applySidebarVisibility(localStorage.getItem("employeeType"));
+
+      const form = document.getElementById("verticalUserForm");
+      if (!form) return;
+
+      // Populate year dropdown in the Request popup
+      const yearSel = document.getElementById('req_startYear');
+      if (yearSel) {
+        const cur = new Date().getFullYear();
+        for (let y = 2005; y <= cur; y++) {
+          const opt = document.createElement('option');
+          opt.value = y; opt.textContent = y;
+          yearSel.appendChild(opt);
+        }
+      }
+
+      // Populate datalists for auto-suggest from existing project codes
+      fetchAndPopulateSuggestions();
+
+      // Show Create section by default
+      showSection('create');
+      switchWsTab('request'); // Set initial inner tab state
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const name = document.getElementById("vName").value.trim();
+        const email = document.getElementById("vEmail").value.trim();
+        const password = document.getElementById("vPassword").value;
+        const phone = normalizePhone(document.getElementById("vPhone").value);
+        const employeeCode = document.getElementById("vEmployeeCode").value.trim();
+        const designation = document.getElementById("vDesignation").value.trim();
+
+        if (!phone || phone.length < 8) {
+          showMessage("Please enter a valid phone number.", "error");
+          return;
+        }
+
+        const payload = {
+          employeeName: name,
+          employeeCode: employeeCode,
+          employeeDesignation: designation,
+          email: email,
+          loginId: phone,
+          mobileNumber: phone,
+          password: password,
+          status: "draft",
+        };
+
+        try {
+          const res = await fetch(`${API_BASE}/onboarding`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.success) {
+            showMessage(data.message || data.error || "Failed to create vertical user.", "error");
+            return;
+          }
+
+          showMessage("Vertical user created successfully!", "success");
+          form.reset();
+        } catch (err) {
+          console.error(err);
+          showMessage("Connection error while creating user.", "error");
+        }
+      });
+    });
+
+    function getAuthHeaders() {
+      return {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${localStorage.getItem("token")}`
+      };
+    }
+
+    function updateEmployeeOptions() {
+      const type = document.getElementById("EmployeeType").value;
+      const categoryDropdown = document.getElementById("subemployeeCategory");
+
+      // Clear previous options
+      categoryDropdown.innerHTML = '<option value="">Select Category</option>';
+
+      let options = [];
+
+      if (type === "core") {
+        options = [
+          "Core Regular Employee",
+          "Core Invoiced Consultant"
+        ];
+      } else if (type === "non-core") {
+        options = [
+          "BHR Regular Employee",
+          "BHR Invoiced Consultant"
+        ];
+      }
+
+      // Add new options
+      options.forEach(opt => {
+        const option = document.createElement("option");
+        option.value = opt.toLowerCase().replace(/\s+/g, "-");
+        option.textContent = opt;
+        categoryDropdown.appendChild(option);
+      });
+    }
+
+    async function fetchAndPopulateSuggestions() {
+      try {
+        const [resReq, resApp] = await Promise.all([
+          fetch(`${API_BASE}/project-code-requests`, { headers: getAuthHeaders() }),
+          fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() })
+        ]);
+
+        const dataReq = await resReq.json().catch(() => ({}));
+        const dataApp = await resApp.json().catch(() => ({}));
+
+        const requests = dataReq.success && Array.isArray(dataReq.requests) ? dataReq.requests : [];
+        const approved = dataApp.success && Array.isArray(dataApp.requests) ? dataApp.requests : [];
+
+        const allItems = [...requests, ...approved];
+
+        const ministries = new Set();
+        const clients = new Set();
+        const projects = new Set();
+
+        allItems.forEach(item => {
+          if (item.ministryState) ministries.add(item.ministryState.trim());
+          if (item.client) clients.add(item.client.trim());
+          if (item.projectName) projects.add(item.projectName.trim());
+        });
+
+        const populateDatalist = (id, set) => {
+          const datalist = document.getElementById(id);
+          if (datalist) {
+            datalist.innerHTML = '';
+            set.forEach(val => {
+              if (val) {
+                const opt = document.createElement('option');
+                opt.value = val;
+                datalist.appendChild(opt);
+              }
+            });
+          }
+        };
+
+        populateDatalist('list_req_ministryState', ministries);
+        populateDatalist('list_req_client', clients);
+        populateDatalist('list_req_projectName', projects);
+
+      } catch (err) {
+        console.error("Error fetching suggestions:", err);
+      }
+    }
+
+    // ── Role Switcher inherited from form.js ──────────────────────────────────────────────
+
+
+    // ── Section switcher ────────────────────────────────────────────────
+    function showSection(name) {
+      document.getElementById('sectionCreate').style.display = (name === 'create') ? '' : 'none';
+      document.getElementById('sectionWorkspace').style.display = (name === 'workspace') ? '' : 'none';
+      document.getElementById('sidebarCreateUser').classList.toggle('active', name === 'create');
+      document.getElementById('sidebarWorkspace').classList.toggle('active', name === 'workspace');
+    }
+
+    // ── Request popup ────────────────────────────────────────────────
+    function openRequestPopup() {
+      const el = document.getElementById('reqMessage');
+      el.className = ''; el.style.display = 'none'; el.textContent = '';
+      document.getElementById('projectCodeRequestPopup').classList.add('open');
+    }
+
+    function closeRequestPopup() {
+      document.getElementById('projectCodeRequestPopup').classList.remove('open');
+    }
+
+    function handleModalBgClick(e) {
+      if (e.target.id === 'reqDetailModal') closeDetailModal();
+    }
+
+    function editRejectedRequest(id) {
+      const r = _allCodes.find(x => x._id === id);
+      if (!r) return;
+
+      _editingRequestId = id;
+      switchWsTab('request');
+
+      // Populate form
+      document.getElementById('req_ministryState').value = r.ministryState || '';
+      document.getElementById('req_client').value = r.client || '';
+      document.getElementById('req_projectName').value = r.projectName || '';
+      document.getElementById('req_projectShortForm').value = r.projectShortForm || '';
+      document.getElementById('req_baseLocation').value = r.baseLocation || '';
+      document.getElementById('req_country').value = r.country || '';
+      document.getElementById('req_billingState').value = r.billingState || '';
+      document.getElementById('req_startYear').value = r.startYear || '';
+      document.getElementById('req_buCode').value = r.buCode || '';
+      document.getElementById('req_accountManager').value = r.accountManager || '';
+      document.getElementById('req_reportingManager').value = r.reportingManager || '';
+
+      document.getElementById('reqSubmitBtn').textContent = 'Update & Resubmit';
+
+      // Scroll to top of form
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function deleteRejectedRequest(id) {
+      if (!confirm("Are you sure you want to completely remove this rejected request?")) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/project-code-requests/${id}`, {
+          method: 'DELETE',
+          headers: getAuthHeaders()
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert("✅ Request deleted successfully.");
+          loadApprovedCodes();
+        } else {
+          alert("❌ Failed to delete: " + (data.message || "Unknown error"));
+        }
+      } catch (err) {
+        console.error("Delete error:", err);
+        alert("❌ Connection error. Please try again.");
+      }
+    }
+
+    function showReqMessage(text, type) {
+      const el = document.getElementById('reqMessage');
+      el.textContent = text;
+      el.className = type;
+      el.style.display = 'block';
+    }
+
+    async function submitProjectCodeRequest() {
+      const g = (id) => document.getElementById(id)?.value?.trim() || '';
+
+      // Validation first
+      const required = ['req_ministryState', 'req_client', 'req_projectName', 'req_baseLocation', 'req_country',
+        'req_billingState', 'req_startYear', 'req_buCode', 'req_accountManager', 'req_reportingManager'];
+      for (const id of required) {
+        if (!g(id)) { showReqMessage('Please fill all required (*) fields.', 'error'); return; }
+      }
+
+      const fileInput = document.getElementById('req_workOrder');
+      if (!_editingRequestId && (!fileInput || !fileInput.files[0])) {
+        showReqMessage('Please upload the Work Order PDF.', 'error');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('ministryState', g('req_ministryState'));
+      formData.append('client', g('req_client'));
+      formData.append('projectName', g('req_projectName'));
+      formData.append('projectShortForm', g('req_projectShortForm'));
+      formData.append('baseLocation', g('req_baseLocation'));
+      formData.append('country', g('req_country'));
+      formData.append('billingState', g('req_billingState'));
+      formData.append('startYear', g('req_startYear'));
+      formData.append('buCode', g('req_buCode'));
+      formData.append('accountManager', g('req_accountManager'));
+      formData.append('reportingManager', g('req_reportingManager'));
+      formData.append('submittedBy', localStorage.getItem('employeeName') || '');
+      formData.append('submittedByEmail', localStorage.getItem('email') || '');
+
+      if (fileInput && fileInput.files[0]) {
+        formData.append('workOrder', fileInput.files[0]);
+      }
+
+      const btn = document.getElementById('reqSubmitBtn');
+      const originalText = _editingRequestId ? 'Update & Resubmit' : 'Send Request';
+      btn.disabled = true; btn.textContent = 'Sending…';
+
+      try {
+        const url = _editingRequestId ? `${API_BASE}/project-code-requests/${_editingRequestId}` : `${API_BASE}/project-code-requests`;
+        const method = _editingRequestId ? 'PATCH' : 'POST';
+
+        const res = await fetch(url, {
+          method: method,
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          },
+          body: formData,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          showReqMessage(`✅ Request ${_editingRequestId ? 'updated' : 'sent'}! Admin will review and approve it.`, 'success');
+          document.getElementById('projectCodeRequestForm').reset();
+          _editingRequestId = null;
+          btn.textContent = 'Send Request';
+          btn.disabled = false;
+        } else {
+          const errMsg = data.message || data.error || `Error ${res.status}: Failed to save request.`;
+          showReqMessage(errMsg, 'error');
+          btn.textContent = originalText;
+          btn.disabled = false;
+        }
+      } catch (_) {
+        showReqMessage('Connection error. Please try again.', 'error');
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    // ── Workspace inner-tab switcher ─────────────────────────────────────
+    let _allCodes = [];
+    let _currentVaTab = 'all';
+    let _editingRequestId = null; // Track if we are editing a rejected request
+
+    function switchWsTab(tab) {
+      const isRequest = tab === 'request';
+      document.getElementById('wsPanelRequest').style.display = isRequest ? '' : 'none';
+      document.getElementById('wsPanelList').style.display = isRequest ? 'none' : '';
+
+      const rBtn = document.getElementById('wsTabRequest');
+      const lBtn = document.getElementById('wsTabList');
+
+      if (isRequest) {
+        rBtn.style.color = '#006db7';
+        rBtn.style.borderBottom = '3px solid #006db7';
+        rBtn.style.background = '#eef4fb';
+        lBtn.style.color = '#666';
+        lBtn.style.borderBottom = '3px solid transparent';
+        lBtn.style.background = 'none';
+      } else {
+        lBtn.style.color = '#006db7';
+        lBtn.style.borderBottom = '3px solid #006db7';
+        lBtn.style.background = '#eef4fb';
+        rBtn.style.color = '#666';
+        rBtn.style.borderBottom = '3px solid transparent';
+        rBtn.style.background = 'none';
+
+        // Clear edit state when moving to list tabs
+        _editingRequestId = null;
+        document.getElementById('reqSubmitBtn').textContent = 'Send Request';
+        document.getElementById('projectCodeRequestForm').reset();
+
+        loadApprovedCodes();
+      }
+    }
+
+    async function loadApprovedCodes() {
+      try {
+        const [resReq, resApp] = await Promise.all([
+          fetch(`${API_BASE}/project-code-requests`, { headers: getAuthHeaders() }),
+          fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() })
+        ]);
+
+        const dataReq = await resReq.json();
+        const dataApp = await resApp.json();
+
+        const requests = dataReq.success && Array.isArray(dataReq.requests) ? dataReq.requests : [];
+        const approved = dataApp.success && Array.isArray(dataApp.requests)
+          ? dataApp.requests.map(r => ({ ...r, status: 'approved' }))
+          : [];
+
+        _allCodes = [...requests, ...approved].sort((a, b) => {
+          return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+        });
+        renderApprovedCodesTable();
+      } catch (err) {
+        console.error("Error loading project codes:", err);
+      }
+    }
+
+    function switchVaTab(tab) {
+      _currentVaTab = tab;
+
+      const btnAll = document.getElementById('vaTabAll');
+      const btnPending = document.getElementById('vaTabPending');
+      const btnRej = document.getElementById('vaTabRejected');
+
+      [btnAll, btnPending, btnRej].forEach(btn => {
+        if (!btn) return;
+        btn.style.borderBottom = '3px solid transparent';
+        btn.style.color = '#666';
+        btn.style.background = 'none';
+      });
+
+      const activeBtn = (tab === 'all' ? btnAll : (tab === 'pending' ? btnPending : btnRej));
+      if (activeBtn) {
+        activeBtn.style.borderBottom = '3px solid #006db7';
+        activeBtn.style.color = '#006db7';
+        activeBtn.style.background = '#eef4fb';
+      }
+
+      const thCode = document.getElementById('vaThCode');
+      if (thCode) {
+        thCode.style.display = (tab === 'all' ? '' : 'none');
+      }
+
+      renderApprovedCodesTable();
+    }
+
+    function renderApprovedCodesTable() {
+      const tbody = document.getElementById('approvedCodesBody');
+      if (!tbody) return;
+
+      const term = (document.getElementById('wsSearchCode')?.value || '').toLowerCase();
+
+      const list = _allCodes.filter(r => {
+        if (_currentVaTab === 'rejected' && r.status !== 'rejected') return false;
+        if (_currentVaTab === 'pending' && r.status !== 'pending') return false;
+        if (_currentVaTab === 'all' && r.status !== 'approved') return false;
+
+        if (!term) return true;
+        return (r.projectName || '').toLowerCase().includes(term) ||
+          (r.generatedCode || '').toLowerCase().includes(term);
+      });
+
+      if (!list || list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:#777;">No projects found here.</td></tr>`;
+        return;
+      }
+
+      const e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      let html = '';
+      list.forEach(r => {
+        const status = (r.status || 'pending').toLowerCase();
+        const pillClass = status === 'approved' ? 'pill-approved' : (status === 'rejected' ? 'pill-rejected' : 'pill-pending');
+        const pillText = status.charAt(0).toUpperCase() + status.slice(1);
+
+        html += `
+        <tr>
+          <td>${e(r.ministryState)}</td>
+          <td>${e(r.projectName)}</td>
+          ${_currentVaTab === 'all' ? `<td>${e(r.generatedCode || '(Pending)')}</td>` : ''}
+          <td>${e(r.client)}</td>
+          <td>
+            <button class="act-btn act-view" onclick="viewRequest('${r._id}', '${r.generatedCode || ''}')">👁 View</button>
+            ${r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/api/${r.workOrderPath}" target="_blank" download class="act-btn" style="background:#28a745; color:#fff; margin-left:4px; text-decoration:none; display:inline-block; padding:4px 8px; border-radius:4px; font-size:12px;">📄 Order</a>` : ''}
+            ${_currentVaTab === 'rejected' ? `
+              <button class="act-btn" style="background:#ffc107; color:#111; margin-left:4px;" onclick="editRejectedRequest('${r._id}')">✏ Update</button>
+              <button class="act-btn" style="background:#ff4d4d; color:#fff; margin-left:4px;" onclick="deleteRejectedRequest('${r._id}')">🗑 Delete</button>
+            ` : ''}
+          </td>
+        </tr>`;
+      });
+      tbody.innerHTML = html;
+    }
+
+    window.viewRequest = function (id, fallbackCode) {
+      let r = _allCodes.find(x => x._id === id);
+      if (!r && fallbackCode) {
+        r = _allCodes.find(x => x.generatedCode === fallbackCode);
+      }
+      if (!r) return;
+
+      const e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const rows = [
+        ['Project Name', r.projectName],
+        ['Project Short Form', r.projectShortForm || '—'],
+        ['Ministry / State', r.ministryState],
+        ['Client', r.client],
+        ['Base Location', r.baseLocation],
+        ['Country', r.country],
+        ['Billing State', r.billingState],
+        ['Start Year', r.startYear],
+        ['BU Code', r.buCode],
+        ['Submitted By', r.submittedBy || '—'],
+        ['Email', r.submittedByEmail || '—'],
+        ['Status', r.status],
+        ...(r.status === 'approved' ? [['Generated Code', r.generatedCode || '(not yet generated)']] : []),
+        ['Rejection Reason', r.rejectionReason || '—'],
+        ['Work Order', r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/api/${r.workOrderPath}" target="_blank" download style="color:#006db7; font-weight:bold;">View PDF</a>` : '—'],
+      ];
+
+      document.getElementById('reqDetailContent').innerHTML = rows.map(([label, val]) => `
+        <div class="detail-row">
+          <div class="detail-label">${e(label)}</div>
+          <div class="detail-value">${label === 'Work Order' ? val : e(String(val ?? '—'))}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('reqDetailModal').classList.add('open');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('reqDetailModal').classList.remove('open');
+    }
+
+    function handleModalBgClick(e) {
+      if (e.target.id === 'reqDetailModal') closeDetailModal();
+    }
+
+  </script>
+  <script src="global-ui.js"></script>
+</body>
+
+</html>

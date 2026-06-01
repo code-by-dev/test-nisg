@@ -1,10 +1,28 @@
 // Main initialization logic
 // Navigation and Modal Functions
 
-const NISG_API_ORIGIN =
-  ["localhost", "127.0.0.1"].includes(window.location.hostname)
-    ? `http://${window.location.hostname}:5000`
-    : (window.location.hostname === "43.231.249.169" ? "http://43.231.249.169:5000" : "https://saral.nisg.org");
+// API origin — local dev servers (same machine / LAN): local backend :5000
+// Override anytime: localStorage.setItem('nisgApiOrigin', 'http://YOUR_HOST:5000')
+const _storedOrigin = typeof localStorage !== "undefined"
+  ? (localStorage.getItem("nisgApiOrigin") || "").trim().replace(/\/$/, "")
+  : "";
+const hostname = window.location.hostname;
+const looksLikeLanOrLocalBackend =
+  !hostname ||
+  hostname === "localhost" ||
+  hostname === "127.0.0.1" ||
+  hostname === "[::1]" ||
+  /^192\.168\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+  /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+  /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(hostname);
+
+const NISG_API_ORIGIN = _storedOrigin
+  ? _storedOrigin
+  : looksLikeLanOrLocalBackend
+    ? `http://${hostname || "127.0.0.1"}:5000`
+    : hostname === "43.231.249.169"
+      ? "http://43.231.249.169:5000"
+      : "https://saral.nisg.org";
 window.NISG_API_ORIGIN = NISG_API_ORIGIN;
 window.API = `${NISG_API_ORIGIN}/api`;
 window.API_BASE = window.API;
@@ -135,6 +153,8 @@ function switchRole(newRole) {
     window.location.href = "dashbboard.html";
   } else if (newRole === "Project Admin") {
     window.location.href = "project-admin.html";
+  } else if (newRole === "Vendor") {
+    window.location.href = "vendor-portal.html";
   } else if (newRole === "Employee") {
     window.location.href = "dashbboard.html";
   } else {

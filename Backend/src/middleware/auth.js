@@ -15,8 +15,8 @@ const protect = async (req, res, next) => {
       if (!req.user) {
         return res.status(401).json({ success: false, message: "User not found" });
       }
-      
-      next();
+
+      return next();
     } catch (error) {
       console.error("Auth Error:", error.message);
       res.status(401).json({ success: false, message: "Not authorized, token failed" });
@@ -24,7 +24,7 @@ const protect = async (req, res, next) => {
   }
 
   if (!token) {
-    res.status(401).json({ success: false, message: "Not authorized, no token" });
+    return res.status(401).json({ success: false, message: "Not authorized, no token" });
   }
 };
 
