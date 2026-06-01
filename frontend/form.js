@@ -106,6 +106,7 @@ function applySidebarVisibility(role) {
     'Vertical Admin': [true, true, true, true, false, true],
     'Vertical Head': [true, true, true, true, false, true],
     'Project Admin': [true, true, true, true, false, true],
+    'BHR': [true, true, true, true, false, true],
     'System Admin': [true, true, true, true, true, true],
     'Admin': [true, true, true, true, true, true]
   };
@@ -164,6 +165,8 @@ function switchRole(newRole) {
     window.location.href = "project-admin.html";
   } else if (newRole === "Vendor") {
     window.location.href = "vendor-portal.html";
+  } else if (newRole === "BHR") {
+    window.location.href = "bhr.html";
   } else if (newRole === "Employee") {
     window.location.href = "dashbboard.html";
   } else {

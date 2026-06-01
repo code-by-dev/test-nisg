@@ -12,7 +12,6 @@ body {
   background-attachment: fixed;
 }
 
-
 /* ===== DASHBOARD LAYOUT ===== */
 
 .dashboard {
@@ -55,7 +54,8 @@ body {
 
   display: flex;
   flex-direction: column;
-  overflow: hidden; /* Sidebar container itself doesn't scroll */
+  overflow: hidden;
+  /* Sidebar container itself doesn't scroll */
 
   background: linear-gradient(180deg, #1e3c72, #2a5298);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
@@ -103,7 +103,8 @@ body {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding-right: 5px; /* space for scrollbar */
+  padding-right: 5px;
+  /* space for scrollbar */
 
   /* Custom Scrollbar for Menu */
   scrollbar-width: thin;
@@ -167,7 +168,8 @@ body {
 .logout-btn {
   margin-top: 20px;
   margin-bottom: 5px;
-  flex-shrink: 0; /* Don't let button shrink */
+  flex-shrink: 0;
+  /* Don't let button shrink */
 
   background: white;
   color: #1e3c72;
@@ -183,7 +185,7 @@ body {
   align-self: center;
 
   transition: 0.3s;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 /* Logout hover */
@@ -755,7 +757,8 @@ table th {
   width: 100%;
   height: 100%;
 
-  background: rgba(0, 0, 0, 0.6); /* Slightly darker for better focus */
+  background: rgba(0, 0, 0, 0.6);
+  /* Slightly darker for better focus */
 
   display: none;
   justify-content: center;
@@ -763,7 +766,8 @@ table th {
 
   z-index: 1000;
   overflow-y: auto;
-  padding: 20px 0; /* Add vertical padding for scroll buffer */
+  padding: 20px 0;
+  /* Add vertical padding for scroll buffer */
 }
 
 .book {
@@ -1929,7 +1933,7 @@ th {
   color: #5f6368;
 }
 
-.candidate-box input, 
+.candidate-box input,
 .candidate-box select {
   margin-top: 0;
   border-radius: 6px;
