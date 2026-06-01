@@ -251,6 +251,8 @@ function openProjectForm() {
   const popup = document.getElementById("projectFormPopup");
   if (popup) {
     popup.style.display = "flex";
+    // Notify parent window (if inside an iframe) that a popup opened
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'offerPopupOpened', popup: 'projectForm' }, '*'); } catch (e) { }
   } else {
     alert("Project Form Popup not found!");
   }
@@ -264,6 +266,7 @@ function openOfferForm() {
   const popup = document.getElementById("offerFormPopup");
   if (popup) {
     popup.style.display = "flex";
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'offerPopupOpened', popup: 'offerForm' }, '*'); } catch (e) { }
   } else {
     alert("Offer Form Popup not found!");
   }
@@ -281,6 +284,7 @@ function openInterviewForm() {
   const modal = document.getElementById("interviewModal");
   if (modal) {
     modal.style.display = "block";
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'offerPopupOpened', popup: 'interview' }, '*'); } catch (e) { }
   } else {
     window.location.href = "interview-form.html";
   }
@@ -289,6 +293,7 @@ function openInterviewForm() {
 function closeInterviewForm() {
   const modal = document.getElementById("interviewModal");
   if (modal) modal.style.display = "none";
+  try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'offerPopupClosed', popup: 'interview' }, '*'); } catch (e) { }
 }
 
 function goToInterviews() {
@@ -300,6 +305,7 @@ function closePopup(popupId) {
   if (modal) {
     modal.style.display = "none";
   }
+  try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'offerPopupClosed', popup: popupId }, '*'); } catch (e) { }
   if (popupId === "projectCodePopup") {
     const form = document.getElementById("projectCodeForm");
     if (form) form.reset();
@@ -335,6 +341,22 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
   });
+
+// Listen for parent requests to close any open popups (sent when backdrop clicked)
+window.addEventListener('message', function (ev) {
+  try {
+    var data = ev.data || {};
+    if (data && data.type === 'parentRequestClosePopup') {
+      // Close common popups/modals
+      try { closePopup('projectFormPopup'); } catch (e) { }
+      try { closePopup('projectCodePopup'); } catch (e) { }
+      try { closePopup('offerFormPopup'); } catch (e) { }
+      try { closeInterviewForm(); } catch (e) { }
+      try { const m = document.getElementById('postToWebsiteModal'); if (m) m.style.display='none'; } catch (e) { }
+      try { const c = document.getElementById('postToWebsiteConfirmPopup'); if (c) c.style.display='none'; } catch (e) { }
+    }
+  } catch (e) { }
+});
 });
 
 /* ================= ADD / REMOVE ROW LOGIC ================= */
@@ -491,9 +513,15 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       try {
-        // Save to backend first
-        const response = await fetch(`${API_BASE}/projects`, {
-          method: "POST",
+        // Save to backend first. Use PUT when editing an existing project.
+        let url = `${API_BASE}/projects`;
+        let method = 'POST';
+        if (window._editingProjectId) {
+          url = `${API_BASE}/projects/${window._editingProjectId}`;
+          method = 'PUT';
+        }
+        const response = await fetch(url, {
+          method: method,
           headers: getAuthHeaders(),
           body: JSON.stringify(payload),
         });
@@ -502,8 +530,21 @@ document.addEventListener("DOMContentLoaded", () => {
           projectForm.reset();
           closePopup("projectFormPopup");
 
-          // Instantly inject into local cache so it appears in Offer dropdown without refresh
-          saveProjectLocal(payload);
+          // Update local cache: if editing, update existing project; else insert new
+          if (window._editingProjectId) {
+            try {
+              const stored = JSON.parse(localStorage.getItem('projects') || '[]');
+              const idx = stored.findIndex(p => p._id === window._editingProjectId);
+              if (idx !== -1) {
+                stored[idx] = Object.assign({}, stored[idx], payload);
+                localStorage.setItem('projects', JSON.stringify(stored));
+              }
+            } catch (e) { }
+            window._editingProjectId = null;
+          } else {
+            // Instantly inject into local cache so it appears in Offer dropdown without refresh
+            saveProjectLocal(payload);
+          }
 
           // Reload table from backend if we're on the projects page
           if (typeof loadProjectsFromBackend === 'function') {
@@ -3833,6 +3874,7 @@ function toggleRemoveButtons() {
 function openProjectCodePopup() {
   const popup = document.getElementById("projectCodePopup");
   if (popup) popup.style.display = "flex";
+  try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'offerPopupOpened', popup: 'projectCode' }, '*'); } catch (e) { }
   // Refresh code preview if user comes back later.
   generateProjectCodeFromForm();
 }
