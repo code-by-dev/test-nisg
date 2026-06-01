@@ -16,9 +16,21 @@
         body {
             margin: 0;
             padding: 20px;
-            background: #f5f7fb;
+            background: #ffffff;
             font-family: Arial, sans-serif;
         }
+        /* Override sidebar/background to white for this page */
+        .sidebar {
+            background: #ffffff !important;
+            box-shadow: none !important;
+        }
+        body {
+            background-image: none !important;
+        }
+        /* Remove leftover purple gutter by reducing left margin for main content */
+        html, body { background: #ffffff !important; }
+        .main { margin-left: 20px !important; padding-left: 24px !important; }
+        .profile-panel { max-width: 1000px; margin-left: auto; margin-right: auto; }
 
         #sectionInvoice {
             display: block !important;

@@ -128,7 +128,7 @@
     // ── Attachment Handling ──
     window.handleFileSelect = function (event) {
         const files = Array.from(event.target.files);
-        const allowedTypes = [
+        const allowedTypes = [ 
             'application/pdf',
             'application/msword',
             'application/vnd.openxmlformats-officedocument.wordprocessingml.document',

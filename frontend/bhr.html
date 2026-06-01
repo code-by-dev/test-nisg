@@ -21,34 +21,6 @@
       font-family: Arial, sans-serif;
     }
 
-    .dashboard {
-      background: #f7f9fc;
-    }
-
-    .main {
-      background: #f7f9fc;
-      margin-left: 300px;
-      padding: 0;
-      overflow-y: auto;
-    }
-
-    .sidebar {
-      width: 260px;
-      height: calc(100vh - 40px);
-      position: fixed;
-      top: 20px;
-      left: 20px;
-      z-index: 100;
-      padding: 28px 18px 22px;
-      border-radius: 26px;
-      overflow: hidden;
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      background: linear-gradient(180deg, #1d3d8f 0%, #0d57bb 38%, #0b86d8 72%, #1db0e8 100%);
-      box-shadow: 12px 0 26px rgba(0, 68, 140, 0.2);
-    }
-
     .sidebar::after {
       content: "";
       position: absolute;
@@ -56,7 +28,7 @@
       bottom: -90px;
       width: 150%;
       height: 230px;
-      background: radial-gradient(140% 90% at 50% 0%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.12) 35%, rgba(255, 255, 255, 0.03) 60%, rgba(255, 255, 255, 0) 75%),
+      background: radial-gradient(140% 90% at 50% 0%, rgb(246, 242, 242) 0%, rgba(235, 233, 233, 0.952)) 35%, rgba(255, 255, 255, 0.93) 60%, rgba(255, 255, 255, 0.952)952) 75%),
         linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 100%);
       border-radius: 50% 50% 0 0;
       pointer-events: none;
@@ -341,6 +313,47 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* Offerletter modal overlay shown when iframe opens a popup from workspace */
+    .offer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.28);
+      backdrop-filter: blur(4px);
+      z-index: 1400;
+      display: none;
+      transition: opacity 0.2s ease;
+    }
+
+    #sectionOfferLetter.offer-modal {
+      position: fixed;
+      inset: 0;
+      display: none; /* toggled to flex when active */
+      align-items: center;
+      justify-content: center;
+      z-index: 1500;
+      pointer-events: none; /* allow backdrop to catch clicks */
+      background: transparent;
+    }
+
+    #sectionOfferLetter.offer-modal .iframe-wrapper {
+      width: 920px;
+      height: 80vh;
+      max-width: calc(100% - 40px);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 18px 48px rgba(0,0,0,0.28);
+      pointer-events: auto;
+      background: #fff;
+    }
+
+    /* Make iframe fill the wrapper nicely */
+    #sectionOfferLetter.offer-modal .iframe-section {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
   </style>
 </head>
 
@@ -408,10 +421,38 @@
 
     function openOfferLetterSection(action) {
       pendingOfferAction = action;
-      document.querySelectorAll('.content-section').forEach(function (s) { s.classList.remove('active'); s.style.display = 'none'; });
-      document.querySelectorAll('.sidebar-menu a').forEach(function (a) { a.classList.remove('active'); });
+
+      var ws = document.getElementById('sectionWorkspace');
       var sec = document.getElementById('sectionOfferLetter');
-      if (sec) { sec.classList.add('active'); sec.style.display = 'block'; }
+
+      // If workspace is currently visible, show the offer iframe as a modal overlay
+      var workspaceVisible = ws && (ws.classList.contains('active') || window.getComputedStyle(ws).display !== 'none');
+
+      if (workspaceVisible) {
+        // ensure workspace remains visible; show a backdrop and present the iframe overlay
+        var backdrop = document.getElementById('offerBackdrop');
+        if (!backdrop) {
+          backdrop = document.createElement('div');
+          backdrop.id = 'offerBackdrop';
+          backdrop.className = 'offer-backdrop';
+          document.body.appendChild(backdrop);
+          backdrop.addEventListener('click', function () {
+            // clicking backdrop hides overlay and asks iframe to close popups
+            hideOfferOverlay();
+          });
+        }
+        backdrop.style.display = 'block';
+
+        if (sec) {
+          sec.classList.add('offer-modal');
+          sec.style.display = 'flex';
+        }
+      } else {
+        // fallback: behave like navigated section (legacy behavior)
+        document.querySelectorAll('.content-section').forEach(function (s) { s.classList.remove('active'); s.style.display = 'none'; });
+        document.querySelectorAll('.sidebar-menu a').forEach(function (a) { a.classList.remove('active'); });
+        if (sec) { sec.classList.add('active'); sec.style.display = 'block'; }
+      }
 
       var iframe = document.getElementById('iframeOfferLetter');
       if (iframe) {
@@ -422,6 +463,21 @@
           triggerOfferAction(action);
         }
       }
+    }
+
+    function hideOfferOverlay() {
+      var sec = document.getElementById('sectionOfferLetter');
+      var backdrop = document.getElementById('offerBackdrop');
+      if (backdrop) backdrop.style.display = 'none';
+      if (sec) {
+        sec.classList.remove('offer-modal');
+        sec.style.display = 'none';
+      }
+      // send a message to iframe to request it close any open popups
+      try {
+        var iframe = document.getElementById('iframeOfferLetter');
+        if (iframe && iframe.contentWindow) iframe.contentWindow.postMessage({ type: 'parentRequestClosePopup' }, '*');
+      } catch (e) { }
     }
 
     function triggerOfferAction(action) {
@@ -506,6 +562,29 @@
             <div class="icon">&#128188;</div>
             <h3>Modules</h3>
             <p>Updating Modules</p>
+        // Listen for iframe popup open/close events and toggle overlay
+        window.addEventListener('message', function (ev) {
+          try {
+            var data = ev.data || {};
+            if (data && data.type === 'offerPopupOpened') {
+              // ensure overlay/backdrop is visible
+              var backdrop = document.getElementById('offerBackdrop');
+              var sec = document.getElementById('sectionOfferLetter');
+              if (!backdrop) {
+                backdrop = document.createElement('div');
+                backdrop.id = 'offerBackdrop';
+                backdrop.className = 'offer-backdrop';
+                document.body.appendChild(backdrop);
+                backdrop.addEventListener('click', function () { hideOfferOverlay(); });
+              }
+              backdrop.style.display = 'block';
+              if (sec) { sec.classList.add('offer-modal'); sec.style.display = 'flex'; }
+            } else if (data && data.type === 'offerPopupClosed') {
+              // hide overlay when iframe notifies popup closed
+              hideOfferOverlay();
+            }
+          } catch (e) { }
+        });
           </div>
         </div>
       </div>
@@ -514,13 +593,13 @@
       <div id="sectionWorkspace" class="content-section padded">
         <h1 class="section-header">My Workspace</h1>
         <div class="workspace-cards">
-          <div class="workspace-card" onclick="openOfferLetterSection('projectForm')">
+          <div class="workspace-card" onclick="openProjectForm()">
             <div class="card-icon">&#128193;</div>
             <h3>Project Onboarding</h3>
             <p>Create a project before generating an offer letter</p>
           </div>
 
-          <div class="workspace-card" onclick="openOfferLetterSection('listOnboarded')">
+          <div class="workspace-card" onclick="showSection('onboarded', event); populateOnboardedTable();">
             <div class="card-icon">&#128204;</div>
             <h3>List of Onboarded Projects</h3>
             <p>View and manage all existing projects</p>
@@ -591,9 +670,181 @@
         </div>
       </div>
 
+      <!-- LIST OF ONBOARDED PROJECTS (inline) -->
+      <div id="sectionOnboarded" class="content-section padded">
+        <h1 class="section-header">List of Onboarded Projects</h1>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
+          <input id="onboardedSearch" type="text" placeholder="Search projects..." style="padding:10px; border-radius:6px; border:1px solid #ccc; width:320px;" oninput="populateOnboardedTable(this.value)">
+          <button onclick="showSection('workspace', event)" style="padding:8px 12px; border-radius:8px; background:#fff; border:1px solid #d0d5dd; cursor:pointer;">← Back to Workspace</button>
+        </div>
+
+        <table id="projectTable" style="width:100%; border-collapse:collapse;">
+          <thead>
+            <tr style="text-align:left; border-bottom:1px solid #e6eef9;">
+              <th style="padding:10px;">Project Name</th>
+              <th style="padding:10px;">Code</th>
+              <th style="padding:10px;">Account Manager</th>
+              <th style="padding:10px;">Created Date</th>
+              <th style="padding:10px;">Completion Date</th>
+              <th style="padding:10px;">Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
     </div>
   </div>
 
+  <!-- PROJECT FORM POPUP (inline copy from offerletter for HR-like behavior) -->
+  <div id="projectFormPopup" class="popup-container">
+    <div class="popup-form">
+      <h2>Project Onboarding</h2>
+      <button class="close-btn" onclick="closePopup('projectFormPopup')">&times;</button>
+      <form>
+        <label>Project Code</label>
+        <div class="autocomplete">
+          <input type="text" name="projectCode" id="poProjectCode" autocomplete="off">
+          <div id="poProjectCodeSuggestions" class="suggestions-list"></div>
+        </div>
+
+        <label>Project Name</label>
+        <div class="autocomplete">
+          <input type="text" name="projectName" id="poProjectName" autocomplete="off">
+          <div id="poProjectNameSuggestions" class="suggestions-list"></div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Client Location</label>
+            <input type="text" name="location" id="poLocation">
+          </div>
+          <div>
+            <label>Client Name</label>
+            <input type="text" name="departmentName" id="poClientName">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Account Manager</label>
+            <input type="text" name="accountManager" id="poAccountManager" readonly>
+          </div>
+        </div>
+
+        <div class="hrspoc-wrapper">
+          <div class="hrspoc-header">
+            <label>HR SPOC</label>
+            <button type="button" class="add-btn" onclick="addHRSpoc()">+</button>
+          </div>
+
+          <div id="hrSpocContainer">
+            <div class="hrSpoc-row">
+              <select name="hrSpoc[]" class="hrSpocSelect">
+                <option value="">Select HR SPOC</option>
+              </select>
+              <button type="button" class="remove-btn" onclick="removeHRSpoc(this)">−</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Project Duration(Months)</label>
+            <input type="number" name="duration">
+          </div>
+
+          <div>
+            <label>Project Completion Date</label>
+            <input type="date" name="projectCompletionDate">
+          </div>
+
+        </div>
+        <div class="designation-wrapper">
+          <div class="designation-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <label style="margin-top: 0;">Project Roles (Designations, Qualifications & Experience)</label>
+            <button type="button" class="add-btn" onclick="addRow()" style="margin-top: 0; width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; border-radius: 50%;">+</button>
+          </div>
+
+          <div id="designationContainer">
+            <div class="resource-block">
+              <div class="resource-header">
+                <span class="resource-title">Project Role #1</span>
+                <button type="button" class="remove-btn" onclick="removeRow(this)" style="display:none; width: 24px; height: 24px; padding: 0; align-items: center; justify-content: center; font-size: 16px; border-radius: 4px;">-</button>
+              </div>
+
+              <div class="designation-row" style="display:flex; gap:8px; align-items:center; margin-bottom:15px;">
+                <div style="flex:1;">
+                  <label style="font-size: 12px; margin-top:0;">Designation</label>
+                  <input type="text" name="designation[]" placeholder="e.g. Project Manager">
+                </div>
+                <div style="flex:1;">
+                  <label style="font-size: 12px; margin-top:0;">Job Responsibilities</label>
+                  <div style="display:flex; gap:5px; align-items: center;">
+                    <input type="text" name="jobResponsibilities[]" placeholder="Job Responsibilities" style="flex:1; cursor:pointer;" readonly onclick="viewResourceField(this, 'Job Responsibilities')">
+                    <button type="button" onclick="viewResourceField(this, 'Job Responsibilities')" style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="resource-grid">
+                <div class="resource-field-group">
+                  <label>Educational Qualification Required</label>
+                  <div style="display:flex; gap:5px; align-items: center;">
+                    <input type="text" name="educationalQualificationRequired[]" placeholder="e.g. B.Tech / MBA" style="flex:1; cursor:pointer;" readonly onclick="viewResourceField(this, 'Educational Qualification')">
+                    <button type="button" onclick="viewResourceField(this, 'Educational Qualification')" style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
+                  </div>
+                </div>
+                <div class="resource-field-group">
+                  <label>Relevant Experience Required</label>
+                  <div style="display:flex; gap:5px; align-items: center;">
+                    <input type="text" name="relevantExperienceRequired[]" placeholder="e.g. 5+ Years" style="flex:1; cursor:pointer;" readonly onclick="viewResourceField(this, 'Relevant Experience')">
+                    <button type="button" onclick="viewResourceField(this, 'Relevant Experience')" style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
+                  </div>
+                </div>
+                <div class="resource-field-group">
+                  <label>Work Location</label>
+                  <div style="display:flex; gap:5px; align-items: center;">
+                    <input type="text" name="designationWorkLocation[]" placeholder="e.g. Hyderabad / Delhi" style="flex:1; border:1.5px solid #ccc; border-radius:6px; padding:6px 10px; font-size:13px;">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Last Date of Employment Contract of Project Resources</label>
+            <input type="date" name="employeeContractLastDate">
+          </div>
+
+          <div>
+            <label>Probation Period for Project Resources</label>
+            <select name="probationPeriod">
+              <option value="">Select</option>
+              <option>Not Applicable</option>
+              <option>1 Month</option>
+              <option>2 Months</option>
+              <option>3 Months</option>
+              <option>6 Months</option>
+            </select>
+          </div>
+
+        </div>
+
+        <label>Leaves Type</label>
+        <select name="leaveType">
+          <option value="">Select</option>
+          <option>As per Client Policy</option>
+          <option>As per NISG Policy</option>
+        </select>
+        <button type="submit" id="saveProjectBtn">💾 Save Project / Post to Website</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="form.js"></script>
   <script>
     if (typeof window.API_BASE === "undefined") {
       window.API_BASE = ["localhost", "127.0.0.1"].includes(window.location.hostname)
@@ -658,6 +909,136 @@
       const sectionId = (event.state && event.state.sectionId)
         || window.location.hash.replace('#', '') || 'dashboard';
       if (SECTION_MAP[sectionId]) showSection(sectionId, null, true);
+    });
+
+    // Populate onboarded projects table (uses global `projects` array from form.js)
+    function populateOnboardedTable(filter = '') {
+      try {
+        const term = (filter || '').toString().trim().toLowerCase();
+        const tbody = document.querySelector('#sectionOnboarded #projectTable tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        const list = window.projects && Array.isArray(window.projects) ? window.projects : JSON.parse(localStorage.getItem('projects') || '[]');
+        const filtered = list.filter(p => {
+          if (!term) return true;
+          return (p.projectName || '').toLowerCase().includes(term) || (p.projectCode || '').toLowerCase().includes(term) || (p.clientName || '').toLowerCase().includes(term);
+        });
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="padding:14px; color:#666;">No projects found.</td></tr>';
+          return;
+        }
+        filtered.forEach(p => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${p.projectName || ''}</td>
+            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${p.projectCode || ''}</td>
+            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${p.accountManager || ''}</td>
+            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${p.createdDate || ''}</td>
+            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${p.completionDate || ''}</td>
+          `;
+          tbody.appendChild(row);
+        });
+      } catch (e) { console.error(e); }
+    }
+
+    // Listen for iframe popup open/close events and toggle overlay
+    window.addEventListener('message', function (ev) {
+
+    // Actions for onboarded project rows
+    async function handleProjectAction(action, projectId) {
+      if (!action) return;
+      const projects = JSON.parse(localStorage.getItem('projects') || '[]');
+      const project = projects.find(p => p._id === projectId) || {};
+
+      if (action === 'delete') {
+        if (!confirm('Delete this project?')) return;
+        try {
+          const res = await fetch(`${API_BASE}/projects/${projectId}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('token') },
+            body: JSON.stringify({ adminId: localStorage.getItem('userId') })
+          });
+          const data = await res.json();
+          if (data.success) {
+            alert('Project deleted!');
+            // reload local cache from backend if possible
+            try { loadProjectsFromBackend(); } catch (e) { /* ignore */ }
+            populateOnboardedTable(document.getElementById('onboardedSearch')?.value || '');
+          } else {
+            alert('Error: ' + (data.message || 'Delete failed'));
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Connection error! Failed to delete.');
+        }
+      }
+
+      if (action === 'update') {
+        editProject(projectId);
+      }
+    }
+
+    function editProject(projectId) {
+      const projects = JSON.parse(localStorage.getItem('projects') || '[]');
+      const data = projects.find(p => p._id === projectId);
+      if (!data) { alert('Project not found'); return; }
+
+      // Fill the inline project form (po* fields)
+      try {
+        document.getElementById('poProjectCode').value = data.projectCode || '';
+        document.getElementById('poProjectName').value = data.projectName || '';
+        document.getElementById('poLocation').value = data.location || '';
+        document.getElementById('poClientName').value = data.clientName || data.departmentName || '';
+        document.getElementById('poAccountManager').value = data.accountManager || '';
+        const completionEl = document.querySelector('#projectFormPopup input[name="projectCompletionDate"]');
+        if (completionEl) {
+          try { completionEl.value = data.projectCompletionDate ? new Date(data.projectCompletionDate).toISOString().split('T')[0] : (data.completionDate || ''); } catch (e) { completionEl.value = data.completionDate || ''; }
+        }
+
+        // Reset and populate HR SPOC selects
+        const hrContainer = document.getElementById('hrSpocContainer');
+        hrContainer.innerHTML = '';
+        const spocs = (data.hrSpoc || '').split(',').map(s => s.trim()).filter(Boolean);
+        if (spocs.length === 0) {
+          hrContainer.innerHTML = `<div class="hrSpoc-row"><select name="hrSpoc[]" class="hrSpocSelect"><option value="">Select HR SPOC</option></select><button type="button" class="remove-btn" onclick="removeHRSpoc(this)">−</button></div>`;
+        } else {
+          spocs.forEach(s => {
+            const row = document.createElement('div'); row.className = 'hrSpoc-row';
+            row.innerHTML = `<select name="hrSpoc[]" class="hrSpocSelect"><option value="">Select HR SPOC</option></select><button type="button" class="remove-btn" onclick="removeHRSpoc(this)">−</button>`;
+            hrContainer.appendChild(row);
+          });
+        }
+        populateAllSpocDropdowns();
+        // Set selected values
+        const selects = hrContainer.querySelectorAll('.hrSpocSelect');
+        selects.forEach((sel, idx) => { if (spocs[idx]) sel.value = spocs[idx]; });
+
+        // Set global editing id so save uses PUT
+        window._editingProjectId = projectId;
+        // Open popup
+        const popup = document.getElementById('projectFormPopup'); if (popup) popup.style.display = 'flex';
+      } catch (e) { console.error(e); }
+    }
+      try {
+        var data = ev.data || {};
+        if (data && data.type === 'offerPopupOpened') {
+          // ensure overlay/backdrop is visible
+          var backdrop = document.getElementById('offerBackdrop');
+          var sec = document.getElementById('sectionOfferLetter');
+          if (!backdrop) {
+            backdrop = document.createElement('div');
+            backdrop.id = 'offerBackdrop';
+            backdrop.className = 'offer-backdrop';
+            document.body.appendChild(backdrop);
+            backdrop.addEventListener('click', function () { hideOfferOverlay(); });
+          }
+          backdrop.style.display = 'block';
+          if (sec) { sec.classList.add('offer-modal'); sec.style.display = 'flex'; }
+        } else if (data && data.type === 'offerPopupClosed') {
+          // hide overlay when iframe notifies popup closed
+          hideOfferOverlay();
+        }
+      } catch (e) { }
     });
 
     function logout() {

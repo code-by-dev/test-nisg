@@ -26,16 +26,28 @@
   <style>
     /* Page background only (leave sidebar as-is) */
     body {
-      background: #f7f9fc;
+      background: #ffffff;
     }
 
     .dashboard {
-      background: #f7f9fc;
+      background: #ffffff;
     }
 
     .main {
-      background: #f7f9fc;
+      background: #ffffff;
     }
+    /* Override global sidebar/background for onboarding page */
+    .sidebar {
+      background: #ffffff !important;
+      box-shadow: none !important;
+    }
+    body {
+      background-image: none !important;
+    }
+    /* Remove leftover purple gutter by reducing left margin for main content */
+    html, body { background: #ffffff !important; }
+    .main { margin-left: 20px !important; padding-left: 24px !important; }
+    .project-cards-grid, .onboarding-table, .profile-panel { max-width: 1200px; margin-left: auto; margin-right: auto; }
 
     .project-cards-grid {
       display: grid;
