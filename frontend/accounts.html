@@ -8,8 +8,8 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="global-ui.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
-
     body {
       background: #f7f9fc;
     }
@@ -20,6 +20,13 @@
 
     .main {
       background: #f7f9fc;
+      padding: 24px 40px;
+      margin-left: 225px;
+    }
+
+    .profile-panel {
+      max-width: 100% !important;
+      margin: 0 !important;
     }
 
     .blank-page {
@@ -368,29 +375,30 @@
     /* Role Switcher */
     .role-switcher-sidebar {
       position: relative;
-      margin: 14px 0;
-      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
     .role-switch-btn {
-      width: 100%;
-      padding: 10px 14px;
+      padding: 10px 18px;
       border-radius: 12px;
-      background: linear-gradient(90deg, rgba(96, 124, 255, 0.34), rgba(129, 109, 255, 0.24));
-      border: 1px solid rgba(151, 172, 255, 0.44);
-      color: #f7f9ff;
+      background: linear-gradient(165deg, rgba(96, 124, 250, 0.9), rgba(26, 52, 156, 0.92));
+      border: 1px solid rgba(120, 146, 255, 0.35);
+      color: #fff;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 8px;
       transition: all 0.2s ease;
+      box-shadow: 0 4px 14px rgba(27, 42, 100, 0.3);
     }
 
     .role-switch-btn:hover {
-      background: linear-gradient(90deg, rgba(96, 124, 255, 0.5), rgba(129, 109, 255, 0.4));
+      box-shadow: 0 6px 20px rgba(27, 42, 100, 0.45);
+      transform: translateY(-1px);
     }
 
     .role-switch-btn .arrow {
@@ -405,9 +413,9 @@
     .role-switch-dropdown {
       display: none;
       position: absolute;
-      top: calc(100% + 4px);
-      left: 0;
+      top: calc(100% + 6px);
       right: 0;
+      min-width: 200px;
       background: #fff;
       border-radius: 10px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
@@ -467,10 +475,12 @@
       font-weight: 700;
       margin: 2px;
     }
+
     .act-view {
       background: #17a2b8;
       color: #fff;
     }
+
     .act-view:hover {
       background: #138496;
     }
@@ -486,9 +496,11 @@
       justify-content: center;
       padding: 18px;
     }
+
     #reqDetailModal.open {
       display: flex;
     }
+
     #reqDetailInner {
       background: #fff;
       border-radius: 14px;
@@ -500,26 +512,31 @@
       position: relative;
       box-shadow: 0 10px 40px rgba(0, 0, 0, .22);
     }
+
     #reqDetailInner h3 {
       color: #006db7;
       margin: 0 0 16px;
     }
+
     .detail-row {
       display: flex;
       gap: 14px;
       margin: 7px 0;
       font-size: 13px;
     }
+
     .detail-label {
       min-width: 180px;
       font-weight: 700;
       color: #006db7;
     }
+
     .detail-value {
       color: #222;
       flex: 1;
       word-break: break-word;
     }
+
     .modal-close-btn {
       position: absolute;
       right: 16px;
@@ -531,6 +548,7 @@
       color: #555;
       line-height: 1;
     }
+
     .modal-close-btn:hover {
       color: #000;
     } 
@@ -552,6 +570,7 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     }
 
+<<<<<<< HEAD
     .multi-select-dropdown.show {
       display: block;
     }
@@ -1036,6 +1055,12 @@
 
 
 
+=======
+    #popupInvoicePrintSheet table td,
+    #popupInvoicePrintSheet table th {
+      text-align: left;
+    }
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
   </style>
 </head>
 
@@ -1049,11 +1074,16 @@
 
       <ul class="sidebar-menu">
         <li>
+<<<<<<< HEAD
           <a href="#" onclick="showSection('dashboard')" >
+=======
+          <a href="#" class="active" onclick="showSection('dashboard')" id="nav-dashboard">
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
             <span class="icon">🏠</span> Dashboard
           </a>
         </li>
         <li>
+<<<<<<< HEAD
           <a href="#" id="sidebarVendor" onclick="showSection('vendor')" >
             <span class="icon">🧾</span> Vendor Request
           </a>
@@ -1061,39 +1091,73 @@
         <li>
           <a href="#" id="sidebarVendorInvoices" onclick="showSection('vendorInvoices')">
             <span class="icon">📥</span> Received Invoices
+=======
+          <a href="#" onclick="showSection('invoice-approval')" id="nav-invoice-approval">
+            <span class="icon">📄</span> Raised Invoice
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
           </a>
         </li>
       </ul>
 
-      <!-- Role Switcher -->
-      <div class="role-switcher-sidebar" id="roleSwitcherSidebar">
-        <button class="role-switch-btn" id="roleSwitchBtn" onclick="toggleRoleDropdown()">
-          <span>🔄 <span id="currentRoleText">Accounts</span></span>
-          <span class="arrow">▼</span>
-        </button>
-        <div class="role-switch-dropdown" id="roleSwitchDropdown"></div>
-      </div>
+
 
       <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <div class="main">
+<<<<<<< HEAD
       <div id="sectionDashboard" style="padding: 24px; ">
         <h1 style="color: #1a3f9e; margin-bottom: 24px;">List of all projects</h1>
         <div id="panelApproved" style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
           <div class="filters" style="margin-bottom: 20px; display: flex; gap: 15px; align-items: center; justify-content: flex-end;">
             <button class="act-btn" onclick="downloadProjectCodes()" style="background: #27ae60; color: white; margin-right: auto; padding: 13px 12px; font-size: 12px;">📥 Download All Codes</button>
             <input type="text" id="searchProjectCode" placeholder="Search by Project Name or Code" style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; width: 300px;">
+=======
+      <!-- Section: Dashboard -->
+      <div id="section-dashboard" style="padding: 24px;">
+        <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+          <h1 style="color: #1a3f9e; margin:0;">List of all projects</h1>
+          <div class="role-switcher-sidebar" id="roleSwitcherSidebar">
+            <button class="role-switch-btn" id="roleSwitchBtn" onclick="toggleRoleDropdown()">
+              <span>🔄 <span id="currentRoleText">Accounts</span></span>
+              <span class="arrow">▼</span>
+            </button>
+            <div class="role-switch-dropdown" id="roleSwitchDropdown"></div>
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
           </div>
-          <table id="projectCodeTable" border="1" cellpadding="10" style="width: 100%; border-collapse: collapse; text-align: left;">
+        </div>
+        <div id="panelApproved"
+          style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+          <div class="filters"
+            style="margin-bottom: 20px; display: flex; gap: 15px; align-items: center; justify-content: flex-end;">
+            <button class="act-btn" onclick="downloadProjectCodes()"
+              style="background: #27ae60; color: white; margin-right: auto; padding: 13px 12px; font-size: 12px;">📥
+              Download All Project Codes</button>
+            <select id="accFyFilter"
+              onchange="renderProjectCodeTable(document.getElementById('searchProjectCode').value, this.value)"
+              style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-size: 13px; background: #fff; cursor: pointer; width: 140px;">
+              <option value="all">All FY</option>
+              <option value="2023-24 FY">2023-24 FY</option>
+              <option value="2024-25 FY">2024-25 FY</option>
+              <option value="2025-26 FY">2025-26 FY</option>
+              <option value="2026-27 FY">2026-27 FY</option>
+            </select>
+            <input type="text" id="searchProjectCode" placeholder="Search by Name, Code, AM or Period"
+              style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; width: 300px;">
+          </div>
+          <table id="projectCodeTable" border="1" cellpadding="10"
+            style="width: 100%; border-collapse: collapse; text-align: left;">
             <thead>
               <tr style="background-color: #f8f9fa;">
-                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Ministry/State</th>
                 <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Project Name</th>
-                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Code</th>
-                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Client</th>
-                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Work Order</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Project Code</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Client Name</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Ministry/State</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Revenue Booked</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Period</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Account Manager</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Reporting Manager</th>
                 <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Action</th>
               </tr>
             </thead>
@@ -1101,6 +1165,7 @@
           </table>
         </div>
       </div>
+<<<<<<< HEAD
       
       <div id="sectionVendor" class="profile-panel" style="display:none;">
             <h2 style="margin: 0 0 18px; color: #006db7">
@@ -1209,10 +1274,72 @@
                 </tr>
               </thead>
               <tbody></tbody>
+=======
+
+      <!-- Section: Invoice Approval & Processing -->
+      <div id="section-invoice-approval" style="padding: 24px; display: none;">
+        <h1 style="color: #1a3f9e; margin-bottom: 24px;">Raised Invoice</h1>
+
+        <div class="profile-panel"
+          style="background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #e8edf5;">
+          <div style="margin-bottom: 24px; display: flex; gap: 20px; align-items: flex-end;">
+            <div style="flex: 1;">
+              <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Select Month</label>
+              <select id="accInvMonthFilter" onchange="filterInvoices()"
+                style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;height:40px;">
+                <option value="">All Months</option>
+                <option value="January">January</option>
+                <option value="February">February</option>
+                <option value="March">March</option>
+                <option value="April">April</option>
+                <option value="May">May</option>
+                <option value="June">June</option>
+                <option value="July">July</option>
+                <option value="August">August</option>
+                <option value="September">September</option>
+                <option value="October">October</option>
+                <option value="November">November</option>
+                <option value="December">December</option>
+              </select>
+            </div>
+            <div style="flex: 1;">
+              <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Search Project</label>
+              <input type="text" id="accInvProjectFilter" onkeyup="filterInvoices()" placeholder="Search by Name or Code"
+                style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;height:40px;">
+            </div>
+          </div>
+
+          <div id="invoiceListTableWrapper">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+              <thead>
+                <tr style="background: #f1f5f9; border-bottom: 2px solid #e2e8f0;">
+                  <th style="padding:12px;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">
+                    Invoice No.</th>
+                  <th style="padding:12px;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">
+                    Project Name & Code</th>
+                  <th style="padding:12px;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">
+                    Month</th>
+                  <th style="padding:12px;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">
+                    Total Amount</th>
+                  <th style="padding:12px;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">
+                    Submitted By</th>
+                  <th style="padding:12px;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">
+                    Submition Date</th>
+                  <th style="padding:12px;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">
+                    Action</th>
+                </tr>
+              </thead>
+              <tbody id="accInvoiceTbody">
+                <tr>
+                  <td colspan="7" style="text-align:center;padding:20px;color:#777;">Loading submitted invoices...</td>
+                </tr>
+              </tbody>
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
             </table>
           </div>
         </div>
 
+<<<<<<< HEAD
         <div id="invoiceRejectArea"
           style="display:none; margin-top: 20px; padding: 20px; background: #fef2f2; border: 1px solid #fee2e2; border-radius:10px;">
           <label style="display:block; font-weight:600; margin-bottom:8px;">
@@ -1296,6 +1423,106 @@
             <p id="invoiceDetailSubtitle" class="invoice-modal-subtitle"></p>
             <div id="vendorInvoiceDetailContent"></div>
           </div>
+=======
+        <!-- Detail Processing Section (Hidden initially) -->
+        <div id="invoiceProcessPanel"
+          style="display:none; margin-top: 24px; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #e8edf5;">
+          <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 id="processInvTitle" style="margin:0; color: #006db7;">Process Invoice Request</h3>
+            <button onclick="backToInvoiceList()"
+              style="padding:6px 12px; background:#080808; border:1px solid #cbd5e1; border-radius:6px; cursor:pointer; font-size:13px;">&larr;
+              Back to List</button>
+          </div>
+
+          <!-- Summary Stats -->
+          <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;">
+            <div style="background:#f8fafc; padding:16px; border-radius:10px; border:1px solid #e2e8f0;">
+              <div style="font-size:12px; color:#64748b; font-weight:600; text-transform:uppercase;">Salary Billed</div>
+              <div id="statSalary" style="font-size:18px; font-weight:700; color:#1e293b;">₹ 0.00</div>
+            </div>
+            <div style="background:#f8fafc; padding:16px; border-radius:10px; border:1px solid #e2e8f0;">
+              <div style="font-size:12px; color:#64748b; font-weight:600; text-transform:uppercase;">Admin Fee</div>
+              <div id="statAdmin" style="font-size:18px; font-weight:700; color:#1e293b;">₹ 0.00</div>
+            </div>
+            <div style="background:#f8fafc; padding:16px; border-radius:10px; border:1px solid #e2e8f0;">
+              <div style="font-size:12px; color:#64748b; font-weight:600; text-transform:uppercase;">GST (18%)</div>
+              <div id="statGST" style="font-size:18px; font-weight:700; color:#1e293b;">₹ 0.00</div>
+            </div>
+            <div
+              style="background:#f8fafc; padding:16px; border-radius:10px; border:1px solid #e2e8f0; border-left: 4px solid #006db7;">
+              <div style="font-size:12px; color:#006db7; font-weight:600; text-transform:uppercase;">Total Amount</div>
+              <div id="statTotal" style="font-size:18px; font-weight:700; color:#006db7;">₹ 0.00</div>
+            </div>
+          </div>
+
+          <div
+            style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; margin-bottom: 24px;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+              <thead style="background:#f8fafc; border-bottom: 1px solid #e2e8f0;">
+                <tr>
+                  <th style="padding:12px; font-weight:600;">Field</th>
+                  <th style="padding:12px; font-weight:600;">Value</th>
+                </tr>
+              </thead>
+              <tbody id="invoiceDetailTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Actions -->
+          <div id="invoiceActionArea">
+            <div style="display:flex; gap:12px;">
+              <button onclick="showReturnModal()"
+                style="padding:10px 20px; background:#ef4444; color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Return
+                with Remarks</button>
+              <button onclick="showAcceptFields()"
+                style="padding:10px 20px; background:#22c55e; color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Accept</button>
+            </div>
+          </div>
+
+          <!-- Return Modal (Inline for simplicity) -->
+          <div id="returnArea"
+            style="display:none; margin-top: 20px; padding: 20px; background: #fef2f2; border: 1px solid #fee2e2; border-radius:10px;">
+            <label style="display:block; font-weight:600; margin-bottom:8px;">Remarks / Corrections</label>
+            <textarea id="returnRemarks"
+              style="width:100%; height:80px; padding:10px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:12px;"
+              placeholder="Enter reason for returning..."></textarea>
+            <div style="display:flex; gap:10px;">
+              <button onclick="submitReturn()"
+                style="padding:8px 16px; background:#ef4444; color:white; border:none; border-radius:6px; cursor:pointer;">Confirm
+                Return</button>
+              <button onclick="hideReturnArea()"
+                style="padding:8px 16px; background:#64748b; color:white; border:none; border-radius:6px; cursor:pointer;">Cancel</button>
+            </div>
+          </div>
+
+          <!-- Accept Area -->
+          <div id="acceptArea"
+            style="display:none; margin-top: 20px; padding: 20px; background: #f0fdf4; border: 1px solid #dcfce7; border-radius:10px;">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom: 16px;">
+              <div>
+                <label style="display:block; font-weight:600; margin-bottom:6px;">Invoice Number *</label>
+                <input type="text" id="finalInvNumber"
+                  style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px;"
+                  placeholder="e.g. INV/2026/001">
+              </div>
+              <div>
+                <label style="display:block; font-weight:600; margin-bottom:6px;">Upload Invoice PDF *</label>
+                <input type="file" id="finalInvFile" accept=".pdf"
+                  style="width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:8px; background: #fff;">
+              </div>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button onclick="submitAccept()"
+                style="padding:10px 20px; background:#22c55e; color:white; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Approve
+                & Save Invoice</button>
+              <button onclick="hideAcceptArea()"
+                style="padding:10px 20px; background:#64748b; color:white; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Cancel</button>
+            </div>
+          </div>
+
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
         </div>
       </div>
     </div>
@@ -1303,10 +1530,92 @@
 
   <!-- Detail Modal -->
   <div id="reqDetailModal" onclick="handleModalBgClick(event)">
-    <div id="reqDetailInner">
+    <div id="reqDetailInner" style="transition: max-width 0.3s ease;">
       <button class="modal-close-btn" onclick="closeDetailModal()">×</button>
       <h3>Project Code Details</h3>
-      <div id="reqDetailContent"></div>
+
+      <!-- Dynamic Modal Tab Bar (shown only if authorized) -->
+      <div id="modalTabBar"
+        style="display: none; gap: 15px; border-bottom: 2px solid #e0e5f0; margin-bottom: 15px; margin-top: 10px;">
+        <button class="modal-tab-btn active" id="btnModalTabInfo" onclick="switchModalTab('info')"
+          style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid #006db7; color: #006db7; margin-bottom: -2px; transition: all 0.2s;">ℹ️
+          Project Info</button>
+
+      </div>
+
+      <!-- Tab Content: Info -->
+      <div id="modalPanelInfo">
+        <div id="reqDetailContent"></div>
+      </div>
+
+      <!-- Tab Content: Attendance -->
+      <div id="modalPanelAttendance" style="display: none;">
+        <!-- Attendance Header & Period Selectors -->
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <label for="modalMonthSelect"
+              style="font-weight: 700; color: #003a8f; font-size: 13px; margin: 0;">Month:</label>
+            <select id="modalMonthSelect" onchange="loadModalAttendance()"
+              style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; font-size: 13px; font-weight: 600;">
+              <option value="January">January</option>
+              <option value="February">February</option>
+              <option value="March">March</option>
+              <option value="April">April</option>
+              <option value="May">May</option>
+              <option value="June">June</option>
+              <option value="July">July</option>
+              <option value="August">August</option>
+              <option value="September">September</option>
+              <option value="October">October</option>
+              <option value="November">November</option>
+              <option value="December">December</option>
+            </select>
+
+            <label for="modalYearSelect"
+              style="font-weight: 700; color: #003a8f; font-size: 13px; margin: 0; margin-left: 5px;">Year:</label>
+            <select id="modalYearSelect" onchange="loadModalAttendance()"
+              style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; font-size: 13px; font-weight: 600;">
+              <option value="2023">2023</option>
+              <option value="2024">2024</option>
+              <option value="2025">2025</option>
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+            </select>
+          </div>
+          <button id="modalSaveAttendanceBtn" onclick="saveModalAttendance()"
+            style="margin: 0; padding: 8px 16px; font-size: 12px; background: #28a745; border: none; color: white; border-radius: 6px; cursor: pointer; font-weight: 700;">
+            💾 Save All
+          </button>
+        </div>
+
+        <!-- Empty State & Table -->
+        <div id="modalAttendanceEmpty"
+          style="text-align: center; padding: 25px; color: #64748b; font-weight: 600; display: none;">
+          No attendance data found for this month.
+        </div>
+        <div id="modalAttendanceTableWrapper" style="overflow-x: auto;">
+          <table border="1" cellpadding="8"
+            style="width:100%; border-collapse:collapse; font-size: 13px; text-align: left;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="text-align:center; width: 40px;"><input type="checkbox" id="modalSelectAllCheckbox" checked
+                    onchange="toggleModalSelectAll(this.checked)" /></th>
+                <th>E.Code</th>
+                <th>Name</th>
+                <th>Payday</th>
+                <th>LOP</th>
+                <th>Month</th>
+                <th>Project</th>
+                <th>HR SPOC</th>
+                <th>Remark</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="modalAttendanceBody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1322,9 +1631,10 @@
    let _invoiceQueueRepairAttempted = false;
 
     document.addEventListener("DOMContentLoaded", () => {
-  const token = localStorage.getItem("token");
-  if (!token) { window.location.href = "index.html"; return; }
+      const token = localStorage.getItem("token");
+      if (!token) { window.location.href = "index.html"; return; }
 
+<<<<<<< HEAD
    //load table data
 
    loadVendorTable();
@@ -1343,27 +1653,489 @@
     switchRole(activeRole || "Employee");
     return;
   }
+=======
+      // Role guard
+      const activeRole = localStorage.getItem("employeeType");
+      const userRoles = JSON.parse(localStorage.getItem("userRoles") || "[]");
+      const allowedRoles = ["Accounts", "Admin", "System Admin"];
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
 
-  // If we have access but active role is not Accounts, we should sync it
-  if (activeRole !== "Accounts" && userRoles.includes("Accounts")) {
-    localStorage.setItem("employeeType", "Accounts");
-  }
+      const hasAccess = allowedRoles.includes(activeRole) || userRoles.some(r => allowedRoles.includes(r));
 
-  const name = localStorage.getItem("employeeName") || "Admin";
-  const el = document.querySelector(".admin-name");
-  if (el) el.textContent = name;
+      if (!hasAccess) {
+        switchRole(activeRole || "Employee");
+        return;
+      }
 
-  setupRoleSwitcher();
-  populateRoleSwitcher();
-});
+      // If we have access but active role is not Accounts, we should sync it
+      if (activeRole !== "Accounts" && userRoles.includes("Accounts")) {
+        localStorage.setItem("employeeType", "Accounts");
+      }
+
+      const name = localStorage.getItem("employeeName") || "Admin";
+      const el = document.querySelector(".admin-name");
+      if (el) el.textContent = name;
+
+      setupRoleSwitcher();
+      populateRoleSwitcher();
+
+      // Initial load
+      loadApprovedProjects();
+      loadInvoices();
+    });
+
+    let _allInvoices = [];
+    let _activeInvoice = null;
+
+    function showSection(id) {
+      // Update sidebar links
+      document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+      document.getElementById(`nav-${id}`).classList.add('active');
+
+      // Update content sections
+      document.getElementById('section-dashboard').style.display = (id === 'dashboard' ? 'block' : 'none');
+      document.getElementById('section-invoice-approval').style.display = (id === 'invoice-approval' ? 'block' : 'none');
+    }
+
+    // ── loadApprovedProjects: only populates the invoice project filter.
+    // The #projectCodeTable itself is rendered by renderProjectCodeTable() in form.js
+    // (window.load), which correctly detects the Accounts role and shows editable inputs.
+    async function loadApprovedProjects() {
+      try {
+        const res = await fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() });
+        const data = await res.json();
+        if (data.success) {
+          const projects = data.requests || [];
+          // Populate project filter in the invoice section
+          const projFilter = document.getElementById('accInvProjectFilter');
+          // (No longer populating a dropdown, it's now a search input)
+        }
+      } catch (err) {
+        console.error('loadApprovedProjects error:', err);
+      }
+    }
+
+    async function loadInvoices() {
+      const tbody = document.getElementById('accInvoiceTbody');
+      try {
+        const res = await fetch(`${API_BASE}/invoices`, { headers: getAuthHeaders() });
+        const data = await res.json();
+        if (data.success) {
+          _allInvoices = data.invoices;
+          renderInvoices(_allInvoices);
+        }
+      } catch (err) {
+        console.error(err);
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:red;">Error loading invoices</td></tr>';
+      }
+    }
+
+    function renderInvoices(invoices) {
+      const tbody = document.getElementById('accInvoiceTbody');
+      if (invoices.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:#777;">No invoices found matching criteria.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = invoices.map((inv, index) => {
+        const generatedDate = inv.createdAt ? new Date(inv.createdAt).toLocaleDateString('en-GB') : (inv.generatedAt ? new Date(inv.generatedAt).toLocaleDateString('en-GB') : '—');
+        const generatedBy = inv.generatedBy || '—';
+        const totalAmount = inv.total || inv.totalAmount || 0;
+        const invoiceNo = inv.invoiceNo || 'Draft';
+        return `
+          <tr style="border-bottom:1px solid #eef2f7;">
+            <td style="padding:12px;font-size:13px;font-weight:700;">${esc(invoiceNo)}</td>
+            <td style="padding:12px;font-size:13px;font-weight:600;">
+              ${esc(inv.projectName)}<br>
+              <span style="font-size:11px;color:#64748b;font-weight:normal;">${esc(inv.projectCode || inv.projectId || '—')}</span>
+            </td>
+            <td style="padding:12px;font-size:13px;">${esc(inv.month)}</td>
+            <td style="padding:12px;font-size:13px;font-weight:700;color:#006db7;">₹ ${formatIndianCurrency(totalAmount, false)}.00</td>
+            <td style="padding:12px;font-size:13px;">${esc(generatedBy)}</td>
+            <td style="padding:12px;font-size:13px;">${generatedDate}</td>
+            <td style="padding:12px;">
+              <button onclick="viewInvoiceDetails('${inv._id}')" style="padding:6px 12px; background:#006db7; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600; transition: all 0.2s;" onmouseover="this.style.background='#005aa3'" onmouseout="this.style.background='#006db7'">View</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function getStatusBg(status) {
+      if (status === 'Approved' || status === 'approved') return '#dcfce7';
+      if (status === 'Rejected' || status === 'rejected' || status === 'Returned') return '#fee2e2';
+      return '#fef9c3';
+    }
+    function getStatusColor(status) {
+      if (status === 'Approved' || status === 'approved') return '#166534';
+      if (status === 'Rejected' || status === 'rejected' || status === 'Returned') return '#991b1b';
+      return '#854d0e';
+    }
+
+    function filterInvoices() {
+      const month = document.getElementById('accInvMonthFilter').value;
+      const searchQuery = document.getElementById('accInvProjectFilter').value.toLowerCase();
+
+      const filtered = _allInvoices.filter(inv => {
+        const pName = (inv.projectName || '').toLowerCase();
+        const pCode = (inv.projectCode || inv.projectId || '').toLowerCase();
+        const matchesProject = !searchQuery || pName.includes(searchQuery) || pCode.includes(searchQuery);
+        return (!month || inv.month === month) && matchesProject;
+      });
+      renderInvoices(filtered);
+    }
+
+    function formatIndianCurrency(num, showDecimals = true) {
+      if (isNaN(num)) return "0";
+      const parts = Number(num).toFixed(2).split('.');
+      let lastThree = parts[0].substring(parts[0].length - 3);
+      const otherParts = parts[0].substring(0, parts[0].length - 3);
+      if (otherParts !== '') {
+        lastThree = ',' + lastThree;
+      }
+      const res = otherParts.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + lastThree;
+      if (showDecimals) {
+        const dec = parseFloat(parts[1]);
+        if (dec === 0) {
+          return res; // No decimals if it's .00
+        }
+        return res + "." + parts[1].replace(/0+$/, "");
+      }
+      return res;
+    }
+
+    window.viewInvoiceDetails = async function (id) {
+      try {
+        const res = await fetch(`${API_BASE}/invoices/${id}`, { headers: getAuthHeaders() });
+        const data = await res.json();
+        if (!data.success) {
+          alert("Failed to load invoice details: " + data.message);
+          return;
+        }
+
+        const inv = data.invoice;
+        window._selectedPopInvoice = inv;
+
+        // Set popup title
+        document.getElementById('popupModalTitle').textContent = `Process Invoice: ${inv.projectName} (${inv.month})`;
+
+        // Populate popup fields
+        document.getElementById('popInvNo').textContent = inv.invoiceNo || 'Draft';
+
+        let formattedDate = '—';
+        if (inv.invoiceDate) {
+          const dParts = inv.invoiceDate.split('-');
+          if (dParts.length === 3) {
+            formattedDate = `${dParts[2]}-${dParts[1]}-${dParts[0]}`;
+          } else {
+            formattedDate = new Date(inv.invoiceDate).toLocaleDateString('en-GB');
+          }
+        }
+        document.getElementById('popInvDate').textContent = formattedDate;
+        document.getElementById('popInvMonth').textContent = inv.invoiceMonth || inv.month || '—';
+        document.getElementById('popProjectRow').textContent = inv.projectName || '—';
+
+        // Recipient Section
+        const to = inv.to || {};
+        document.getElementById('popToName').textContent = to.name || '—';
+        document.getElementById('popToDesignation').textContent = to.designation || '—';
+
+        const addrText = to.address || '';
+        const addrParts = addrText.split(',');
+        const addr1 = addrParts[0] ? addrParts[0].trim() : '';
+        const addr2 = addrParts.slice(1).join(',').trim();
+        document.getElementById('popToAddress1').textContent = addr1 || addrText || '—';
+        document.getElementById('popToAddress2').textContent = addr2 || '';
+
+        document.getElementById('popToGstNo').textContent = to.gstNo || '—';
+        document.getElementById('popToState').textContent = to.state || '—';
+
+        let refText = to.refWorkOrder || '';
+        if (refText.toLowerCase().startsWith("work order")) {
+          document.getElementById('popRef').textContent = refText;
+        } else {
+          document.getElementById('popRef').textContent = refText ? "Work order – " + refText : "—";
+        }
+
+        // Financial Table
+        const ctcAmt = inv.ctcAmount || inv.ctc || 0;
+        const mgmtFeesPercent = inv.managementFeesPercent || inv.adminFeePercent || 0;
+        const mgmtFeesAmt = inv.managementFeesAmount || inv.adminFee || 0;
+        const subTotal = inv.subTotal || (ctcAmt + mgmtFeesAmt);
+        const cgst = inv.cgst || (inv.gst ? inv.gst / 2 : 0);
+        const sgst = inv.sgst || (inv.gst ? inv.gst / 2 : 0);
+        const total = inv.total || inv.totalAmount || 0;
+
+        // Description
+        const popCtcDesc = document.getElementById('popCtcDescription');
+        if (popCtcDesc) popCtcDesc.textContent = inv.description || 'CTC of the employees';
+
+        document.getElementById('popSalaryBilled').textContent = formatIndianCurrency(ctcAmt);
+        document.getElementById('popManagementFeePercentLabel').textContent = mgmtFeesPercent.toFixed(2);
+        document.getElementById('popManagementFeeAmount').textContent = formatIndianCurrency(mgmtFeesAmt);
+
+        // Admin fee row visibility
+        const popAdminFeeRow = document.getElementById('popAdminFeeRow');
+        if (popAdminFeeRow) {
+          popAdminFeeRow.style.display = (!mgmtFeesPercent || mgmtFeesPercent === 0) ? 'none' : '';
+        }
+
+        // Other Amount row
+        const otherAmt = inv.otherAmount || 0;
+        const popOtherAmountRow = document.getElementById('popOtherAmountRow');
+        if (popOtherAmountRow) {
+          if (!otherAmt || otherAmt === 0) {
+            popOtherAmountRow.style.display = 'none';
+          } else {
+            popOtherAmountRow.style.display = '';
+            document.getElementById('popOtherAmountDesc').textContent = inv.otherAmountDesc || 'Other Amount';
+            document.getElementById('popOtherAmountVal').textContent = formatIndianCurrency(otherAmt);
+          }
+        }
+
+        const subTotal = (ctcAmt + mgmtFeesAmt + otherAmt) || inv.subTotal || 0;
+        document.getElementById('popSubTotal').textContent = formatIndianCurrency(subTotal);
+
+        const gst = inv.gst || (inv.cgst || 0) + (inv.sgst || 0) || 0;
+        document.getElementById('popGST').textContent = formatIndianCurrency(gst);
+
+        // Calculate round off
+        const exactTotal = subTotal + gst;
+        const roundOff = total - exactTotal;
+        document.getElementById('popRoundOff').textContent = (roundOff >= 0 ? "+" : "") + roundOff.toFixed(2);
+        document.getElementById('popTotal').textContent = formatIndianCurrency(total, false) + ".00";
+
+        // Amount in Words
+        document.getElementById('popAmountInWords').textContent = inv.amountInWords || 'Rupees Zero Only';
+
+        // Bank Details summary row inside tab 1
+        const bd = inv.bankDetails || {};
+        document.getElementById('popBankAccountNo').textContent = bd.accountNo || inv.bankAccountNo || '—';
+        document.getElementById('popBankIfsc').textContent = bd.ifsCode || inv.bankIfsc || '—';
+        document.getElementById('popRegCin').textContent = bd.cin || inv.regCin || '—';
+        document.getElementById('popRegPan').textContent = bd.panNo || inv.regPan || '—';
+        document.getElementById('popRegGstn').textContent = bd.gstnNo || inv.regGstn || '—';
+        document.getElementById('popRegStateCode').textContent = bd.stateCode || inv.regStateCode || '—';
+        document.getElementById('popRegHsnSac').textContent = bd.hsnSac || inv.regHsnSac || '998311';
+
+        // Signature display
+        const sigImgContainer = document.getElementById('popSignatureContainer');
+        const popSigImg = document.getElementById('popSignatureImg');
+        const sigFileId = inv.signatureFileId;
+        if (sigFileId) {
+          popSigImg.src = `${API_BASE}/files/view/${sigFileId}`;
+          sigImgContainer.style.display = 'flex';
+        } else {
+          popSigImg.src = "";
+          sigImgContainer.style.display = 'none';
+        }
+
+        // Tab 2: Annexure Data
+        let employees = [];
+        const projectCode = inv.projectId || "";
+        if (projectCode) {
+          try {
+            const empRes = await fetch(`${API_BASE}/onboarding/list?projectCode=${encodeURIComponent(projectCode)}`, { headers: getAuthHeaders() });
+            const empData = await empRes.json();
+            employees = empData.items || empData || [];
+          } catch (e) {
+            console.error("Failed to fetch onboarding list for dynamic popup mapping:", e);
+          }
+        }
+
+        const annexureTbody = document.getElementById('popAnnexureTbody');
+        const annexArray = inv.annexureData || [];
+        if (annexArray.length === 0) {
+          annexureTbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">No employee payroll records attached in this invoice.</td></tr>';
+        } else {
+          annexureTbody.innerHTML = annexArray.map((row) => {
+            let designation = row.designation;
+            let doj = row.dateOfJoining;
+
+            // Dynamically look up from master onboarding list if empty/missing/placeholder
+            if (!designation || designation === '—' || designation.trim() === '' || !doj || doj === '—' || doj.trim() === '') {
+              const matchedEmp = employees.find(e => String(e.employeeCode || '').trim() === String(row.employeeCode || '').trim());
+              if (matchedEmp) {
+                if (!designation || designation === '—' || designation.trim() === '') {
+                  designation = matchedEmp.employeeDesignation || '';
+                }
+                if (!doj || doj === '—' || doj.trim() === '') {
+                  doj = matchedEmp.dateOfJoining || '';
+                }
+              }
+            }
+
+            return `
+              <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding:8px;">${row.serialNo || row.sNo || '—'}</td>
+                <td style="padding:8px;">${row.employeeCode || '—'}</td>
+                <td style="padding:8px; font-weight:600;">${row.employeeName || '—'}</td>
+                <td style="padding:8px;">${designation || '—'}</td>
+                <td style="padding:8px;">${doj || '—'}</td>
+                <td style="padding:8px; text-align:center;">${row.paydays != null ? row.paydays : '—'}</td>
+                <td style="padding:8px; text-align:right;">₹ ${(row.monthlyRate || 0).toLocaleString()}</td>
+                <td style="padding:8px; text-align:right; font-weight:600; color:#006db7;">₹ ${(row.salaryPaid || 0).toLocaleString()}</td>
+                <td style="padding:8px;">${row.remarks || '—'}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        // Tab 3: Calculations panel
+        document.getElementById('popCalcProjectName').value = inv.projectName || '—';
+        document.getElementById('popCalcMonth').value = inv.month || '—';
+        document.getElementById('popCalcYear').value = inv.year || '—';
+        document.getElementById('popCalcCTC').value = ctcAmt ? `₹ ${formatIndianCurrency(ctcAmt)}` : '₹ 0';
+        document.getElementById('popCalcAdminFeePercent').value = `${mgmtFeesPercent.toFixed(2)}%`;
+        document.getElementById('popCalcInvoiceNo').value = inv.invoiceNo || 'Draft';
+
+        let calcDate = '—';
+        if (inv.invoiceDate) {
+          const dParts = inv.invoiceDate.split('-');
+          if (dParts.length === 3) {
+            calcDate = `${dParts[2]}-${dParts[1]}-${dParts[0]}`;
+          } else {
+            calcDate = new Date(inv.invoiceDate).toLocaleDateString('en-GB');
+          }
+        }
+        document.getElementById('popCalcInvoiceDate').value = calcDate;
+        document.getElementById('popCalcInvoiceMonth').value = inv.invoiceMonth || inv.month || '—';
+
+        document.getElementById('popCalcSalaryBilled').value = `₹ ${formatIndianCurrency(ctcAmt)}`;
+        document.getElementById('popCalcAdminFeeAmount').value = `₹ ${formatIndianCurrency(mgmtFeesAmt)}`;
+
+        const totalGst = cgst + sgst;
+        document.getElementById('popCalcGST').value = `₹ ${formatIndianCurrency(totalGst)}`;
+        document.getElementById('popCalcTotalAmount').value = `₹ ${formatIndianCurrency(total, false)}.00`;
+
+        // Status Badge & Footer actions
+        const statusSpan = document.getElementById('popStatusBadge');
+        if (statusSpan) {
+          statusSpan.textContent = inv.status || 'pending';
+          statusSpan.style.background = getStatusBg(inv.status);
+          statusSpan.style.color = getStatusColor(inv.status);
+        }
+
+        // Hide/Show Approve/Reject buttons if already approved or rejected
+        const btnReject = document.getElementById('btnPopReject');
+        const btnApprove = document.getElementById('btnPopApprove');
+        if (btnReject && btnApprove) {
+          if (inv.status === 'Approved' || inv.status === 'Approved with Accounts' || inv.status === 'Rejected') {
+            btnReject.style.display = 'none';
+            btnApprove.style.display = 'none';
+          } else {
+            btnReject.style.display = 'inline-block';
+            btnApprove.style.display = 'inline-block';
+          }
+        }
+
+        // Switch to the default Tab (Tax Invoice)
+        switchPopupTab('invoice');
+
+        // Show Modal
+        document.getElementById('invoiceDetailsPopupModal').style.display = 'flex';
+      } catch (err) {
+        console.error(err);
+        alert("Connection error loading invoice details.");
+      }
+    }
+
+    window.switchPopupTab = function (tab) {
+      document.getElementById('popupTabPanelInvoice').style.display = 'none';
+      document.getElementById('popupTabPanelAnnexure').style.display = 'none';
+      document.getElementById('popupTabPanelBank').style.display = 'none';
+
+      document.querySelectorAll('.popup-tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.style.color = '#64748b';
+        btn.style.borderBottom = '3px solid transparent';
+      });
+
+      if (tab === 'invoice') {
+        document.getElementById('popupTabPanelInvoice').style.display = 'block';
+        const activeBtn = document.getElementById('btnPopupTabInvoice');
+        activeBtn.classList.add('active');
+        activeBtn.style.color = '#006db7';
+        activeBtn.style.borderBottom = '3px solid #006db7';
+      } else if (tab === 'annexure') {
+        document.getElementById('popupTabPanelAnnexure').style.display = 'block';
+        const activeBtn = document.getElementById('btnPopupTabAnnexure');
+        activeBtn.classList.add('active');
+        activeBtn.style.color = '#006db7';
+        activeBtn.style.borderBottom = '3px solid #006db7';
+      } else if (tab === 'bank') {
+        document.getElementById('popupTabPanelBank').style.display = 'block';
+        const activeBtn = document.getElementById('btnPopupTabBank');
+        activeBtn.classList.add('active');
+        activeBtn.style.color = '#006db7';
+        activeBtn.style.borderBottom = '3px solid #006db7';
+      }
+    }
+
+    window.closeInvoiceDetailsPopup = function () {
+      document.getElementById('invoiceDetailsPopupModal').style.display = 'none';
+    }
+
+    window.downloadInvoicePDF = function () {
+      const element = document.getElementById('popupInvoicePrintSheet');
+      const opt = {
+        margin: 5,
+        filename: `Invoice_${window._selectedPopInvoice.invoiceNo || 'Draft'}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(element).save();
+    }
+
+    window.downloadAnnexurePDF = function () {
+      const element = document.getElementById('popAnnexureTable');
+      const opt = {
+        margin: 10,
+        filename: `Annexure_I_${window._selectedPopInvoice.projectName}_${window._selectedPopInvoice.month}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+      };
+      html2pdf().set(opt).from(element).save();
+    }
+
+    window.processInvoiceStatus = async function (newStatus) {
+      let remarks = "";
+      if (newStatus === 'Rejected') {
+        remarks = prompt("Please enter remarks/reason for rejection:");
+        if (remarks === null) return;
+        if (!remarks.trim()) return alert("Remarks are required for rejection.");
+      }
+
+      if (!confirm(`Are you sure you want to change status to ${newStatus}?`)) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/invoices/${window._selectedPopInvoice._id}/status`, {
+          method: 'PATCH',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ status: newStatus, remarks })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert(`Invoice status successfully updated to ${newStatus}!`);
+          closeInvoiceDetailsPopup();
+          loadInvoices();
+        } else {
+          alert(data.message || "Failed to update status.");
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Error updating invoice status.");
+      }
+    }
 
     function logout() { localStorage.clear(); window.location.href = "index.html"; }
 
     function getAuthHeaders() {
-        return {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${localStorage.getItem("token")}`
-        };
+      return {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${localStorage.getItem("token")}`
+      };
     }
 
     window.viewRequest = async function (id, fallbackCode) {
@@ -1386,6 +2158,8 @@
         return;
       }
 
+      window._selectedModalProject = r;
+
       const rows = [
         ['Ministry / State', r.ministryState || r["Ministry/State"] || r["Ministry / State"] || '—'],
         ['Client', r.client || r["Client Name"] || r["Client"] || '—'],
@@ -1402,7 +2176,7 @@
         ['Generated Code', r.generatedCode || r["Project Code"] || '(not yet generated)'],
         ['Work Order', (r.workOrderPath || r.workOrderUrl || r.workOrder) ? (function () {
           const path = r.workOrderPath || r.workOrderUrl || r.workOrder;
-          const fullUrl = path.startsWith('http') ? path : `${window.NISG_API_ORIGIN}/api/${path.startsWith('/') ? path.substring(1) : path}`;
+          const fullUrl = path.startsWith('http') ? path : (path.startsWith('/api') || path.startsWith('api') ? `${window.NISG_API_ORIGIN}/${path.startsWith('/') ? path.substring(1) : path}` : `${window.NISG_API_ORIGIN}/api/${path.startsWith('/') ? path.substring(1) : path}`);
           return `<a href="${fullUrl}" target="_blank" download style="color:#006db7;font-weight:700;">📂 Download Work Order</a>`;
         })() : '—'],
       ];
@@ -1414,7 +2188,256 @@
         </div>
       `).join('');
 
+      // Check active role and show/hide tab bar
+      const activeRole = localStorage.getItem("employeeType");
+      const canViewAttendance = ["Project Admin", "Vertical Admin", "Vertical Head", "Accounts"].includes(activeRole);
+      const tabBar = document.getElementById("modalTabBar");
+      const isApproved = (r.status === 'approved' || r["Status"] === 'approved' || (!r.status && r.generatedCode));
+      if (tabBar) {
+        tabBar.style.display = (canViewAttendance && isApproved) ? "flex" : "none";
+      }
+
+      switchModalTab("info");
+
       document.getElementById('reqDetailModal').classList.add('open');
+    }
+
+    window.switchModalTab = function (tab) {
+      const infoBtn = document.getElementById('btnModalTabInfo');
+      const attBtn = document.getElementById('btnModalTabAttendance');
+      const infoPanel = document.getElementById('modalPanelInfo');
+      const attPanel = document.getElementById('modalPanelAttendance');
+      const inner = document.getElementById('reqDetailInner');
+
+      if (tab === 'attendance') {
+        if (infoBtn) {
+          infoBtn.style.color = '#666';
+          infoBtn.style.borderBottom = '3px solid transparent';
+        }
+        if (attBtn) {
+          attBtn.style.color = '#006db7';
+          attBtn.style.borderBottom = '3px solid #006db7';
+        }
+        if (infoPanel) infoPanel.style.display = 'none';
+        if (attPanel) attPanel.style.display = 'block';
+        if (inner) inner.style.maxWidth = '850px';
+        loadModalAttendance();
+      } else {
+        if (infoBtn) {
+          infoBtn.style.color = '#006db7';
+          infoBtn.style.borderBottom = '3px solid #006db7';
+        }
+        if (attBtn) {
+          attBtn.style.color = '#666';
+          attBtn.style.borderBottom = '3px solid transparent';
+        }
+        if (infoPanel) infoPanel.style.display = 'block';
+        if (attPanel) attPanel.style.display = 'none';
+        if (inner) inner.style.maxWidth = '600px';
+      }
+    }
+
+    window.toggleModalSelectAll = function (checked) {
+      const tbody = document.getElementById("modalAttendanceBody");
+      if (!tbody) return;
+      tbody.querySelectorAll(".modal-row-cb").forEach(cb => {
+        cb.checked = checked;
+      });
+    }
+
+    function formatHrSpocForDisplay(fullSpoc) {
+      if (!fullSpoc) return '';
+      if (fullSpoc.includes(' (')) {
+        return fullSpoc.split(' (')[0].trim();
+      }
+      if (typeof hrUsersList !== 'undefined' && Array.isArray(hrUsersList)) {
+        const user = hrUsersList.find(u => u.email.toLowerCase() === fullSpoc.toLowerCase().trim());
+        if (user) return user.name;
+      }
+      if (fullSpoc.includes('@')) {
+        const part = fullSpoc.split('@')[0];
+        return part.charAt(0).toUpperCase() + part.slice(1);
+      }
+      return fullSpoc.trim();
+    }
+
+    function getDaysInMonthForYear(monthName, year) {
+      const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const monthIndex = months.indexOf(monthName);
+      const targetYear = year || new Date().getFullYear();
+      return new Date(targetYear, monthIndex + 1, 0).getDate();
+    }
+
+    window.loadModalAttendance = async function () {
+      const monthSelect = document.getElementById("modalMonthSelect");
+      const yearSelect = document.getElementById("modalYearSelect");
+      if (!monthSelect || !yearSelect || !window._selectedModalProject) return;
+
+      const currentMonthName = new Date().toLocaleString("en-US", { month: "long" });
+      const currentYear = new Date().getFullYear().toString();
+      if (!monthSelect.dataset.initialized) {
+        monthSelect.value = currentMonthName;
+        monthSelect.dataset.initialized = "true";
+      }
+      if (!yearSelect.dataset.initialized) {
+        yearSelect.value = currentYear;
+        yearSelect.dataset.initialized = "true";
+      }
+
+      const selectedMonth = monthSelect.value;
+      const selectedYear = yearSelect.value;
+      const projectCode = window._selectedModalProject.generatedCode || window._selectedModalProject.projectCode || window._selectedModalProject["Project Code"];
+
+      if (!projectCode) {
+        document.getElementById("modalAttendanceEmpty").style.display = "block";
+        document.getElementById("modalAttendanceEmpty").textContent = "Project code not generated yet.";
+        document.getElementById("modalAttendanceTableWrapper").style.display = "none";
+        return;
+      }
+
+      try {
+        // Fetch employee list for the project
+        const empRes = await fetch(`${API_BASE}/onboarding/list?projectCode=${encodeURIComponent(projectCode)}`);
+        const empData = await empRes.json();
+        const employees = empData.items || empData || [];
+
+        // Fetch saved attendance records
+        const attRes = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(projectCode)}&month=${encodeURIComponent(selectedMonth)}&year=${encodeURIComponent(selectedYear)}`);
+        const savedRecords = await attRes.json();
+
+        window._modalEmployees = employees;
+        window._modalAttendanceRecords = savedRecords || [];
+
+        const tbody = document.getElementById("modalAttendanceBody");
+        if (!tbody) return;
+
+        if (employees.length === 0) {
+          document.getElementById("modalAttendanceEmpty").style.display = "block";
+          document.getElementById("modalAttendanceEmpty").textContent = "No employees found in this project.";
+          document.getElementById("modalAttendanceTableWrapper").style.display = "none";
+          return;
+        }
+
+        document.getElementById("modalAttendanceEmpty").style.display = "none";
+        document.getElementById("modalAttendanceTableWrapper").style.display = "block";
+
+        const period = `${selectedMonth} ${selectedYear}`;
+        const daysInMonth = getDaysInMonthForYear(selectedMonth, parseInt(selectedYear));
+
+        tbody.innerHTML = employees.map((emp, index) => {
+          const saved = savedRecords.find(r => r.employeeCode === emp.employeeCode);
+          const hasSaved = !!saved;
+
+          const paydayVal = hasSaved ? (saved.payday != null ? saved.payday : '') : daysInMonth;
+          const lopVal = hasSaved ? (saved.lop != null ? saved.lop : '') : '';
+          const hrSpocVal = hasSaved ? (saved.hrSpoc || '') : formatHrSpocForDisplay(emp.hrSpoc);
+          const remarkVal = hasSaved ? (saved.remark || '') : '';
+
+          return `
+            <tr data-index="${index}" data-employee-code="${emp.employeeCode || ''}" data-employee-name="${emp.employeeName || ''}" data-editing="false" style="border-bottom: 1px solid #e2e8f0;">
+              <td style="text-align:center; padding:8px;"><input type="checkbox" class="modal-row-cb" checked /></td>
+              <td style="padding:8px;">${emp.employeeCode || ''}</td>
+              <td style="padding:8px; font-weight:600;">${emp.employeeName || ''}</td>
+              <td style="padding:8px;"><input type="number" name="payDays" value="${paydayVal}" style="padding: 4px; width: 60px; border:1px solid #ccc; border-radius:4px;" disabled /></td>
+              <td style="padding:8px;"><input type="number" name="noofLeaveswopay" value="${lopVal}" style="padding: 4px; width: 60px; border:1px solid #ccc; border-radius:4px;" disabled /></td>
+              <td style="padding:8px;"><span style="font-weight:600; color:#2c3e50;">${period}</span></td>
+              <td style="padding:8px;">${projectCode}</td>
+              <td style="padding:8px;"><input type="text" name="hrSpoc" value="${hrSpocVal}" style="padding: 4px; width: 100px; border:1px solid #ccc; border-radius:4px;" disabled /></td>
+              <td style="padding:8px;"><input type="text" name="remark" value="${remarkVal}" style="padding: 4px; width: 120px; border:1px solid #ccc; border-radius:4px;" disabled /></td>
+              <td style="padding:8px;">
+                <button class="update-row-btn" onclick="enableModalRowEditing(this)" style="background:#e67e22; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-weight:600; font-size:11px;">Update</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+      } catch (err) {
+        console.error("Error fetching modal attendance:", err);
+      }
+    }
+
+    window.enableModalRowEditing = function (btn) {
+      const row = btn.closest("tr");
+      if (!row) return;
+
+      row.setAttribute("data-editing", "true");
+      row.style.background = "#fff9e6";
+
+      row.querySelectorAll('input').forEach(input => {
+        input.disabled = false;
+      });
+
+      btn.style.display = "none";
+    }
+
+    window.saveModalAttendance = async function () {
+      const tbody = document.getElementById("modalAttendanceBody");
+      if (!tbody) return;
+
+      const rows = Array.from(tbody.querySelectorAll("tr"));
+      const editingRows = rows.filter(r => r.getAttribute("data-editing") === "true");
+
+      if (editingRows.length === 0) {
+        alert("No rows have been updated. Click 'Update' on a row to edit it before saving.");
+        return;
+      }
+
+      const monthSelect = document.getElementById("modalMonthSelect");
+      const yearSelect = document.getElementById("modalYearSelect");
+      const selectedMonth = monthSelect.value;
+      const selectedYear = yearSelect.value;
+      const projectCode = window._selectedModalProject.generatedCode || window._selectedModalProject.projectCode || window._selectedModalProject["Project Code"];
+
+      const records = editingRows.map((row) => {
+        const employeeCode = row.getAttribute("data-employee-code");
+        const employeeName = row.getAttribute("data-employee-name");
+        const payDay = row.querySelector('input[name="payDays"]')?.value || '0';
+        const lwp = row.querySelector('input[name="noofLeaveswopay"]')?.value || '0';
+        const hrSpoc = row.querySelector('input[name="hrSpoc"]')?.value || '';
+        const remark = row.querySelector('input[name="remark"]')?.value || '';
+
+        return {
+          employeeCode: employeeCode,
+          employeeName: employeeName,
+          payday: Number(payDay),
+          lop: Number(lwp),
+          remark: remark,
+          hrSpoc: hrSpoc,
+          savedBy: localStorage.getItem('employeeName') || "Admin"
+        };
+      });
+
+      const payload = {
+        projectId: projectCode,
+        projectName: window._selectedModalProject.projectName || window._selectedModalProject["Project Name"],
+        month: selectedMonth,
+        year: selectedYear,
+        records: records
+      };
+
+      const saveBtn = document.getElementById("modalSaveAttendanceBtn");
+      const originalText = saveBtn.textContent;
+      saveBtn.textContent = "⏳ Saving...";
+      saveBtn.disabled = true;
+
+      try {
+        const res = await fetch(`${API_BASE}/attendance/save`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error('Save failed');
+
+        alert("Attendance records successfully updated.");
+        loadModalAttendance();
+      } catch (err) {
+        console.error(err);
+        alert("Error saving attendance data. Please try again.");
+      } finally {
+        saveBtn.textContent = originalText;
+        saveBtn.disabled = false;
+      }
     }
 
     function closeDetailModal() {
@@ -2875,6 +3898,391 @@ window.submitReturn = async function () {
     //}
 
   </script>
+
+  <!-- Modal: Process/View Invoice Detail -->
+  <div id="invoiceDetailsPopupModal" class="no-print"
+    style="display:none; position:fixed; inset:0; background:rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index:9999; justify-content:center; align-items:center; padding:20px;">
+    <div
+      style="background:#fff; width:100%; max-width:900px; max-height:92vh; border-radius:16px; display:flex; flex-direction:column; box-shadow:0 20px 50px rgba(0,0,0,0.3); overflow:hidden; border: 1px solid rgba(226, 232, 240, 0.8);">
+
+      <!-- Modal Header -->
+      <div
+        style="display:flex; justify-content:space-between; align-items:center; padding:16px 24px; border-bottom:1px solid #f1f5f9; background:#f8fafc;">
+        <h3 id="popupModalTitle" style="margin:0; color:#1a3f9e; font-size:18px; font-weight:700;">Raised Invoice</h3>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button type="button" id="btnDownloadPDF" onclick="downloadInvoicePDF()"
+            style="padding:8px 16px; background:#e67e22; color:#fff; border:none; border-radius:6px; font-weight:600; cursor:pointer; font-size:12px; transition: all 0.2s;">📥
+            Download PDF</button>
+          <button type="button" onclick="closeInvoiceDetailsPopup()"
+            style="background:none; border:none; font-size:24px; cursor:pointer; color:#94a3b8; transition:color 0.2s;"
+            onmouseover="this.style.color='#ef4444'" onmouseout="this.style.color='#94a3b8'">&times;</button>
+        </div>
+      </div>
+
+      <!-- Modal Tab Controls -->
+      <div style="display:flex; gap:15px; border-bottom: 2px solid #e2e8f0; padding: 10px 24px; background: #fff;">
+        <button class="popup-tab-btn active" id="btnPopupTabInvoice" onclick="switchPopupTab('invoice')"
+          style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid #006db7; color: #006db7; transition: all 0.2s; font-size:13px;">🧾
+          Tax Invoice</button>
+        <button class="popup-tab-btn" id="btnPopupTabAnnexure" onclick="switchPopupTab('annexure')"
+          style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; color: #64748b; transition: all 0.2s; font-size:13px;">📊
+          Annexure-I (Attendance)</button>
+        <button class="popup-tab-btn" id="btnPopupTabBank" onclick="switchPopupTab('bank')"
+          style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; color: #64748b; transition: all 0.2s; font-size:13px;">🧮
+          Calculations</button>
+      </div>
+
+      <!-- Modal Content (Scrollable) -->
+      <div
+        style="flex:1; overflow-y:auto; padding:24px; background:#f8fafc; display:flex; flex-direction:column; align-items:center;">
+
+        <!-- Tab 1: Tax Invoice Preview Sheet -->
+        <div id="popupTabPanelInvoice" style="width:100%; max-width:800px; display:block;">
+          <div id="popupInvoicePrintSheet"
+            style="background:#fff; width:100%; max-width:800px; margin:0 auto; padding:20px; font-family:'Inter', 'Segoe UI', Arial, sans-serif; color:#000; box-sizing:border-box; border:1px solid #000; box-shadow:0 4px 15px rgba(0,0,0,0.05);">
+
+            <!-- Top row: Tax Invoice Box (Top Right) -->
+            <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+              <table style="border-collapse:collapse; width:280px; border:1px solid #000; font-size:12px;">
+                <tr>
+                  <td colspan="2"
+                    style="border:1px solid #000; padding:6px; font-weight:bold; text-align:left; background:#f5f5f5;">
+                    Tax Invoice</td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #000; padding:4px 6px; width:100px; font-weight:600;">Invoice No.</td>
+                  <td id="popInvNo" style="border:1px solid #000; padding:4px 6px;">—</td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #000; padding:4px 6px; font-weight:600;">Invoice Date</td>
+                  <td id="popInvDate" style="border:1px solid #000; padding:4px 6px;">—</td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #000; padding:4px 6px; font-weight:600;">Invoice Month</td>
+                  <td id="popInvMonth" style="border:1px solid #000; padding:4px 6px; text-align:left;">—</td>
+                </tr>
+              </table>
+            </div>
+
+            <!-- Project Row -->
+            <div
+              style="display:flex; border:1px solid #000; border-bottom:2px solid #000; font-size:13px; margin-bottom:10px; background:#fff; align-items:stretch;">
+              <div
+                style="padding:8px 12px; font-weight:bold; border-right:2px solid #000; background:#f5f5f5; display:flex; align-items:center;">
+                Project</div>
+              <div id="popProjectRow"
+                style="padding:8px 12px; font-weight:bold; flex-grow:1; display:flex; align-items:center;">—</div>
+            </div>
+
+            <!-- To section table -->
+            <table
+              style="width:100%; border-collapse:collapse; border:1px solid #000; font-size:13px; margin-bottom:10px;">
+              <tr>
+                <td
+                  style="border:1px solid #000; padding:6px 12px; font-weight:bold; width:80px; background:#f5f5f5; vertical-align:top;">
+                  To,</td>
+                <td id="popToName" style="border:1px solid #000; padding:6px 12px; font-weight:bold;">—</td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #000; padding:4px 12px; background:#f5f5f5;"></td>
+                <td id="popToDesignation" style="border:1px solid #000; padding:4px 12px;">—</td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #000; padding:4px 12px; background:#f5f5f5;"></td>
+                <td id="popToAddress1" style="border:1px solid #000; padding:4px 12px;">—</td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #000; padding:4px 12px; background:#f5f5f5;"></td>
+                <td id="popToAddress2" style="border:1px solid #000; padding:4px 12px;"></td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #000; padding:6px 12px; font-weight:bold; background:#f5f5f5;">GST NO</td>
+                <td style="border:1px solid #000; padding:6px 12px;">
+                  <span id="popToGstNo" style="font-weight:bold;">—</span>
+                  <span style="float:right; font-weight:bold;">State - <span id="popToState"
+                      style="font-weight:bold;">—</span></span>
+                </td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #000; padding:6px 12px; font-weight:bold; background:#f5f5f5;">Ref:</td>
+                <td id="popRef" style="border:1px solid #000; padding:6px 12px; font-weight:bold;">—</td>
+              </tr>
+            </table>
+
+            <!-- Description Table -->
+            <table
+              style="width:100%; border-collapse:collapse; border:1px solid #000; font-size:13px; margin-bottom:0;">
+              <thead>
+                <tr style="background:#dcdcdc; font-weight:bold; text-align:center;">
+                  <th style="border:1px solid #000; padding:8px; width:60px;">S.l No.</th>
+                  <th style="border:1px solid #000; padding:8px; text-align:left;">Description</th>
+                  <th style="border:1px solid #000; padding:8px; width:180px; text-align:right;">Amount in Rs.</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="height:70px; vertical-align:top;">
+                  <td style="border:1px solid #000; padding:8px; text-align:center;">1</td>
+                  <td style="border:1px solid #000; padding:8px;"><span id="popCtcDescription">CTC of the employees</span></td>
+                  <td id="popSalaryBilled"
+                    style="border:1px solid #000; padding:8px; text-align:right; font-weight:bold;">₹ 0.00</td>
+                </tr>
+                <tr id="popAdminFeeRow" style="height:70px; vertical-align:top;">
+                  <td style="border:1px solid #000; padding:8px; text-align:center;">2</td>
+                  <td style="border:1px solid #000; padding:8px;">Management Fees <span
+                      id="popManagementFeePercentLabel">0.00</span>% on CTC</td>
+                  <td id="popManagementFeeAmount"
+                    style="border:1px solid #000; padding:8px; text-align:right; font-weight:bold;">₹ 0.00</td>
+                </tr>
+                <tr id="popOtherAmountRow" style="height:70px; vertical-align:top; display:none;">
+                  <td style="border:1px solid #000; padding:8px; text-align:center;">3</td>
+                  <td style="border:1px solid #000; padding:8px;"><span id="popOtherAmountDesc"></span></td>
+                  <td id="popOtherAmountVal" style="border:1px solid #000; padding:8px; text-align:right; font-weight:bold;"></td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">
+                    Sub Total</td>
+                  <td id="popSubTotal"
+                    style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">₹ 0.00</td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">
+                    GST - IGST or (CGST+SGST)</td>
+                  <td id="popGST" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">
+                    ₹ 0.00</td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">
+                    Round Off</td>
+                  <td id="popRoundOff"
+                    style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">
+                    0.00</td>
+                </tr>
+                <tr>
+                  <td colspan="2"
+                    style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold; font-size:14px;">
+                    Total</td>
+                  <td id="popTotal"
+                    style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold; font-size:14px; background:#f9f9f9;">
+                    ₹ 0.00</td>
+                </tr>
+                <tr>
+                  <td colspan="3" id="popAmountInWords"
+                    style="border:1px solid #000; padding:8px 12px; font-weight:bold; font-style:italic; background:#f9f9f9; text-align:left;">
+                    Rupees Zero Only</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Bottom details container (Bank detail left, signature right) -->
+            <div
+              style="display:flex; width:100%; border:1px solid #000; border-top:none; font-size:12px; box-sizing:border-box;">
+
+              <!-- Bank Details Section -->
+              <div style="width:55%; border-right:1px solid #000; box-sizing:border-box;">
+                <table style="width:100%; border-collapse:collapse;">
+                  <tr>
+                    <td colspan="2"
+                      style="border-bottom:1px solid #000; padding:4px 8px; font-weight:bold; background:#f5f5f5;">Bank
+                      Detail</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 8px; width:70px; font-weight:600;">Name</td>
+                    <td style="padding:4px 8px;">National Institute for Smart Government</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 8px; font-weight:600;">A/c No.</td>
+                    <td style="padding:4px 8px;" id="popBankAccountNo">—</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 8px; font-weight:600;">IFS Code:</td>
+                    <td style="padding:4px 8px;" id="popBankIfsc">—</td>
+                  </tr>
+                  <tr>
+                    <td colspan="2" style="padding:4px 8px;">State Bank of India, Bhikaji Cama Place New Delhi-110066
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colspan="2"
+                      style="border-top:1px solid #000; border-bottom:1px solid #000; padding:4px 8px; font-weight:bold; background:#f5f5f5;">
+                      Registration Detail</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 8px; font-weight:600;">CIN</td>
+                    <td style="padding:4px 8px;" id="popRegCin">—</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 8px; font-weight:600;">PAN No.</td>
+                    <td style="padding:4px 8px;" id="popRegPan">—</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 8px; font-weight:600;">GSTN No</td>
+                    <td style="padding:4px 8px;" id="popRegGstn">—</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 8px; font-weight:600;">State Code</td>
+                    <td style="padding:4px 8px;" id="popRegStateCode">—</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:4px 8px; font-weight:600;">HSN/SAC</td>
+                    <td style="padding:4px 8px;" id="popRegHsnSac">998311</td>
+                  </tr>
+                </table>
+              </div>
+
+              <!-- Signature Area Section -->
+              <div
+                style="width:45%; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px; box-sizing:border-box; min-height:160px;">
+                <!-- Signature Image Container -->
+                <div id="popSignatureContainer"
+                  style="width:100%; height:100%; display:none; justify-content:center; align-items:center;">
+                  <img id="popSignatureImg" src="" style="width:75%; max-height:140px; object-fit:contain;"
+                    alt="Signature & Stamp" />
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Annexure-I -->
+        <div id="popupTabPanelAnnexure"
+          style="width:100%; max-width:800px; display:none; background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:24px; box-shadow:0 4px 6px rgba(0,0,0,0.05);">
+          <h4
+            style="margin:0 0 16px 0; color:#006db7; border-bottom:1px solid #f1f5f9; padding-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+            <span>📋 Annexure-I: Employee Attendance & Salary Details</span>
+            <button onclick="downloadAnnexurePDF()"
+              style="padding:6px 12px; background:#27ae60; color:white; border:none; border-radius:4px; font-size:11px; font-weight:700; cursor:pointer;">📥
+              Download Annexure PDF</button>
+          </h4>
+          <div style="overflow-x:auto;">
+            <table id="popAnnexureTable" border="1" cellpadding="8"
+              style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
+              <thead>
+                <tr style="background:#f8fafc; font-weight:700;">
+                  <th>S.No.</th>
+                  <th>Emp Code</th>
+                  <th>Name</th>
+                  <th>Designation</th>
+                  <th>DOJ</th>
+                  <th>Paydays</th>
+                  <th>Monthly Rate (₹)</th>
+                  <th>Salary Paid (₹)</th>
+                  <th>Remarks</th>
+                </tr>
+              </thead>
+              <tbody id="popAnnexureTbody">
+                <tr>
+                  <td colspan="9" style="text-align:center; padding:20px; color:#64748b;">No employee payroll records
+                    attached.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 3: Calculations Section -->
+        <div id="popupTabPanelBank"
+          style="width:100%; max-width:800px; display:none; background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:30px; box-shadow:0 4px 6px rgba(0,0,0,0.05); text-align:left; line-height:1.6;">
+          <h4
+            style="margin:0 0 16px 0; color:#006db7; border-bottom:1px solid #f1f5f9; padding-bottom:10px; font-weight:700; font-size:16px; display:flex; align-items:center; gap:8px;">
+            🧮 Invoice Calculations</h4>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px 24px; margin-bottom:24px;">
+            <div>
+              <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">Project
+                Name *</label>
+              <input type="text" id="popCalcProjectName" readonly
+                style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#f8fafc; color:#1e293b; font-weight:500;">
+            </div>
+            <div>
+              <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">Month
+                *</label>
+              <input type="text" id="popCalcMonth" readonly
+                style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#f8fafc; color:#1e293b; font-weight:500;">
+            </div>
+            <div>
+              <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">Year
+                *</label>
+              <input type="text" id="popCalcYear" readonly
+                style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#f8fafc; color:#1e293b; font-weight:500;">
+            </div>
+            <div>
+              <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">CTC (₹)
+                *</label>
+              <input type="text" id="popCalcCTC" readonly
+                style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#f8fafc; color:#1e293b; font-weight:600;">
+            </div>
+            <div>
+              <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">NISG
+                Administration Fee (%) *</label>
+              <input type="text" id="popCalcAdminFeePercent" readonly
+                style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#f8fafc; color:#1e293b; font-weight:600;">
+            </div>
+            <div>
+              <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">Invoice
+                No. *</label>
+              <input type="text" id="popCalcInvoiceNo" readonly
+                style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#f8fafc; color:#1e293b; font-weight:500;">
+            </div>
+            <div>
+              <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">Invoice
+                Date *</label>
+              <input type="text" id="popCalcInvoiceDate" readonly
+                style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#f8fafc; color:#1e293b; font-weight:500;">
+            </div>
+            <div>
+              <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">Invoice
+                Month *</label>
+              <input type="text" id="popCalcInvoiceMonth" readonly
+                style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#f8fafc; color:#1e293b; font-weight:500;">
+            </div>
+          </div>
+
+          <h5
+            style="margin: 20px 0 12px; color: #475569; font-size: 14px; font-weight: 700; border-top: 1px solid #f1f5f9; padding-top: 16px; display:flex; align-items:center; gap:6px;">
+            📊 Calculated Amounts</h5>
+          <div
+            style="display:grid; grid-template-columns:1fr 1fr; gap:16px 24px; background: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #cbd5e1;">
+            <div>
+              <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">Salary to
+                be Billed (₹)</label>
+              <input type="text" id="popCalcSalaryBilled" readonly
+                style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#e2e8f0; color:#1e293b; font-weight:700;">
+            </div>
+            <div>
+              <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">Admin Fee
+                (₹)</label>
+              <input type="text" id="popCalcAdminFeeAmount" readonly
+                style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#e2e8f0; color:#1e293b; font-weight:700;">
+            </div>
+            <div>
+              <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">GST (18%)
+                (₹)</label>
+              <input type="text" id="popCalcGST" readonly
+                style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#e2e8f0; color:#1e293b; font-weight:700;">
+            </div>
+            <div>
+              <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">Total
+                Amount (₹)</label>
+              <input type="text" id="popCalcTotalAmount" readonly
+                style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#e2e8f0; color:#006db7; font-weight:700;">
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer Controls -->
+      <div
+        style="display:flex; justify-content:flex-end; align-items:center; padding:16px 24px; border-top:1px solid #f1f5f9; background:#f8fafc;">
+        <button type="button" onclick="closeInvoiceDetailsPopup()"
+          style="padding:10px 24px; background:#64748b; color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer; transition: all 0.2s; font-size:14px; box-shadow:0 2px 5px rgba(0,0,0,0.05);"
+          onmouseover="this.style.background='#4b5563'" onmouseout="this.style.background='#64748b'">Close</button>
+      </div>
+
+    </div>
+  </div>
+
   <script src="global-ui.js"></script>
 </body>
 

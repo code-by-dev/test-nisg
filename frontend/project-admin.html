@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vertical Admin</title>
+    <title>Account Manager</title>
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="global-ui.css" />
@@ -330,29 +330,30 @@
         /* Role Switcher */
         .role-switcher-sidebar {
             position: relative;
-            margin: 14px 0;
-            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
         .role-switch-btn {
-            width: 100%;
-            padding: 10px 14px;
+            padding: 10px 18px;
             border-radius: 12px;
-            background: linear-gradient(90deg, rgba(96, 124, 255, 0.34), rgba(129, 109, 255, 0.24));
-            border: 1px solid rgba(151, 172, 255, 0.44);
-            color: #f7f9ff;
+            background: linear-gradient(165deg, rgba(96, 124, 250, 0.9), rgba(26, 52, 156, 0.92));
+            border: 1px solid rgba(120, 146, 255, 0.35);
+            color: #fff;
             font-size: 13px;
             font-weight: 700;
             cursor: pointer;
             display: flex;
             align-items: center;
-            justify-content: space-between;
             gap: 8px;
             transition: all 0.2s ease;
+            box-shadow: 0 4px 14px rgba(27, 42, 100, 0.3);
         }
 
         .role-switch-btn:hover {
-            background: linear-gradient(90deg, rgba(96, 124, 255, 0.5), rgba(129, 109, 255, 0.4));
+            box-shadow: 0 6px 20px rgba(27, 42, 100, 0.45);
+            transform: translateY(-1px);
         }
 
         .role-switch-btn .arrow {
@@ -367,9 +368,9 @@
         .role-switch-dropdown {
             display: none;
             position: absolute;
-            top: calc(100% + 4px);
-            left: 0;
+            top: calc(100% + 6px);
             right: 0;
+            min-width: 200px;
             background: #fff;
             border-radius: 10px;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
@@ -645,18 +646,14 @@
                         <span class="icon">🔒</span> My Work Space
                     </a>
                 </li>
+                <li>
+                    <a href="#" id="sidebarProfile" onclick="showSection('profile')">
+                        <span class="icon">👤</span> Profile
+                    </a>
+                </li>
             </ul>
 
-            <!-- Role Switcher -->
-            <div class="role-switcher-sidebar" id="roleSwitcherSidebar">
-                <button class="role-switch-btn" id="roleSwitchBtn" onclick="toggleRoleDropdown()">
-                    <span>🔄 <span id="currentRoleText">Project Admin</span></span>
-                    <span class="arrow">▼</span>
-                </button>
-                <div class="role-switch-dropdown" id="roleSwitchDropdown">
-                    <!-- Populated dynamically -->
-                </div>
-            </div>
+
 
             <button class="logout-btn" onclick="logout()">Logout</button>
         </div>
@@ -666,12 +663,18 @@
 
             <!-- Dashboard Section -->
             <div id="sectionDashboard" class="dashboard-main">
-                <div class="home-hero">
+                <div class="home-hero" style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
                     <div>
                         <h1>Dashboard</h1>
                         <p>Welcome back</p>
                     </div>
-
+                    <div class="role-switcher-sidebar" id="roleSwitcherSidebar">
+                        <button class="role-switch-btn" id="roleSwitchBtn" onclick="toggleRoleDropdown()">
+                            <span>🔄 <span id="currentRoleText">Project Admin</span></span>
+                            <span class="arrow">▼</span>
+                        </button>
+                        <div class="role-switch-dropdown" id="roleSwitchDropdown"></div>
+                    </div>
                 </div>
 
                 <!-- Functional Project Management Cards moved to Workspace Landing -->
@@ -935,20 +938,28 @@
                         </button>
                     </div>
 
-                    <div style="margin-bottom:14px; display:flex; justify-content:flex-end; align-items: center; gap: 15px;">
-            <button class="act-btn" onclick="downloadProjectCodes()" style="background: #27ae60; color: white; margin-right: auto; padding: 13px 12px; font-size: 12px; border:none; border-radius:6px; cursor:pointer;">📥 Download All Codes</button>
-            <input type="text" id="wsSearchCode" placeholder="Search by Project Name or Code"
-              oninput="renderApprovedCodesTable()"
-              style="padding:9px 12px;border-radius:6px;border:1px solid #ccc;width:280px;font-size:14px;">
-          </div>
-                    <table id="approvedCodesTable" border="1" cellpadding="10" style="width:100%;">
+                    <div
+                        style="margin-bottom:14px; display:flex; justify-content:flex-end; align-items: center; gap: 15px;">
+                        <button class="act-btn" onclick="downloadProjectCodes()"
+                            style="background: #27ae60; color: white; margin-right: auto; padding: 13px 12px; font-size: 12px; border:none; border-radius:6px; cursor:pointer;">📥
+                            Download All Project Codes</button>
+                        <input type="text" id="wsSearchCode" placeholder="Search by Project Name or Code"
+                            oninput="renderApprovedCodesTable()"
+                            style="padding:9px 12px;border-radius:6px;border:1px solid #ccc;width:280px;font-size:14px;">
+                    </div>
+                    <table id="projectCodeTable" border="1" cellpadding="10" style="width:100%;">
                         <thead>
                             <tr>
-                                <th>Ministry/State</th>
                                 <th>Project Name</th>
-                                <th id="vaThCode">Code</th>
-                                <th>Client</th>
+                                <th>Project Code</th>
+                                <th>Client Name</th>
+                                <th>Ministry/State</th>
+                                <th>Revenue Booked</th>
+                                <th>Period</th>
+                                <th>Account Manager</th>
+                                <th>Reporting Manager</th>
                                 <th>Action</th>
+                                
                             </tr>
                         </thead>
                         <tbody id="approvedCodesBody"></tbody>
@@ -981,16 +992,123 @@
 
             </div><!-- /sectionWorkspace -->
 
+            <!-- Profile Section -->
+            <div id="sectionProfile" class="profile-panel vertical-form"
+                style="max-width: 800px; display: none; margin: 30px auto; padding: 20px;">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #006db7; padding-bottom: 10px;">
+                    <h2 style="margin: 0; color: #006db7; font-size: 28px;">Profile Settings</h2>
+                </div>
+
+                <div
+                    style="background: #fff; border-radius: 14px; padding: 28px 32px; box-shadow: 0 2px 12px rgba(0,0,0,.08); border: 1px solid #e8edf5;">
+                    <h3 style="margin: 0 0 16px; color: #2c3e50; font-size: 18px;">Email Connection</h3>
+                    <p style="color: #7f8c8d; font-size: 14px; margin-bottom: 24px;">Connect your Outlook account to
+                        enable email sending features.</p>
+
+                    <div
+                        style="display: flex; align-items: center; justify-content: space-between; background: #f8f9fa; padding: 16px 20px; border-radius: 10px; border: 1px solid #e9ecef;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div id="emailStatusDot"
+                                style="width: 12px; height: 12px; border-radius: 50%; background: #ccc;"></div>
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="font-weight: 600; color: #34495e; font-size: 15px;">Outlook Email</span>
+                                <span id="emailStatusText" style="color: #7f8c8d; font-size: 13px;">Checking
+                                    status...</span>
+                            </div>
+                        </div>
+
+                        <div id="emailActionButtons">
+                            <button id="btnConnectEmail" onclick="paConnectEmail()" class="btn-primary"
+                                style="display: none; background: #0078d4;">Connect Outlook</button>
+                            <button id="btnDisconnectEmail" onclick="paDisconnectEmail()" class="btn-secondary"
+                                style="display: none; color: #dc3545; background: #f8d7da; border: 1px solid #f5c6cb;">Disconnect</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /sectionProfile -->
+
         </div><!-- /main -->
     </div><!-- /dashboard -->
 
     <!-- Detail Modal -->
     <div id="reqDetailModal" onclick="handleModalBgClick(event)">
-        <div id="reqDetailInner">
+        <div id="reqDetailInner" style="transition: max-width 0.3s ease;">
             <button class="modal-close-btn" onclick="closeDetailModal()">×</button>
             <h3>Project Details</h3>
-            <div id="reqDetailContent"></div>
-            <div id="reqDetailActions" style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap;"></div>
+            
+            <!-- Dynamic Modal Tab Bar (shown only if authorized) -->
+            <div id="modalTabBar" style="display: none; gap: 15px; border-bottom: 2px solid #e0e5f0; margin-bottom: 15px; margin-top: 10px;">
+                <button class="modal-tab-btn active" id="btnModalTabInfo" onclick="switchModalTab('info')" style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid #006db7; color: #006db7; margin-bottom: -2px; transition: all 0.2s;">ℹ️ Project Info</button>
+                <button class="modal-tab-btn" id="btnModalTabAttendance" onclick="switchModalTab('attendance')" style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; color: #666; margin-bottom: -2px; transition: all 0.2s;">📅 Attendance</button>
+            </div>
+
+            <!-- Tab Content: Info -->
+            <div id="modalPanelInfo">
+                <div id="reqDetailContent"></div>
+                <div id="reqDetailActions" style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap;"></div>
+            </div>
+
+            <!-- Tab Content: Attendance -->
+            <div id="modalPanelAttendance" style="display: none;">
+                <!-- Attendance Header & Period Selectors -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <label for="modalMonthSelect" style="font-weight: 700; color: #003a8f; font-size: 13px; margin: 0;">Month:</label>
+                        <select id="modalMonthSelect" onchange="loadModalAttendance()" style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; font-size: 13px; font-weight: 600;">
+                          <option value="January">January</option>
+                          <option value="February">February</option>
+                          <option value="March">March</option>
+                          <option value="April">April</option>
+                          <option value="May">May</option>
+                          <option value="June">June</option>
+                          <option value="July">July</option>
+                          <option value="August">August</option>
+                          <option value="September">September</option>
+                          <option value="October">October</option>
+                          <option value="November">November</option>
+                          <option value="December">December</option>
+                        </select>
+                        
+                        <label for="modalYearSelect" style="font-weight: 700; color: #003a8f; font-size: 13px; margin: 0; margin-left: 5px;">Year:</label>
+                        <select id="modalYearSelect" onchange="loadModalAttendance()" style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; font-size: 13px; font-weight: 600;">
+                          <option value="2023">2023</option>
+                          <option value="2024">2024</option>
+                          <option value="2025">2025</option>
+                          <option value="2026">2026</option>
+                          <option value="2027">2027</option>
+                        </select>
+                    </div>
+                    <button id="modalSaveAttendanceBtn" onclick="saveModalAttendance()" style="margin: 0; padding: 8px 16px; font-size: 12px; background: #28a745; border: none; color: white; border-radius: 6px; cursor: pointer; font-weight: 700;">
+                      💾 Save All
+                    </button>
+                </div>
+
+                <!-- Empty State & Table -->
+                <div id="modalAttendanceEmpty" style="text-align: center; padding: 25px; color: #64748b; font-weight: 600; display: none;">
+                  No attendance data found for this month.
+                </div>
+                <div id="modalAttendanceTableWrapper" style="overflow-x: auto;">
+                  <table border="1" cellpadding="8" style="width:100%; border-collapse:collapse; font-size: 13px; text-align: left;">
+                    <thead>
+                      <tr style="background:#f1f5f9;">
+                        <th style="text-align:center; width: 40px;"><input type="checkbox" id="modalSelectAllCheckbox" checked onchange="toggleModalSelectAll(this.checked)" /></th>
+                        <th>E.Code</th>
+                        <th>Name</th>
+                        <th>Payday</th>
+                        <th>LOP</th>
+                        <th>Month</th>
+                        <th>Project</th>
+                        <th>HR SPOC</th>
+                        <th>Remark</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="modalAttendanceBody"></tbody>
+                  </table>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1073,21 +1191,122 @@
         }
 
         function showSection(sectionId) {
-            const sections = ['sectionDashboard', 'sectionWorkspace'];
+            const sections = ['sectionDashboard', 'sectionWorkspace', 'sectionProfile'];
             sections.forEach(id => {
                 const el = document.getElementById(id);
-                if (el) el.style.display = (id === 'section' + sectionId.charAt(0).toUpperCase() + sectionId.slice(1)) ? 'block' : 'none';
+                if (el) {
+                    const targetId = 'section' + sectionId.charAt(0).toUpperCase() + sectionId.slice(1);
+                    el.style.display = (id === targetId) ? 'block' : 'none';
+                }
             });
 
             // Update sidebar active state
             const links = document.querySelectorAll('.sidebar-menu a');
             links.forEach(a => {
-                if (a.id === sectionId || (sectionId === 'workspace' && a.id === 'sidebarWorkspace')) {
+                if (a.id === sectionId || (sectionId === 'workspace' && a.id === 'sidebarWorkspace') || (sectionId === 'profile' && a.id === 'sidebarProfile')) {
                     a.classList.add('active');
                 } else {
                     a.classList.remove('active');
                 }
             });
+
+            if (sectionId === 'profile') {
+                paCheckEmailStatus();
+            }
+        }
+
+        // Shared auth header helper
+        function getAuthHeaders(includeContentType) {
+            const token = localStorage.getItem("token");
+            const activeRole = localStorage.getItem("employeeType") || "";
+            const headers = {
+                "Authorization": "Bearer " + token,
+                "x-user-role": activeRole
+            };
+            if (includeContentType !== false) headers["Content-Type"] = "application/json";
+            return headers;
+        }
+
+        // ── Profile / Outlook Email Integration ──────────────────────────────────────────
+        async function paCheckEmailStatus() {
+            try {
+                const base = window.API_BASE || 'http://127.0.0.1:5000/api';
+                const res = await fetch(`${base}/email-accounts/status`, {
+                    headers: getAuthHeaders()
+                });
+                const data = await res.json();
+
+                const dot = document.getElementById('emailStatusDot');
+                const txt = document.getElementById('emailStatusText');
+                const btnConn = document.getElementById('btnConnectEmail');
+                const btnDisc = document.getElementById('btnDisconnectEmail');
+
+                if (!dot || !txt || !btnConn || !btnDisc) return;
+
+                if (data.connected) {
+                    dot.style.background = '#28a745';
+                    txt.textContent = 'Connected as ' + (data.email || 'Outlook Account');
+                    btnConn.style.display = 'none';
+                    btnDisc.style.display = 'inline-block';
+                } else {
+                    dot.style.background = '#dc3545';
+                    txt.textContent = 'Disconnected';
+                    btnConn.style.display = 'inline-block';
+                    btnDisc.style.display = 'none';
+                }
+            } catch (err) {
+                console.error("Error checking email status:", err);
+                const txt = document.getElementById('emailStatusText');
+                if (txt) txt.textContent = "Error: " + err.message;
+            }
+        }
+
+        function paConnectEmail() {
+            const token = localStorage.getItem("token");
+            if (!token) return alert("You are not logged in.");
+
+            const base = window.API_BASE || 'http://127.0.0.1:5000/api';
+            const width = 600;
+            const height = 600;
+            const left = (window.innerWidth - width) / 2;
+            const top = (window.innerHeight - height) / 2;
+
+            const popup = window.open(
+                `${base}/email-accounts/oauth/microsoft/start?token=${token}`,
+                'Connect Outlook',
+                `width=${width},height=${height},top=${top},left=${left}`
+            );
+
+            const listener = function (event) {
+                const msgType = event.data && (event.data.type || event.data);
+                if (msgType === 'OAUTH_EMAIL_CONNECTED') {
+                    paCheckEmailStatus();
+                    window.removeEventListener('message', listener);
+                }
+            };
+            window.addEventListener('message', listener);
+        }
+
+        async function paDisconnectEmail() {
+            if (!confirm("Are you sure you want to disconnect your email?")) return;
+
+            try {
+                const base = window.API_BASE || 'http://127.0.0.1:5000/api';
+                const res = await fetch(`${base}/email-accounts/disconnect`, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+                const data = await res.json();
+                if (data.success) {
+                    paCheckEmailStatus();
+                    alert("Email disconnected successfully.");
+                } else {
+                    alert(data.message || "Failed to disconnect email.");
+                }
+            } catch (err) {
+                console.error("Disconnect error:", err);
+                alert("Connection error.");
+            }
         }
 
         document.addEventListener("DOMContentLoaded", async () => {
@@ -1106,6 +1325,13 @@
             setupRoleSwitcher();
             populateRoleSwitcher();
             applySidebarVisibility(localStorage.getItem("employeeType"));
+
+            // Completely hide Pending Requests for HR User
+            const activeRole = localStorage.getItem("employeeType");
+            if (activeRole === "HR User" || activeRole === "HR") {
+                const pendingTab = document.getElementById("wsTabPending");
+                if (pendingTab) pendingTab.style.display = "none";
+            }
 
             // Populate year dropdown in the Request panel
             const yearSel = document.getElementById('startYear');
@@ -1178,13 +1404,6 @@
                 }
             });
         });
-
-        function getAuthHeaders() {
-            return {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${localStorage.getItem("token")}`
-            };
-        }
 
         function updateEmployeeOptions() {
             const type = document.getElementById("EmployeeType").value;
@@ -1266,22 +1485,6 @@
 
         // ── Role Switcher inherited from form.js ──────────────────────────────────────────────
 
-
-        // ── Section switcher ────────────────────────────────────────────────
-        function showSection(name) {
-            document.getElementById('sectionDashboard').style.display = (name === 'dashboard') ? '' : 'none';
-            document.getElementById('sectionWorkspace').style.display = (name === 'workspace') ? '' : 'none';
-
-            // Sidebar active state
-            const dashLink = document.getElementById('dashboard');
-            const wsLink = document.getElementById('sidebarWorkspace');
-            if (dashLink) dashLink.classList.toggle('active', name === 'dashboard');
-            if (wsLink) wsLink.classList.toggle('active', name === 'workspace');
-
-            if (name === 'workspace') {
-                switchWsTab('request');
-            }
-        }
 
         // ── Request popup ────────────────────────────────────────────────
         function openRequestPopup() {
@@ -1612,15 +1815,17 @@
         }
 
         async function loadApprovedCodes() {
-
             try {
                 const [resReq, resApp] = await Promise.all([
                     fetch(`${API_BASE}/project-code-requests`, { headers: getAuthHeaders() }),
                     fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() })
                 ]);
 
-                const dataReq = await resReq.json();
-                const dataApp = await resApp.json();
+                // Attempt to parse responses safely
+                let dataReq = {};
+                let dataApp = {};
+                try { dataReq = await resReq.json(); } catch(e) { console.warn('project-code-requests JSON parse failed', e); }
+                try { dataApp = await resApp.json(); } catch(e) { console.warn('project-codes JSON parse failed', e); }
 
                 const requests = dataReq.success && Array.isArray(dataReq.requests) ? dataReq.requests : [];
                 const approved = dataApp.success && Array.isArray(dataApp.requests)
@@ -1628,14 +1833,34 @@
                     : [];
 
                 _allCodes = [...requests, ...approved];
+                // Expose to window for debugging and consistency with other pages
+                try { window._allCodes = _allCodes; } catch (e) { /* ignore */ }
+
+                // If API returned nothing, try fallback to localStorage cache
+                if ((!_allCodes || _allCodes.length === 0)) {
+                    console.warn('API returned no project codes; falling back to localStorage.projectCodes');
+                    const cached = JSON.parse(localStorage.getItem('projectCodes') || '[]');
+                    if (Array.isArray(cached) && cached.length > 0) {
+                        _allCodes = cached.map(r => ({ ...r, status: r.status || 'approved' }));
+                        try { window._allCodes = _allCodes; } catch (e) {}
+                    }
+                }
+
+                console.log('loadApprovedCodes: _allCodes length=', _allCodes.length);
                 renderApprovedCodesTable();
             } catch (err) {
                 console.error("Error loading project codes:", err);
+                // On error, try localStorage fallback
+                const cached = JSON.parse(localStorage.getItem('projectCodes') || '[]');
+                _allCodes = Array.isArray(cached) ? cached.map(r => ({ ...r, status: r.status || 'approved' })) : [];
+                console.log('Fallback _allCodes length=', _allCodes.length);
+                renderApprovedCodesTable();
             }
         }
 
         function switchVaTab(tab) {
             _currentVaTab = tab;
+            window._currentProjectTab = tab;
 
             const btnAll = document.getElementById('vaTabAll');
             const btnRej = document.getElementById('vaTabRejected');
@@ -1672,43 +1897,39 @@
 
             const list = _allCodes.filter(r => {
                 if (_currentVaTab === 'rejected' && r.status !== 'rejected') return false;
-                if (_currentVaTab === 'all' && r.status !== 'approved') return false;
+                // For 'all' tab, include approved projects OR projects that have an uploaded work order
+                if (_currentVaTab === 'all' && !(r.status === 'approved' || (typeof resolveWorkOrderPath === 'function' && !!resolveWorkOrderPath(r)))) return false;
 
                 if (!term) return true;
                 return (r.projectName || '').toLowerCase().includes(term) ||
                     (r.generatedCode || '').toLowerCase().includes(term);
-            });
+            }).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
             if (!list || list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:#777;">No projects found here.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#777;">No projects found here.</td></tr>`;
                 return;
             }
 
-            const e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-            let html = '';
-            list.forEach(r => {
-                const status = (r.status || 'pending').toLowerCase();
-                const pillClass = status === 'approved' ? 'pill-approved' : (status === 'rejected' ? 'pill-rejected' : 'pill-pending');
-                const pillText = status.charAt(0).toUpperCase() + status.slice(1);
-
-                html += `
-        <tr>
-          <td>${e(r.ministryState)}</td>
-          <td>${e(r.projectName)}</td>
-          ${_currentVaTab !== 'rejected' ? `<td>${e(r.generatedCode || '(Pending)')}</td>` : ''}
-          <td>${e(r.client)}</td>
-          <td>
-            <button class="act-btn act-view" onclick="viewRequest('${r._id}', '${r.generatedCode || ''}')">👁 View</button>
-            ${r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/api/${r.workOrderPath}" target="_blank" download class="act-btn" style="background:#28a745; color:#fff; margin-left:4px; text-decoration:none; display:inline-block; padding:4px 8px; border-radius:4px; font-size:12px;">📄 Order</a>` : ''}
-            ${_currentVaTab === 'rejected' ? `
-              <button class="act-btn" style="background:#ffc107; color:#111; margin-left:4px;" onclick="editRejectedRequest('${r._id}')">✏ Update</button>
-              <button class="act-btn" style="background:#ff4d4d; color:#fff; margin-left:4px;" onclick="deleteRejectedRequest('${r._id}')">🗑 Delete</button>
-            ` : ''}
-          </td>
-        </tr>`;
+            tbody.innerHTML = "";
+                list.forEach(p => {
+                const row = document.createElement("tr");
+                row.innerHTML = generateProjectRowHtml(p, {
+                    renderActions: (item) => {
+                        let actions = `<button class="act-btn act-view" onclick="viewRequest('${item._id}', '${item.generatedCode || ''}')">👁 View</button>`;
+                        if (_currentVaTab === 'rejected') {
+                            actions += `
+                      <button class="act-btn" style="background:#ffc107; color:#111; margin-left:4px;" onclick="editRejectedRequest('${item._id}')">✏ Update</button>
+                      <button class="act-btn" style="background:#ff4d4d; color:#fff; margin-left:4px;" onclick="deleteRejectedRequest('${item._id}')">🗑 Delete</button>
+                    `;
+                        }
+                        return actions;
+                    }
+                });
+                tbody.appendChild(row);
             });
-            tbody.innerHTML = html;
+
+            // Sync headers
+            syncProjectTableHeaders("projectCodeTable");
         }
 
         window.viewRequest = function (id, fallbackCode) {
@@ -1717,6 +1938,8 @@
                 r = _allCodes.find(x => x.generatedCode === fallbackCode);
             }
             if (!r) return;
+
+            window._selectedModalProject = r;
 
             const e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             const rows = [
@@ -1729,12 +1952,18 @@
                 ['Billing State', r.billingState],
                 ['Start Year', r.startYear],
                 ['BU Code', r.buCode],
+                ['Revenue Booked', r.revenueBooked || '—'],
+                ['Period', r.period || '—'],
                 ['Submitted By', r.submittedBy || '—'],
                 ['Email', r.submittedByEmail || '—'],
                 ['Status', r.status],
                 ...(r.status === 'approved' ? [['Generated Code', r.generatedCode || '(not yet generated)']] : []),
                 ['Rejection Reason', r.rejectionReason || '—'],
-                ['Work Order', r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/api/${r.workOrderPath}" target="_blank" download style="color:#006db7; font-weight:bold;">View PDF</a>` : '—'],
+                ['Work Order', (r.workOrderPath || r.workOrderUrl || r.workOrder) ? (function () {
+                    const path = r.workOrderPath || r.workOrderUrl || r.workOrder;
+                    const fullUrl = path.startsWith('http') ? path : (path.startsWith('/api') || path.startsWith('api') ? `${window.NISG_API_ORIGIN}/${path.startsWith('/') ? path.substring(1) : path}` : `${window.NISG_API_ORIGIN}/api/${path.startsWith('/') ? path.substring(1) : path}`);
+                    return `<a href="${fullUrl}" target="_blank" download style="color:#006db7;font-weight:700;">📂 Download Work Order</a>`;
+                })() : '—'],
             ];
 
             document.getElementById('reqDetailContent').innerHTML = rows.map(([label, val]) => `
@@ -1757,7 +1986,303 @@
                 }
             }
 
+            // Check active role and show/hide tab bar
+            const activeRole = localStorage.getItem("employeeType");
+            const canViewAttendance = ["Vertical Admin", "Vertical Head", "Accounts"].includes(activeRole);
+            const tabBar = document.getElementById("modalTabBar");
+            if (tabBar) {
+                tabBar.style.display = (canViewAttendance && r.status === 'approved') ? "flex" : "none";
+            }
+
+            switchModalTab("info");
+
             document.getElementById('reqDetailModal').classList.add('open');
+        }
+
+        window.switchModalTab = function(tab) {
+            const infoBtn = document.getElementById('btnModalTabInfo');
+            const attBtn = document.getElementById('btnModalTabAttendance');
+            const infoPanel = document.getElementById('modalPanelInfo');
+            const attPanel = document.getElementById('modalPanelAttendance');
+            const inner = document.getElementById('reqDetailInner');
+
+            if (tab === 'attendance') {
+                if (infoBtn) {
+                    infoBtn.style.color = '#666';
+                    infoBtn.style.borderBottom = '3px solid transparent';
+                }
+                if (attBtn) {
+                    attBtn.style.color = '#006db7';
+                    attBtn.style.borderBottom = '3px solid #006db7';
+                }
+                if (infoPanel) infoPanel.style.display = 'none';
+                if (attPanel) attPanel.style.display = 'block';
+                if (inner) inner.style.maxWidth = '850px';
+                loadModalAttendance();
+            } else {
+                if (infoBtn) {
+                    infoBtn.style.color = '#006db7';
+                    infoBtn.style.borderBottom = '3px solid #006db7';
+                }
+                if (attBtn) {
+                    attBtn.style.color = '#666';
+                    attBtn.style.borderBottom = '3px solid transparent';
+                }
+                if (infoPanel) infoPanel.style.display = 'block';
+                if (attPanel) attPanel.style.display = 'none';
+                if (inner) inner.style.maxWidth = '600px';
+            }
+        }
+
+        window.toggleModalSelectAll = function(checked) {
+            const tbody = document.getElementById("modalAttendanceBody");
+            if (!tbody) return;
+            tbody.querySelectorAll(".modal-row-cb").forEach(cb => {
+                cb.checked = checked;
+            });
+        }
+
+        function formatHrSpocForDisplay(fullSpoc) {
+            if (!fullSpoc) return '';
+            if (fullSpoc.includes(' (')) {
+                return fullSpoc.split(' (')[0].trim();
+            }
+            if (typeof hrUsersList !== 'undefined' && Array.isArray(hrUsersList)) {
+                const user = hrUsersList.find(u => u.email.toLowerCase() === fullSpoc.toLowerCase().trim());
+                if (user) return user.name;
+            }
+            if (fullSpoc.includes('@')) {
+                const part = fullSpoc.split('@')[0];
+                return part.charAt(0).toUpperCase() + part.slice(1);
+            }
+            return fullSpoc.trim();
+        }
+
+        function getDaysInMonthForYear(monthName, year) {
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            const monthIndex = months.indexOf(monthName);
+            const targetYear = year || new Date().getFullYear();
+            return new Date(targetYear, monthIndex + 1, 0).getDate();
+        }
+
+        // Resolve work order path by checking common keys and scanning recursively for file view URLs
+        function resolveWorkOrderPath(obj) {
+            if (!obj) return '';
+
+            const isFileString = (s) => typeof s === 'string' && (s.includes('/api/files/view') || s.includes('/files/view'));
+
+            // Known candidate keys to check first
+            const candidates = ['workOrderPath','workOrderUrl','workOrder','workOrderPathFull','work_order_path','work_order'];
+            try {
+                for (const k of candidates) {
+                    const v = obj[k];
+                    if (!v) continue;
+                    if (typeof v === 'string' && isFileString(v)) return v;
+                    if (typeof v === 'string' && (v.startsWith('http') || v.startsWith('/') || v.startsWith('uploads/'))) return v;
+                }
+
+                // Recursive scan for any string containing file view path
+                const seen = new Set();
+                function scan(v) {
+                    if (!v || seen.has(v)) return '';
+                    seen.add(v);
+                    if (typeof v === 'string') {
+                        if (isFileString(v)) return v;
+                        if (v.startsWith('http') && v.includes('/files/view')) return v;
+                        return '';
+                    }
+                    if (Array.isArray(v)) {
+                        for (const it of v) {
+                            const r = scan(it);
+                            if (r) return r;
+                        }
+                        return '';
+                    }
+                    if (typeof v === 'object') {
+                        for (const key in v) {
+                            const r = scan(v[key]);
+                            if (r) return r;
+                        }
+                    }
+                    return '';
+                }
+
+                return scan(obj) || '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        window.loadModalAttendance = async function() {
+            const monthSelect = document.getElementById("modalMonthSelect");
+            const yearSelect = document.getElementById("modalYearSelect");
+            if (!monthSelect || !yearSelect || !window._selectedModalProject) return;
+
+            const currentMonthName = new Date().toLocaleString("en-US", { month: "long" });
+            const currentYear = new Date().getFullYear().toString();
+            if (!monthSelect.dataset.initialized) {
+                monthSelect.value = currentMonthName;
+                monthSelect.dataset.initialized = "true";
+            }
+            if (!yearSelect.dataset.initialized) {
+                yearSelect.value = currentYear;
+                yearSelect.dataset.initialized = "true";
+            }
+
+            const selectedMonth = monthSelect.value;
+            const selectedYear = yearSelect.value;
+            const projectCode = window._selectedModalProject.generatedCode || window._selectedModalProject.projectCode;
+
+            if (!projectCode) {
+                document.getElementById("modalAttendanceEmpty").style.display = "block";
+                document.getElementById("modalAttendanceEmpty").textContent = "Project code not generated yet.";
+                document.getElementById("modalAttendanceTableWrapper").style.display = "none";
+                return;
+            }
+
+            try {
+                // Fetch employee list for the project
+                const empRes = await fetch(`${API_BASE}/onboarding/list?projectCode=${encodeURIComponent(projectCode)}`);
+                const empData = await empRes.json();
+                const employees = empData.items || empData || [];
+
+                // Fetch saved attendance records
+                const attRes = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(projectCode)}&month=${encodeURIComponent(selectedMonth)}&year=${encodeURIComponent(selectedYear)}`);
+                const savedRecords = await attRes.json();
+
+                window._modalEmployees = employees;
+                window._modalAttendanceRecords = savedRecords || [];
+
+                const tbody = document.getElementById("modalAttendanceBody");
+                if (!tbody) return;
+
+                if (employees.length === 0) {
+                    document.getElementById("modalAttendanceEmpty").style.display = "block";
+                    document.getElementById("modalAttendanceEmpty").textContent = "No employees found in this project.";
+                    document.getElementById("modalAttendanceTableWrapper").style.display = "none";
+                    return;
+                }
+
+                document.getElementById("modalAttendanceEmpty").style.display = "none";
+                document.getElementById("modalAttendanceTableWrapper").style.display = "block";
+
+                const period = `${selectedMonth} ${selectedYear}`;
+                const daysInMonth = getDaysInMonthForYear(selectedMonth, parseInt(selectedYear));
+
+                tbody.innerHTML = employees.map((emp, index) => {
+                    const saved = savedRecords.find(r => r.employeeCode === emp.employeeCode);
+                    const hasSaved = !!saved;
+
+                    const paydayVal = hasSaved ? (saved.payday != null ? saved.payday : '') : daysInMonth;
+                    const lopVal = hasSaved ? (saved.lop != null ? saved.lop : '') : '';
+                    const hrSpocVal = hasSaved ? (saved.hrSpoc || '') : formatHrSpocForDisplay(emp.hrSpoc);
+                    const remarkVal = hasSaved ? (saved.remark || '') : '';
+
+                    return `
+                      <tr data-index="${index}" data-employee-code="${emp.employeeCode || ''}" data-employee-name="${emp.employeeName || ''}" data-editing="false" style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="text-align:center; padding:8px;"><input type="checkbox" class="modal-row-cb" checked /></td>
+                        <td style="padding:8px;">${emp.employeeCode || ''}</td>
+                        <td style="padding:8px; font-weight:600;">${emp.employeeName || ''}</td>
+                        <td style="padding:8px;"><input type="number" name="payDays" value="${paydayVal}" style="padding: 4px; width: 60px; border:1px solid #ccc; border-radius:4px;" disabled /></td>
+                        <td style="padding:8px;"><input type="number" name="noofLeaveswopay" value="${lopVal}" style="padding: 4px; width: 60px; border:1px solid #ccc; border-radius:4px;" disabled /></td>
+                        <td style="padding:8px;"><span style="font-weight:600; color:#2c3e50;">${period}</span></td>
+                        <td style="padding:8px;">${projectCode}</td>
+                        <td style="padding:8px;"><input type="text" name="hrSpoc" value="${hrSpocVal}" style="padding: 4px; width: 100px; border:1px solid #ccc; border-radius:4px;" disabled /></td>
+                        <td style="padding:8px;"><input type="text" name="remark" value="${remarkVal}" style="padding: 4px; width: 120px; border:1px solid #ccc; border-radius:4px;" disabled /></td>
+                        <td style="padding:8px;">
+                          <button class="update-row-btn" onclick="enableModalRowEditing(this)" style="background:#e67e22; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-weight:600; font-size:11px;">Update</button>
+                        </td>
+                      </tr>
+                    `;
+                }).join('');
+
+            } catch (err) {
+                console.error("Error fetching modal attendance:", err);
+            }
+        }
+
+        window.enableModalRowEditing = function(btn) {
+            const row = btn.closest("tr");
+            if (!row) return;
+
+            row.setAttribute("data-editing", "true");
+            row.style.background = "#fff9e6";
+
+            row.querySelectorAll('input').forEach(input => {
+                input.disabled = false;
+            });
+
+            btn.style.display = "none";
+        }
+
+        window.saveModalAttendance = async function() {
+            const tbody = document.getElementById("modalAttendanceBody");
+            if (!tbody) return;
+
+            const rows = Array.from(tbody.querySelectorAll("tr"));
+            const editingRows = rows.filter(r => r.getAttribute("data-editing") === "true");
+
+            if (editingRows.length === 0) {
+                alert("No rows have been updated. Click 'Update' on a row to edit it before saving.");
+                return;
+            }
+
+            const monthSelect = document.getElementById("modalMonthSelect");
+            const yearSelect = document.getElementById("modalYearSelect");
+            const selectedMonth = monthSelect.value;
+            const selectedYear = yearSelect.value;
+            const projectCode = window._selectedModalProject.generatedCode || window._selectedModalProject.projectCode;
+
+            const records = editingRows.map((row) => {
+                const employeeCode = row.getAttribute("data-employee-code");
+                const employeeName = row.getAttribute("data-employee-name");
+                const payDay = row.querySelector('input[name="payDays"]')?.value || '0';
+                const lwp = row.querySelector('input[name="noofLeaveswopay"]')?.value || '0';
+                const hrSpoc = row.querySelector('input[name="hrSpoc"]')?.value || '';
+                const remark = row.querySelector('input[name="remark"]')?.value || '';
+
+                return {
+                    employeeCode: employeeCode,
+                    employeeName: employeeName,
+                    payday: Number(payDay),
+                    lop: Number(lwp),
+                    remark: remark,
+                    hrSpoc: hrSpoc,
+                    savedBy: localStorage.getItem('employeeName') || "Admin"
+                };
+            });
+
+            const payload = {
+                projectId: projectCode,
+                projectName: window._selectedModalProject.projectName,
+                month: selectedMonth,
+                year: selectedYear,
+                records: records
+            };
+
+            const saveBtn = document.getElementById("modalSaveAttendanceBtn");
+            const originalText = saveBtn.textContent;
+            saveBtn.textContent = "⏳ Saving...";
+            saveBtn.disabled = true;
+
+            try {
+                const res = await fetch(`${API_BASE}/attendance/save`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok) throw new Error('Save failed');
+
+                alert("Attendance records successfully updated.");
+                loadModalAttendance();
+            } catch (err) {
+                console.error(err);
+                alert("Error saving attendance data. Please try again.");
+            } finally {
+                saveBtn.textContent = originalText;
+                saveBtn.disabled = false;
+            }
         }
 
         function closeDetailModal() {

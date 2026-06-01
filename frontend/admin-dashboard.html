@@ -17,7 +17,7 @@
       font-family: Arial, sans-serif;
       background: #f2f2f2;
     }
-
+project
     .container {
       display: flex;
       height: 100vh;
@@ -587,6 +587,7 @@
         <li><a href="#" data-section="dashboard" class="active">Dashboard</a></li>
         <li><a href="#" data-section="create-user">Create User ID</a></li>
         <li><a href="#" data-section="manage-users">Manage Users</a></li>
+        <li><a href="file-manager.html">File Manager</a></li>
         <li><a href="profile.html">Profile</a></li>
       </ul>
       <button class="logout-btn" onclick="logout()">Logout</button>
@@ -634,9 +635,10 @@
                   <label><input type="checkbox" value="HR">HR User</label>
                   <label><input type="checkbox" value="IT Admin">IT Admin</label>
                   <label><input type="checkbox" value="Office Admin">Office Admin</label>
-                  <label><input type="checkbox" value="Vertical Admin">Vertical Admin</label>
+                  <label><input type="checkbox" value="Vertical Admin">Account Manager</label>
                   <label><input type="checkbox" value="Vertical Head">Vertical Head</label>
                   <label><input type="checkbox" value="Project Admin">Project Admin</label>
+                  <label><input type="checkbox" value="BHR">BHR</label>
                 </div>
 
               </div>
@@ -694,11 +696,11 @@
                 <option value="HR Admin">Admin - Delhi</option>
                 <option value="HR Admin">Admin - Hyderabad</option>
                 <option value="HR Admin">CBKM - Chamu</option>
-                <option value="HR Admin">Consulting - BHR - Delhi(Bipin)</option>
-                <option value="HR Admin">Consulting - BHR - Hyderabad</option>
+                <option value="HR Admin">BHR - Delhi(Bipin)</option>
+                <option value="HR Admin">BHR - Hyderabad</option>
                 <option value="HR Admin">Consulting - Manish Kumar</option>
                 <option value="HR Admin">Consulting - Murali</option>
-                <option value="HR Admin">Consulting - Shrinath</option>
+                <option value="HR Admin">Consulting - Srinath</option>
                 <option value="HR Admin">Consulting - Veerraju</option>
                 <option value="HR Admin">Consulting - Vinay Kumar</option>
                 <option value="HR Admin">HR - Shrawan</option>
@@ -839,9 +841,10 @@
               <label><input type="checkbox" value="IT Admin"> IT Admin</label>
               <label><input type="checkbox" value="Accounts"> Accounts</label>
               <label><input type="checkbox" value="Office Admin"> Office Admin</label>
-              <label><input type="checkbox" value="Vertical Admin"> Vertical Admin</label>
+              <label><input type="checkbox" value="Vertical Admin"> Account Manager</label>
               <label><input type="checkbox" value="Vertical Head"> Vertical Head</label>
               <label><input type="checkbox" value="Project Admin"> Project Admin</label>
+              <label><input type="checkbox" value="BHR"> BHR</label>
             </div>
 
           </div>
@@ -1209,7 +1212,7 @@
       }
 
       tbody.innerHTML = users.map((u, index) => {
-        const rolesDisplay = (u.roles && u.roles.length > 0) ? u.roles.join(', ') : u.employeeType;
+        const rolesDisplay = (u.roles && u.roles.length > 0) ? u.roles.map(formatRole).join(', ') : formatRole(u.employeeType);
         return `
     <tr>
       <td>${u.employeeName}</td>

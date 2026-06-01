@@ -229,7 +229,7 @@
 
         <li>
           <a href="dashbboard.html?section=candidates">
-            <span class="icon">👥</span> Applying Candidates
+            <span class="icon">👥</span> Applications Received
           </a>
         </li>
 
@@ -284,8 +284,8 @@
             style="margin-bottom: 20px; display: flex; gap: 15px; align-items: center; justify-content: flex-end;">
             <button class="act-btn" onclick="downloadProjectCodes()"
               style="background: #27ae60; color: white; margin-right: auto; padding: 13px 12px; font-size: 12px;">📥
-              Download All Codes</button>
-            <input type="text" id="searchProjectCode" placeholder="Search by Project Name or Code"
+              Download All Project Codes</button>
+            <input type="text" id="searchProjectCode" placeholder="Search by Name, Code, AM or Period"
               style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; width: 300px;">
             <button class="back-btn" onclick="window.location.href='offerletter.html'" style="margin: 0;"> ← Back
             </button>
@@ -293,11 +293,14 @@
           <table id="projectCodeTable" border="1" cellpadding="10">
             <thead>
               <tr>
-                <th>Ministry/State</th>
                 <th>Project Name</th>
-                <th>Code</th>
-                <th>Client</th>
-                <th>Work Order</th>
+                <th>Project Code</th>
+                <th>Client Name</th>
+                <th>Ministry/State</th>
+                <th>Revenue Booked</th>
+                <th>Period</th>
+                <th>Account manager</th>
+                <th>Reporting Manager</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -337,11 +340,95 @@
 
       <!-- Detail Modal -->
       <div id="reqDetailModal" onclick="handleModalBgClick(event)">
-        <div id="reqDetailInner">
+        <div id="reqDetailInner" style="transition: max-width 0.3s ease;">
           <button class="modal-close-btn" onclick="closeDetailModal()">×</button>
           <h3>Project Code Request — Details</h3>
-          <div id="reqDetailContent"></div>
-          <div id="reqDetailActions" style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap;"></div>
+
+          <!-- Dynamic Modal Tab Bar (shown only if authorized) -->
+          <div id="modalTabBar"
+            style="display: none; gap: 15px; border-bottom: 2px solid #e0e5f0; margin-bottom: 15px; margin-top: 10px;">
+            <button class="modal-tab-btn active" id="btnModalTabInfo" onclick="switchModalTab('info')"
+              style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid #006db7; color: #006db7; margin-bottom: -2px; transition: all 0.2s;">ℹ️
+              Project Info</button>
+            <button class="modal-tab-btn" id="btnModalTabAttendance" onclick="switchModalTab('attendance')"
+              style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; color: #666; margin-bottom: -2px; transition: all 0.2s;">📅
+              Attendance</button>
+          </div>
+
+          <!-- Tab Content: Info -->
+          <div id="modalPanelInfo">
+            <div id="reqDetailContent"></div>
+            <div id="reqDetailActions" style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap;"></div>
+          </div>
+
+          <!-- Tab Content: Attendance -->
+          <div id="modalPanelAttendance" style="display: none;">
+            <!-- Attendance Header & Period Selectors -->
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
+              <div style="display: flex; gap: 10px; align-items: center;">
+                <label for="modalMonthSelect"
+                  style="font-weight: 700; color: #003a8f; font-size: 13px; margin: 0;">Month:</label>
+                <select id="modalMonthSelect" onchange="loadModalAttendance()"
+                  style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; font-size: 13px; font-weight: 600;">
+                  <option value="January">January</option>
+                  <option value="February">February</option>
+                  <option value="March">March</option>
+                  <option value="April">April</option>
+                  <option value="May">May</option>
+                  <option value="June">June</option>
+                  <option value="July">July</option>
+                  <option value="August">August</option>
+                  <option value="September">September</option>
+                  <option value="October">October</option>
+                  <option value="November">November</option>
+                  <option value="December">December</option>
+                </select>
+
+                <label for="modalYearSelect"
+                  style="font-weight: 700; color: #003a8f; font-size: 13px; margin: 0; margin-left: 5px;">Year:</label>
+                <select id="modalYearSelect" onchange="loadModalAttendance()"
+                  style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; font-size: 13px; font-weight: 600;">
+                  <option value="2023">2023</option>
+                  <option value="2024">2024</option>
+                  <option value="2025">2025</option>
+                  <option value="2026">2026</option>
+                  <option value="2027">2027</option>
+                </select>
+              </div>
+              <button id="modalSaveAttendanceBtn" onclick="saveModalAttendance()"
+                style="margin: 0; padding: 8px 16px; font-size: 12px; background: #28a745; border: none; color: white; border-radius: 6px; cursor: pointer; font-weight: 700;">
+                💾 Save All
+              </button>
+            </div>
+
+            <!-- Empty State & Table -->
+            <div id="modalAttendanceEmpty"
+              style="text-align: center; padding: 25px; color: #64748b; font-weight: 600; display: none;">
+              No attendance data found for this month.
+            </div>
+            <div id="modalAttendanceTableWrapper" style="overflow-x: auto;">
+              <table border="1" cellpadding="8"
+                style="width:100%; border-collapse:collapse; font-size: 13px; text-align: left;">
+                <thead>
+                  <tr style="background:#f1f5f9;">
+                    <th style="text-align:center; width: 40px;"><input type="checkbox" id="modalSelectAllCheckbox"
+                        checked onchange="toggleModalSelectAll(this.checked)" /></th>
+                    <th>E.Code</th>
+                    <th>Name</th>
+                    <th>Payday</th>
+                    <th>LOP</th>
+                    <th>Month</th>
+                    <th>Project</th>
+                    <th>HR SPOC</th>
+                    <th>Remark</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="modalAttendanceBody"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -349,6 +436,20 @@
       <script src="form.js" defer></script>
 
       <script>
+
+        // Hide own sidebar and Back buttons when running inside bhr.html iframe
+        if (window.self !== window.top) {
+          document.addEventListener('DOMContentLoaded', () => {
+            const sidebar = document.querySelector('.sidebar');
+            const main = document.querySelector('.main');
+            if (sidebar) sidebar.style.display = 'none';
+            if (main) main.style.marginLeft = '0';
+            document.querySelectorAll('.back-btn').forEach(btn => {
+              btn.style.display = 'none';
+            });
+          });
+        }
+
         let _allRequests = [];
         let _currentTab = 'approved';
 
@@ -430,7 +531,10 @@
               <td>${esc(r.submittedBy || '—')}</td>
               <td>${statusPill}</td>
               <td>
-                ${r.workOrderPath ? `<a href="${window.NISG_API_ORIGIN}/api/${r.workOrderPath.startsWith('/') ? r.workOrderPath.substring(1) : r.workOrderPath}" target="_blank" download class="act-btn" style="background:#28a745; color:#fff; text-decoration:none; display:inline-block; padding:4px 8px; border-radius:4px; font-size:12px;">📄 Order</a>` : ''}
+                ${r.workOrderPath ? (function() {
+                  const orderUrl = r.workOrderPath.startsWith('http') ? r.workOrderPath : (r.workOrderPath.startsWith('/api') || r.workOrderPath.startsWith('api') ? `${window.NISG_API_ORIGIN}/${r.workOrderPath.startsWith('/') ? r.workOrderPath.substring(1) : r.workOrderPath}` : `${window.NISG_API_ORIGIN}/api/${r.workOrderPath.startsWith('/') ? r.workOrderPath.substring(1) : r.workOrderPath}`);
+                  return `<a href="${orderUrl}" target="_blank" download class="act-btn" style="background:#28a745; color:#fff; text-decoration:none; display:inline-block; padding:4px 8px; border-radius:4px; font-size:12px;">📄 Order</a>`;
+                })() : ''}
                 ${actions}
               </td>
             `;
@@ -531,6 +635,8 @@
             return;
           }
 
+          window._selectedModalProject = r;
+
           const rows = [
             ['Ministry / State', r.ministryState || r["Ministry/State"] || r["Ministry / State"] || '—'],
             ['Client', r.client || r["Client Name"] || r["Client"] || '—'],
@@ -541,13 +647,15 @@
             ['Billing State', r.billingState || r["Billing State"] || '—'],
             ['Start Year', r.startYear || r["Start Year"] || '—'],
             ['BU Code', r.buCode || r["BU Code"] || '—'],
+            ['Revenue Booked', r.revenueBooked || r["Revenue Booked"] || '—'],
+            ['Period', r.period || r["Period"] || '—'],
             ['Account Manager', r.accountManager || r["Account Manager"] || '—'],
             ['Reporting Manager', r.reportingManager || r["Reporting Manager"] || '—'],
             ['Status', r.status || 'approved'],
             ['Generated Code', r.generatedCode || r["Project Code"] || '(not yet generated)'],
             ['Work Order', (r.workOrderPath || r.workOrderUrl || r.workOrder) ? (function () {
               const path = r.workOrderPath || r.workOrderUrl || r.workOrder;
-              const fullUrl = path.startsWith('http') ? path : `${window.NISG_API_ORIGIN}/api/${path.startsWith('/') ? path.substring(1) : path}`;
+              const fullUrl = path.startsWith('http') ? path : (path.startsWith('/api') || path.startsWith('api') ? `${window.NISG_API_ORIGIN}/${path.startsWith('/') ? path.substring(1) : path}` : `${window.NISG_API_ORIGIN}/api/${path.startsWith('/') ? path.substring(1) : path}`);
               return `<a href="${fullUrl}" target="_blank" download style="color:#006db7;font-weight:700;">📂 Download Work Order</a>`;
             })() : '—'],
           ];
@@ -574,7 +682,256 @@
             actDiv.innerHTML = '';
           }
 
+          // Check active role and show/hide tab bar
+          const activeRole = localStorage.getItem("employeeType");
+          const canViewAttendance = ["Vertical Admin", "Vertical Head", "Accounts"].includes(activeRole);
+          const tabBar = document.getElementById("modalTabBar");
+          const isApproved = (r.status === 'approved' || r["Status"] === 'approved' || (!r.status && r.generatedCode));
+          if (tabBar) {
+            tabBar.style.display = (canViewAttendance && isApproved) ? "flex" : "none";
+          }
+
+          switchModalTab("info");
+
           document.getElementById('reqDetailModal').classList.add('open');
+        }
+
+        window.switchModalTab = function (tab) {
+          const infoBtn = document.getElementById('btnModalTabInfo');
+          const attBtn = document.getElementById('btnModalTabAttendance');
+          const infoPanel = document.getElementById('modalPanelInfo');
+          const attPanel = document.getElementById('modalPanelAttendance');
+          const inner = document.getElementById('reqDetailInner');
+
+          if (tab === 'attendance') {
+            if (infoBtn) {
+              infoBtn.style.color = '#666';
+              infoBtn.style.borderBottom = '3px solid transparent';
+            }
+            if (attBtn) {
+              attBtn.style.color = '#006db7';
+              attBtn.style.borderBottom = '3px solid #006db7';
+            }
+            if (infoPanel) infoPanel.style.display = 'none';
+            if (attPanel) attPanel.style.display = 'block';
+            if (inner) inner.style.maxWidth = '850px';
+            loadModalAttendance();
+          } else {
+            if (infoBtn) {
+              infoBtn.style.color = '#006db7';
+              infoBtn.style.borderBottom = '3px solid #006db7';
+            }
+            if (attBtn) {
+              attBtn.style.color = '#666';
+              attBtn.style.borderBottom = '3px solid transparent';
+            }
+            if (infoPanel) infoPanel.style.display = 'block';
+            if (attPanel) attPanel.style.display = 'none';
+            if (inner) inner.style.maxWidth = '600px';
+          }
+        }
+
+        window.toggleModalSelectAll = function (checked) {
+          const tbody = document.getElementById("modalAttendanceBody");
+          if (!tbody) return;
+          tbody.querySelectorAll(".modal-row-cb").forEach(cb => {
+            cb.checked = checked;
+          });
+        }
+
+        function formatHrSpocForDisplay(fullSpoc) {
+          if (!fullSpoc) return '';
+          if (fullSpoc.includes(' (')) {
+            return fullSpoc.split(' (')[0].trim();
+          }
+          if (typeof hrUsersList !== 'undefined' && Array.isArray(hrUsersList)) {
+            const user = hrUsersList.find(u => u.email.toLowerCase() === fullSpoc.toLowerCase().trim());
+            if (user) return user.name;
+          }
+          if (fullSpoc.includes('@')) {
+            const part = fullSpoc.split('@')[0];
+            return part.charAt(0).toUpperCase() + part.slice(1);
+          }
+          return fullSpoc.trim();
+        }
+
+        function getDaysInMonthForYear(monthName, year) {
+          const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+          const monthIndex = months.indexOf(monthName);
+          const targetYear = year || new Date().getFullYear();
+          return new Date(targetYear, monthIndex + 1, 0).getDate();
+        }
+
+        window.loadModalAttendance = async function () {
+          const monthSelect = document.getElementById("modalMonthSelect");
+          const yearSelect = document.getElementById("modalYearSelect");
+          if (!monthSelect || !yearSelect || !window._selectedModalProject) return;
+
+          const currentMonthName = new Date().toLocaleString("en-US", { month: "long" });
+          const currentYear = new Date().getFullYear().toString();
+          if (!monthSelect.dataset.initialized) {
+            monthSelect.value = currentMonthName;
+            monthSelect.dataset.initialized = "true";
+          }
+          if (!yearSelect.dataset.initialized) {
+            yearSelect.value = currentYear;
+            yearSelect.dataset.initialized = "true";
+          }
+
+          const selectedMonth = monthSelect.value;
+          const selectedYear = yearSelect.value;
+          const projectCode = window._selectedModalProject.generatedCode || window._selectedModalProject.projectCode || window._selectedModalProject["Project Code"];
+
+          if (!projectCode) {
+            document.getElementById("modalAttendanceEmpty").style.display = "block";
+            document.getElementById("modalAttendanceEmpty").textContent = "Project code not generated yet.";
+            document.getElementById("modalAttendanceTableWrapper").style.display = "none";
+            return;
+          }
+
+          try {
+            // Fetch employee list for the project
+            const empRes = await fetch(`${API_BASE}/onboarding/list?projectCode=${encodeURIComponent(projectCode)}`);
+            const empData = await empRes.json();
+            const employees = empData.items || empData || [];
+
+            // Fetch saved attendance records
+            const attRes = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(projectCode)}&month=${encodeURIComponent(selectedMonth)}&year=${encodeURIComponent(selectedYear)}`);
+            const savedRecords = await attRes.json();
+
+            window._modalEmployees = employees;
+            window._modalAttendanceRecords = savedRecords || [];
+
+            const tbody = document.getElementById("modalAttendanceBody");
+            if (!tbody) return;
+
+            if (employees.length === 0) {
+              document.getElementById("modalAttendanceEmpty").style.display = "block";
+              document.getElementById("modalAttendanceEmpty").textContent = "No employees found in this project.";
+              document.getElementById("modalAttendanceTableWrapper").style.display = "none";
+              return;
+            }
+
+            document.getElementById("modalAttendanceEmpty").style.display = "none";
+            document.getElementById("modalAttendanceTableWrapper").style.display = "block";
+
+            const period = `${selectedMonth} ${selectedYear}`;
+            const daysInMonth = getDaysInMonthForYear(selectedMonth, parseInt(selectedYear));
+
+            tbody.innerHTML = employees.map((emp, index) => {
+              const saved = savedRecords.find(r => r.employeeCode === emp.employeeCode);
+              const hasSaved = !!saved;
+
+              const paydayVal = hasSaved ? (saved.payday != null ? saved.payday : '') : daysInMonth;
+              const lopVal = hasSaved ? (saved.lop != null ? saved.lop : '') : '';
+              const hrSpocVal = hasSaved ? (saved.hrSpoc || '') : formatHrSpocForDisplay(emp.hrSpoc);
+              const remarkVal = hasSaved ? (saved.remark || '') : '';
+
+              return `
+                <tr data-index="${index}" data-employee-code="${emp.employeeCode || ''}" data-employee-name="${emp.employeeName || ''}" data-editing="false" style="border-bottom: 1px solid #e2e8f0;">
+                  <td style="text-align:center; padding:8px;"><input type="checkbox" class="modal-row-cb" checked /></td>
+                  <td style="padding:8px;">${emp.employeeCode || ''}</td>
+                  <td style="padding:8px; font-weight:600;">${emp.employeeName || ''}</td>
+                  <td style="padding:8px;"><input type="number" name="payDays" value="${paydayVal}" style="padding: 4px; width: 60px; border:1px solid #ccc; border-radius:4px;" disabled /></td>
+                  <td style="padding:8px;"><input type="number" name="noofLeaveswopay" value="${lopVal}" style="padding: 4px; width: 60px; border:1px solid #ccc; border-radius:4px;" disabled /></td>
+                  <td style="padding:8px;"><span style="font-weight:600; color:#2c3e50;">${period}</span></td>
+                  <td style="padding:8px;">${projectCode}</td>
+                  <td style="padding:8px;"><input type="text" name="hrSpoc" value="${hrSpocVal}" style="padding: 4px; width: 100px; border:1px solid #ccc; border-radius:4px;" disabled /></td>
+                  <td style="padding:8px;"><input type="text" name="remark" value="${remarkVal}" style="padding: 4px; width: 120px; border:1px solid #ccc; border-radius:4px;" disabled /></td>
+                  <td style="padding:8px;">
+                    <button class="update-row-btn" onclick="enableModalRowEditing(this)" style="background:#e67e22; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-weight:600; font-size:11px;">Update</button>
+                  </td>
+                </tr>
+              `;
+            }).join('');
+
+          } catch (err) {
+            console.error("Error fetching modal attendance:", err);
+          }
+        }
+
+        window.enableModalRowEditing = function (btn) {
+          const row = btn.closest("tr");
+          if (!row) return;
+
+          row.setAttribute("data-editing", "true");
+          row.style.background = "#fff9e6";
+
+          row.querySelectorAll('input').forEach(input => {
+            input.disabled = false;
+          });
+
+          btn.style.display = "none";
+        }
+
+        window.saveModalAttendance = async function () {
+          const tbody = document.getElementById("modalAttendanceBody");
+          if (!tbody) return;
+
+          const rows = Array.from(tbody.querySelectorAll("tr"));
+          const editingRows = rows.filter(r => r.getAttribute("data-editing") === "true");
+
+          if (editingRows.length === 0) {
+            alert("No rows have been updated. Click 'Update' on a row to edit it before saving.");
+            return;
+          }
+
+          const monthSelect = document.getElementById("modalMonthSelect");
+          const yearSelect = document.getElementById("modalYearSelect");
+          const selectedMonth = monthSelect.value;
+          const selectedYear = yearSelect.value;
+          const projectCode = window._selectedModalProject.generatedCode || window._selectedModalProject.projectCode || window._selectedModalProject["Project Code"];
+
+          const records = editingRows.map((row) => {
+            const employeeCode = row.getAttribute("data-employee-code");
+            const employeeName = row.getAttribute("data-employee-name");
+            const payDay = row.querySelector('input[name="payDays"]')?.value || '0';
+            const lwp = row.querySelector('input[name="noofLeaveswopay"]')?.value || '0';
+            const hrSpoc = row.querySelector('input[name="hrSpoc"]')?.value || '';
+            const remark = row.querySelector('input[name="remark"]')?.value || '';
+
+            return {
+              employeeCode: employeeCode,
+              employeeName: employeeName,
+              payday: Number(payDay),
+              lop: Number(lwp),
+              remark: remark,
+              hrSpoc: hrSpoc,
+              savedBy: localStorage.getItem('employeeName') || "Admin"
+            };
+          });
+
+          const payload = {
+            projectId: projectCode,
+            projectName: window._selectedModalProject.projectName || window._selectedModalProject["Project Name"],
+            month: selectedMonth,
+            year: selectedYear,
+            records: records
+          };
+
+          const saveBtn = document.getElementById("modalSaveAttendanceBtn");
+          const originalText = saveBtn.textContent;
+          saveBtn.textContent = "⏳ Saving...";
+          saveBtn.disabled = true;
+
+          try {
+            const res = await fetch(`${API_BASE}/attendance/save`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) throw new Error('Save failed');
+
+            alert("Attendance records successfully updated.");
+            loadModalAttendance();
+          } catch (err) {
+            console.error(err);
+            alert("Error saving attendance data. Please try again.");
+          } finally {
+            saveBtn.textContent = originalText;
+            saveBtn.disabled = false;
+          }
         }
 
         function closeDetailModal() {
@@ -615,6 +972,12 @@
             } else {
               hrMenu.style.display = "none";
             }
+          }
+
+          // Completely hide Pending Requests for HR User / HR / BHR
+          if (employeeType === "HR User" || employeeType === "HR" || employeeType === "BHR") {
+            const tabPending = document.getElementById("tabPending");
+            if (tabPending) tabPending.style.display = "none";
           }
 
           loadRequests();

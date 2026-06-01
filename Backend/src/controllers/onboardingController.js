@@ -15,6 +15,12 @@ function normalizeMobile(v) {
   return String(v || "").replace(/[^\d]/g, "");
 }
 
+function normalizeNumericString(value) {
+  const text = String(value || "").trim();
+  if (!text) return "";
+  return text.replace(/,/g, "").replace(/[^\d.\-]/g, "");
+}
+
 function getBearerToken(req) {
   const auth = req.headers.authorization || "";
   return auth.startsWith("Bearer ") ? auth.slice("Bearer ".length) : null;
@@ -24,7 +30,7 @@ async function submitOnboarding(req, res) {
   // req.body comes from either JSON or multipart (multer)
   console.log("[submitOnboarding] Raw req.body:", req.body);
   const normalized = normalizeMultipartBody(req.body);
-  
+
   // Safeguard: Flatten accidental arrays for fields that should be strings
   Object.keys(normalized).forEach(key => {
     if (Array.isArray(normalized[key]) && key !== 'insuranceMembers' && key !== 'nominees' && key !== 'documents') {
@@ -81,31 +87,34 @@ async function submitOnboarding(req, res) {
 
   const nextStatus = normalized.status === "draft" ? "draft" : "submitted";
 
-  // Handle uploaded files (documents)
+  // Handle uploaded files (documents) — save to MongoDB
   const documents = [];
   // Existing documents (names) from body
   const bodyDocs = normalized.documents || [];
-  
-  const publicUploadUrl = (req, relativePath) => {
-    const base = process.env.PUBLIC_API_BASE || `${req.protocol}://${req.get("host")}`;
-    return `${base.replace(/\/$/, "")}${relativePath.startsWith("/") ? "" : "/"}${relativePath}`;
-  };
+  const { saveFileToMongo } = require("../config/multer");
 
   if (req.files && Array.isArray(req.files)) {
-    req.files.forEach(file => {
+    for (const file of req.files) {
       const match = file.fieldname.match(/\[(\d+)\]/) || file.fieldname.match(/_(\d+)/);
       if (match) {
         const index = parseInt(match[1]);
         const docName = (bodyDocs[index] && bodyDocs[index].fileName) || file.originalname;
-        const relative = `/uploads/onboarding/${file.filename}`;
-        const dataUrl = publicUploadUrl(req, relative);
+        
+        // Save file buffer to MongoDB
+        const savedFile = await saveFileToMongo(file, {
+          category: "onboarding",
+          relatedEntityType: "OnboardingSubmission",
+        });
+        
+        // Use MongoDB file ID-based URL
+        const fileUrl = `/api/files/view/${savedFile._id}`;
         
         documents[index] = {
           fileName: docName,
-          fileUrl: dataUrl
+          fileUrl: fileUrl
         };
       }
-    });
+    }
   }
 
   // Merge with existing documents if any (for updates)
@@ -114,15 +123,20 @@ async function submitOnboarding(req, res) {
     if (doc) finalDocuments[idx] = doc;
   });
 
+
   const buildUpdatePayload = () => {
+    const rawMonthlyCTC = req.body.monthlyCTC || req.body.ctc || normalized.monthlyCTC || normalized.ctc || "";
+    const rawCtc = req.body.ctc || req.body.monthlyCTC || normalized.ctc || normalized.monthlyCTC || "";
     const payload = {
       ...normalized,
+      monthlyCTC: normalizeNumericString(rawMonthlyCTC),
+      ctc: normalizeNumericString(rawCtc),
       documents: finalDocuments.filter(d => d && d.fileUrl), // Filter out empty slots
       status: nextStatus,
     };
     if (insuranceMembers) payload.insuranceMembers = Array.isArray(insuranceMembers) ? insuranceMembers : [];
     if (nominees) payload.nominees = Array.isArray(nominees) ? nominees : [];
-    
+
     if (!payload.password || String(payload.password).trim() === "") {
       delete payload.password;
     }
@@ -501,20 +515,20 @@ async function getDesignationsByProject(req, res) {
     if (!projectName) {
       return res.status(400).json({ success: false, message: "projectName is required" });
     }
-    
-    const project = await Project.findOne({ 
-      projectName: new RegExp(`^${escapeRegExp(projectName)}$`, "i") 
+
+    const project = await Project.findOne({
+      projectName: new RegExp(`^${escapeRegExp(projectName)}$`, "i")
     });
-    
+
     if (!project) {
       return res.json({ success: true, designations: [] });
     }
-    
+
     let designations = [];
     if (project.designation) {
       designations = project.designation.split("|||").map(d => d.trim()).filter(Boolean);
     }
-    
+
     res.json({ success: true, designations });
   } catch (err) {
     res.status(500).json({ success: false, message: "Error fetching designations", error: err.message });

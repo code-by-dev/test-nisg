@@ -3,6 +3,10 @@ const path = require("path");
 const fs = require("fs");
 const cors = require("cors");
 const jobRoutes = require("./routes/jobRoutes");
+<<<<<<< HEAD
+=======
+
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
 // Routes
 const onboardingRoutes = require("./routes/onboardingRoutes");
 const projectRoutes = require("./routes/projectRoutes");
@@ -10,11 +14,16 @@ const offerRoutes = require("./routes/offerRoutes");
 const authRoutes = require("./routes/authRoutes");
 const interviewRoutes = require("./routes/interviewRoutes");
 const payrollRoutes = require("./routes/payrollRoutes");
+<<<<<<< HEAD
+=======
+const attendanceRoutes = require("./routes/attendanceRoutes");
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const emailRoutes = require("./routes/emailRoutes");
 const profileRoutes = require("./routes/profileRoutes");
 const projectCodeRequestRoutes = require("./routes/projectCodeRequestRoutes");
 const projectCodeRoutes = require("./routes/projectCodeRoutes");
+<<<<<<< HEAD
 const vendorRegistrationRoutes = require("./routes/vendorRegistrationRoutes");
 const { protect } = require("./middleware/auth");
 const handleVendorUpdate = vendorRegistrationRoutes.handleVendorUpdate;
@@ -140,18 +149,89 @@ function createApp(options = {}) {
     credentials: true
 
   }));
+=======
+const emailAccountRoutes = require("./routes/emailAccountRoutes");
+const noteRoutes = require("./routes/noteRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
+const invoiceRoutes = require("./routes/invoiceRoutes");
+const invoiceDetailRoutes = require("./routes/invoiceDetailRoutes");
+const bankDetailRoutes = require("./routes/bankDetailRoutes");
+const fileRoutes = require("./routes/fileRoutes");
+const bhrRoutes = require("./routes/bhrRoutes");
+const ProjectCode = require("./models/ProjectCode");
+const OnboardingSubmission = require("./models/OnboardingSubmission");
+
+// Security middleware
+const {
+  helmetConfig,
+  corsOptions,
+  generalLimiter,
+  authLimiter,
+  uploadLimiter,
+  downloadLimiter,
+  validateRequest,
+  sanitizeHeaders,
+  securityLogger,
+  securityErrorHandler
+} = require("./middleware/security");
+
+
+function createApp() {
+  const app = express();
+
+  // ===========================
+  // 🛡️ SECURITY MIDDLEWARE (APPLIED EARLY)
+  // ===========================
+  
+  // 1. Security headers
+  app.use(helmetConfig);
+  
+  // 2. CORS
+  app.use(cors(corsOptions));
+
+  // 3. General rate limiting (applied globally, before auth check)
+  app.use(generalLimiter);
+
+  // 4. Request validation
+  app.use(validateRequest);
+
+  // 5. Sanitize headers
+  app.use(sanitizeHeaders);
+
+  // 6. Security logger
+  app.use(securityLogger);
+
+  // ===========================
+  // 📁 FILES NOW STORED IN MONGODB (BSON Binary)
+  // Upload directories kept only as fallback for old files on disk
+  // ===========================
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
 
   // ✅ Body parsers (CRITICAL)
   app.use(express.json({ limit: "2mb" }));
   app.use(express.urlencoded({ extended: true }));
 
+<<<<<<< HEAD
   // ✅ Static uploads
+=======
+  // ✅ Static uploads with security headers
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
   const backendUploads = path.join(__dirname, "..", "uploads");
   const rootUploads = path.join(__dirname, "..", "..", "uploads");
 
   console.log(`[Static] Serving uploads from: ${backendUploads}`);
   console.log(`[Static] Serving root uploads from: ${rootUploads}`);
 
+<<<<<<< HEAD
+=======
+  // Serve static files with security headers
+  app.use((req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Security-Policy", "default-src 'none'; img-src 'self' data:; font-src 'self'");
+    next();
+  });
+
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
   app.use("/uploads", express.static(backendUploads));
   app.use("/api/uploads", express.static(backendUploads));
   app.use("/uploads", express.static(rootUploads));
@@ -174,7 +254,23 @@ function createApp(options = {}) {
   // =========================
   // 🔐 AUTH ROUTES
   // =========================
+<<<<<<< HEAD
   app.use("/api/auth", authRoutes);
+=======
+  app.use("/api/auth", authLimiter, authRoutes);
+
+  // =========================
+  // 📁 FILE UPLOAD ROUTES
+  // =========================
+  app.post("/api/files/upload", uploadLimiter);
+  app.get("/api/files/download/:fileId", downloadLimiter);
+  app.use("/api/files", fileRoutes);
+
+  // =========================
+  // 🏢 BHR ROUTES (Role-Protected)
+  // =========================
+  app.use("/api/bhr", bhrRoutes);
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
 
   // =========================
   // 📦 MAIN ROUTES
@@ -186,12 +282,17 @@ function createApp(options = {}) {
   app.use("/api/interviews", interviewRoutes);
 
   app.use("/api/payroll", payrollRoutes);
+<<<<<<< HEAD
+=======
+  app.use("/api/attendance", attendanceRoutes);
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
   app.use("/api/email", emailRoutes);
   app.use("/api/email-accounts", emailAccountRoutes);
 
   app.use("/api/project-code-requests", projectCodeRequestRoutes);
   app.use("/api/project-codes", projectCodeRoutes);
 
+<<<<<<< HEAD
   // Quick check whether this deployment supports vendor-registration update routes
   app.get("/api/meta/vendor-registration-update-v2", (_req, res) =>
     res.json({
@@ -239,16 +340,25 @@ function createApp(options = {}) {
   );
   app.use("/api/vendor-invoices", vendorInvoiceRoutes);
 
+=======
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
   app.use("/api/notes", noteRoutes);
   app.use("/api/notifications", notificationRoutes);
 
   app.use("/api/dashboard", dashboardRoutes);
   app.use("/api/jobs", jobRoutes);
+<<<<<<< HEAD
+=======
+  app.use("/api/invoices", invoiceRoutes);
+  app.use("/api/invoice-details", invoiceDetailRoutes);
+  app.use("/api/bank-details", bankDetailRoutes);
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
 
   // ── GET /api/designations/:projectCode ──
   app.get("/api/designations/:projectCode", async (req, res) => {
     try {
       const Project = require("./models/Project");
+<<<<<<< HEAD
       const project = await Project.findOne({ projectCode: req.params.projectCode }).lean();
 
       let defaultEdu = "";
@@ -273,12 +383,70 @@ function createApp(options = {}) {
       ).lean();
 
       const designations = [...new Set([
+=======
+      // Try finding by projectCode first, then fall back to project name
+      let project = await Project.findOne({ projectCode: req.params.projectCode }).lean();
+      
+      // If not found by code, try searching by project name (passed as query param)
+      if (!project && req.query.name) {
+        project = await Project.findOne({ 
+          projectName: new RegExp("^" + req.query.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$", "i") 
+        }).lean();
+      }
+      
+      // If still not found by exact name, try partial match
+      if (!project && req.query.name) {
+        project = await Project.findOne({ 
+          projectName: new RegExp(req.query.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") 
+        }).lean();
+      }
+
+      const requirementsByDesignation = {};
+      let projectDesignations = [];
+
+      if (project) {
+        // Split all three parallel |||‑delimited fields
+        const splitField = (val) => {
+          if (Array.isArray(val)) return val.map(s => String(s || "").trim());
+          return (typeof val === "string" ? val : "")
+            .split("|||")
+            .map(s => s.trim());
+        };
+
+        const designationsArr = splitField(project.designation || project["designation[]"]).filter(Boolean);
+        const eduArr = splitField(project.educationalQualificationRequired || project["educationalQualificationRequired[]"]);
+        const expArr = splitField(project.relevantExperienceRequired || project["relevantExperienceRequired[]"]);
+        const workLocArr = splitField(project.designationWorkLocation || project["designationWorkLocation[]"]);
+        const jobArr = splitField(project.jobResponsibilities || project["jobResponsibilities[]"]);
+
+        projectDesignations = designationsArr;
+
+        // Zip them together: each designation gets the edu/exp/workLoc/job at the same index
+        designationsArr.forEach((d, i) => {
+          requirementsByDesignation[d] = {
+            educationQual: eduArr[i] || "",
+            relevantExp:   expArr[i] || "",
+            workLoc:       workLocArr[i] || "",
+            jobResp:       jobArr[i] || ""
+          };
+        });
+      }
+
+      // Also pull designations from onboarding submissions for the same project code
+      const records = await OnboardingSubmission.find(
+        { projectCode: req.params.projectCode },
+        { employeeDesignation: 1, educationQualRequired: 1, relevantExpRequired: 1, workLocation: 1 }
+      ).lean();
+
+      const allDesignations = [...new Set([
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
         ...projectDesignations,
         ...records
           .map(r => r.employeeDesignation)
           .filter(d => d && String(d).trim())
       ])];
 
+<<<<<<< HEAD
       // Build per-designation requirements
       const requirementsByDesignation = {};
       
@@ -296,11 +464,39 @@ function createApp(options = {}) {
           requirementsByDesignation[r.employeeDesignation] = {
             educationQual: r.educationQualRequired || requirementsByDesignation[r.employeeDesignation].educationQual,
             relevantExp: r.relevantExpRequired || requirementsByDesignation[r.employeeDesignation].relevantExp
+=======
+      // Overwrite with specific onboarding submission requirements if they exist
+      records.forEach(r => {
+        if (r.employeeDesignation && (r.educationQualRequired || r.relevantExpRequired)) {
+          const existing = requirementsByDesignation[r.employeeDesignation] || {};
+          requirementsByDesignation[r.employeeDesignation] = {
+            educationQual: r.educationQualRequired || existing.educationQual || "",
+            relevantExp:   r.relevantExpRequired   || existing.relevantExp   || "",
+            workLoc:       r.workLocation           || existing.workLoc       || "",
+            jobResp:       existing.jobResp || ""
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
           };
         }
       });
 
+<<<<<<< HEAD
       res.json({ success: true, designations, requirementsByDesignation });
+=======
+      const designationDetails = allDesignations.map(d => ({
+        name: d,
+        qualification: requirementsByDesignation[d]?.educationQual || "",
+        experience: requirementsByDesignation[d]?.relevantExp || "",
+        workLocation: requirementsByDesignation[d]?.workLoc || ""
+      }));
+
+      res.json({ 
+        success: true, 
+        designations: allDesignations, 
+        requirementsByDesignation,
+        designationDetails,
+        hrSpoc: project ? (project.hrSpoc || "") : ""
+      });
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
     } catch (err) {
       console.error("[designations]", err);
       res.status(500).json({ success: false, message: err.message });
@@ -308,14 +504,47 @@ function createApp(options = {}) {
   });
 
 
+<<<<<<< HEAD
 
 
 
   if (!skipErrorHandlers) {
     attachErrorHandlers(app);
   }
+=======
+  // =========================
+  // ❗ SECURITY ERROR HANDLER
+  // =========================
+  app.use(securityErrorHandler);
+
+  // =========================
+  // ❗ 404 HANDLER
+  // =========================
+  app.use((req, res) => {
+    res.status(404).json({
+      success: false,
+      message: "Route not found"
+    });
+  });
+
+  // =========================
+  // ❗ ERROR HANDLER
+  // =========================
+  app.use((err, _req, res, _next) => {
+    console.error("Error:", err);
+
+    res.status(500).json({
+      success: false,
+      message: err.message || "Internal server error"
+    });
+  });
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
 
   return app;
 }
 
+<<<<<<< HEAD
 module.exports = { createApp, attachErrorHandlers, registerVendorInvoiceWorkflowRoutes };
+=======
+module.exports = { createApp };
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750

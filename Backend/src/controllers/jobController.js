@@ -3,6 +3,9 @@ const path        = require("path");
 const fs          = require("fs");
 const JobVacancy  = require("../models/JobVacancy");
 const JobApplication = require("../models/JobApplication");
+const Project     = require("../models/Project");
+const MongoFile   = require("../models/MongoFile");
+const { saveFileToMongo } = require("../config/multer");
 
 // ─── POST VACANCY ──────────────────────────────────────────────────────────────
 // Called when HR clicks "Post to Website" in onboarding form
@@ -33,13 +36,30 @@ const postVacancy = async (req, res) => {
       isEnabled: true,
     });
 
+    // Save the job post link back to the Project record (per designation)
+    const publicPath = `/job-description.html?token=${vacancy.uniqueLink}`;
+    const postedDesignations = Array.isArray(designations) ? designations : [designations];
+    const query = projectCode ? { projectCode } : (projectName ? { projectName } : null);
+
+    if (query) {
+      const existingProject = await Project.findOne(query);
+      if (existingProject) {
+        // Parse existing links map or start fresh
+        let linksMap = {};
+        try { linksMap = JSON.parse(existingProject.jobPostLink || "{}"); } catch (e) { linksMap = {}; }
+        // Add/update link for each posted designation
+        postedDesignations.forEach(d => { linksMap[d] = publicPath; });
+        await Project.findOneAndUpdate(query, { jobPostLink: JSON.stringify(linksMap) });
+      }
+    }
+
     res.json({
       success: true,
       message: "Job successfully posted to website!",
       vacancy: {
         _id:        vacancy._id,
         uniqueLink: vacancy.uniqueLink,
-        publicUrl:  `/job-description.html?token=${vacancy.uniqueLink}`,
+        publicUrl:  publicPath,
       },
     });
   } catch (err) {
@@ -49,15 +69,12 @@ const postVacancy = async (req, res) => {
 };
 
 // ─── LIST VACANCIES (for HR dashboard) ─────────────────────────────────────────
-// HR Admin / HR User sees only their hrSpoc vacancies
-// postedBy sees their own vacancies
 const listVacancies = async (req, res) => {
   try {
     const user = req.user;
     const userName = user.fullName || user.name || "";
     const userEmail = (user.email || "").toLowerCase();
 
-    // Match vacancies where this user is either hrSpoc or the one who posted
     const query = {
       $or: [
         { postedBy: user._id },
@@ -161,12 +178,47 @@ const submitApplication = async (req, res) => {
       return res.status(400).json({ success: false, message: "Full name aur email zaroori hai" });
     }
 
-    // Handle resume file
+    // Handle resume file — save to MongoDB
     let resumeFileName = "";
     let resumePath = "";
-    if (req.file) {
-      resumeFileName = req.file.originalname;
-      resumePath = req.file.path;
+    if (req.files && req.files.resume && req.files.resume[0]) {
+      const resumeFile = req.files.resume[0];
+      resumeFileName = resumeFile.originalname;
+
+      const savedResume = await saveFileToMongo(resumeFile, {
+        category: "resume",
+        relatedEntityType: "JobApplication",
+        metadata: { applicantName: fullName, applicantEmail: email },
+      });
+      
+      // Store the MongoDB file ID as the path
+      resumePath = `mongofile:${savedResume._id}`;
+      console.log(`[SubmitApplication] Resume saved to MongoDB: ${savedResume._id}`);
+    }
+
+    // Handle extra documents — save to MongoDB
+    const extraDocuments = [];
+    if (req.files && req.files.extraDocs) {
+      const extraDocsFiles = req.files.extraDocs;
+      const extraDocsNames = Array.isArray(req.body.extraDocsNames) 
+        ? req.body.extraDocsNames 
+        : [req.body.extraDocsNames].filter(Boolean);
+
+      for (let i = 0; i < extraDocsFiles.length; i++) {
+        const file = extraDocsFiles[i];
+        const savedDoc = await saveFileToMongo(file, {
+          category: "resume",
+          relatedEntityType: "JobApplication",
+          metadata: { applicantName: fullName, docTitle: extraDocsNames[i] || `Document ${i + 1}` },
+        });
+
+        extraDocuments.push({
+          fileName: file.originalname,
+          path: `mongofile:${savedDoc._id}`,
+          title: extraDocsNames[i] || `Document ${i + 1}`,
+        });
+      }
+      console.log(`[SubmitApplication] ${extraDocuments.length} extra documents saved to MongoDB`);
     }
 
     const application = await JobApplication.create({
@@ -183,6 +235,7 @@ const submitApplication = async (req, res) => {
       preferredLocation,
       resumeFileName,
       resumePath,
+      extraDocuments,
     });
 
     // Increment application count
@@ -199,23 +252,43 @@ const submitApplication = async (req, res) => {
 const listApplications = async (req, res) => {
   try {
     const user = req.user;
-    const userName = user.fullName || user.name || "";
+    if (!user) {
+      return res.status(401).json({ success: false, message: "User not found in request" });
+    }
+
+    const userName = user.fullName || user.name || user.employeeName || "";
+    const userEmail = (user.email || "").toLowerCase();
+
+    console.log(`[listApplications] User: ${userName} (${userEmail}), ID: ${user._id}, Role: ${user.employeeType}`);
 
     // Get all vacancies this user owns or is hrSpoc of
     const myVacancies = await JobVacancy.find({
       $or: [
-        { postedBy: user._id },
-        { hrSpoc: { $regex: new RegExp(userName, "i") } },
+        { postedBy: user._id },  // Vacancies posted by this user
+        { postedByName: { $regex: new RegExp(userName, "i") } },  // Posted by their name
+        { hrSpoc: { $regex: new RegExp(userName, "i") } },        // Named as hrSpoc
+        { hrSpoc: { $regex: new RegExp(userEmail, "i") } },       // Email as hrSpoc
       ],
-    }).select("_id");
+    }).select("_id _sid projectName designations");
 
     const vacancyIds = myVacancies.map(v => v._id);
-    const applications = await JobApplication.find({ vacancyId: { $in: vacancyIds } })
-      .sort({ createdAt: -1 });
+    console.log(`[listApplications] Found vacancies: ${vacancyIds.length}, IDs: ${vacancyIds.map(id => id.toString()).join(", ")}`);
 
-    res.json({ success: true, applications });
+    if (vacancyIds.length === 0) {
+      console.log(`[listApplications] No vacancies found for user`);
+      return res.json({ success: true, applications: [], vacancyCount: 0 });
+    }
+
+    const applications = await JobApplication.find({ vacancyId: { $in: vacancyIds } })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    console.log(`[listApplications] Found applications: ${applications.length}`);
+
+    res.json({ success: true, applications: applications || [], vacancyCount: vacancyIds.length });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    console.error("[listApplications] Error:", err);
+    res.status(500).json({ success: false, message: err.message || "Internal server error" });
   }
 };
 
@@ -224,8 +297,186 @@ const getApplication = async (req, res) => {
   try {
     const app = await JobApplication.findById(req.params.id);
     if (!app) return res.status(404).json({ success: false, message: "Application not found" });
+    
+    // Verify that the logged-in user can view this application
+    const user = req.user;
+    const vacancy = await JobVacancy.findById(app.vacancyId);
+    
+    if (vacancy) {
+      const userName = user.fullName || user.name || "";
+      const userEmail = (user.email || "").toLowerCase();
+      const isOwner = vacancy.postedBy?.toString() === user._id.toString();
+      const isHrSpoc = (vacancy.hrSpoc || "").toLowerCase().includes(userName.toLowerCase()) || 
+                       (vacancy.hrSpoc || "").toLowerCase().includes(userEmail);
+      const isPostedByName = (vacancy.postedByName || "").toLowerCase() === userName.toLowerCase();
+      
+      if (!isOwner && !isHrSpoc && !isPostedByName) {
+        return res.status(403).json({ success: false, message: "Permission denied" });
+      }
+    }
+    
     res.json({ success: true, application: app });
   } catch (err) {
+    console.error("[getApplication] Error:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// ─── DOWNLOAD RESUME ──────────────────────────────────────────────────────────────
+const downloadResume = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const app = await JobApplication.findById(id);
+    
+    if (!app) return res.status(404).json({ success: false, message: "Application not found" });
+
+    // Authorization Check: Only allow owners or SPOCs to download
+    const user = req.user;
+    const vacancy = await JobVacancy.findById(app.vacancyId);
+    if (vacancy) {
+      const userName = user.fullName || user.name || user.employeeName || "";
+      const userEmail = (user.email || "").toLowerCase();
+      const isOwner = vacancy.postedBy?.toString() === user._id.toString();
+      const isHrSpoc = (vacancy.hrSpoc || "").toLowerCase().includes(userName.toLowerCase()) || 
+                       (vacancy.hrSpoc || "").toLowerCase().includes(userEmail);
+      const isPostedByName = (vacancy.postedByName || "").toLowerCase() === userName.toLowerCase();
+      
+      if (!isOwner && !isHrSpoc && !isPostedByName && user.employeeType !== 'Admin' && user.employeeType !== 'System Admin') {
+        return res.status(403).json({ success: false, message: "Permission denied to download this resume" });
+      }
+    }
+
+    if (!app.resumePath && !app.resumeFileName) {
+      return res.status(404).json({ success: false, message: "Resume not found in records" });
+    }
+
+    // Check if stored in MongoDB (new format: "mongofile:<id>")
+    if (app.resumePath && app.resumePath.startsWith("mongofile:")) {
+      const mongoId = app.resumePath.replace("mongofile:", "");
+      const mongoFile = await MongoFile.findById(mongoId);
+
+      if (mongoFile) {
+        const filename = app.resumeFileName || mongoFile.originalName || "resume.pdf";
+        res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(filename)}"`);
+        res.setHeader("Content-Type", mongoFile.mimeType);
+        res.setHeader("Content-Length", mongoFile.size);
+        return res.send(mongoFile.data);
+      }
+
+      return res.status(404).json({ success: false, message: "Resume file not found in database" });
+    }
+
+    // ─── BACKWARD COMPAT: Try disk paths for old files ─────────────
+    let filePath = null;
+    const possiblePaths = [];
+    let extractedFilename = app.resumeFileName || "";
+
+    // Extract filename from old format path like "/var/www/html/node/Backend/uploads/resumes/timestamp-id.pdf"
+    if (app.resumePath && app.resumePath.includes("/resumes/")) {
+      const match = app.resumePath.match(/\/resumes\/([^\/]+)$/);
+      if (match && match[1]) {
+        extractedFilename = match[1];
+      }
+    } else if (app.resumePath && !app.resumePath.includes("/uploads/") && !extractedFilename) {
+      extractedFilename = app.resumePath;
+    }
+
+    // Path 1: New format - relative path like "resumes/filename.pdf"
+    if (app.resumePath && !app.resumePath.includes("/var/www")) {
+      const newPath = path.join(__dirname, "..", "..", "uploads", app.resumePath);
+      possiblePaths.push(newPath);
+    }
+
+    // Path 2: New format with just extracted filename
+    if (extractedFilename) {
+      possiblePaths.push(path.join(__dirname, "..", "..", "uploads", "resumes", extractedFilename));
+    }
+
+    // Path 3: Try old format as-is (in case it works on some systems)
+    if (app.resumePath && app.resumePath.includes("/var/www")) {
+      possiblePaths.push(app.resumePath);
+    }
+
+    // Find the first path that exists
+    for (const tryPath of possiblePaths) {
+      if (fs.existsSync(tryPath)) {
+        filePath = tryPath;
+        break;
+      }
+    }
+
+    if (!filePath) {
+      console.error("Resume not found at any possible location:", {
+        resumePath: app.resumePath,
+        resumeFileName: app.resumeFileName,
+        extractedFilename,
+        possiblePaths
+      });
+      return res.status(404).json({ 
+        success: false, 
+        message: "Resume file not found on server. It may have been deleted.",
+        debug: {
+          storedPath: app.resumePath,
+          storedFileName: app.resumeFileName,
+          extractedFilename,
+          checkedPaths: possiblePaths
+        }
+      });
+    }
+
+    // Use download with proper error handling
+    const filename = extractedFilename || path.basename(filePath) || "resume.pdf";
+    res.download(filePath, filename, (err) => {
+      if (err) {
+        console.error("File download error:", err);
+        if (!res.headersSent) {
+          res.status(500).json({ success: false, message: "Error downloading file" });
+        }
+      }
+    });
+  } catch (err) {
+    console.error("downloadResume error:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// ─── DOWNLOAD EXTRA DOC ────────────────────────────────────────────────────────
+const downloadExtraDoc = async (req, res) => {
+  try {
+    const { id, docId } = req.params;
+    const app = await JobApplication.findById(id);
+    
+    if (!app) return res.status(404).json({ success: false, message: "Application not found" });
+    
+    const doc = app.extraDocuments.id(docId);
+    if (!doc) return res.status(404).json({ success: false, message: "Document not found" });
+
+    // Check if stored in MongoDB (new format: "mongofile:<id>")
+    if (doc.path && doc.path.startsWith("mongofile:")) {
+      const mongoId = doc.path.replace("mongofile:", "");
+      const mongoFile = await MongoFile.findById(mongoId);
+
+      if (mongoFile) {
+        const filename = doc.fileName || mongoFile.originalName || "document";
+        res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(filename)}"`);
+        res.setHeader("Content-Type", mongoFile.mimeType);
+        res.setHeader("Content-Length", mongoFile.size);
+        return res.send(mongoFile.data);
+      }
+
+      return res.status(404).json({ success: false, message: "Document file not found in database" });
+    }
+
+    // ─── BACKWARD COMPAT: disk path fallback ───
+    const filePath = path.join(__dirname, "..", "..", "uploads", doc.path);
+    
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ success: false, message: "File not found on server" });
+    }
+
+    res.download(filePath, doc.fileName || "document");
+  } catch (err) {
+    console.error("downloadExtraDoc error:", err);
     res.status(500).json({ success: false, message: err.message });
   }
 };
@@ -239,4 +490,6 @@ module.exports = {
   submitApplication,
   listApplications,
   getApplication,
+  downloadResume,
+  downloadExtraDoc,
 };

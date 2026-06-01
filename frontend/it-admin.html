@@ -9,7 +9,6 @@
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="global-ui.css" />
   <style>
-
     body {
       background: #f7f9fc;
     }
@@ -54,29 +53,30 @@
     /* Role Switcher */
     .role-switcher-sidebar {
       position: relative;
-      margin: 14px 0;
-      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
     .role-switch-btn {
-      width: 100%;
-      padding: 10px 14px;
+      padding: 10px 18px;
       border-radius: 12px;
-      background: linear-gradient(90deg, rgba(96, 124, 255, 0.34), rgba(129, 109, 255, 0.24));
-      border: 1px solid rgba(151, 172, 255, 0.44);
-      color: #f7f9ff;
+      background: linear-gradient(165deg, rgba(96, 124, 250, 0.9), rgba(26, 52, 156, 0.92));
+      border: 1px solid rgba(120, 146, 255, 0.35);
+      color: #fff;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 8px;
       transition: all 0.2s ease;
+      box-shadow: 0 4px 14px rgba(27, 42, 100, 0.3);
     }
 
     .role-switch-btn:hover {
-      background: linear-gradient(90deg, rgba(96, 124, 255, 0.5), rgba(129, 109, 255, 0.4));
+      box-shadow: 0 6px 20px rgba(27, 42, 100, 0.45);
+      transform: translateY(-1px);
     }
 
     .role-switch-btn .arrow {
@@ -91,9 +91,9 @@
     .role-switch-dropdown {
       display: none;
       position: absolute;
-      top: calc(100% + 4px);
-      left: 0;
+      top: calc(100% + 6px);
       right: 0;
+      min-width: 200px;
       background: #fff;
       border-radius: 10px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
@@ -153,10 +153,12 @@
       font-weight: 700;
       margin: 2px;
     }
+
     .act-view {
       background: #17a2b8;
       color: #fff;
     }
+
     .act-view:hover {
       background: #138496;
     }
@@ -172,9 +174,11 @@
       justify-content: center;
       padding: 18px;
     }
+
     #reqDetailModal.open {
       display: flex;
     }
+
     #reqDetailInner {
       background: #fff;
       border-radius: 14px;
@@ -186,26 +190,31 @@
       position: relative;
       box-shadow: 0 10px 40px rgba(0, 0, 0, .22);
     }
+
     #reqDetailInner h3 {
       color: #006db7;
       margin: 0 0 16px;
     }
+
     .detail-row {
       display: flex;
       gap: 14px;
       margin: 7px 0;
       font-size: 13px;
     }
+
     .detail-label {
       min-width: 180px;
       font-weight: 700;
       color: #006db7;
     }
+
     .detail-value {
       color: #222;
       flex: 1;
       word-break: break-word;
     }
+
     .modal-close-btn {
       position: absolute;
       right: 16px;
@@ -217,6 +226,7 @@
       color: #555;
       line-height: 1;
     }
+
     .modal-close-btn:hover {
       color: #000;
     }
@@ -233,56 +243,13 @@
 
       <ul class="sidebar-menu">
         <li>
-          <a href="dashbboard.html">
+          <a href="#" class="active">
             <span class="icon">🏠</span> Dashboard
-          </a>
-        </li>
-
-        <li class="hr-only">
-          <a href="offerletter.html">
-            <span class="icon">🔒</span> My Work Space
-          </a>
-        </li>
-
-        <li class="hr-only">
-          <a href="dashbboard.html?section=candidates">
-            <span class="icon">👥</span> Applying Candidates
-          </a>
-        </li>
-
-        <li>
-          <a href="onboardingform.html">
-            <span class="icon">➕</span> Employee Information Form
-          </a>
-        </li>
-
-        <li class="hr-only">
-          <a href="monthlyPayrollInput.html">
-            <span class="icon">📅</span> Monthly Payroll Input
-          </a>
-        </li>
-
-        <li id="createHrUserMenu" class="hr-only" style="display: none;">
-          <a href="dashbboard.html?section=createHrUser">
-            <span class="icon">➕</span> Create HR User
-          </a>
-        </li>
-
-        <li>
-          <a href="profile.html">
-            <span class="icon">👤</span> Profile
           </a>
         </li>
       </ul>
 
-      <!-- Role Switcher -->
-      <div class="role-switcher-sidebar" id="roleSwitcherSidebar">
-        <button class="role-switch-btn" id="roleSwitchBtn" onclick="toggleRoleDropdown()">
-          <span>🔄 <span id="currentRoleText">IT Admin</span></span>
-          <span class="arrow">▼</span>
-        </button>
-        <div class="role-switch-dropdown" id="roleSwitchDropdown"></div>
-      </div>
+
 
       <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
@@ -290,20 +257,38 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <div class="main">
       <div style="padding: 24px;">
-        <h1 style="color: #1a3f9e; margin-bottom: 24px;">List of all projects</h1>
-        <div id="panelApproved" style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
-          <div class="filters" style="margin-bottom: 20px; display: flex; gap: 15px; align-items: center; justify-content: flex-end;">
-            <button class="act-btn" onclick="downloadProjectCodes()" style="background: #27ae60; color: white; margin-right: auto; padding: 13px 12px; font-size: 12px;">📥 Download All Codes</button>
-            <input type="text" id="searchProjectCode" placeholder="Search by Project Name or Code" style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; width: 300px;">
+        <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+          <h1 style="color: #1a3f9e; margin:0;">List of all projects</h1>
+          <div class="role-switcher-sidebar" id="roleSwitcherSidebar">
+            <button class="role-switch-btn" id="roleSwitchBtn" onclick="toggleRoleDropdown()">
+              <span>🔄 <span id="currentRoleText">IT Admin</span></span>
+              <span class="arrow">▼</span>
+            </button>
+            <div class="role-switch-dropdown" id="roleSwitchDropdown"></div>
           </div>
-          <table id="projectCodeTable" border="1" cellpadding="10" style="width: 100%; border-collapse: collapse; text-align: left;">
+        </div>
+        <div id="panelApproved"
+          style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+          <div class="filters"
+            style="margin-bottom: 20px; display: flex; gap: 15px; align-items: center; justify-content: flex-end;">
+            <button class="act-btn" onclick="downloadProjectCodes()"
+              style="background: #27ae60; color: white; margin-right: auto; padding: 13px 12px; font-size: 12px;">📥
+              Download All Project Codes</button>
+            <input type="text" id="searchProjectCode" placeholder="Search by Project Name or Code"
+              style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; width: 300px;">
+          </div>
+          <table id="projectCodeTable" border="1" cellpadding="10"
+            style="width: 100%; border-collapse: collapse; text-align: left;">
             <thead>
               <tr style="background-color: #f8f9fa;">
-                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Ministry/State</th>
                 <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Project Name</th>
-                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Code</th>
-                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Client</th>
-                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Work Order</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Project Code</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Client Name</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Ministry/State</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Revenue Booked</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Period</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Account Manager</th>
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Reporting Manager</th>
                 <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Action</th>
               </tr>
             </thead>
@@ -326,41 +311,41 @@
   <script src="form.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-  const token = localStorage.getItem("token");
-  if (!token) { window.location.href = "index.html"; return; }
+      const token = localStorage.getItem("token");
+      if (!token) { window.location.href = "index.html"; return; }
 
-  // Role guard
-  const activeRole = localStorage.getItem("employeeType");
-  const userRoles = JSON.parse(localStorage.getItem("userRoles") || "[]");
-  const allowedRoles = ["IT Admin", "Admin", "System Admin"];
-  
-  const hasAccess = allowedRoles.includes(activeRole) || userRoles.some(r => allowedRoles.includes(r));
-  
-  if (!hasAccess) {
-    switchRole(activeRole || "Employee");
-    return;
-  }
+      // Role guard
+      const activeRole = localStorage.getItem("employeeType");
+      const userRoles = JSON.parse(localStorage.getItem("userRoles") || "[]");
+      const allowedRoles = ["IT Admin", "Admin", "System Admin"];
 
-  // Sync active role if needed
-  if (activeRole !== "IT Admin" && userRoles.includes("IT Admin")) {
-    localStorage.setItem("employeeType", "IT Admin");
-  }
+      const hasAccess = allowedRoles.includes(activeRole) || userRoles.some(r => allowedRoles.includes(r));
 
-  const name = localStorage.getItem("employeeName") || "Admin";
-  const el = document.querySelector(".admin-name");
-  if (el) el.textContent = name;
+      if (!hasAccess) {
+        switchRole(activeRole || "Employee");
+        return;
+      }
 
-  setupRoleSwitcher();
-  populateRoleSwitcher();
-});
+      // Sync active role if needed
+      if (activeRole !== "IT Admin" && userRoles.includes("IT Admin")) {
+        localStorage.setItem("employeeType", "IT Admin");
+      }
+
+      const name = localStorage.getItem("employeeName") || "Admin";
+      const el = document.querySelector(".admin-name");
+      if (el) el.textContent = name;
+
+      setupRoleSwitcher();
+      populateRoleSwitcher();
+    });
 
     function logout() { localStorage.clear(); window.location.href = "index.html"; }
 
     function getAuthHeaders() {
-        return {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${localStorage.getItem("token")}`
-        };
+      return {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${localStorage.getItem("token")}`
+      };
     }
 
     window.viewRequest = async function (id, fallbackCode) {
@@ -399,7 +384,7 @@
         ['Generated Code', r.generatedCode || r["Project Code"] || '(not yet generated)'],
         ['Work Order', (r.workOrderPath || r.workOrderUrl || r.workOrder) ? (function () {
           const path = r.workOrderPath || r.workOrderUrl || r.workOrder;
-          const fullUrl = path.startsWith('http') ? path : `${window.NISG_API_ORIGIN}/api/${path.startsWith('/') ? path.substring(1) : path}`;
+          const fullUrl = path.startsWith('http') ? path : (path.startsWith('/api') || path.startsWith('api') ? `${window.NISG_API_ORIGIN}/${path.startsWith('/') ? path.substring(1) : path}` : `${window.NISG_API_ORIGIN}/api/${path.startsWith('/') ? path.substring(1) : path}`);
           return `<a href="${fullUrl}" target="_blank" download style="color:#006db7;font-weight:700;">📂 Download Work Order</a>`;
         })() : '—'],
       ];

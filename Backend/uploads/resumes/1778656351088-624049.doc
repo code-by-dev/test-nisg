@@ -1,0 +1,282 @@
+\ufeff<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Offer Letter</title></head><body>
+
+    <!-- PAGE 1 -->
+    <div class="page">
+      <div class="letter-header">
+        <img src="header.png" alt="Company Header">
+      </div>
+      <p>No: NISG/HR/CBC/2026/29</p>
+
+      <p>Date: <span id="todayDate">21/04/2026</span></p>
+
+      <p>To,<br>
+        <b id="p_name">vinay</b><br>
+        <span id="p_address">Gurugram</span><br>
+        Email: <span id="p_email">mvinay@gmail.com</span><br>
+        Mobile: <span id="p_mobile">5631356</span>
+      </p>
+
+      <h3 style="text-align: center;">Letter of Contract</h3>
+
+      <p>Dear <span id="p_salutation">Mr.</span> <b id="p_name2">vinay</b>,</p>
+
+      <p>
+        It is our pleasure to inform you that it has been decided to offer you the
+        position of <b id="p_position">Consultant</b> in National Institute for Smart Government (NISG),
+        on a contract basis till <span id="p_endDate">28 April 2027</span> for the project of <span id="p_project">National Health Authority(ABDM)</span>. Your joining date is
+        <b id="p_joining">29/04/2026</b>.
+      </p>
+
+      <p>
+        Your contract with NISG will be governed by the terms and conditions
+        specified in this letter.
+      </p>
+
+      <h4>1. Location</h4>
+      <p>Your place of work is <span id="p_location">Delhi NCR</span>. However you may be transferred anywhere in India.
+      </p>
+
+      <h4>2. Work Hours</h4>
+      <p>The engagement is full-time, and you will be under the direction of <span id="p_project">Capacity Building
+          Commission</span> regarding the working hours. You must mark your attendance on Aadhar
+        Enabled Biometric Attendance System (AEBAS) at the place of posting. The monthly
+        remuneration will be linked with your attendance marked on AEBAS.</p>
+
+      <h4>3. Probation</h4>
+      <p>You will be on probation for a period of <span id="p_probation">2 Months</span> from the date of joining, which may be
+        extended based on your performance which will be judged in consultation with <span id="p_project">Capacity
+          Building Commission</span>.</p>
+
+
+      <div class="letter-footer">
+        <img src="footer.png" alt="Footer">
+      </div>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div class="page">
+
+      <h4>4. Exclusivity of Contract</h4>
+      <p>
+        Your acceptance of this contract carries with it your agreement not to enter into any third-
+        party contract or undertake any type of employment with any organisation engaged in any
+        form of business activity. You are expected to devote your full time, attention, and abilities to
+        the role and responsibilities assigned to you from time to time.
+      </p>
+
+      <h4>5. Job Description</h4>
+      <p>The job description will be as per Annexure A.</p>
+
+      <h4>6. Compensation</h4>
+      <div id="p_compensation">
+              <p>Your Cost to Company (CTC) is <b>INR 7,20,002/- Per Annum</b>.</p>
+              <table class="compensation-table" style="width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 20px; font-size: 14px;" border="1">
+                <thead>
+                  <tr style="background-color: #f2f2f2;">
+                    <th style="padding: 8px; text-align: left;">S. No.</th>
+                    <th style="padding: 8px; text-align: left;">Component</th>
+                    <th style="padding: 8px; text-align: right;">Monthly (INR)</th>
+                    <th style="padding: 8px; text-align: right;">Annual (INR)</th>
+                    <th style="padding: 8px; text-align: left;">Comment</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="padding: 8px;">1</td>
+                    <td style="padding: 8px;">Basic Pay</td>
+                    <td style="padding: 8px; text-align: right;">30,000</td>
+                    <td style="padding: 8px; text-align: right;">3,60,001</td>
+                    <td style="padding: 8px;">50% of the CTC</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 8px;">2</td>
+                    <td style="padding: 8px;">Allowances</td>
+                    <td style="padding: 8px; text-align: right;">24,957</td>
+                    <td style="padding: 8px; text-align: right;">2,99,485</td>
+                    <td style="padding: 8px;"></td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 8px;">3</td>
+                    <td style="padding: 8px;">Employer’s contribution<br>to provident fund</td>
+                    <td style="padding: 8px; text-align: right;">3,600</td>
+                    <td style="padding: 8px; text-align: right;">43,200</td>
+                    <td style="padding: 8px;">12% of Basic</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 8px;">4</td>
+                    <td style="padding: 8px;">Gratuity</td>
+                    <td style="padding: 8px; text-align: right;">1,443</td>
+                    <td style="padding: 8px; text-align: right;">17,316</td>
+                    <td style="padding: 8px;">4.81% of Basic</td>
+                  </tr>
+                  
+                  <tr>
+                    <td style="padding: 8px;">5</td>
+                    <td style="padding: 8px;">Medical Insurance</td>
+                    <td style="padding: 8px; text-align: right;">-</td>
+                    <td style="padding: 8px; text-align: right;">-</td>
+                    <td style="padding: 8px;">Borne by Partly by Department</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr style="font-weight: bold; background-color: #f9f9f9;">
+                    <td colspan="2" style="padding: 8px; text-align: right;">Total</td>
+                    <td style="padding: 8px; text-align: right;">60,000</td>
+                    <td style="padding: 8px; text-align: right;">7,20,002</td>
+                    <td style="padding: 8px;"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+      <h4>7. Performance Management</h4>
+      <p>Your performance shall be reviewed as per feedback of <span id="p_project">Capacity Building
+          Commission</span>.</p>
+
+      <h4>8. Leaves</h4>
+      <p>You shall be entitled to leave at the rate of 1.5 days of each completed month on pro-rata
+        basis. Such leave will get lapsed at the end of the tenure/ end of the year.</p>
+
+      <h4>9.Entilement for TA / DA</h4>
+
+      <p>
+        In case you are directed to visit places outside Delhi for work related to the <span id="p_project">Capacity
+          Building Commission</span>:
+
+        i. The visit will be on reimbursement basis.
+        ii. You shall be eligible for reimbursement of hotel accommodation, ONLY if no
+        accommodation is provided by the concerned Govt/Institutions.
+      </p>
+
+    </div>
+
+    <!-- PAGE 3 -->
+    <div class="page">
+
+      <h4>10. Taxation</h4>
+      <p>Any amount payable to you towards the commercial value of your Contract shall be subject
+        to deduction of prevailing taxes under the applicable law. All other requirements under the
+        Indian Tax laws, including compliances, filing of tax returns assessments etc., of your
+        personal income will be fulfilled by you.</p>
+
+      <h4>11. Disclosure of Salary</h4>
+      <p>The salary offered to you must not be discussed/disclosed to others in the Company and/ or at
+        workplace.</p>
+
+      <h4>12. Change of Address</h4>
+      <p>You are required to intimate in writing to NISG HR of any change in address within a week
+        from change of the same, failing which any communication sent on the last recorded address
+        or email address shall be deemed to have been served.</p>
+
+      <h4>13. Document Submission</h4>
+      <p>
+        You are required to produce original certificates relating to educational qualifications and
+        work experience for verification, and submit self-certified photocopies of the same, as
+        mentioned in your biodata. You are also requested to submit a relieving letter from your
+        previous employers at the time of joining/ verification by NISG.
+      </p>
+
+      <h4>14. Background Verification</h4>
+      <p>
+        The Contract is valid subject to your clearing the background verification process. At any
+        point of time if the information provided by you is found to be incorrect, the Contract may be
+        terminated with immediate effect.
+
+      </p><h4>15.Adherence to Code of Conduct</h4>
+      <p>
+        You will be expected to familiarize yourself with the terms and conditions of your contract.
+        You shall also be governed by the administrative instructions, rules and regulations of the
+        Company and <span id="p_project">Capacity Building Commission</span>. Your acceptance of this contract
+        carries with it
+        your consent to adhere with the above. Any instance of non-compliance/ breach will entail
+        appropriate action including the termination without any notice.
+      </p>
+
+      <h4>16. Contract Conclusion, Non-Renewal and Notice Period</h4>
+      <p>
+        Either party can terminate the contract by giving <span id="p_notice_period">2 Months</span> notice or basic
+        salary in lieu
+        thereof, in case it decides to conclude or terminate the contract prior to the expiry of the
+        contract. On expiry of the contract period, no notice period shall be required for conclusion or
+        termination of the contract by either side. If renewal is not agreed between the parties, the
+        Contract shall be considered as concluded on Contract expiry/ completion date.
+      </p>
+
+    </div>
+
+    <!-- PAGE 4 -->
+    <div class="page">
+      <h4>17. Termination Without Notice</h4>
+      <p>The Company may terminate this contract with immediate effect and without any prior notice
+        without any financial liability towards notice period or otherwise if:</p>
+      <ul>
+        <li>a) You, by any of your act/s of omission or commission/ negligence violate the terms of
+          this contract or company policies.</li>
+        <li>b) The Background Verification Report is not satisfactory.</li>
+        <li>c) Any documents/ declaration given, or information furnished by you is found to be false or if you have
+          willfully suppressed or concealed any material information related to your appointment.</li>
+        <li>d) You are convicted/ accused of any criminal/ civil offence.
+          e) Your involvement in any other unethical and/ or fraudulent practices.</li>
+        <li>f) Your unauthorized absence from duty.</li>
+        <li>g) Violation of the terms and conditions of the contract.</li>
+      </ul>
+
+      <h4>18. Exit Formalities</h4>
+      <p>
+        All documents and property belonging to the company must be returned
+        upon separation.
+      </p>
+
+      <h4>19. Confidentiality</h4>
+      <p>
+        You will not disclose any confidential information available to you, to any third
+        party without the prior written consent of the Company/ <span id="p_project">Capacity Building
+          Commission</span>. You will use the confidential information only for the purpose of
+        rendering services under this contract.
+      </p>
+
+      <h4>20. Conduct</h4>
+
+      <ul>
+        <li>No discrimination or harassment</li>
+        <li>No participation in strikes</li>
+        <li>No public criticism of company policies</li>
+      </ul>
+
+      <h4>21. Other Terms &amp; Conditions</h4>
+
+      <p>
+        All intellectual property produced during engagement will belong to NISG.
+      </p>
+      <p id="p_extra_terms" style="display: block; margin-top: 10px;">ABCDQWERTY</p>
+    </div>
+    <!-- PAGE 5 -->
+    <div class="page">
+
+      <h4>22. Acceptance of Contract and Onboarding</h4>
+
+      <p>You must submit the following documents:</p>
+
+      <ul>
+        <li>Educational Certificates</li>
+        <li>ID Proof (Aadhar / PAN / Passport)</li>
+        <li>Address Proof</li>
+        <li>SBI Salary Account</li>
+        <li>EPF Details</li>
+        <li>Passport Size Photos</li>
+      </ul>
+
+      <p>
+        We welcome you to be part of the NISG team.
+      </p>
+
+      <br><br>
+
+      <div style="text-align: right; margin-top: 40px;">
+        <p>Yours sincerely</p>
+        <p><b>General Manager / Head - HR</b></p>
+      </div>
+
+    </div>
+
+  </body></html>

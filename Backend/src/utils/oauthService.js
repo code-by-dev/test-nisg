@@ -10,8 +10,7 @@
 
 
 // ─── Microsoft (Outlook) ───────────────────────────────────────────────────────
-
-const MS_AUTH_BASE = "https://login.microsoftonline.com/common/oauth2/v2.0";
+const MS_AUTH_BASE = "https://login.microsoftonline.com/9485bfd8-17cc-40af-bba8-8d29e12276bd/oauth2/v2.0";
 
 function _msRedirectUri() {
   const callbackBase = process.env.OAUTH_CALLBACK_BASE || "http://localhost:5000";
@@ -19,8 +18,8 @@ function _msRedirectUri() {
 }
 
 function _msCredentials() {
-  const clientId = process.env.MICROSOFT_CLIENT_ID;
-  const clientSecret = process.env.MICROSOFT_CLIENT_SECRET;
+  const clientId = "2d5447d1-80c8-4420-9f00-e774ebd2ca7c";
+  const clientSecret = "Nlu8Q~DFgXH4sZcr6RTPk3h9LWszjLmVcIkqqb1Q";
   if (!clientId || !clientSecret) {
     throw new Error("MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET must be set in .env");
   }

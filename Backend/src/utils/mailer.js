@@ -51,7 +51,7 @@ function getTransporter() {
  * Send email using the system SMTP account.
  * Used for password reset OTPs and other system-level emails.
  */
-async function sendMail({ to, subject, text, html, replyTo, from }) {
+async function sendMail({ to, cc, subject, text, html, replyTo, from }) {
   const transporter = getTransporter();
   if (!transporter) {
     const err = new Error("SMTP_NOT_CONFIGURED");
@@ -62,6 +62,7 @@ async function sendMail({ to, subject, text, html, replyTo, from }) {
   const mailOptions = {
     from: from || process.env.SMTP_FROM || process.env.SMTP_USER,
     to,
+    cc,
     subject,
     text,
     html,
@@ -145,6 +146,19 @@ async function _sendViaOutlook(accessToken, emailAddress, mailOptions) {
     },
     toRecipients,
   };
+
+  if (mailOptions.cc) {
+    const ccRecipients = String(mailOptions.cc)
+      .split(",")
+      .map((e) => e.trim())
+      .filter(Boolean)
+      .map((email) => ({
+        emailAddress: { address: email },
+      }));
+    if (ccRecipients.length > 0) {
+      message.ccRecipients = ccRecipients;
+    }
+  }
 
   if (mailOptions.replyTo) {
     message.replyTo = [

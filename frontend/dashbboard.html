@@ -8,6 +8,7 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="global-ui.css">
+  <script src="config.js"></script>
   <script src="form.js"></script>
 
   <script>
@@ -844,7 +845,7 @@
         </li>
         <li class="hr-only">
           <a href="#" onclick="showSection('candidates')">
-            <span class="icon">👥</span> Applying Candidates
+            <span class="icon">👥</span> Applications Received
           </a>
         </li>
         <li>
@@ -862,6 +863,12 @@
         <li id="createHrUserMenu" class="hr-only" style="display: none;">
           <a href="#" data-section="createHrUser" onclick="showSection('createHrUser')">
             <span class="icon">➕</span> Create HR User
+          </a>
+        </li>
+
+        <li class="hr-only">
+          <a href="file-manager.html" data-section="files">
+            <span class="icon">📁</span> File Manager
           </a>
         </li>
 
@@ -996,49 +1003,81 @@
 
 
       <div id="candidatesSection" style="display:none;">
+        <div class="tabs-container" style="margin: 0 24px 20px;">
+          <button class="tab-btn active" onclick="switchCandidateTab('jobs')" id="candTabJobsBtn">🌐 Job Posts</button>
+          <button class="tab-btn" onclick="switchCandidateTab('apps')" id="candTabAppsBtn">📋 Applications
+            Received</button>
+        </div>
 
-        <!-- My Vacancies (Posted Jobs) -->
-        <div style="margin-bottom:32px;">
-          <div
-            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
-            <h2>🌐 Posted Vacancies</h2>
-          </div>
-          <div id="vacancyCards">
-            <div style="text-align:center; padding:30px; color:#8fa2d8; grid-column:1/-1;">Loading...</div>
+        <div id="candTabJobs" style="padding: 0 24px;">
+          <!-- My Vacancies (Posted Jobs) -->
+          <div style="margin-bottom:32px;">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+              <h2 style="color: #121b45; font-size: 20px; margin: 0;">🌐 Posted Vacancies</h2>
+              <div style="position:relative;">
+                <span
+                  style="position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:14px; color:#8fa2d8;">🔍</span>
+                <input type="text" id="vacanciesSearch" placeholder="Search project or position..."
+                  oninput="filterVacancies()"
+                  style="padding:8px 14px 8px 32px; border:1px solid rgba(124,149,255,0.35); border-radius:8px; font-size:13px; width:240px; background:#fff; color:#121b45; outline:none; box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+              </div>
+            </div>
+
+            <div
+              style="overflow-x:auto; background: #fff; border-radius: 12px; border: 1px solid rgba(137, 156, 238, 0.18); box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+              <table id="vacanciesTable" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                  <tr style="background: rgba(15, 24, 61, 0.05); border-bottom: 1px solid rgba(137, 156, 238, 0.18);">
+                    <th style="padding: 14px; text-align: center; font-size: 16px; color: #121b45;">#</th>
+                    <th style="padding: 14px; text-align: center; font-size: 16px; color: #121b45;">Project Name</th>
+                    <th style="padding: 14px; text-align: center; font-size: 16px; color: #121b45;">Position</th>
+                    <th style="padding: 14px; text-align: center; font-size: 16px; color: #121b45;">View</th>
+                    <th style="padding: 14px; text-align: center; font-size: 16px; color: #121b45;">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="vacanciesBody">
+                  <tr>
+                    <td colspan="5" style="text-align:center; padding:30px; color:#8fa2d8;">Loading vacancies...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
-        <!-- Applications Table -->
-        <div class="cand-table-wrap">
-          <div
-            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
-            <h2>📋 Received Applications</h2>
-            <input type="text" id="candidateSearch" class="cand-search" placeholder="Search by name, email, project..."
-              oninput="filterCandidates()">
-          </div>
+        <div id="candTabApps" style="display:none; padding: 0 24px;">
+          <!-- Applications Table -->
+          <div class="cand-table-wrap">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+              <h2 style="color: #121b45; font-size: 20px; margin: 0;">📋 Applications Received</h2>
+              <input type="text" id="candidateSearch" class="cand-search"
+                placeholder="Search by name, email, project..." oninput="filterCandidates()">
+            </div>
 
-          <div style="overflow-x:auto;">
-            <table id="candidatesTable">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Phone</th>
-                  <th>Applying For</th>
-                  <th>Project</th>
-                  <th>Applied On</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="candidatesBody">
-                <tr>
-                  <td colspan="8" style="text-align:center; padding:30px;">Loading candidates...</td>
-                </tr>
-              </tbody>
-            </table>
+            <div style="overflow-x:auto;">
+              <table id="candidatesTable">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Applying For</th>
+                    <th>Project</th>
+                    <th>Applied On</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="candidatesBody">
+                  <tr>
+                    <td colspan="8" style="text-align:center; padding:30px;">Loading candidates...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-
         </div>
       </div>
 
@@ -1059,76 +1098,223 @@
              yeh functions add karo:
    ===================================================================== -->
       <script>
+
+        async function downloadResume(applicationId, fileName) {
+          try {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_BASE}/jobs/applications/${applicationId}/resume/download`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (!res.ok) {
+              let msg = 'Resume download failed';
+              try {
+                const errData = await res.json();
+                if (errData && errData.message) msg += ': ' + errData.message;
+              } catch (e) {
+                msg += ' (Status: ' + res.status + ')';
+              }
+              alert(msg);
+              return;
+            }
+
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName || 'resume.pdf';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+          } catch (err) {
+            alert('Error: ' + err.message);
+          }
+        }
+
         let allCandidates = [];
 
         // Load vacancies and candidates when candidates section opens
-        const _origShowSection = window.showSection;
-        window.showSection = function (section) {
-          _origShowSection && _origShowSection(section);
-          if (section === 'candidates') {
-            loadVacancies();
-            loadCandidates();
+
+
+        // Health check to verify backend is running
+        async function checkBackendHealth() {
+          try {
+            const res = await fetch(`${API_BASE}/auth/health`, {
+              method: 'GET',
+              headers: { 'Content-Type': 'application/json' }
+            });
+            return res.ok;
+          } catch (err) {
+            console.error('[Health Check] Backend not responding:', err.message);
+            return false;
           }
-        };
+        }
+
+        let allVacancies = [];
+
+        function copyJobLink(token, btn) {
+          const url = `${window.location.origin}/job-description.html?token=${token}`;
+          navigator.clipboard.writeText(url).then(() => {
+            const oldText = btn.innerHTML;
+            btn.innerHTML = '✅ Copied!';
+            const oldBg = btn.style.background;
+            btn.style.background = '#28a745';
+            setTimeout(() => {
+              btn.innerHTML = oldText;
+              btn.style.background = oldBg;
+            }, 2000);
+          }).catch(err => {
+            console.error('Copy failed:', err);
+            alert('Failed to copy link. Please copy manually.');
+          });
+        }
+
+        function filterVacancies() {
+          const query = (document.getElementById('vacanciesSearch').value || '').toLowerCase().trim();
+          const rows = document.querySelectorAll('#vacanciesBody tr[data-vacancy-id]');
+          rows.forEach(row => {
+            const project = (row.dataset.project || '').toLowerCase();
+            const position = (row.dataset.position || '').toLowerCase();
+            row.style.display = (!query || project.includes(query) || position.includes(query)) ? '' : 'none';
+          });
+        }
 
         async function loadVacancies() {
-          const container = document.getElementById('vacancyCards');
+          const tbody = document.getElementById('vacanciesBody');
           try {
+            console.log('[loadVacancies] Starting...', { API_BASE });
+
+            const isHealthy = await checkBackendHealth();
+            if (!isHealthy) {
+              tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;color:#c62828;"><strong>⚠️ Backend Server Not Responding</strong></td></tr>';
+              return;
+            }
+
             const token = localStorage.getItem('token');
             const res = await fetch(`${API_BASE}/jobs/my-vacancies`, {
               headers: { 'Authorization': `Bearer ${token}` }
             });
-            const data = await res.json();
 
-            if (!data.success || data.vacancies.length === 0) {
-              container.innerHTML = '<div style="text-align:center;padding:30px;color:#888;grid-column:1/-1;">Koi posted vacancy nahi hai abhi</div>';
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+            const data = await res.json();
+            if (!data.success || !data.vacancies || data.vacancies.length === 0) {
+              tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;color:#888;">No posted vacancies yet</td></tr>';
               return;
             }
 
-            container.innerHTML = data.vacancies.map(v => {
-              const baseUrl = window.location.origin;
-              const pubLink = `${baseUrl}/job-description.html?token=${v.uniqueLink}`;
+            allVacancies = data.vacancies;
+            tbody.innerHTML = data.vacancies.map((v, i) => {
               const isOn = v.isEnabled;
-              const date = new Date(v.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+              const positionText = (v.designations || []).join(', ');
               return `
-  <div class="vacancy-card">
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-      <div class="vacancy-card-title">${v.projectName}</div>
-      <span class="${isOn ? 'vacancy-badge-active' : 'vacancy-badge-closed'}">${isOn ? 'Active' : 'Closed'}</span>
-    </div>
-    <div class="vacancy-card-desig">${(v.designations || []).join(', ')}</div>
-    <div class="vacancy-card-meta">Posted: ${date} &nbsp;|&nbsp; ${v.applicationCount || 0} applications</div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button onclick="copyVacancyLink('${pubLink}')" class="vacancy-btn-link">📋 Copy Link</button>
-      <button onclick="toggleVacancy('${v._id}', this)" class="${isOn ? 'vacancy-btn-disable' : 'vacancy-btn-enable'}">${isOn ? '🔒 Disable' : '✅ Enable'}</button>
-    </div>
-  </div>`;
+                <tr style="border-bottom: 1px solid rgba(137, 156, 238, 0.12);" data-vacancy-id="${v._id}" data-project="${v.projectName.toLowerCase()}" data-position="${positionText.toLowerCase()}">
+                  <td style="padding: 14px; font-size: 13px; text-align: center;">${i + 1}</td>
+                  <td style="padding: 14px; font-size: 13px; font-weight: 600; text-align: center;">${v.projectName}</td>
+                  <td style="padding: 14px; font-size: 13px; font-weight: 600; text-align: center; color: #121b45;">
+                    ${positionText}
+                  </td>
+                  <td style="padding: 14px; text-align: center;">
+                    <button onclick="viewJobDetails('${v._id}')" class="cand-view-btn">View Details</button>
+                  </td>
+                  <td style="padding: 14px; text-align: center;">
+                    <button onclick="toggleVacancy('${v._id}', this)" class="${isOn ? 'vacancy-btn-disable' : 'vacancy-btn-enable'}" style="width: 100px; padding: 6px; font-size: 11px;">
+                      ${isOn ? '🔒 Disable' : '✅ Enable'}
+                    </button>
+                  </td>
+                </tr>`;
             }).join('');
           } catch (err) {
-            container.innerHTML = '<div style="text-align:center;padding:30px;color:#c62828;grid-column:1/-1;">Error loading vacancies</div>';
+            console.error('[loadVacancies] Error:', err);
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:30px;color:#c62828;">Error loading vacancies</td></tr>`;
           }
+        }
+
+        function viewJobDetails(id) {
+          const v = allVacancies.find(x => x._id === id);
+          if (!v) return;
+
+          const modal = document.getElementById('candidateDetailModal');
+          const title = modal.querySelector('h2');
+          const content = document.getElementById('candidateDetailContent');
+
+          title.innerHTML = '📋 Job Post Details';
+
+          const row = (label, val) => val
+            ? `<div style="display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #f0f0f0;">
+                 <div style="min-width:180px;font-weight:600;color:#006db7;font-size:13px;">${label}</div>
+                 <div style="color:#333;font-size:13px;flex:1;white-space:pre-wrap;">${val}</div>
+               </div>`
+            : '';
+
+          content.innerHTML = `
+            <div style="display:grid; grid-template-columns:1fr; gap:2px;">
+              ${row('Project Name', v.projectName)}
+              ${row('Project Code', v.projectCode)}
+              ${row('Positions', (v.designations || []).join(', '))}
+              ${row('Job Description', v.jobDescription)}
+              ${row('Qualifications', v.qualifications)}
+              ${row('Experience Required', v.experience)}
+              ${row('Location', v.location)}
+              ${row('HR SPOC', v.hrSpoc)}
+              ${row('Status', v.isEnabled ? '<span style="color:green;font-weight:bold;">Active</span>' : '<span style="color:red;font-weight:bold;">Disabled</span>')}
+              ${row('Share Link', v.uniqueLink ? `
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="color:#666; font-size:11px; flex:1; word-break:break-all;">${window.location.origin}/job-description.html?token=${v.uniqueLink}</span>
+                  <button onclick="copyJobLink('${v.uniqueLink}', this)" class="cand-view-btn" style="padding:4px 8px; font-size:11px; white-space:nowrap;">📋 Copy Link</button>
+                </div>
+              ` : '<span style="color:#888;">Link not available</span>')}
+              ${row('Posted On', new Date(v.createdAt).toLocaleString('en-IN'))}
+              ${row('Total Applications', v.applicationCount || 0)}
+            </div>`;
+
+          modal.style.display = 'flex';
         }
 
         async function loadCandidates() {
           const tbody = document.getElementById('candidatesBody');
           try {
-            const token = localStorage.getItem('token');
-            const res = await fetch(`${API_BASE}/jobs/applications`, {
-              headers: { 'Authorization': `Bearer ${token}` }
-            });
-            const data = await res.json();
+            console.log('[loadCandidates] Starting...', { API_BASE });
 
-            if (!data.success || data.applications.length === 0) {
-              tbody.innerHTML = '';
-              document.getElementById('noCandidates').style.display = 'block';
+            // Check if backend is running
+            const isHealthy = await checkBackendHealth();
+            if (!isHealthy) {
+              tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#c62828;"><strong>⚠️ Backend Server Not Responding</strong><br><small>Please ensure backend is running on port 5000</small></td></tr>';
               return;
             }
 
-            document.getElementById('noCandidates').style.display = 'none';
+            const token = localStorage.getItem('token');
+            if (!token) {
+              tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#c62828;">❌ Authentication token missing</td></tr>';
+              return;
+            }
+
+            const res = await fetch(`${API_BASE}/jobs/applications`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (!res.ok) {
+              throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+            }
+
+            const data = await res.json();
+            console.log('[loadCandidates] Response:', data);
+
+            if (!data.success) {
+              throw new Error(data.message || 'Failed to load applications');
+            }
+
+            if (!data.applications || data.applications.length === 0) {
+              tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#888;">No applications yet</td></tr>';
+              return;
+            }
+
             allCandidates = data.applications;
             renderCandidates(allCandidates);
           } catch (err) {
-            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#c62828;">Error loading candidates</td></tr>';
+            console.error('[loadCandidates] Error:', err);
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:30px;color:#c62828;"><strong>❌ Error loading candidates</strong><br><small>${err.message}</small></td></tr>`;
           }
         }
 
@@ -1169,7 +1355,10 @@
 
         async function viewCandidate(id) {
           const modal = document.getElementById('candidateDetailModal');
+          const title = modal.querySelector('h2');
           const content = document.getElementById('candidateDetailContent');
+
+          title.innerHTML = '👤 Candidate Details';
           content.innerHTML = '<div style="text-align:center;padding:30px;color:#888;">Loading...</div>';
           modal.style.display = 'flex';
 
@@ -1207,8 +1396,19 @@
         ${row('Preferred Location', a.preferredLocation)}
         ${a.gradBranch ? row('Graduate Branch', a.gradBranch + (a.gradGpa ? ' | GPA: ' + a.gradGpa : '')) : ''}
         ${a.pgBranch ? row('Post Grad Branch', a.pgBranch + (a.pgGpa ? ' | GPA: ' + a.pgGpa : '')) : ''}
-        ${a.resumeFileName ? row('Resume', `<a href="/uploads/resumes/${a.resumeFileName}" target="_blank" style="color:#006db7;">📄 ${a.resumeFileName}</a>`) : ''}
+        ${a.resumeFileName ? row('Resume', `<button onclick="downloadResume('${a._id}', '${a.resumeFileName}')" style="padding:6px 14px; background:#006db7; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:13px;">📄 Download Resume</button>`) : ''}
         ${row('Applied On', new Date(a.createdAt).toLocaleString('en-IN'))}
+        ${a.extraDocuments && a.extraDocuments.length > 0
+                ? row('Additional Docs', a.extraDocuments.map(doc => `
+              <div style="margin-bottom:6px;">
+                <a href="${API_BASE}/jobs/applications/${a._id}/extra-doc/${doc._id}" target="_blank" style="color:#006db7; text-decoration:none; display:flex; align-items:center; gap:6px;">
+                  <span>📄</span>
+                  <span style="text-decoration:underline;">${doc.title || doc.fileName}</span>
+                </a>
+              </div>
+            `).join(''))
+                : ''
+              }
       </div>`;
           } catch (err) {
             content.innerHTML = '<div style="color:#c62828;text-align:center;padding:20px;">Error loading details</div>';
@@ -1224,7 +1424,11 @@
             const token = localStorage.getItem('token');
             const res = await fetch(`${API_BASE}/jobs/${id}/toggle`, {
               method: 'PATCH',
-              headers: { 'Authorization': `Bearer ${token}` }
+              headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({})
             });
             const data = await res.json();
             if (data.success) {
@@ -1250,6 +1454,13 @@
         document.getElementById('candidateDetailModal')?.addEventListener('click', function (e) {
           if (e.target === this) closeCandidateModal();
         });
+        window.switchCandidateTab = function (tab) {
+          document.getElementById('candTabJobs').style.display = (tab === 'jobs') ? 'block' : 'none';
+          document.getElementById('candTabApps').style.display = (tab === 'apps') ? 'block' : 'none';
+
+          document.getElementById('candTabJobsBtn').classList.toggle('active', tab === 'jobs');
+          document.getElementById('candTabAppsBtn').classList.toggle('active', tab === 'apps');
+        };
       </script>
 
       <!-- Create HR User Section -->
@@ -1320,11 +1531,11 @@
                   <option value="HR Admin">Admin - Delhi</option>
                   <option value="HR Admin">Admin - Hyderabad</option>
                   <option value="HR Admin">CBKM - Chamu</option>
-                  <option value="HR Admin">Consulting - BHR - Delhi(Bipin)</option>
-                  <option value="HR Admin">Consulting - BHR - Hyderabad</option>
+                  <option value="HR Admin">BHR - Delhi(Bipin)</option>
+                  <option value="HR Admin">BHR - Hyderabad</option>
                   <option value="HR Admin">Consulting - Manish Kumar</option>
                   <option value="HR Admin">Consulting - Murali</option>
-                  <option value="HR Admin">Consulting - Shrinath</option>
+                  <option value="HR Admin">Consulting - Srinath</option>
                   <option value="HR Admin">Consulting - Veerraju</option>
                   <option value="HR Admin">Consulting - Vinay Kumar</option>
                   <option value="HR Admin">HR - Shrawan</option>
@@ -1544,6 +1755,11 @@
       if (profile) profile.style.display = section === "profile" ? "block" : "none";
       if (createHr) createHr.style.display = section === "createHrUser" ? "block" : "none";
       if (candidates) candidates.style.display = section === "candidates" ? "block" : "none";
+      // Candidates section load
+      if (section === 'candidates') {
+        loadVacancies();
+        loadCandidates();
+      }
 
       if (section === "profile") {
         loadProfileSection();
@@ -1551,7 +1767,6 @@
 
       setActiveMenu(section);
     }
-
     // Update user profile with logged-in user info
     function updateUserProfile() {
       const employeeName = localStorage.getItem("employeeName") || "Staff";
@@ -2232,19 +2447,19 @@
       const isEmployee = (role === 'Employee' || actor === 'employee');
 
       // Sidebar items order:
-      // 0=Dashboard, 1=MyWorkspace, 2=ApplyingCandidates, 3=EmployeeInfoForm, 4=Payroll, 5=CreateHRUser, 6=Profile
+      // 0=Dashboard, 1=MyWorkspace, 2=ApplyingCandidates, 3=EmployeeInfoForm, 4=Payroll, 5=CreateHRUser, 6=FileManager, 7=Profile
       const roleVisibility = {
-        'HR Admin': [true, true, true, true, true, true, true],
-        'HR User': [true, true, true, true, true, false, true],
-        'HR': [true, true, true, true, true, false, true],
-        'System Admin': [true, true, true, true, true, true, true],
-        'Admin': [true, true, true, true, true, true, true],
-        'Office Admin': [true, true, false, false, false, false, true],
-        'IT Admin': [true, true, false, false, false, false, true],
-        'Employee': [true, false, false, true, false, false, true],
-        'Office User': [true, true, false, false, false, false, true],
-        'Vertical Admin': [true, true, false, true, false, false, true],
-        'Vertical Head': [true, true, false, true, false, false, true],
+        'HR Admin': [true, true, true, true, true, true, false, true],
+        'HR User': [true, true, true, true, true, false, false, true],
+        'HR': [true, true, true, true, true, false, false, true],
+        'System Admin': [true, true, true, true, true, true, true, true],
+        'Admin': [true, true, true, true, true, true, false, true],
+        'Office Admin': [true, true, false, false, false, false, false, true],
+        'IT Admin': [true, true, false, false, false, false, false, true],
+        'Employee': [true, false, false, true, false, false, false, true],
+        'Office User': [true, true, false, false, false, false, false, true],
+        'Vertical Admin': [true, true, false, true, false, false, false, true],
+        'Vertical Head': [true, true, false, true, false, false, false, true],
       };
 
       const visibility = roleVisibility[role] || (isEmployee ? roleVisibility['Employee'] : [true, true, true, true, true, true]);

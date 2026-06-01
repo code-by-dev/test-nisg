@@ -1,33 +1,222 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Application Form — NISG</title>
   <style>
-    body { font-family: Arial, Helvetica, sans-serif; background:#f4f6f9; margin:0; padding:0; font-size:16px; }
-    header { background:#fff; padding:12px 30px; box-shadow:0 2px 4px #006db7; }
-    .container { max-width:800px; margin:20px auto 80px; background:#fff; padding:40px; border-radius:8px; box-shadow:0px 4px 12px rgba(0,109,183,0.3); }
-    h2 { text-align:center; color:#006DB7; margin-bottom:30px; font-size:30px; }
-    .form-group { display:flex; flex-direction:column; margin-bottom:18px; }
-    label { font-weight:bold; margin-bottom:5px; color:#333; }
-    input, select, textarea { padding:10px; font-size:15px; border:1px solid #ccc; border-radius:4px; }
-    textarea { resize:vertical; }
-    .form-row { display:flex; gap:20px; }
-    .form-row .form-group { flex:1; }
-    .education-section { margin-top:8px; padding:16px; border:1px solid #ddd; border-radius:6px; background:#fafafa; }
-    .education-title { font-weight:bold; font-size:15px; margin-bottom:10px; color:#006db7; }
-    .required { color:red; }
-    .submit-btn { width:100%; margin-top:20px; padding:14px; font-size:18px; background:#006DB7; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:bold; }
-    .submit-btn:hover { background:#005a96; }
-    .submit-btn:disabled { background:#ccc; cursor:not-allowed; }
-    .info-bar { background:#e3f0fb; border:1px solid #b3d4f5; border-radius:6px; padding:10px 16px; margin-bottom:20px; font-size:14px; color:#0056a3; }
-    .success-box { display:none; text-align:center; padding:40px; }
-    .success-box h3 { color:#2e7d32; font-size:24px; }
-    .success-box p { color:#555; font-size:15px; }
-    .error-msg { color:red; font-size:13px; margin-top:4px; display:none; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+      font-size: 16px;
+    }
+
+    header {
+      background: #fff;
+      padding: 12px 30px;
+      box-shadow: 0 2px 4px #006db7;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 20px auto 80px;
+      background: #fff;
+      padding: 40px;
+      border-radius: 8px;
+      box-shadow: 0px 4px 12px rgba(0, 109, 183, 0.3);
+    }
+
+    h2 {
+      text-align: center;
+      color: #006DB7;
+      margin-bottom: 30px;
+      font-size: 30px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 18px;
+    }
+
+    label {
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: #333;
+    }
+
+    input,
+    select,
+    textarea {
+      padding: 10px;
+      font-size: 15px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 20px;
+    }
+
+    .form-row .form-group {
+      flex: 1;
+    }
+
+    .education-section {
+      margin-top: 8px;
+      padding: 16px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      background: #fafafa;
+    }
+
+    .education-title {
+      font-weight: bold;
+      font-size: 15px;
+      margin-bottom: 10px;
+      color: #006db7;
+    }
+
+    .required {
+      color: red;
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      font-size: 18px;
+      background: #006DB7;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .submit-btn:hover {
+      background: #005a96;
+    }
+
+    .submit-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .info-bar {
+      background: #e3f0fb;
+      border: 1px solid #b3d4f5;
+      border-radius: 6px;
+      padding: 10px 16px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: #0056a3;
+    }
+
+    .success-box {
+      display: none;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .success-box h3 {
+      color: #2e7d32;
+      font-size: 24px;
+    }
+
+    .success-box p {
+      color: #555;
+      font-size: 15px;
+    }
+
+    .error-msg {
+      color: red;
+      font-size: 13px;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .additional-docs-section {
+      margin-top: 25px;
+      padding: 20px;
+      border: 1px dashed #006db7;
+      border-radius: 8px;
+      background: #f9fbff;
+      margin-bottom: 20px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .section-header label {
+      margin-bottom: 0;
+      color: #006db7;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .btn-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      cursor: pointer;
+      color: white;
+      font-weight: bold;
+      transition: opacity 0.2s;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .btn-add {
+      background-color: #28a745;
+    }
+
+    .btn-remove {
+      background-color: #dc3545;
+    }
+
+    .btn-circle:hover {
+      opacity: 0.8;
+    }
+
+    .doc-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
   </style>
 </head>
+
 <body>
 
   <header>
@@ -91,12 +280,14 @@
         <div id="graduate-fields" class="education-section" style="display:none;">
           <div class="education-title">Graduate Details</div>
           <div class="form-row">
-            <div class="form-group"><label>From</label><input type="date" name="gradFrom"></div>
-            <div class="form-group"><label>To</label><input type="date" name="gradTo"></div>
+            <div class="form-group"><label>Year of Completion</label><select name="gradTo" class="year-select"></select>
+            </div>
           </div>
           <div class="form-row">
-            <div class="form-group"><label>Branch</label><input type="text" name="gradBranch" placeholder="Enter branch"></div>
-            <div class="form-group"><label>GPA / Percentage</label><input type="text" name="gradGpa" placeholder="Enter GPA or %"></div>
+            <div class="form-group"><label>Name of Degree with Specialisation</label><input type="text"
+                name="gradBranch"></div>
+            <div class="form-group"><label>CGPA / Percentage</label><input type="text" name="gradGpa"
+                placeholder="Enter GPA or %"></div>
           </div>
         </div>
 
@@ -104,12 +295,14 @@
         <div id="postgraduate-fields" class="education-section" style="display:none;">
           <div class="education-title">Post Graduate Details</div>
           <div class="form-row">
-            <div class="form-group"><label>From</label><input type="date" name="pgFrom"></div>
-            <div class="form-group"><label>To</label><input type="date" name="pgTo"></div>
+            <div class="form-group"><label>Year of Completion</label><select name="pgTo" class="year-select"></select>
+            </div>
           </div>
           <div class="form-row">
-            <div class="form-group"><label>Branch</label><input type="text" name="pgBranch" placeholder="Enter branch"></div>
-            <div class="form-group"><label>GPA / Percentage</label><input type="text" name="pgGpa" placeholder="Enter GPA or %"></div>
+            <div class="form-group"><label>Name of Degree with Specialisation</label><input type="text" name="pgBranch">
+            </div>
+            <div class="form-group"><label>CGPA / Percentage</label><input type="text" name="pgGpa"
+                placeholder="Enter GPA or %"></div>
           </div>
         </div>
 
@@ -148,6 +341,21 @@
           </div>
         </div>
 
+        <!-- Additional Documents Section -->
+        <div class="additional-docs-section">
+          <div class="section-header">
+            <label>Upload More Documents (PDF/Word) </label>
+            <button type="button" class="btn-circle btn-add" onclick="addDocRow()" title="Add Document">+</button>
+          </div>
+          <div id="additionalDocsContainer">
+            <div class="doc-row">
+              <input type="file" name="extraDocs" accept=".pdf,.doc,.docx" style="flex: 1;">
+              <input type="text" name="extraDocsNames" placeholder="Document Title (e.g. Certificate)" style="flex: 1;">
+              <div style="width: 32px;"></div> <!-- Spacer to keep alignment with rows that have a remove button -->
+            </div>
+          </div>
+        </div>
+
         <p id="submitError" class="error-msg"></p>
         <button type="submit" class="submit-btn" id="submitBtn">Submit Application</button>
       </form>
@@ -158,18 +366,36 @@
       <div style="font-size:60px;">✅</div>
       <h3>Application Submitted!</h3>
       <p>Thank you for applying. Our team will review your application and get back to you soon.</p>
-      <button onclick="window.location.href='job.html'" style="margin-top:16px; padding:10px 24px; background:#006db7; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:15px;">View More Jobs</button>
+      <button onclick="window.location.href='job.html'"
+        style="margin-top:16px; padding:10px 24px; background:#006db7; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:15px;">View
+        More Jobs</button>
     </div>
   </div>
 
   <script>
+    function populateYearSelects() {
+      const currentYear = new Date().getFullYear();
+      const selects = document.querySelectorAll('.year-select');
+      selects.forEach(select => {
+        select.innerHTML = '<option value="">Select Year</option>';
+        for (let y = currentYear; y >= 2000; y--) {
+          const opt = document.createElement('option');
+          opt.value = y;
+          opt.textContent = y;
+          select.appendChild(opt);
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', populateYearSelects);
+
     const API_BASE_JOB =
       (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
         ? "http://localhost:5000/api"
         : "https://saral.nisg.org/api";
 
-    const params      = new URLSearchParams(window.location.search);
-    const token       = params.get('token');
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
     const designation = params.get('designation') || '';
 
     // Show job info bar
@@ -182,18 +408,18 @@
             bar.innerHTML = `<strong>Applying for:</strong> ${designation || data.vacancy.designations.join(', ')} &nbsp;|&nbsp; <strong>Project:</strong> ${data.vacancy.projectName}`;
             bar.style.display = 'block';
           }
-        }).catch(() => {});
+        }).catch(() => { });
     }
 
     function showEducationFields() {
-      const val  = document.querySelector('[name="qualification"]').value;
+      const val = document.querySelector('[name="qualification"]').value;
       const grad = document.getElementById('graduate-fields');
-      const pg   = document.getElementById('postgraduate-fields');
+      const pg = document.getElementById('postgraduate-fields');
       grad.style.display = (val === 'Graduate' || val === 'Post Graduate') ? 'block' : 'none';
-      pg.style.display   = val === 'Post Graduate' ? 'block' : 'none';
+      pg.style.display = val === 'Post Graduate' ? 'block' : 'none';
     }
 
-    document.getElementById('appForm').addEventListener('submit', async function(e) {
+    document.getElementById('appForm').addEventListener('submit', async function (e) {
       e.preventDefault();
 
       if (!token) {
@@ -210,28 +436,49 @@
       if (designation) formData.append('designation', designation);
 
       try {
-        const res  = await fetch(`${API_BASE_JOB}/jobs/apply/${token}`, {
+        const res = await fetch(`${API_BASE_JOB}/jobs/apply/${token}`, {
           method: 'POST',
           body: formData,
         });
         const data = await res.json();
 
         if (data.success) {
-          document.getElementById('formArea').style.display  = 'none';
+          document.getElementById('formArea').style.display = 'none';
           document.getElementById('successBox').style.display = 'block';
         } else {
-          document.getElementById('submitError').textContent  = data.message || 'Submission failed. Please try again.';
+          document.getElementById('submitError').textContent = data.message || 'Submission failed. Please try again.';
           document.getElementById('submitError').style.display = 'block';
           btn.textContent = 'Submit Application';
           btn.disabled = false;
         }
       } catch (err) {
-        document.getElementById('submitError').textContent  = 'Network error. Please check your connection.';
+        document.getElementById('submitError').textContent = 'Network error. Please check your connection.';
         document.getElementById('submitError').style.display = 'block';
         btn.textContent = 'Submit Application';
         btn.disabled = false;
       }
     });
+
+    function addDocRow() {
+      const container = document.getElementById('additionalDocsContainer');
+      const row = document.createElement('div');
+      row.className = 'doc-row';
+      row.innerHTML = `
+        <input type="file" name="extraDocs" accept=".pdf,.doc,.docx" style="flex: 1;">
+        <input type="text" name="extraDocsNames" placeholder="Document Title (e.g. Certificate)" style="flex: 1;">
+        <button type="button" class="btn-circle btn-remove" onclick="removeDocRow(this)" title="Remove Document">-</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function removeDocRow(btn) {
+      const container = document.getElementById('additionalDocsContainer');
+      // Keep at least one row or just allow removing all? 
+      // User said "if he wants to remove a document give a '-' button".
+      // I'll allow removing all, but usually it's better to keep the section clean.
+      btn.parentElement.remove();
+    }
   </script>
 </body>
+
 </html>

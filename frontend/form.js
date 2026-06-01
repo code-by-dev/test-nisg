@@ -49,10 +49,19 @@ document.addEventListener("projectNameUpdated", function (e) {
 });
 
 
+function formatRole(role) {
+  if (role === "Vertical Admin") return "Account Manager";
+  return role;
+}
+
 // Shared auth header helper used by all fetch calls.
 function getAuthHeaders(includeContentType) {
   var token = localStorage.getItem("token");
-  var headers = { "Authorization": "Bearer " + token };
+  var activeRole = localStorage.getItem("employeeType") || "";
+  var headers = { 
+    "Authorization": "Bearer " + token,
+    "x-user-role": activeRole
+  };
   if (includeContentType !== false) headers["Content-Type"] = "application/json";
   return headers;
 }
@@ -71,9 +80,9 @@ function setupRoleSwitcher() {
   const displayEmailEl = document.getElementById("displayEmail");
 
   if (adminNameEl) adminNameEl.textContent = employeeName;
-  if (adminEmailEl) adminEmailEl.textContent = email || employeeType;
+  if (adminEmailEl) adminEmailEl.textContent = email || formatRole(employeeType);
   if (displayNameEl) displayNameEl.textContent = employeeName;
-  if (displayEmailEl) displayEmailEl.textContent = email || employeeType;
+  if (displayEmailEl) displayEmailEl.textContent = email || formatRole(employeeType);
 }
 
 /**
@@ -162,6 +171,43 @@ function switchRole(newRole) {
   }
 }
 
+/* ================= DETAIL VIEWING MODAL (GLOBAL) ================= */
+window.viewFieldDetail = function (title, content) {
+  if (!content || content === 'N/A') {
+    alert("No details available for this field.");
+    return;
+  }
+
+  // Try to find or create the detail modal
+  let modal = document.getElementById("detailViewModal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "detailViewModal";
+    modal.className = "modal";
+    modal.style.cssText = "display:none; position:fixed; z-index:9999; inset:0; background:rgba(0,0,0,0.5); align-items:center; justify-content:center;";
+    modal.innerHTML = `
+      <div class="modal-content" style="background:#fff; border-radius:12px; max-width:600px; width:90%; position:relative; padding:25px; box-shadow:0 10px 40px rgba(0,0,0,0.2); margin: 50px auto; border-top: 5px solid #006db7;">
+        <span onclick="closeDetailModal()" style="cursor:pointer; position:absolute; right:20px; top:15px; font-size:28px; font-weight:bold; color:#888;">&times;</span>
+        <h2 id="detailModalTitle" style="color:#006db7; margin:0 0 15px; font-size:20px;">Detail</h2>
+        <div id="detailModalBody" style="font-size:14px; line-height:1.6; color:#333; max-height:400px; overflow-y:auto; white-space:pre-wrap; padding:15px; background:#f8f9fa; border-radius:8px; border:1px solid #eee;"></div>
+        <div style="text-align:right; margin-top:20px;">
+          <button onclick="closeDetailModal()" style="padding:10px 25px; background:#006db7; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:700;">Close</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
+
+  document.getElementById("detailModalTitle").textContent = title;
+  document.getElementById("detailModalBody").innerHTML = content.replace(/\\n/g, '<br>');
+  modal.style.display = "flex";
+}
+
+window.closeDetailModal = function () {
+  const modal = document.getElementById("detailViewModal");
+  if (modal) modal.style.display = "none";
+}
+
 /**
  * populateRoleSwitcher - Fills the role switcher dropdown with the user's available roles.
  */
@@ -175,7 +221,7 @@ function populateRoleSwitcher() {
   }
 
   const currentRole = localStorage.getItem("employeeType") || "User";
-  if (currentRoleText) currentRoleText.textContent = currentRole;
+  if (currentRoleText) currentRoleText.textContent = formatRole(currentRole);
 
   let roles = [];
   try {
@@ -207,7 +253,7 @@ function populateRoleSwitcher() {
   dropdown.innerHTML = roles.map(role => `
     <div class="role-switch-item ${role === currentRole ? 'active' : ''}" onclick="switchRole('${role}')">
       <span class="dot"></span>
-      <span>${role}</span>
+      <span>${formatRole(role)}</span>
     </div>
   `).join('');
 }
@@ -225,6 +271,8 @@ function openProjectForm() {
   const popup = document.getElementById("projectFormPopup");
   if (popup) {
     popup.style.display = "flex";
+    // Notify parent window (if inside an iframe) that a popup opened
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'offerPopupOpened', popup: 'projectForm' }, '*'); } catch (e) { }
   } else {
     alert("Project Form Popup not found!");
   }
@@ -238,6 +286,7 @@ function openOfferForm() {
   const popup = document.getElementById("offerFormPopup");
   if (popup) {
     popup.style.display = "flex";
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'offerPopupOpened', popup: 'offerForm' }, '*'); } catch (e) { }
   } else {
     alert("Offer Form Popup not found!");
   }
@@ -255,6 +304,7 @@ function openInterviewForm() {
   const modal = document.getElementById("interviewModal");
   if (modal) {
     modal.style.display = "block";
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'offerPopupOpened', popup: 'interview' }, '*'); } catch (e) { }
   } else {
     window.location.href = "interview-form.html";
   }
@@ -263,6 +313,7 @@ function openInterviewForm() {
 function closeInterviewForm() {
   const modal = document.getElementById("interviewModal");
   if (modal) modal.style.display = "none";
+  try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'offerPopupClosed', popup: 'interview' }, '*'); } catch (e) { }
 }
 
 function goToInterviews() {
@@ -274,6 +325,7 @@ function closePopup(popupId) {
   if (modal) {
     modal.style.display = "none";
   }
+  try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'offerPopupClosed', popup: popupId }, '*'); } catch (e) { }
   if (popupId === "projectCodePopup") {
     const form = document.getElementById("projectCodeForm");
     if (form) form.reset();
@@ -309,6 +361,22 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
   });
+
+// Listen for parent requests to close any open popups (sent when backdrop clicked)
+window.addEventListener('message', function (ev) {
+  try {
+    var data = ev.data || {};
+    if (data && data.type === 'parentRequestClosePopup') {
+      // Close common popups/modals
+      try { closePopup('projectFormPopup'); } catch (e) { }
+      try { closePopup('projectCodePopup'); } catch (e) { }
+      try { closePopup('offerFormPopup'); } catch (e) { }
+      try { closeInterviewForm(); } catch (e) { }
+      try { const m = document.getElementById('postToWebsiteModal'); if (m) m.style.display='none'; } catch (e) { }
+      try { const c = document.getElementById('postToWebsiteConfirmPopup'); if (c) c.style.display='none'; } catch (e) { }
+    }
+  } catch (e) { }
+});
 });
 
 /* ================= ADD / REMOVE ROW LOGIC ================= */
@@ -383,7 +451,7 @@ function searchHrSpoc(query) {
 }
 
 function selectHrSpoc(email, name) {
-  document.getElementById('hrSpocInput').value = email;
+  document.getElementById('hrSpocInput').value = `${name} (${email})`;
   document.getElementById('hrSpocSuggestions').style.display = 'none';
 }
 document.addEventListener("DOMContentLoaded", () => {
@@ -422,18 +490,17 @@ document.addEventListener("DOMContentLoaded", () => {
     projectForm.addEventListener('submit', async (e) => {
       // Let projects.html handle its own form submission
       if (window.location.pathname.includes('projects.html')) return;
-      
+
       e.preventDefault();
       const rawPayload = Object.fromEntries(new FormData(projectForm).entries());
 
       // Normalize bracket-suffixed keys and map departmentName → clientName
       const payload = {};
       for (const [key, value] of Object.entries(rawPayload)) {
-        const cleanKey = key.replace(/\[\]$/, ''); // remove trailing []
         if (cleanKey === 'departmentName') {
           payload['clientName'] = value;
           payload['departmentName'] = value; // keep both for backward compat
-        } else {
+        } else if (cleanKey !== 'designationWorkLocation') {
           payload[cleanKey] = value;
         }
       }
@@ -446,35 +513,71 @@ document.addEventListener("DOMContentLoaded", () => {
         hrSpocSelects.forEach(sel => { if (sel.value) vals.push(sel.value); });
         payload.hrSpoc = vals.join(', ');
       }
-      const desigInputs = projectForm.querySelectorAll('[name="designation[]"]');
-      const jobInputs = projectForm.querySelectorAll('[name="jobResponsibilities[]"]');
+      const eduInputs = projectForm.querySelectorAll('[name="educationalQualificationRequired[]"]');
+      const expInputs = projectForm.querySelectorAll('[name="relevantExperienceRequired[]"]');
+      const workLocInputs = projectForm.querySelectorAll('[name="designationWorkLocation[]"]');
+
       if (desigInputs.length > 0) {
-        const desigs = [], jobs = [];
+        const desigs = [], jobs = [], edus = [], exps = [], locs = [];
         desigInputs.forEach(inp => { if (inp.value.trim()) desigs.push(inp.value.trim()); });
         jobInputs.forEach(inp => { jobs.push(inp.value.trim()); });
+        eduInputs.forEach(inp => { edus.push(inp.value.trim()); });
+        expInputs.forEach(inp => { exps.push(inp.value.trim()); });
+        workLocInputs.forEach(inp => { locs.push(inp.value.trim()); });
+
         payload.designation = desigs.join('|||');
         payload.jobResponsibilities = jobs.join('|||');
+        payload.educationalQualificationRequired = edus.join('|||');
+        payload.relevantExperienceRequired = exps.join('|||');
+        payload.designationWorkLocation = locs.join('|||');
       }
 
       try {
-        // Save to backend first
-        const response = await fetch(`${API_BASE}/projects`, {
-          method: "POST",
+        // Save to backend first. Use PUT when editing an existing project.
+        let url = `${API_BASE}/projects`;
+        let method = 'POST';
+        if (window._editingProjectId) {
+          url = `${API_BASE}/projects/${window._editingProjectId}`;
+          method = 'PUT';
+        }
+        const response = await fetch(url, {
+          method: method,
           headers: getAuthHeaders(),
           body: JSON.stringify(payload),
         });
 
         if (response.ok) {
-          alert("Project saved successfully!");
           projectForm.reset();
           closePopup("projectFormPopup");
 
-          // Instantly inject into local cache so it appears in Offer dropdown without refresh
-          saveProjectLocal(payload);
+          // Update local cache: if editing, update existing project; else insert new
+          if (window._editingProjectId) {
+            try {
+              const stored = JSON.parse(localStorage.getItem('projects') || '[]');
+              const idx = stored.findIndex(p => p._id === window._editingProjectId);
+              if (idx !== -1) {
+                stored[idx] = Object.assign({}, stored[idx], payload);
+                localStorage.setItem('projects', JSON.stringify(stored));
+              }
+            } catch (e) { }
+            window._editingProjectId = null;
+          } else {
+            // Instantly inject into local cache so it appears in Offer dropdown without refresh
+            saveProjectLocal(payload);
+          }
 
           // Reload table from backend if we're on the projects page
           if (typeof loadProjectsFromBackend === 'function') {
             loadProjectsFromBackend();
+          }
+
+          // On offerletter.html: ask user if they want to post to website
+          if (window.location.pathname.includes('offerletter.html') && typeof showPostToWebsiteConfirm === 'function') {
+            // Store payload for use by the post modal
+            window._lastSavedProjectPayload = payload;
+            showPostToWebsiteConfirm();
+          } else {
+            alert("Project saved successfully!");
           }
         } else {
           let errorMsg = "Unknown error";
@@ -662,6 +765,11 @@ const applyServerOnboardingToForm = (formEl, doc) => {
         el.value = String(v);
       }
     });
+
+    if (doc.ctc && !doc.monthlyCTC) {
+      const ctcEl = formEl.querySelector('[name="monthlyCTC"]');
+      if (ctcEl) ctcEl.value = String(doc.ctc);
+    }
   }
 };
 
@@ -852,7 +960,14 @@ const renderOnboardingDetailsHTML = (normalized, recordMeta) => {
           ${formatKvRowAlways('Employee Name', n.employeeName)}
           ${formatKvRowAlways('Employee Designation', n.employeeDesignation)}
           ${formatKvRowAlways('Employee Code', n.employeeCode)}
-          ${formatKvRowAlways('HR SPOC', n.hrSpoc)}
+          ${(() => {
+      let hrSpocDisplay = n.hrSpoc || '';
+      if (hrSpocDisplay && !hrSpocDisplay.includes('(')) {
+        const user = (hrUsersList || []).find(u => u.email === hrSpocDisplay);
+        if (user) hrSpocDisplay = `${user.name} (${user.email})`;
+      }
+      return formatKvRowAlways('HR SPOC', hrSpocDisplay);
+    })()}
           ${formatKvRowAlways('Mobile Number', n.mobileNumber)}
           ${formatKvRowAlways('Login ID (Email)', n.loginId)}
           ${formatKvRowAlways('Password (employee login)', hasPw ? '•••••••• (saved on server)' : '')}
@@ -879,12 +994,15 @@ const renderOnboardingDetailsHTML = (normalized, recordMeta) => {
           ${formatKvRowAlways('Bank Name', n.bankName)}
           ${formatKvRowAlways('Bank Account Number', n.bankAccountNumber)}
           ${formatKvRowAlways('IFSC Code', n.ifscCode)}
+          ${formatKvRowAlways('CTC', n.monthlyCTC || n.ctc)}
           ${formatKvRowAlways('Basic Pay', n.basic)}
           ${formatKvRowAlways('DA Allowance', n.daAllowance)}
           ${formatKvRowAlways('CCA', n.cca)}
           ${formatKvRowAlways('Child Hostel', n.childHostel)}
           ${formatKvRowAlways('HRA', n.hra)}
           ${formatKvRowAlways('Special Allowance', n.specialAllowance)}
+          ${formatKvRowAlways('Employers Contribution to EPF', n.employersContributionToEPF)}
+          ${formatKvRowAlways('Gratuity', n.gratuity)}
           ${formatKvRowAlways('Books & Magazine Allowance', n.booksAndMagazineAllowance)}
           ${formatKvRowAlways('EDUALL', n.eduall)}
           ${formatKvRowAlways('Uniform Allowance', n.uniformAllowance)}
@@ -951,31 +1069,10 @@ const renderOnboardingDetailsHTML = (normalized, recordMeta) => {
       `;
 };
 
-const renderOnboardingTableIfAny = async () => {
-  const tbody = document.getElementById('onboardingTableBody');
-  if (!tbody) return;
+let currentOnboardingData = [];
+let activeProjectTable = null;
 
-  const searchProjectEl = document.getElementById('searchProject');
-  const searchEl = document.getElementById('searchEmployee');
-  const statusEl = document.getElementById('statusFilter');
-  const projectSearchTerm = (searchProjectEl?.value || '').trim().toLowerCase();
-  const searchTerm = (searchEl?.value || '').trim().toLowerCase();
-  const statusFilter = statusEl?.value || 'all';
-
-  const mapStatusFilterToRecord = (value) => {
-    if (!value) return null;
-    if (value === 'all') return null;
-    if (value === 'sent') return 'sent';
-    if (value === 'waiting') return 'waiting';
-    if (value === 'submitted') return 'submitted';
-    if (value === 'department') return 'sent';
-    if (value === 'review') return 'submitted';
-    if (value === 'completed') return 'submitted';
-    return null;
-  };
-
-  const mappedStatus = mapStatusFilterToRecord(statusFilter);
-
+const fetchOnboardingData = async () => {
   let listAll = [];
   const token = localStorage.getItem('token');
   try {
@@ -1034,15 +1131,169 @@ const renderOnboardingTableIfAny = async () => {
             : 'Draft',
     }));
   }
+  currentOnboardingData = listAll;
+  return listAll;
+};
+
+const renderProjectCards = async () => {
+  const cardsContainer = document.getElementById('projectCardsView');
+  if (!cardsContainer) return;
+  const data = currentOnboardingData.length ? currentOnboardingData : await fetchOnboardingData();
+  
+  const searchProjectEl = document.getElementById('searchProject');
+  const projectSearchTerm = (searchProjectEl?.value || '').trim().toLowerCase();
+
+  const grouped = {};
+  data.forEach(o => {
+    const pName = o.projectName || 'Unassigned';
+    const pCode = o.projectCode || '';
+    const key = `${pName}::${pCode}`;
+    if (!grouped[key]) {
+      grouped[key] = { name: pName, code: pCode, count: 0 };
+    }
+    grouped[key].count++;
+  });
+
+  cardsContainer.innerHTML = '';
+  
+  const sortedKeys = Object.keys(grouped).sort((a, b) => grouped[a].name.localeCompare(grouped[b].name));
+  
+  let hasMatches = false;
+  sortedKeys.forEach(key => {
+    const p = grouped[key];
+    if (projectSearchTerm) {
+      if (!p.name.toLowerCase().includes(projectSearchTerm) && !p.code.toLowerCase().includes(projectSearchTerm)) {
+        return;
+      }
+    }
+    hasMatches = true;
+
+    const div = document.createElement('div');
+    div.className = 'project-card';
+    div.onclick = () => showProjectTable(p.name, p.code);
+    div.innerHTML = `
+      <div class="project-card-header">
+        <h3 class="project-name">${escapeHtml(p.name)}</h3>
+        ${p.code ? `<span class="project-code-badge">${escapeHtml(p.code)}</span>` : ''}
+      </div>
+      <div class="project-label">NISG Project</div>
+      <div class="employee-count">
+        <span>${p.count} Employee${p.count !== 1 ? 's' : ''}</span>
+        <span class="view-table-link">View Table &rarr;</span>
+      </div>
+    `;
+    cardsContainer.appendChild(div);
+  });
+
+  if (!hasMatches) {
+    cardsContainer.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: #7f8c8d; padding: 40px;">No projects found matching the search.</div>';
+  }
+};
+
+const showProjectTable = (projectName, projectCode) => {
+  activeProjectTable = { name: projectName, code: projectCode };
+  document.getElementById('projectCardsView').style.display = 'none';
+  document.getElementById('onboardingTableView').style.display = 'block';
+  
+  const searchProjectEl = document.getElementById('searchProject');
+  if (searchProjectEl) {
+    searchProjectEl.value = '';
+    searchProjectEl.placeholder = "Search disabled in table view";
+    searchProjectEl.disabled = true;
+    searchProjectEl.style.display = 'none';
+  }
+
+  const createBtn = document.querySelector('.create-form-btn');
+  if (createBtn) {
+    createBtn.style.display = 'none';
+  }
+
+  const titleEl = document.getElementById('onboardingPageTitle');
+  if (titleEl) {
+    titleEl.textContent = `${projectName}${projectCode ? ` (${projectCode})` : ''}`;
+  }
+  
+  renderOnboardingTableIfAny();
+};
+
+const showCardsView = () => {
+  activeProjectTable = null;
+  const cardsView = document.getElementById('projectCardsView');
+  const tableView = document.getElementById('onboardingTableView');
+  if (cardsView) cardsView.style.display = 'grid';
+  if (tableView) tableView.style.display = 'none';
+  
+  const searchProjectEl = document.getElementById('searchProject');
+  if (searchProjectEl) {
+    searchProjectEl.placeholder = "Search Project Name/Code";
+    searchProjectEl.disabled = false;
+    searchProjectEl.value = '';
+    searchProjectEl.style.display = 'inline-block';
+  }
+
+  const createBtn = document.querySelector('.create-form-btn');
+  if (createBtn) {
+    createBtn.style.display = 'inline-block';
+  }
+
+  const titleEl = document.getElementById('onboardingPageTitle');
+  if (titleEl) {
+    titleEl.textContent = 'Employee Information Form';
+  }
+  
+  const searchEl = document.getElementById('searchEmployee');
+  if (searchEl) {
+    searchEl.value = '';
+  }
+
+  const statusEl = document.getElementById('statusFilter');
+  if (statusEl) {
+    statusEl.value = 'all';
+  }
+  
+  renderProjectCards();
+};
+
+const renderOnboardingTableIfAny = async () => {
+  const tbody = document.getElementById('onboardingTableBody');
+  if (!tbody) return;
+
+  const searchEl = document.getElementById('searchEmployee');
+  const statusEl = document.getElementById('statusFilter');
+  const searchTerm = (searchEl?.value || '').trim().toLowerCase();
+  const statusFilter = statusEl?.value || 'all';
+
+  const mapStatusFilterToRecord = (value) => {
+    if (!value) return null;
+    if (value === 'all') return null;
+    if (value === 'sent') return 'sent';
+    if (value === 'waiting') return 'waiting';
+    if (value === 'submitted') return 'submitted';
+    if (value === 'department') return 'sent';
+    if (value === 'review') return 'submitted';
+    if (value === 'completed') return 'submitted';
+    return null;
+  };
+
+  const mappedStatus = mapStatusFilterToRecord(statusFilter);
+
+  // If table view is not active, we don't render table
+  if (!activeProjectTable) {
+     return;
+  }
+
+  const listAll = currentOnboardingData.length ? currentOnboardingData : await fetchOnboardingData();
 
   window.__nisgOnboardingTableCache = {};
 
   const list = listAll.filter((o) => {
-    if (projectSearchTerm) {
-      const pName = String(o.projectName || '').toLowerCase();
-      const pCode = String(o.projectCode || '').toLowerCase();
-      if (!pName.includes(projectSearchTerm) && !pCode.includes(projectSearchTerm)) return false;
+    const pName = o.projectName || 'Unassigned';
+    const pCode = o.projectCode || '';
+    
+    if (pName !== activeProjectTable.name || pCode !== activeProjectTable.code) {
+       return false;
     }
+
     if (searchTerm) {
       const name = String(o.employeeName || '').toLowerCase();
       const email = String(o.email || '').toLowerCase();
@@ -1091,11 +1342,10 @@ const renderOnboardingTableIfAny = async () => {
     tr.dataset.projectCode = o.projectCode || '';
     tr.innerHTML = `
           <td>${escapeHtml(o.employeeName || '')}</td>
-          <td>${escapeHtml(o.projectName || '')}${o.projectCode ? ' (' + escapeHtml(o.projectCode) + ')' : ''}</td>
           <td>${escapeHtml(o.email || '')}</td>
           <td>${escapeHtml(o.dateSent || '')}</td>
           <td class="status ${statusClass}">${escapeHtml(o.statusText || '')}</td>
-          <td><button type="button" class="${isReminder ? 'reminder-btn' : 'notify-btn'}" data-onboarding-id="${escapeHtml(o.id)}" ${actionDisabled} style="${isReminder ? 'background:#ffc107;color:#000;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;' : ''}">${actionLabel}</button></td>
+          <td><button type="button" class="${isReminder ? 'reminder-btn' : 'notify-btn'}" data-onboarding-id="${escapeHtml(o.id)}" ${actionDisabled} style="border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;${isReminder ? 'background:#ffc107;color:#000;' : 'background:#007bff;color:#fff;'}">${actionLabel}</button></td>
           <td><button type="button" class="view-form-btn" data-view-id="${escapeHtml(o.id)}" style="background:#17a2b8;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;">View</button></td>
         `;
     tbody.appendChild(tr);
@@ -1299,7 +1549,7 @@ const renderOnboardingTableIfAny = async () => {
 
 document.addEventListener("DOMContentLoaded", () => {
   // Render HR table (onboarding management page)
-  renderOnboardingTableIfAny().catch(() => { });
+  showCardsView();
 
   // Hook up top filters (search + status)
   const searchProjectInput = document.getElementById('searchProject');
@@ -1309,7 +1559,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const handleFilterInput = () => {
     clearTimeout(_filterTimer);
-    _filterTimer = setTimeout(() => renderOnboardingTableIfAny().catch(() => { }), 250);
+    _filterTimer = setTimeout(() => {
+      if (activeProjectTable) {
+        renderOnboardingTableIfAny().catch(() => { });
+      } else {
+        renderProjectCards().catch(() => { });
+      }
+    }, 250);
   };
 
   if (searchProjectInput) {
@@ -1319,7 +1575,13 @@ document.addEventListener("DOMContentLoaded", () => {
     searchInput.addEventListener('input', handleFilterInput);
   }
   if (statusFilter) {
-    statusFilter.addEventListener('change', () => renderOnboardingTableIfAny().catch(() => { }));
+    statusFilter.addEventListener('change', () => {
+       if (activeProjectTable) {
+         renderOnboardingTableIfAny().catch(() => { });
+       } else {
+         renderProjectCards().catch(() => { });
+       }
+    });
   }
 });
 
@@ -1459,6 +1721,11 @@ document.addEventListener("DOMContentLoaded", () => {
           el.value = v;
         }
       });
+
+      if (draftObj.ctc && !draftObj.monthlyCTC) {
+        const ctcEl = onboardingForm.querySelector('[name="monthlyCTC"]');
+        if (ctcEl) ctcEl.value = draftObj.ctc;
+      }
     };
 
     // After submit, native `form.reset()` doesn't clear some dynamic containers
@@ -1630,6 +1897,7 @@ document.addEventListener("DOMContentLoaded", () => {
         console.log(pair[0] + ': ' + pair[1]);
       }
       console.log('-------------------------');
+      console.log('FormData Object:', Object.fromEntries(onboardingData.entries()));
 
       // Save to backend
       let result = null;
@@ -2631,6 +2899,8 @@ function saveProjectLocal(payload) {
     duration: payload.duration || "",
     designation: payload.designation || "",
     jobResponsibilities: payload.jobResponsibilities || "",
+    educationalQualificationRequired: payload.educationalQualificationRequired || "",
+    relevantExperienceRequired: payload.relevantExperienceRequired || "",
     projectCompletionDate: payload.projectCompletionDate || "",
     employeeContractLastDate: payload.employeeContractLastDate || "",
     location: payload.location || "",
@@ -2769,6 +3039,7 @@ let projectSuggestionTimeout;
 // _offerLetterProjects is populated by loadApprovedProjectCodesForOfferLetter()
 // in offerletter.html. For pages that don't load it, we fetch once on demand.
 let _projectCodesLoaded = false;
+let _projectCodesPromise = null;
 
 async function ensureProjectCodesLoaded() {
   // If already loaded by offerletter.html script, use that
@@ -2776,10 +3047,16 @@ async function ensureProjectCodesLoaded() {
     _projectCodesLoaded = true;
     return _offerLetterProjects;
   }
-  // Otherwise load from backend once
-  if (!_projectCodesLoaded) {
+  if (_projectCodesLoaded) {
+    return (typeof _offerLetterProjects !== 'undefined') ? _offerLetterProjects : window._offerLetterProjects || [];
+  }
+  if (_projectCodesPromise) {
+    return _projectCodesPromise;
+  }
+
+  _projectCodesPromise = (async () => {
     try {
-      const res = await fetch(`${API_BASE}/project-codes`)
+      const res = await fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() });
       const data = await res.json();
       if (data.success && Array.isArray(data.requests)) {
         if (typeof _offerLetterProjects !== 'undefined') {
@@ -2792,14 +3069,21 @@ async function ensureProjectCodesLoaded() {
       }
     } catch (e) {
       console.error("Failed to load project codes for autocomplete", e);
+    } finally {
+      _projectCodesPromise = null;
     }
-  }
-  return (typeof _offerLetterProjects !== 'undefined') ? _offerLetterProjects : [];
+    return (typeof _offerLetterProjects !== 'undefined') ? _offerLetterProjects : window._offerLetterProjects || [];
+  })();
+
+  return _projectCodesPromise;
 }
 
 // ── Instant search from pre-loaded project codes (no API call per keystroke) ──
 function searchProjectCodes(query) {
-  const codes = (typeof _offerLetterProjects !== 'undefined') ? _offerLetterProjects : [];
+  let codes = [];
+  if (typeof _offerLetterProjects !== 'undefined') codes = _offerLetterProjects;
+  else if (typeof window._offerLetterProjects !== 'undefined') codes = window._offerLetterProjects;
+
   const q = query.trim().toLowerCase();
   if (!q) return [];
 
@@ -2871,15 +3155,34 @@ function autofillInterviewFromProjectCode(project) {
   }
 
   // Load designations into all candidate dropdowns
-  if (code) {
-    loadInterviewDesignations(code);
+  const resolvedCode = code || project.projectCode || "";
+  if (resolvedCode) {
+    loadInterviewDesignations(resolvedCode, name || project.projectName || "");
+    // Ensure the hidden code field is up to date
+    if (projectCodeInput) projectCodeInput.value = resolvedCode;
+  } else {
+    // If no code from project codes list, try to fetch the project from /api/projects
+    if (name) {
+      fetchProjectSuggestionsFromApi(name).then(items => {
+        if (items && items.length > 0) {
+          const match = items.find(p => (p.projectName || '').toLowerCase() === name.toLowerCase()) || items[0];
+          if (match && typeof loadInterviewDesignations === 'function') {
+            loadInterviewDesignations(match.projectCode || "", match.projectName || "");
+            const projectCodeInput2 = document.getElementById('interviewProjectCode');
+            if (projectCodeInput2) projectCodeInput2.value = match.projectCode || "";
+          }
+        }
+      });
+    }
   }
 }
 
 
-async function loadInterviewDesignations(projectCode) {
+async function loadInterviewDesignations(projectCode, projectName = "") {
   try {
-    const res = await fetch(`${API_BASE}/designations/${encodeURIComponent(projectCode)}`);
+    const codePath = projectCode ? encodeURIComponent(projectCode) : "unknown";
+    const url = `${API_BASE}/designations/${codePath}${projectName ? `?name=${encodeURIComponent(projectName)}` : ''}`;
+    const res = await fetch(url);
     const json = await res.json();
     const designations = (json.success && Array.isArray(json.designations)) ? json.designations : [];
     window._interviewDesignations = designations;
@@ -2928,7 +3231,7 @@ function autofillOnboardingProjectDetails(project) {
 
 
 
-function renderProjectSuggestions(query, inputElement, suggestionsElement, codeElement) {
+async function renderProjectSuggestions(query, inputElement, suggestionsElement, codeElement) {
   if (!suggestionsElement) return;
 
   suggestionsElement.innerHTML = '';
@@ -2937,6 +3240,9 @@ function renderProjectSuggestions(query, inputElement, suggestionsElement, codeE
     suggestionsElement.style.display = 'none';
     return;
   }
+
+  // Ensure project codes are loaded before searching
+  await ensureProjectCodesLoaded();
 
   // Instant search from pre-loaded project codes
   const projectCodeItems = searchProjectCodes(q);
@@ -3026,6 +3332,15 @@ function renderProjectSuggestions(query, inputElement, suggestionsElement, codeE
         if (inputElement && inputElement.id === 'projectName') {
           const clientEl = document.getElementById('clientName');
           if (clientEl && p.clientName) clientEl.value = p.clientName;
+          // Load designations from the Projects database for interview form
+          const pCode = p.projectCode || '';
+          const projectNameInput = document.getElementById('projectName');
+          const projectCodeInput = document.getElementById('interviewProjectCode');
+          if (projectNameInput && pCode) projectNameInput.value = pCode ? `${p.projectName} (${pCode})` : p.projectName;
+          if (projectCodeInput) projectCodeInput.value = pCode;
+          if (typeof loadInterviewDesignations === 'function') {
+            loadInterviewDesignations(pCode, p.projectName || "");
+          }
         }
         // For onboarding, load designations
 
@@ -3160,13 +3475,16 @@ if (onboardingProjectCodeInput && onboardingProjectCodeSuggestions) {
     clearTimeout(onboardingCodeSuggestionTimeout);
     const value = this.value;
 
-    onboardingCodeSuggestionTimeout = setTimeout(() => {
+    onboardingCodeSuggestionTimeout = setTimeout(async () => {
       const q = String(value || '').trim();
       if (!q) {
         onboardingProjectCodeSuggestions.style.display = 'none';
         onboardingProjectCodeSuggestions.innerHTML = '';
         return;
       }
+
+      // Ensure project codes are loaded before searching
+      await ensureProjectCodesLoaded();
 
       // Use searchProjectCodes (from /api/project-codes) which has all fields
       // instead of fetchProjectSuggestionsFromApi (from /api/projects) which is missing fields
@@ -3245,6 +3563,44 @@ if (onboardingProjectCodeInput) {
   });
 }
 
+// Global to store current project's designation details for auto-filling requirements
+let currentDesignationDetails = [];
+
+function populateHrSpocDropdown(hrSpocStr) {
+  const dropdownContainer = document.getElementById('hrSpocDropdownContainer');
+  const autocompleteContainer = document.getElementById('hrSpocAutocompleteContainer');
+  const hrSpocSelect = document.getElementById('hrSpocSelect');
+  const hrSpocInput = document.getElementById('hrSpocInput');
+
+  if (!dropdownContainer || !hrSpocSelect || !hrSpocInput) return;
+
+  // Split by comma or semicolon
+  const spocs = (hrSpocStr || "").split(/[,;]/).map(s => s.trim()).filter(Boolean);
+
+  if (spocs.length > 1) {
+    // Multiple SPOCs: show dropdown
+    hrSpocSelect.innerHTML = '<option value="">Select HR Spoc</option>';
+    spocs.forEach(s => {
+      // Find user details if s is an email
+      const user = (hrUsersList || []).find(u => u.email === s);
+      const display = user ? `${user.name} (${user.email})` : s;
+      const opt = document.createElement('option');
+      opt.value = display;
+      opt.textContent = display;
+      hrSpocSelect.appendChild(opt);
+    });
+    dropdownContainer.style.display = 'block';
+  } else {
+    // Single or no SPOC: fill input and hide dropdown
+    dropdownContainer.style.display = 'none';
+    if (spocs.length === 1) {
+      const s = spocs[0];
+      const user = (hrUsersList || []).find(u => u.email === s);
+      hrSpocInput.value = user ? `${user.name} (${user.email})` : s;
+    }
+  }
+}
+
 // Function to load designations when project is selected
 async function loadDesignationsForProject(projectCode) {
   if (!projectCode) return;
@@ -3266,12 +3622,15 @@ async function loadDesignationsForProject(projectCode) {
     const json = await res.json();
     if (json.success && Array.isArray(json.designations)) {
       designationSelect.innerHTML = '<option value="">Select Designation</option>';
+      currentDesignationDetails = json.designationDetails || []; // Store for auto-fill
       json.designations.forEach(d => {
         const option = document.createElement('option');
         option.value = d;
         option.textContent = d;
         designationSelect.appendChild(option);
       });
+      // Handle HR SPOC
+      populateHrSpocDropdown(json.hrSpoc);
     } else {
       designationSelect.innerHTML = '<option value="">No designations found</option>';
     }
@@ -3284,12 +3643,15 @@ async function loadDesignationsForProject(projectCode) {
       const json = await res.json();
       if (json.success && Array.isArray(json.designations)) {
         designationSelect.innerHTML = '<option value="">Select Designation</option>';
+        currentDesignationDetails = json.designationDetails || []; // Store for auto-fill
         json.designations.forEach(d => {
           const option = document.createElement('option');
           option.value = d;
           option.textContent = d;
           designationSelect.appendChild(option);
         });
+        // Handle HR SPOC
+        populateHrSpocDropdown(json.hrSpoc);
       } else {
         designationSelect.innerHTML = '<option value="">No designations found</option>';
       }
@@ -3353,6 +3715,19 @@ if (employeeDesignationSelect) {
   employeeDesignationSelect.addEventListener('change', function () {
     const designation = this.value;
     const projectName = document.getElementById('onboardingProjectName')?.value;
+
+    // Auto-fill requirements based on selected designation
+    const details = currentDesignationDetails.find(d => d.name === designation);
+    if (details) {
+      const qualInput = document.getElementById('educationQualRequired');
+      const expInput = document.getElementById('relevantExpRequired');
+      const workLocInput = document.querySelector('input[name="workLocation"]');
+
+      if (qualInput) qualInput.value = details.qualification || "";
+      if (expInput) expInput.value = details.experience || "";
+      if (workLocInput) workLocInput.value = details.workLocation || "";
+    }
+
     if (designation && projectName) {
       loadEmployeeNamesForDesignation(projectName, designation);
     } else {
@@ -3426,45 +3801,89 @@ window.onload = async function () {
 
 function addRow() {
   const container = document.getElementById("designationContainer");
+  const resourceCount = container.querySelectorAll(".resource-block").length + 1;
 
   const div = document.createElement("div");
-  div.classList.add("designation-row");
-  div.style.cssText = "display:flex; gap:8px; align-items:center; margin-bottom:6px;";
+  div.classList.add("resource-block");
 
   div.innerHTML = `
-    <input type="text" name="designation[]" placeholder="Designation" style="flex:1;">
-    <input type="text" name="jobResponsibilities[]" placeholder="Job Responsibilities" style="flex:1; cursor:pointer;" readonly onclick="viewJobResponsibility(this)">
-    <button type="button" onclick="viewJobResponsibility(this)" style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:5px 10px;font-size:12px;cursor:pointer;white-space:nowrap;">👁 View</button>
-    <button type="button" class="remove-btn" onclick="removeRow(this)">−</button>
+    <div class="resource-header">
+      <span class="resource-title">Project Role #${resourceCount}</span>
+      <button type="button" class="remove-btn" onclick="removeRow(this)" style="width: 24px; height: 24px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; border-radius: 4px;">-</button>
+    </div>
+
+    <div class="designation-row" style="display:flex; gap:8px; align-items:center; margin-bottom:15px;">
+      <div style="flex:1;">
+        <label style="font-size: 12px; margin-top:0;">Designation</label>
+        <input type="text" name="designation[]" placeholder="e.g. Project Manager">
+      </div>
+      <div style="flex:1;">
+        <label style="font-size: 12px; margin-top:0;">Job Responsibilities</label>
+        <div style="display:flex; gap:5px; align-items: center;">
+          <input type="text" name="jobResponsibilities[]" placeholder="Job Responsibilities"
+            style="flex:1; cursor:pointer;" readonly onclick="viewResourceField(this, 'Job Responsibilities')">
+          <button type="button" onclick="viewResourceField(this, 'Job Responsibilities')"
+            style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="resource-grid">
+      <div class="resource-field-group">
+        <label>Educational Qualification Required</label>
+        <div style="display:flex; gap:5px; align-items: center;">
+          <input type="text" name="educationalQualificationRequired[]" placeholder="e.g. B.Tech / MBA"
+            style="flex:1; cursor:pointer;" readonly onclick="viewResourceField(this, 'Educational Qualification')">
+          <button type="button" onclick="viewResourceField(this, 'Educational Qualification')"
+            style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
+        </div>
+      </div>
+      <div class="resource-field-group">
+        <label>Relevant Experience Required</label>
+        <div style="display:flex; gap:5px; align-items: center;">
+          <input type="text" name="relevantExperienceRequired[]" placeholder="e.g. 5+ Years"
+            style="flex:1; cursor:pointer;" readonly onclick="viewResourceField(this, 'Relevant Experience')">
+          <button type="button" onclick="viewResourceField(this, 'Relevant Experience')"
+            style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
+        </div>
+      </div>
+      <div class="resource-field-group">
+        <label>Work Location</label>
+        <div style="display:flex; gap:5px; align-items: center;">
+          <input type="text" name="designationWorkLocation[]" placeholder="e.g. Hyderabad / Delhi"
+            style="flex:1; border:1px solid #ccc; border-radius:4px; padding:6px 10px; font-size:13px;">
+        </div>
+      </div>
+    </div>
   `;
 
   container.appendChild(div);
-
-  toggleRemoveButtons(); // 👈 important
+  toggleRemoveButtons();
 }
 
 function removeRow(button) {
-  button.parentElement.remove();
-  toggleRemoveButtons(); // 👈 important
+  const block = button.closest(".resource-block");
+  if (block) {
+    block.remove();
+    toggleRemoveButtons();
+  }
 }
 
-/* 👇 NEW FUNCTION */
 function toggleRemoveButtons() {
-  const rows = document.querySelectorAll(".designation-row");
+  const blocks = document.querySelectorAll(".resource-block");
 
-  rows.forEach((row, index) => {
-    const btn = row.querySelector(".remove-btn");
+  blocks.forEach((block, index) => {
+    const btn = block.querySelector(".remove-btn");
+    const title = block.querySelector(".resource-title");
 
-    if (rows.length === 1) {
-      btn.style.display = "none"; // hide if only 1 row
+    if (title) title.textContent = `Resource #${index + 1}`;
+
+    if (index === 0) {
+      btn.style.display = "none";
     } else {
-      btn.style.display = "inline-block";
+      btn.style.display = "flex";
     }
   });
-}
-
-function removeRow(button) {
-  button.parentElement.remove();
 }
 
 
@@ -3475,6 +3894,7 @@ function removeRow(button) {
 function openProjectCodePopup() {
   const popup = document.getElementById("projectCodePopup");
   if (popup) popup.style.display = "flex";
+  try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'offerPopupOpened', popup: 'projectCode' }, '*'); } catch (e) { }
   // Refresh code preview if user comes back later.
   generateProjectCodeFromForm();
 }
@@ -3542,8 +3962,8 @@ if (_interviewFormEl) {
     const interviewLink = document.getElementById("interviewLink")?.value?.trim() || "";
     const date = document.getElementById("interviewDate")?.value || "";
     const mobileNumber = document.getElementById("mobileNumber")?.value?.trim() || "";
-    const aboutProject = document.getElementById("projectDescription")?.value?.trim() 
-                      || document.getElementById("aboutProject")?.value?.trim() || "";
+    const aboutProject = document.getElementById("projectDescription")?.value?.trim()
+      || document.getElementById("aboutProject")?.value?.trim() || "";
 
     if (!projectName) { alert("Please fill in the Project Name."); return; }
     if (!date) { alert("Please select the Date of Interview."); return; }
@@ -3551,8 +3971,10 @@ if (_interviewFormEl) {
     // ── Collect candidates ──
     const candidates = [];
     document.querySelectorAll(".candidate-box").forEach(c => {
-      const inputs = c.querySelectorAll("input");
+      // Filter out display-only inputs so index mapping remains intact
+      const inputs = Array.from(c.querySelectorAll("input")).filter(inp => !inp.classList.contains('edu-qual-display') && !inp.classList.contains('rel-exp-display') && !inp.classList.contains('job-resp-display'));
       const designationSelect = c.querySelector(".designation-select");
+
       candidates.push({
         name: inputs[0]?.value || "",
         designation: designationSelect?.value || "",
@@ -3577,7 +3999,8 @@ if (_interviewFormEl) {
 
     const interviewData = {
       projectName, projectCode, department, venue, interviewLink,
-      date, mobileNumber, aboutProject, candidates
+      date, mobileNumber, aboutProject, candidates,
+      reportingTime: candidates[0]?.reportingTime || "09:00"
     };
 
     // ── Save to backend ──
@@ -3702,31 +4125,33 @@ function addCandidate(data = {}) {
       <button type="button" onclick="removeCandidate(this)" class="remove-btn" style="padding: 4px 12px; font-size: 11px;">-</button>
     </h4>
 
-    <div class="candidate-grid">
-      <div class="form-group">
-        <label>Name</label>
-        <input type="text" placeholder="Full Name" required value="${name}">
-      </div>
-
       <div class="form-group">
         <label>Designation</label>
         <select class="designation-select" required>
           <option value="">Select Designation</option>
           ${designation ? `<option value="${designation}" selected>${designation}</option>` : ''}
         </select>
-        <div style="margin-top: 5px; display: flex; gap: 10px;">
+        <div style="margin-top: 5px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
           <div style="flex: 1;">
-            <label style="font-size: 11px; color: #666;">Edu Qual Required</label>
-            <input type="text" class="edu-qual-display" readonly style="background:#f8f9fa; font-size: 12px; padding: 5px; width: 100%; border: 1px solid #ddd; border-radius: 4px;">
+            <label style="font-size: 11px; color: #666;">Educationcal Qualification Required</label>
+            <input type="text" class="edu-qual-display" readonly onclick="viewFieldDetail('Educational Qualification', this.value)" style="background:#f8f9fa; font-size: 12px; padding: 5px; width: 100%; border: 1px solid #ddd; border-radius: 4px; cursor: pointer;">
           </div>
           <div style="flex: 1;">
-            <label style="font-size: 11px; color: #666;">Rel Exp Required</label>
-            <input type="text" class="rel-exp-display" readonly style="background:#f8f9fa; font-size: 12px; padding: 5px; width: 100%; border: 1px solid #ddd; border-radius: 4px;">
+            <label style="font-size: 11px; color: #666;">Relevant Experience Required</label>
+            <input type="text" class="rel-exp-display" readonly onclick="viewFieldDetail('Relevant Experience', this.value)" style="background:#f8f9fa; font-size: 12px; padding: 5px; width: 100%; border: 1px solid #ddd; border-radius: 4px; cursor: pointer;">
           </div>
         </div>
+        <div style="margin-top: 5px;">
+          <label style="font-size: 11px; color: #666; font-weight: 600;">Job Responsibilities</label>
+          <input type="text" class="job-resp-display" readonly onclick="viewFieldDetail('Job Responsibilities', this.value)" style="background:#f0f7ff; font-size: 12px; padding: 5px; width: 100%; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;">
+        </div>
+
+
+    <div class="candidate-grid">
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" placeholder="Full Name" required value="${name}">
       </div>
-
-
 
       <div class="form-group">
         <label>Email ID</label>
@@ -3798,6 +4223,7 @@ function addCandidate(data = {}) {
         <input type="time" required value="${time}">
       </div>
     </div>
+    </div>
   `;
 
   container.appendChild(div);
@@ -3808,8 +4234,10 @@ function addCandidate(data = {}) {
       const req = (window._designationRequirements || {})[this.value] || {};
       const eduEl = div.querySelector('.edu-qual-display');
       const expEl = div.querySelector('.rel-exp-display');
+      const jobEl = div.querySelector('.job-resp-display');
       if (eduEl) eduEl.value = req.educationQual || "";
       if (expEl) expEl.value = req.relevantExp || "";
+      if (jobEl) jobEl.value = req.jobResp || "";
     });
 
     // Populate designation dropdown if designations already loaded
@@ -4047,7 +4475,7 @@ async function generateProjectCodeFromForm() {
   // ── Get all existing project codes to determine next sequential number ──
   let projectCodes = [];
   try {
-    const res = await fetch(`${API_BASE}/project-codes`)
+    const res = await fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() });
     const data = await res.json();
     if (data.success && Array.isArray(data.requests)) {
       projectCodes = data.requests.map(r => (r.generatedCode || r["Project Code"] || ""));
@@ -4098,7 +4526,7 @@ async function saveProjectCode() {
   const newSuffix = genCode.slice(-4);
   let existingCodes = [];
   try {
-    const res = await fetch(`${API_BASE}/project-codes`)
+    const res = await fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() });
     const data = await res.json();
     if (data.success && Array.isArray(data.requests)) {
       existingCodes = data.requests.map(r => r.generatedCode || r["Project Code"] || "");
@@ -4201,12 +4629,242 @@ async function saveProjectCode() {
   window.location.href = "ProjectCodes.html";
 }
 
+// ── Helper to escape HTML ──
+function esc(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// Resolve work order path from project object by checking known keys and scanning recursively for file view URLs
+function resolveWorkOrderPath(obj) {
+  if (!obj) return '';
+
+  const isFileString = (s) => typeof s === 'string' && (s.includes('/api/files/view') || s.includes('/files/view'));
+
+  const candidates = ['workOrderPath','workOrderUrl','workOrder','workOrderPathFull','work_order_path','work_order'];
+  try {
+    for (const k of candidates) {
+      const v = obj[k];
+      if (!v) continue;
+      if (typeof v === 'string' && isFileString(v)) return v;
+      if (typeof v === 'string' && (v.startsWith('http') || v.startsWith('/') || v.startsWith('uploads/'))) return v;
+    }
+
+    const seen = new Set();
+    function scan(v) {
+      if (!v || seen.has(v)) return '';
+      seen.add(v);
+      if (typeof v === 'string') {
+        if (isFileString(v)) return v;
+        if (v.startsWith('http') && v.includes('/files/view')) return v;
+        return '';
+      }
+      if (Array.isArray(v)) {
+        for (const it of v) {
+          const r = scan(it);
+          if (r) return r;
+        }
+        return '';
+      }
+      if (typeof v === 'object') {
+        for (const key in v) {
+          const r = scan(v[key]);
+          if (r) return r;
+        }
+      }
+      return '';
+    }
+
+    return scan(obj) || '';
+  } catch (e) {
+    return '';
+  }
+}
+
+// ── generateProjectRowHtml: returns <tr> content based on role and options ──
+function generateProjectRowHtml(p, options = {}) {
+  const activeRole = localStorage.getItem("employeeType") || "";
+  const loggedInEmail = (localStorage.getItem("email") || "").toLowerCase();
+  const isOwner = (p.submittedByEmail || "").toLowerCase() === loggedInEmail;
+  const fullAccessRoles = ["HR Admin", "Accounts"];
+  const isFullAccess = fullAccessRoles.includes(activeRole);
+  const isVerticalAdmin = activeRole === "Vertical Admin";
+  const isVerticalHead = activeRole === "Vertical Head" || activeRole === "BHR";
+  const currentTab = window._currentProjectTab || options.currentTab || 'all';
+
+  const name = p.projectName || p["Project Name"] || "";
+  const code = p.generatedCode || p["Project Code"] || "";
+  const client = p.client || p["Client Name"] || p["Client"] || "";
+  const ministry = p.ministryState || p["Ministry/State"] || p["Ministry / State"] || "";
+  const revenueBooked = p.revenueBooked || "";
+  const period = p.period || "";
+  const am = p.accountManager || p["Account Manager"] || "—";
+  const rm = p.reportingManager || p["Reporting Manager"] || "—";
+  const docId = p._id || "";
+
+
+
+  const isVerticalUser = ["Vertical Admin", "Vertical Head", "BHR"].includes(activeRole);
+  const selectionCompleted = localStorage.getItem("projectSelectionCompleted") === "true";
+
+  // Full access for HR Admin and Accounts.
+  // Vertical Admin gets full access ONLY in "My Projects" tab to match Accounts table structure.
+  // Vertical Head NEVER gets financials (IT Admin-like view only).
+  let showFinancials = isFullAccess || (isVerticalAdmin && currentTab === 'my');
+  let showAccountManager = true; // Always visible for these roles now per user request
+  // Action column: hidden for Vertical users on "All Projects" tab (IT Admin-like)
+  let showAction = isFullAccess || !(isVerticalUser && currentTab === 'all');
+
+  let revenueTd = "", periodTd = "";
+  if (showFinancials) {
+    if (activeRole === "Accounts" && docId && options.inEditMode) {
+      const fyOptions = options.fyOptions || [];
+      const periodDropdown = `<select id="period_${docId}" ${options.inEditMode ? "" : "disabled"} style="padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:12px;width:116px;background:${options.inEditMode ? "#fff" : "#f8fafc"};">
+        <option value="">— Select FY —</option>
+        ${fyOptions.map(fy => `<option value="${fy}"${fy === period ? " selected" : ""}>${fy}</option>`).join("")}
+      </select>`;
+      revenueTd = `<td><input id="rev_${docId}" type="text" ${options.inEditMode ? "" : "disabled"} value="${esc(revenueBooked)}" 
+        oninput="this.value = this.value.replace(/[^0-9,]/g, '')"
+        placeholder="e.g. 1,00,000" style="width:110px;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:12px;background:${options.inEditMode ? "#fff" : "#f8fafc"};"></td>`;
+      periodTd = `<td>${periodDropdown}</td>`;
+    } else {
+      revenueTd = `<td>${esc(revenueBooked || "—")}</td>`;
+      periodTd = `<td>${esc(period || "—")}</td>`;
+    }
+  }
+
+  let rowContent = "";
+  
+  // Selection checkbox for Vertical Admin initial setup (NOT Vertical Head)
+  if (isVerticalAdmin && currentTab === "my" && !selectionCompleted) {
+    rowContent += `<td><input type="checkbox" class="project-claim-chk" value="${docId}"></td>`;
+  }
+
+  rowContent += `
+    <td>${esc(name)}</td>
+    <td><strong style="color:#006db7;">${esc(code)}</strong></td>
+    <td>${esc(client)}</td>
+    <td>${esc(ministry)}</td>
+  `;
+  
+  if (showFinancials) {
+    rowContent += revenueTd + periodTd;
+  }
+  
+  if (showAccountManager) {
+    rowContent += `<td>${esc(am)}</td>`;
+  }
+  
+  rowContent += `<td>${esc(rm)}</td>`;
+
+  // Action column logic — hidden for Vertical users on "All Projects" tab
+  if (showAction) {
+    if (options.renderActions) {
+      rowContent += `<td>${options.renderActions(p)}</td>`;
+    } else {
+      rowContent += `
+        <td>
+          <button class="act-btn act-view" onclick="viewRequest('${docId}', '${code}')">👁 View</button>
+        </td>
+      `;
+    }
+  }
+  
+  return rowContent;
+}
+
+// ── syncProjectTableHeaders: adjusts <thead> columns based on role and tab ──
+function syncProjectTableHeaders(tableId) {
+  const tableHeader = document.querySelector(`#${tableId} thead tr`);
+  if (!tableHeader) return;
+
+  const activeRole = localStorage.getItem("employeeType") || "";
+  const fullAccessRoles = ["HR Admin", "Accounts"];
+  const isFullAccess = fullAccessRoles.includes(activeRole);
+  const isVerticalAdmin = activeRole === "Vertical Admin";
+  const isVerticalHead = activeRole === "Vertical Head" || activeRole === "BHR";
+  const isVerticalUser = isVerticalAdmin || isVerticalHead;
+  const selectionCompleted = localStorage.getItem("projectSelectionCompleted") === "true";
+  const currentTab = window._currentProjectTab || 'all';
+
+  const allCols = [
+    { id: "col-name", text: "Project Name" },
+    { id: "col-code", text: "Project Code" },
+    { id: "col-client", text: "Client Name" },
+    { id: "col-ministry", text: "Ministry/State" },
+    { id: "col-revenue", text: "Revenue Booked" },
+    { id: "col-period", text: "Period" },
+    { id: "col-am", text: "Account Manager" },
+    { id: "col-rm", text: "Reporting Manager" },
+    { id: "col-action", text: "Action" }
+  ];
+
+  let headerHtml = "";
+  
+  // Checkbox header for Vertical Admin initial setup only (NOT Vertical Head)
+  if (isVerticalAdmin && currentTab === "my" && !selectionCompleted) {
+    headerHtml += `<th>Select</th>`;
+  }
+
+  allCols.forEach(col => {
+    let visible = true;
+    if (!isFullAccess) {
+      // Financial columns: only visible for Vertical Admin on "My Projects" tab
+      if (["col-revenue", "col-period"].includes(col.id)) {
+        visible = (isVerticalAdmin && currentTab === "my");
+      }
+      // Action column: hidden for Vertical users on "All Projects" tab (IT Admin-like)
+      if (col.id === "col-action") {
+        visible = !(isVerticalUser && currentTab === "all");
+      }
+    }
+    if (visible) headerHtml += `<th>${col.text}</th>`;
+  });
+  tableHeader.innerHTML = headerHtml;
+}
+
+// ── saveClaimedProjects: saves selected IDs for Vertical Admin ──
+window.saveClaimedProjects = async function() {
+  const chks = document.querySelectorAll(".project-claim-chk:checked");
+  const projectIds = Array.from(chks).map(el => el.value);
+  
+  if (projectIds.length === 0) {
+    alert("Please select at least one project to save.");
+    return;
+  }
+  
+  if (!confirm(`Are you sure you want to claim these ${projectIds.length} projects? This is a one-time process.`)) {
+    return;
+  }
+  
+  try {
+    const res = await fetch(`${API_BASE}/project-codes/claim`, {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ projectIds })
+    });
+    const data = await res.json();
+    if (data.success) {
+      alert("Projects saved successfully!");
+      localStorage.setItem("projectSelectionCompleted", "true");
+      location.reload(); // Reload to hide checkboxes and buttons
+    } else {
+      alert("Error: " + (data.message || "Failed to save projects"));
+    }
+  } catch (err) {
+    console.error(err);
+    alert("Connection error while saving projects.");
+  }
+};
+
 // ── renderProjectCodeTable: fetches from backend first, falls back to localStorage ──
-async function renderProjectCodeTable(filterTerm = "") {
+async function renderProjectCodeTable(filterTerm = "", fyFilter = "all") {
   const table = document.querySelector("#projectCodeTable tbody");
   if (!table) return;
 
-  table.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#888;">Loading...</td></tr>`;
+  const activeRole = localStorage.getItem("employeeType") || "";
+  const loggedInEmail = (localStorage.getItem("email") || "").toLowerCase();
+  
+  table.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#888;">Loading...</td></tr>`;
 
   let projectCodes = [];
 
@@ -4216,78 +4874,177 @@ async function renderProjectCodeTable(filterTerm = "") {
     const data = await res.json();
     if (data.success && Array.isArray(data.requests)) {
       projectCodes = data.requests;
-      // Sync to localStorage so offline use works
-      localStorage.setItem("projectCodes", JSON.stringify(projectCodes.map(r => ({
-        ministryState: r.ministryState || "",
-        projectName: r.projectName || "",
-        generatedCode: r.generatedCode || "",
-        client: r.client || "",
-        baseLocation: r.baseLocation || "",
-        billingState: r.billingState || "",
-        startYear: r.startYear || "",
-        buCode: r.buCode || "",
-        accountManager: r.accountManager || "",
-        reportingManager: r.reportingManager || "",
-        workOrderUrl: r.workOrderUrl || r.workOrder || "",
-        workOrderPath: r.workOrderPath || ""
-      }))));
+      localStorage.setItem("projectCodes", JSON.stringify(projectCodes));
     }
   } catch (_) {
-    // Backend unavailable – fall back to localStorage
     projectCodes = JSON.parse(localStorage.getItem("projectCodes") || "[]");
   }
 
   table.innerHTML = "";
 
-  const term = filterTerm.toLowerCase();
+  const term = (filterTerm || "").toLowerCase();
+  const fySelected = (fyFilter || "all");
+
   const filtered = projectCodes.filter(p => {
-    // Search mapping
     const name = (p.projectName || p["Project Name"] || "").toLowerCase();
     const code = (p.generatedCode || p["Project Code"] || "").toLowerCase();
-    return !term || name.includes(term) || code.includes(term);
+    const am = (p.accountManager || p["Account Manager"] || "").toLowerCase();
+    const rm = (p.reportingManager || p["Reporting Manager"] || "").toLowerCase();
+    const period = (p.period || "");
+    const isOwner = (p.submittedByEmail || "").toLowerCase() === loggedInEmail;
+    
+    if (window._currentProjectTab === 'my' && !isOwner) return false;
+
+    const matchesFy = (fySelected === "all" || period === fySelected);
+    const matchesSearch = (!term || name.includes(term) || code.includes(term) || am.includes(term) || rm.includes(term) || period.toLowerCase().includes(term));
+
+    return matchesFy && matchesSearch;
   }).sort((a, b) => {
-    // Secondary sort safety
     const numA = parseInt((a.generatedCode || a["Project Code"] || "").slice(-4), 10) || 0;
     const numB = parseInt((b.generatedCode || b["Project Code"] || "").slice(-4), 10) || 0;
     return numB - numA;
   });
 
   if (filtered.length === 0) {
-    table.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#888;">No approved project codes found.</td></tr>`;
+    table.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#888;">No approved project codes found.</td></tr>`;
     return;
   }
 
-  filtered.forEach(p => {
-    // Safety mapping: manually added DB entries often use spaces/slashes in keys
-    const ministry = p.ministryState || p["Ministry/State"] || p["Ministry / State"] || "";
-    const name = p.projectName || p["Project Name"] || "";
-    const code = p.generatedCode || p["Project Code"] || "";
-    const client = p.client || p["Client Name"] || p["Client"] || "";
-    const loc = p.baseLocation || p["Base Location"] || "";
-    const billSt = p.billingState || p["Billing State"] || "";
-    const year = p.startYear || p["Start Year"] || "";
-    const bu = p.buCode || p["BU Code"] || "";
-    const am = p.accountManager || p["Account Manager"] || "";
-    const rm = p.reportingManager || p["Reporting Manager"] || "";
+  const isAccounts = activeRole === "Accounts";
+  const fyOptions = [
+    "2023-24 FY",
+    "2024-25 FY",
+    "2025-26 FY",
+    "2026-27 FY"
+  ];
 
-    const workOrderHtml = (p.workOrderPath || p.workOrderUrl || p.workOrder)
-      ? `<a href="${p.workOrderPath ? (window.NISG_API_ORIGIN + '/api/' + p.workOrderPath) : (p.workOrderUrl || p.workOrder)}" target="_blank" style="color:#006db7;text-decoration:underline;">📂 View Document</a>`
-      : `<span style="color:#999;">—</span>`;
+  if (typeof window._financialsEditMode === "undefined") window._financialsEditMode = false;
+  const inEditMode = isAccounts && window._financialsEditMode;
 
-    const row = document.createElement("tr");
-    row.innerHTML = `
-      <td>${escapeHtml(ministry)}</td>
-      <td>${escapeHtml(name)}</td>
-      <td><strong style="color:#006db7;">${escapeHtml(code)}</strong></td>
-      <td>${escapeHtml(client)}</td>
-      <td>${workOrderHtml}</td>
-      <td>
-        <button class="act-btn act-view" onclick="viewRequest('${p._id || ''}', '${code}')">👁 View</button>
-      </td>
+  if (isAccounts && !document.getElementById("fin-action-bar")) {
+    const bar = document.createElement("div");
+    bar.id = "fin-action-bar";
+    bar.style.cssText = "margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end;";
+    bar.innerHTML = `
+      <button id="fin-update-btn" onclick="enableFinancialsEdit()" style="padding:8px 20px;background:#006db7;color:#fff;border:none;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;">✏ Update</button>
+      <button id="fin-save-btn" onclick="saveAllFinancials()" disabled style="padding:8px 20px;background:#28a745;color:#fff;border:none;border-radius:7px;font-size:13px;font-weight:700;opacity:0.42;cursor:not-allowed;">💾 Save All</button>
+      <span id="fin-status" style="font-size:12px;color:#555;margin-left:4px;"></span>
     `;
+    const tableEl = document.getElementById("projectCodeTable");
+    if (tableEl) tableEl.parentNode.insertBefore(bar, tableEl);
+  }
+
+  // Update button states based on mode
+  const updateBtn = document.getElementById("fin-update-btn");
+  const saveBtn = document.getElementById("fin-save-btn");
+  if (updateBtn) {
+    updateBtn.disabled = inEditMode;
+    updateBtn.style.opacity = inEditMode ? "0.42" : "1";
+    updateBtn.style.cursor = inEditMode ? "not-allowed" : "pointer";
+  }
+  if (saveBtn) {
+    saveBtn.disabled = !inEditMode;
+    saveBtn.style.opacity = inEditMode ? "1" : "0.42";
+    saveBtn.style.cursor = inEditMode ? "pointer" : "not-allowed";
+  }
+
+  // Update headers
+  syncProjectTableHeaders("projectCodeTable");
+
+  filtered.forEach(p => {
+    const row = document.createElement("tr");
+    row.innerHTML = generateProjectRowHtml(p, { inEditMode, fyOptions });
     table.appendChild(row);
   });
 }
+
+// ── enableFinancialsEdit: unlock all inputs/selects when Update is clicked ──
+window.enableFinancialsEdit = function () {
+  window._financialsEditMode = true;
+  
+  // Re-render the table to switch from plain text to inputs
+  const searchVal = document.getElementById("searchProjectCode")?.value || "";
+  const fyFilter = document.getElementById("accFyFilter")?.value || "all";
+  renderProjectCodeTable(searchVal, fyFilter);
+
+  const status = document.getElementById("fin-status");
+  if (status) { status.textContent = ""; status.style.color = "#555"; }
+};
+
+// ── saveAllFinancials: save every visible row then return to read-only mode ──
+window.saveAllFinancials = async function () {
+  const saveBtn = document.getElementById("fin-save-btn");
+  const updateBtn = document.getElementById("fin-update-btn");
+  const status = document.getElementById("fin-status");
+
+  if (saveBtn) {
+    saveBtn.textContent = "⏳ Saving...";
+    saveBtn.disabled = true;
+    saveBtn.style.opacity = "0.7";
+  }
+
+  const revInputs = document.querySelectorAll("[id^='rev_']");
+  let ok = 0, fail = 0;
+
+  try {
+    for (const revInput of revInputs) {
+      const docId = revInput.id.replace("rev_", "");
+      const perSelect = document.getElementById(`period_${docId}`);
+      const revenueBooked = revInput.value.trim();
+      const period = perSelect ? perSelect.value : "";
+
+      try {
+        const res = await fetch(`${API_BASE}/project-codes/${docId}/financials`, {
+          method: "PATCH",
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ revenueBooked, period })
+        });
+        const d = await res.json();
+        if (d.success) ok++; else fail++;
+      } catch (err) {
+        console.error("Error saving record:", docId, err);
+        fail++;
+      }
+    }
+  } catch (globalErr) {
+    console.error("Global error in saveAllFinancials:", globalErr);
+  } finally {
+    // Return to read-only mode
+    window._financialsEditMode = false;
+
+    // Re-enable update button
+    if (updateBtn) {
+      updateBtn.disabled = false;
+      updateBtn.style.opacity = "1";
+      updateBtn.style.cursor = "pointer";
+    }
+
+    // Reset save button
+    if (saveBtn) {
+      saveBtn.textContent = "💾 Save All";
+      saveBtn.disabled = true;
+      saveBtn.style.opacity = "0.42";
+      saveBtn.style.cursor = "not-allowed";
+    }
+
+    // Refresh table to show clean state and update local cache
+    if (typeof renderProjectCodeTable === "function") {
+      await renderProjectCodeTable(document.getElementById("searchProjectCode")?.value || "");
+    }
+
+    if (status) {
+      status.style.color = fail ? "#c0392b" : "#27ae60";
+      status.textContent = `✅ Saved ${ok} record${ok !== 1 ? "s" : ""}${fail ? ` | ❌ ${fail} failed` : ""}`;
+      setTimeout(() => {
+        if (status.textContent.startsWith("✅") || status.textContent.startsWith("❌")) {
+          status.textContent = "";
+          status.style.color = "#555";
+        }
+      }, 5000);
+    }
+  }
+};
+
 
 window.addEventListener("load", function () {
 
@@ -4298,7 +5055,8 @@ window.addEventListener("load", function () {
     const searchInput = document.getElementById("searchProjectCode");
     if (searchInput) {
       searchInput.addEventListener("input", (e) => {
-        renderProjectCodeTable(e.target.value);
+        const fyVal = document.getElementById("accFyFilter")?.value || "all";
+        renderProjectCodeTable(e.target.value, fyVal);
       });
     }
   }
@@ -4307,52 +5065,48 @@ window.addEventListener("load", function () {
 
 
 async function downloadProjectCodes() {
-  if (typeof XLSX === 'undefined') {
-    alert("Excel library not loaded. Please wait a moment or refresh.");
-    return;
+  const downloadBtn = document.querySelector("button[onclick='downloadProjectCodes()']");
+  let originalHtml = "";
+  if (downloadBtn) {
+    originalHtml = downloadBtn.innerHTML;
+    downloadBtn.innerHTML = `⏳ Downloading...`;
+    downloadBtn.disabled = true;
+    downloadBtn.style.opacity = "0.7";
+    downloadBtn.style.cursor = "not-allowed";
   }
-  try {
-    const res = await fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() });
-    const data = await res.json();
 
-    if (!data.success || !Array.isArray(data.requests)) {
-      alert("Could not fetch project codes for download.");
-      return;
+  try {
+    const searchVal = document.getElementById("searchProjectCode")?.value || "";
+    const fyVal = document.getElementById("accFyFilter")?.value || "all";
+    const tabVal = window._currentProjectTab || "all";
+
+    const res = await fetch(`${API_BASE}/project-codes/export?search=${encodeURIComponent(searchVal)}&fy=${encodeURIComponent(fyVal)}&tab=${encodeURIComponent(tabVal)}`, {
+      headers: getAuthHeaders()
+    });
+
+    if (!res.ok) {
+      throw new Error("Failed to generate download");
     }
 
-    const excelData = data.requests.map(r => ({
-      "Ministry/State": r.ministryState || "",
-      "Project Name": r.projectName || "",
-      "Project Code": r.generatedCode || "",
-      "Client": r.client || "",
-      "Project Short Name": r.projectShortForm || "",
-      "Base Location": r.baseLocation || "",
-      "Country": r.country || "",
-      "Billing State": r.billingState || "",
-      "Start Year": r.startYear || "",
-      "BU Code": r.buCode || "",
-      "Account Manager": r.accountManager || "",
-      "Reporting Manager": r.reportingManager || ""
-    }));
-
-    const worksheet = XLSX.utils.json_to_sheet(excelData);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Project Codes");
-
-    const maxWidths = {};
-    excelData.forEach(row => {
-      Object.entries(row).forEach(([key, val]) => {
-        const len = String(val).length;
-        if (!maxWidths[key] || len > maxWidths[key]) maxWidths[key] = len;
-      });
-    });
-    worksheet["!cols"] = Object.keys(maxWidths).map(key => ({ wch: Math.max(maxWidths[key] + 2, key.length + 2) }));
-
-    const fileName = `NISG_Project_Codes_${new Date().toISOString().slice(0, 10)}.xlsx`;
-    XLSX.writeFile(workbook, fileName);
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `NISG_Project_Codes_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
   } catch (err) {
     console.error("Download Error:", err);
     alert("Error generating Excel file. Please try again.");
+  } finally {
+    if (downloadBtn) {
+      downloadBtn.innerHTML = originalHtml;
+      downloadBtn.disabled = false;
+      downloadBtn.style.opacity = "";
+      downloadBtn.style.cursor = "";
+    }
   }
 }
 
@@ -4553,8 +5307,9 @@ function removeHRSpoc(button) {
 function toggleRemoveButtons() {
   const rows = document.querySelectorAll(".hrSpoc-row");
 
-  rows.forEach((row, index) => {
+  rows.forEach((row) => {
     const btn = row.querySelector(".remove-btn");
+    if (!btn) return;
 
     if (rows.length > 1) {
       btn.style.display = "inline-block";
@@ -4722,6 +5477,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const profEmailEl = document.getElementById("profileEmail");
   if (profNameEl) profNameEl.innerText = localStorage.getItem("adminName") || "";
   if (profEmailEl) profEmailEl.innerText = localStorage.getItem("adminEmail") || "";
+
+  // Auto-render project code table if it exists on the current page
+  if (typeof renderProjectCodeTable === "function") {
+    renderProjectCodeTable();
+  }
 });
 // Sent to Payroll - pushes employee data to localStorage for Monthly Payroll Input page
 function sentToPayroll(employeeName, project, employeeCode) {
@@ -4748,3 +5508,32 @@ function sentToPayroll(employeeName, project, employeeCode) {
   localStorage.setItem('payrollEntries', JSON.stringify(entries));
   alert('✅ Employee sent to Monthly Payroll Input successfully!');
 }
+
+/**
+ * Global helper for auto-fitting Excel columns based on content length.
+ * @param {Object} worksheet - The SheetJS worksheet object.
+ * @param {Array} data - The array of objects used to create the sheet.
+ */
+window.autoFitExcelColumns = function (worksheet, data) {
+  if (!data || !data.length) return;
+  const objectMaxLength = [];
+  const keys = Object.keys(data[0]);
+
+  // Start with header lengths
+  keys.forEach((key, i) => {
+    objectMaxLength[i] = String(key).length;
+  });
+
+  // Check each row for longer values
+  data.forEach((row) => {
+    keys.forEach((key, i) => {
+      const val = row[key] ? String(row[key]) : "";
+      if (val.length > objectMaxLength[i]) {
+        objectMaxLength[i] = val.length;
+      }
+    });
+  });
+
+  // Apply column widths with a bit of padding (+2)
+  worksheet['!cols'] = objectMaxLength.map((w) => ({ wch: w + 2 }));
+};

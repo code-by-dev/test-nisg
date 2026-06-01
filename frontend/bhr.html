@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BHR Dashboard</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="global-ui.css" />
+  <script src="config.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #f7f9fc;
+      font-family: Arial, sans-serif;
+    }
+
+    .sidebar::after {
+      content: "";
+      position: absolute;
+      left: -25%;
+      bottom: -90px;
+      width: 150%;
+      height: 230px;
+      background: radial-gradient(140% 90% at 50% 0%, rgb(246, 242, 242) 0%, rgba(235, 233, 233, 0.952)) 35%, rgba(255, 255, 255, 0.93) 60%, rgba(255, 255, 255, 0.952)952) 75%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 100%);
+      border-radius: 50% 50% 0 0;
+      pointer-events: none;
+    }
+
+    .bhr-profile {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 30px;
+      text-align: center;
+      cursor: pointer;
+      padding: 10px;
+      border-radius: 15px;
+      transition: background 0.3s;
+    }
+
+    .bhr-profile:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .bhr-img {
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.75);
+      object-fit: cover;
+    }
+
+    .bhr-name {
+      margin-top: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .bhr-email {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.8);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar-menu {
+      position: relative;
+      z-index: 1;
+      list-style: none;
+      padding: 0;
+      margin: 0 0 auto;
+    }
+
+    .sidebar-menu li {
+      margin-bottom: 12px;
+    }
+
+    .sidebar-menu a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      color: rgba(255, 255, 255, 0.85);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .sidebar-menu a:hover,
+    .sidebar-menu a.active {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .sidebar-menu .icon {
+      font-size: 18px;
+    }
+
+    .logout-btn {
+      position: relative;
+      z-index: 1;
+      padding: 12px 16px;
+      margin-top: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 14px;
+    }
+
+    .logout-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .content-section {
+      display: none;
+      min-height: calc(100vh - 80px);
+    }
+
+    .content-section.active {
+      display: block;
+    }
+
+    .content-section.padded {
+      padding: 30px 40px;
+    }
+
+    .iframe-section {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .section-header {
+      color: #006db7;
+      font-size: 28px;
+      margin-bottom: 30px;
+      font-weight: 700;
+      border-bottom: 2px solid #006db7;
+      padding-bottom: 10px;
+    }
+
+    .dashboard-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 30px;
+    }
+
+    .dashboard-card {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e8edf5;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .dashboard-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .dashboard-card .icon {
+      font-size: 48px;
+      margin-bottom: 15px;
+    }
+
+    .dashboard-card h3 {
+      color: #2c3e50;
+      font-size: 18px;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .dashboard-card p {
+      color: #7f8c8d;
+      font-size: 14px;
+    }
+
+    .workspace-cards {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      margin-top: 28px;
+    }
+
+    .workspace-card {
+      position: relative;
+      min-height: 130px;
+      border-radius: 16px;
+      padding: 26px 20px 20px;
+      background: radial-gradient(circle at 50% -20%, #e0e2e8 10%, #8fa7ff 60%, #5174f3 100%);
+      border: 1px solid #e3dacb;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .workspace-card:hover {
+      transform: translateY(-5px);
+      box-shadow: -12px 0 18px rgba(173, 216, 230, 1), 12px 0 18px rgba(255, 182, 193, 1), 0 14px 24px rgba(0, 0, 0, .10);
+    }
+
+    .workspace-card .card-icon {
+      height: 44px;
+      width: 44px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 10px;
+      background: #006db7;
+      color: #fff;
+    }
+
+    .workspace-card h3 {
+      color: #2f2a24;
+      margin: 2px 0 6px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .workspace-card p {
+      margin: 0;
+      color: #5b5248;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .iframe-wrapper {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 40px);
+    }
+
+    .iframe-loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f7f9fc;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 10;
+    }
+
+    .iframe-loader.hidden {
+      display: none;
+    }
+
+    .loader-spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid #e0e5f0;
+      border-top-color: #006db7;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .loader-text {
+      color: #006db7;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .main {
+        margin-left: 0;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        top: 0;
+        left: 0;
+        margin-bottom: 20px;
+      }
+
+      .content-section.padded {
+        padding: 20px;
+      }
+
+      .dashboard-cards,
+      .workspace-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Offerletter modal overlay shown when iframe opens a popup from workspace */
+    .offer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.28);
+      backdrop-filter: blur(4px);
+      z-index: 1400;
+      display: none;
+      transition: opacity 0.2s ease;
+    }
+
+    #sectionOfferLetter.offer-modal {
+      position: fixed;
+      inset: 0;
+      display: none; /* toggled to flex when active */
+      align-items: center;
+      justify-content: center;
+      z-index: 1500;
+      pointer-events: none; /* allow backdrop to catch clicks */
+      background: transparent;
+    }
+
+    #sectionOfferLetter.offer-modal .iframe-wrapper {
+      width: 920px;
+      height: 80vh;
+      max-width: calc(100% - 40px);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 18px 48px rgba(0,0,0,0.28);
+      pointer-events: auto;
+      background: #fff;
+    }
+
+    /* Make iframe fill the wrapper nicely */
+    #sectionOfferLetter.offer-modal .iframe-section {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+  <script>
+    (function immediateAuthCheck() {
+      const token = localStorage.getItem('token');
+      const role = localStorage.getItem('employeeType');
+      if (!token || role !== 'BHR') {
+        window.location.href = 'index.html';
+      }
+    })();
+
+    var pendingOfferAction = null;
+
+    function onIframeLoad(iframe, loaderId) {
+      var loader = document.getElementById(loaderId);
+      if (loader) loader.classList.add('hidden');
+      try {
+        var iWin = iframe.contentWindow;
+        var iDoc = iframe.contentDocument || (iWin ? iWin.document : null);
+
+        // Inject auth
+        if (iWin) {
+          iWin.localStorage.setItem('token', localStorage.getItem('token') || '');
+          iWin.localStorage.setItem('employeeType', localStorage.getItem('employeeType') || 'BHR');
+          iWin.localStorage.setItem('employeeName', localStorage.getItem('employeeName') || '');
+          iWin.localStorage.setItem('email', localStorage.getItem('email') || '');
+          iWin.localStorage.setItem('userId', localStorage.getItem('userId') || '');
+        }
+
+        // Hide inner sidebar
+        if (iDoc) {
+          var s = iDoc.querySelector('.sidebar');
+          var m = iDoc.querySelector('.main');
+          if (s) s.style.display = 'none';
+          if (m) m.style.marginLeft = '0';
+          var innerNav = iDoc.querySelector('nav, .navbar, .topbar, header');
+          if (innerNav) innerNav.style.display = 'none';
+        }
+
+        // OfferLetter iframe — hide offerletter's own workspace cards & preview so they don't show in background
+        if (iframe.id === 'iframeOfferLetter' && iDoc) {
+          var offerSection = iDoc.getElementById('offerSection');
+          if (offerSection) offerSection.style.display = 'none';
+          var letterPreview = iDoc.getElementById('letterPreview');
+          if (letterPreview) letterPreview.style.display = 'none';
+        }
+
+        // Invoice iframe — jump to invoice section
+        if (iframe.id === 'iframeInvoice' && iWin && typeof iWin.showSection === 'function') {
+          iWin.showSection('invoice');
+        }
+
+        // OfferLetter iframe — trigger pending action after form.js initializes
+        if (iframe.id === 'iframeOfferLetter' && pendingOfferAction) {
+          var action = pendingOfferAction;
+          pendingOfferAction = null;
+          setTimeout(function () { triggerOfferAction(action); }, 400);
+        }
+      } catch (e) {
+        console.warn('iframe setup skipped:', e.message);
+      }
+    }
+
+    function openOfferLetterSection(action) {
+      pendingOfferAction = action;
+
+      var ws = document.getElementById('sectionWorkspace');
+      var sec = document.getElementById('sectionOfferLetter');
+
+      // If workspace is currently visible, show the offer iframe as a modal overlay
+      var workspaceVisible = ws && (ws.classList.contains('active') || window.getComputedStyle(ws).display !== 'none');
+
+      if (workspaceVisible) {
+        // ensure workspace remains visible; show a backdrop and present the iframe overlay
+        var backdrop = document.getElementById('offerBackdrop');
+        if (!backdrop) {
+          backdrop = document.createElement('div');
+          backdrop.id = 'offerBackdrop';
+          backdrop.className = 'offer-backdrop';
+          document.body.appendChild(backdrop);
+          backdrop.addEventListener('click', function () {
+            // clicking backdrop hides overlay and asks iframe to close popups
+            hideOfferOverlay();
+          });
+        }
+        backdrop.style.display = 'block';
+
+        if (sec) {
+          sec.classList.add('offer-modal');
+          sec.style.display = 'flex';
+        }
+      } else {
+        // fallback: behave like navigated section (legacy behavior)
+        document.querySelectorAll('.content-section').forEach(function (s) { s.classList.remove('active'); s.style.display = 'none'; });
+        document.querySelectorAll('.sidebar-menu a').forEach(function (a) { a.classList.remove('active'); });
+        if (sec) { sec.classList.add('active'); sec.style.display = 'block'; }
+      }
+
+      var iframe = document.getElementById('iframeOfferLetter');
+      if (iframe) {
+        if (!iframe.dataset.loaded) {
+          iframe.dataset.loaded = 'true';
+          iframe.src = iframe.dataset.src;
+        } else {
+          triggerOfferAction(action);
+        }
+      }
+    }
+
+    function hideOfferOverlay() {
+      var sec = document.getElementById('sectionOfferLetter');
+      var backdrop = document.getElementById('offerBackdrop');
+      if (backdrop) backdrop.style.display = 'none';
+      if (sec) {
+        sec.classList.remove('offer-modal');
+        sec.style.display = 'none';
+      }
+      // send a message to iframe to request it close any open popups
+      try {
+        var iframe = document.getElementById('iframeOfferLetter');
+        if (iframe && iframe.contentWindow) iframe.contentWindow.postMessage({ type: 'parentRequestClosePopup' }, '*');
+      } catch (e) { }
+    }
+
+    function triggerOfferAction(action) {
+      try {
+        var iframeEl = document.getElementById('iframeOfferLetter');
+        var iWin = iframeEl.contentWindow;
+        var iDoc = iframeEl.contentDocument || iWin.document;
+
+        if (action === 'projectForm') {
+          // Reset form state so second click always opens CREATE, not UPDATE
+          var popup = iDoc.getElementById('projectFormPopup');
+          if (popup) {
+            popup.querySelectorAll('input, select, textarea').forEach(function (el) {
+              el.value = '';
+            });
+          }
+          if (iWin._editingProjectId !== undefined) iWin._editingProjectId = null;
+          if (iWin._currentProjectId !== undefined) iWin._currentProjectId = null;
+          if (iWin.currentEditProjectId !== undefined) iWin.currentEditProjectId = null;
+
+          if (typeof iWin.openProjectForm === 'function') iWin.openProjectForm();
+
+        } else if (action === 'onboardingProjects') {
+          if (typeof iWin.goToOnboardingProjects === 'function') iWin.goToOnboardingProjects();
+
+        } else if (action === 'listOnboarded') {
+          if (typeof iWin.goToProjects === 'function') iWin.goToProjects();
+        }
+      } catch (e) {
+        console.warn('offerletter action failed:', e.message);
+      }
+    }
+  </script>
+
+  <div class="dashboard">
+    <div class="sidebar">
+      <div class="bhr-profile">
+        <img src="image.png" alt="BHR" class="bhr-img" />
+        <p class="bhr-name" id="userDisplayName">BHR User</p>
+        <p class="bhr-email" id="userDisplayEmail">user@nisg.org</p>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li><a href="#" onclick="showSection('dashboard', event)" id="navDashboard" class="active"><span
+              class="icon">&#127968;</span> Dashboard</a></li>
+        <li><a href="#" onclick="showSection('workspace', event)" id="navWorkspace"><span class="icon">&#128274;</span>
+            My Workspace</a></li>
+        <li><a href="#" onclick="showSection('invoice', event)" id="navInvoice"><span class="icon">&#128196;</span>
+            Raise Invoice</a></li>
+        <li><a href="#" onclick="showSection('onboarding', event)" id="navOnboarding"><span
+              class="icon">&#128203;</span> Employee Form</a></li>
+        <li><a href="#" onclick="showSection('payroll', event)" id="navPayroll"><span class="icon">&#128176;</span>
+            Monthly Payroll</a></li>
+      </ul>
+
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="main">
+
+      <!-- DASHBOARD -->
+      <div id="sectionDashboard" class="content-section padded active">
+        <h1 class="section-header">Dashboard</h1>
+        <p style="color:#2c3e50;font-size:16px;margin-bottom:30px;">Welcome to BHR Dashboard</p>
+        <div class="dashboard-cards">
+          <div class="dashboard-card">
+            <div class="icon">&#128202;</div>
+            <h3>Projects Overview</h3>
+            <p>Coming Soon</p>
+          </div>
+          <div class="dashboard-card">
+            <div class="icon">&#128101;</div>
+            <h3>Employees</h3>
+            <p>Coming Soon</p>
+          </div>
+          <div class="dashboard-card">
+            <div class="icon">&#128196;</div>
+            <h3>Invoices</h3>
+            <p>Coming Soon</p>
+          </div>
+          <div class="dashboard-card">
+            <div class="icon">&#128188;</div>
+            <h3>Modules</h3>
+            <p>Updating Modules</p>
+        // Listen for iframe popup open/close events and toggle overlay
+        window.addEventListener('message', function (ev) {
+          try {
+            var data = ev.data || {};
+            if (data && data.type === 'offerPopupOpened') {
+              // ensure overlay/backdrop is visible
+              var backdrop = document.getElementById('offerBackdrop');
+              var sec = document.getElementById('sectionOfferLetter');
+              if (!backdrop) {
+                backdrop = document.createElement('div');
+                backdrop.id = 'offerBackdrop';
+                backdrop.className = 'offer-backdrop';
+                document.body.appendChild(backdrop);
+                backdrop.addEventListener('click', function () { hideOfferOverlay(); });
+              }
+              backdrop.style.display = 'block';
+              if (sec) { sec.classList.add('offer-modal'); sec.style.display = 'flex'; }
+            } else if (data && data.type === 'offerPopupClosed') {
+              // hide overlay when iframe notifies popup closed
+              hideOfferOverlay();
+            }
+          } catch (e) { }
+        });
+          </div>
+        </div>
+      </div>
+
+      <!-- MY WORKSPACE — cards drive the single shared offerletter iframe -->
+      <div id="sectionWorkspace" class="content-section padded">
+        <h1 class="section-header">My Workspace</h1>
+        <div class="workspace-cards">
+          <div class="workspace-card" onclick="openProjectForm()">
+            <div class="card-icon">&#128193;</div>
+            <h3>Project Onboarding</h3>
+            <p>Create a project before generating an offer letter</p>
+          </div>
+
+          <div class="workspace-card" onclick="showSection('onboarded', event); populateOnboardedTable();">
+            <div class="card-icon">&#128204;</div>
+            <h3>List of Onboarded Projects</h3>
+            <p>View and manage all existing projects</p>
+          </div>
+
+          <div class="workspace-card" onclick="showSection('projectCodes', event)">
+            <div class="card-icon">&#129534;</div>
+            <h3>List of Project Codes</h3>
+            <p>View all project codes generated</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Single shared iframe for all 3 workspace cards -->
+      <div id="sectionOfferLetter" class="content-section">
+        <div class="iframe-wrapper">
+          <div class="iframe-loader" id="loaderOfferLetter">
+            <div class="loader-spinner"></div>
+            <span class="loader-text">Loading...</span>
+          </div>
+          <iframe id="iframeOfferLetter" class="iframe-section" data-src="offerletter.html"
+            onload="onIframeLoad(this, 'loaderOfferLetter')">
+          </iframe>
+        </div>
+      </div>
+
+      <!-- RAISE INVOICE -->
+      <div id="sectionInvoice" class="content-section">
+        <div class="iframe-wrapper">
+          <div class="iframe-loader" id="loaderInvoice">
+            <div class="loader-spinner"></div><span class="loader-text">Loading Raise Invoice...</span>
+          </div>
+          <iframe id="iframeInvoice" class="iframe-section" data-src="raise-invoice.html"
+            onload="onIframeLoad(this, 'loaderInvoice')"></iframe>
+        </div>
+      </div>
+
+      <!-- EMPLOYEE FORM -->
+      <div id="sectionOnboarding" class="content-section">
+        <div class="iframe-wrapper">
+          <div class="iframe-loader" id="loaderOnboarding">
+            <div class="loader-spinner"></div><span class="loader-text">Loading Employee Form...</span>
+          </div>
+          <iframe id="iframeOnboarding" class="iframe-section" data-src="onboardingform.html"
+            onload="onIframeLoad(this, 'loaderOnboarding')"></iframe>
+        </div>
+      </div>
+
+      <!-- MONTHLY PAYROLL -->
+      <div id="sectionPayroll" class="content-section">
+        <div class="iframe-wrapper">
+          <div class="iframe-loader" id="loaderPayroll">
+            <div class="loader-spinner"></div><span class="loader-text">Loading Monthly Payroll...</span>
+          </div>
+          <iframe id="iframePayroll" class="iframe-section" data-src="monthlyPayrollInput.html"
+            onload="onIframeLoad(this, 'loaderPayroll')"></iframe>
+        </div>
+      </div>
+
+      <!-- PROJECT CODES -->
+      <div id="sectionProjectCodes" class="content-section">
+        <div class="iframe-wrapper">
+          <div class="iframe-loader" id="loaderProjectCodes">
+            <div class="loader-spinner"></div><span class="loader-text">Loading Project Codes...</span>
+          </div>
+          <iframe id="iframeProjectCodes" class="iframe-section" data-src="ProjectCodes.html"
+            onload="onIframeLoad(this, 'loaderProjectCodes')"></iframe>
+        </div>
+      </div>
+
+      <!-- LIST OF ONBOARDED PROJECTS (inline) -->
+      <div id="sectionOnboarded" class="content-section padded">
+        <h1 class="section-header">List of Onboarded Projects</h1>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
+          <input id="onboardedSearch" type="text" placeholder="Search projects..." style="padding:10px; border-radius:6px; border:1px solid #ccc; width:320px;" oninput="populateOnboardedTable(this.value)">
+          <button onclick="showSection('workspace', event)" style="padding:8px 12px; border-radius:8px; background:#fff; border:1px solid #d0d5dd; cursor:pointer;">← Back to Workspace</button>
+        </div>
+
+        <table id="projectTable" style="width:100%; border-collapse:collapse;">
+          <thead>
+            <tr style="text-align:left; border-bottom:1px solid #e6eef9;">
+              <th style="padding:10px;">Project Name</th>
+              <th style="padding:10px;">Code</th>
+              <th style="padding:10px;">Account Manager</th>
+              <th style="padding:10px;">Created Date</th>
+              <th style="padding:10px;">Completion Date</th>
+              <th style="padding:10px;">Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PROJECT FORM POPUP (inline copy from offerletter for HR-like behavior) -->
+  <div id="projectFormPopup" class="popup-container">
+    <div class="popup-form">
+      <h2>Project Onboarding</h2>
+      <button class="close-btn" onclick="closePopup('projectFormPopup')">&times;</button>
+      <form>
+        <label>Project Code</label>
+        <div class="autocomplete">
+          <input type="text" name="projectCode" id="poProjectCode" autocomplete="off">
+          <div id="poProjectCodeSuggestions" class="suggestions-list"></div>
+        </div>
+
+        <label>Project Name</label>
+        <div class="autocomplete">
+          <input type="text" name="projectName" id="poProjectName" autocomplete="off">
+          <div id="poProjectNameSuggestions" class="suggestions-list"></div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Client Location</label>
+            <input type="text" name="location" id="poLocation">
+          </div>
+          <div>
+            <label>Client Name</label>
+            <input type="text" name="departmentName" id="poClientName">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Account Manager</label>
+            <input type="text" name="accountManager" id="poAccountManager" readonly>
+          </div>
+        </div>
+
+        <div class="hrspoc-wrapper">
+          <div class="hrspoc-header">
+            <label>HR SPOC</label>
+            <button type="button" class="add-btn" onclick="addHRSpoc()">+</button>
+          </div>
+
+          <div id="hrSpocContainer">
+            <div class="hrSpoc-row">
+              <select name="hrSpoc[]" class="hrSpocSelect">
+                <option value="">Select HR SPOC</option>
+              </select>
+              <button type="button" class="remove-btn" onclick="removeHRSpoc(this)">−</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Project Duration(Months)</label>
+            <input type="number" name="duration">
+          </div>
+
+          <div>
+            <label>Project Completion Date</label>
+            <input type="date" name="projectCompletionDate">
+          </div>
+
+        </div>
+        <div class="designation-wrapper">
+          <div class="designation-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <label style="margin-top: 0;">Project Roles (Designations, Qualifications & Experience)</label>
+            <button type="button" class="add-btn" onclick="addRow()" style="margin-top: 0; width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; border-radius: 50%;">+</button>
+          </div>
+
+          <div id="designationContainer">
+            <div class="resource-block">
+              <div class="resource-header">
+                <span class="resource-title">Project Role #1</span>
+                <button type="button" class="remove-btn" onclick="removeRow(this)" style="display:none; width: 24px; height: 24px; padding: 0; align-items: center; justify-content: center; font-size: 16px; border-radius: 4px;">-</button>
+              </div>
+
+              <div class="designation-row" style="display:flex; gap:8px; align-items:center; margin-bottom:15px;">
+                <div style="flex:1;">
+                  <label style="font-size: 12px; margin-top:0;">Designation</label>
+                  <input type="text" name="designation[]" placeholder="e.g. Project Manager">
+                </div>
+                <div style="flex:1;">
+                  <label style="font-size: 12px; margin-top:0;">Job Responsibilities</label>
+                  <div style="display:flex; gap:5px; align-items: center;">
+                    <input type="text" name="jobResponsibilities[]" placeholder="Job Responsibilities" style="flex:1; cursor:pointer;" readonly onclick="viewResourceField(this, 'Job Responsibilities')">
+                    <button type="button" onclick="viewResourceField(this, 'Job Responsibilities')" style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="resource-grid">
+                <div class="resource-field-group">
+                  <label>Educational Qualification Required</label>
+                  <div style="display:flex; gap:5px; align-items: center;">
+                    <input type="text" name="educationalQualificationRequired[]" placeholder="e.g. B.Tech / MBA" style="flex:1; cursor:pointer;" readonly onclick="viewResourceField(this, 'Educational Qualification')">
+                    <button type="button" onclick="viewResourceField(this, 'Educational Qualification')" style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
+                  </div>
+                </div>
+                <div class="resource-field-group">
+                  <label>Relevant Experience Required</label>
+                  <div style="display:flex; gap:5px; align-items: center;">
+                    <input type="text" name="relevantExperienceRequired[]" placeholder="e.g. 5+ Years" style="flex:1; cursor:pointer;" readonly onclick="viewResourceField(this, 'Relevant Experience')">
+                    <button type="button" onclick="viewResourceField(this, 'Relevant Experience')" style="background:#17a2b8;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;white-space:nowrap; height: 28px;">👁</button>
+                  </div>
+                </div>
+                <div class="resource-field-group">
+                  <label>Work Location</label>
+                  <div style="display:flex; gap:5px; align-items: center;">
+                    <input type="text" name="designationWorkLocation[]" placeholder="e.g. Hyderabad / Delhi" style="flex:1; border:1.5px solid #ccc; border-radius:6px; padding:6px 10px; font-size:13px;">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Last Date of Employment Contract of Project Resources</label>
+            <input type="date" name="employeeContractLastDate">
+          </div>
+
+          <div>
+            <label>Probation Period for Project Resources</label>
+            <select name="probationPeriod">
+              <option value="">Select</option>
+              <option>Not Applicable</option>
+              <option>1 Month</option>
+              <option>2 Months</option>
+              <option>3 Months</option>
+              <option>6 Months</option>
+            </select>
+          </div>
+
+        </div>
+
+        <label>Leaves Type</label>
+        <select name="leaveType">
+          <option value="">Select</option>
+          <option>As per Client Policy</option>
+          <option>As per NISG Policy</option>
+        </select>
+        <button type="submit" id="saveProjectBtn">💾 Save Project / Post to Website</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="form.js"></script>
+  <script>
+    if (typeof window.API_BASE === "undefined") {
+      window.API_BASE = ["localhost", "127.0.0.1"].includes(window.location.hostname)
+        ? "http://" + window.location.hostname + ":5000"
+        : "https://saral.nisg.org";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("userDisplayName").textContent = localStorage.getItem("employeeName") || "BHR User";
+      document.getElementById("userDisplayEmail").textContent = localStorage.getItem("email") || "user@nisg.org";
+    });
+
+    function lazyLoadIframe(iframeId) {
+      const iframe = document.getElementById(iframeId);
+      if (!iframe || iframe.dataset.loaded) return;
+      iframe.dataset.loaded = 'true';
+      iframe.src = iframe.dataset.src;
+    }
+
+    const SECTION_MAP = {
+      dashboard: { navId: "navDashboard" },
+      workspace: { navId: "navWorkspace" },
+      invoice: { navId: "navInvoice", iframeId: "iframeInvoice" },
+      onboarding: { navId: "navOnboarding", iframeId: "iframeOnboarding" },
+      payroll: { navId: "navPayroll", iframeId: "iframePayroll" },
+      offerLetter: { iframeId: "iframeOfferLetter" },
+      projectCodes: { iframeId: "iframeProjectCodes" },
+    };
+
+    function showSection(sectionId, event, replaceHistory) {
+      if (event) event.preventDefault();
+
+      const state = { sectionId };
+      const url = "bhr.html#" + sectionId;
+      if (replaceHistory) { window.history.replaceState(state, "", url); }
+      else { window.history.pushState(state, "", url); }
+
+      document.querySelectorAll(".content-section").forEach(s => {
+        s.classList.remove("active");
+        s.style.display = "none";
+      });
+      document.querySelectorAll(".sidebar-menu a").forEach(a => a.classList.remove("active"));
+
+      const key = sectionId.charAt(0).toUpperCase() + sectionId.slice(1);
+      const target = document.getElementById("section" + key);
+      if (target) {
+        target.classList.add("active");
+        target.style.display = "block";
+      }
+
+      const meta = SECTION_MAP[sectionId];
+      if (meta && meta.navId) {
+        const navEl = document.getElementById(meta.navId);
+        if (navEl) navEl.classList.add("active");
+      }
+      if (meta && meta.iframeId) {
+        lazyLoadIframe(meta.iframeId);
+      }
+    }
+
+    window.addEventListener('popstate', event => {
+      const sectionId = (event.state && event.state.sectionId)
+        || window.location.hash.replace('#', '') || 'dashboard';
+      if (SECTION_MAP[sectionId]) showSection(sectionId, null, true);
+    });
+
+    // Populate onboarded projects table (uses global `projects` array from form.js)
+    function populateOnboardedTable(filter = '') {
+      try {
+        const term = (filter || '').toString().trim().toLowerCase();
+        const tbody = document.querySelector('#sectionOnboarded #projectTable tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        const list = window.projects && Array.isArray(window.projects) ? window.projects : JSON.parse(localStorage.getItem('projects') || '[]');
+        const filtered = list.filter(p => {
+          if (!term) return true;
+          return (p.projectName || '').toLowerCase().includes(term) || (p.projectCode || '').toLowerCase().includes(term) || (p.clientName || '').toLowerCase().includes(term);
+        });
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="padding:14px; color:#666;">No projects found.</td></tr>';
+          return;
+        }
+        filtered.forEach(p => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${p.projectName || ''}</td>
+            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${p.projectCode || ''}</td>
+            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${p.accountManager || ''}</td>
+            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${p.createdDate || ''}</td>
+            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${p.completionDate || ''}</td>
+          `;
+          tbody.appendChild(row);
+        });
+      } catch (e) { console.error(e); }
+    }
+
+    // Listen for iframe popup open/close events and toggle overlay
+    window.addEventListener('message', function (ev) {
+
+    // Actions for onboarded project rows
+    async function handleProjectAction(action, projectId) {
+      if (!action) return;
+      const projects = JSON.parse(localStorage.getItem('projects') || '[]');
+      const project = projects.find(p => p._id === projectId) || {};
+
+      if (action === 'delete') {
+        if (!confirm('Delete this project?')) return;
+        try {
+          const res = await fetch(`${API_BASE}/projects/${projectId}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('token') },
+            body: JSON.stringify({ adminId: localStorage.getItem('userId') })
+          });
+          const data = await res.json();
+          if (data.success) {
+            alert('Project deleted!');
+            // reload local cache from backend if possible
+            try { loadProjectsFromBackend(); } catch (e) { /* ignore */ }
+            populateOnboardedTable(document.getElementById('onboardedSearch')?.value || '');
+          } else {
+            alert('Error: ' + (data.message || 'Delete failed'));
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Connection error! Failed to delete.');
+        }
+      }
+
+      if (action === 'update') {
+        editProject(projectId);
+      }
+    }
+
+    function editProject(projectId) {
+      const projects = JSON.parse(localStorage.getItem('projects') || '[]');
+      const data = projects.find(p => p._id === projectId);
+      if (!data) { alert('Project not found'); return; }
+
+      // Fill the inline project form (po* fields)
+      try {
+        document.getElementById('poProjectCode').value = data.projectCode || '';
+        document.getElementById('poProjectName').value = data.projectName || '';
+        document.getElementById('poLocation').value = data.location || '';
+        document.getElementById('poClientName').value = data.clientName || data.departmentName || '';
+        document.getElementById('poAccountManager').value = data.accountManager || '';
+        const completionEl = document.querySelector('#projectFormPopup input[name="projectCompletionDate"]');
+        if (completionEl) {
+          try { completionEl.value = data.projectCompletionDate ? new Date(data.projectCompletionDate).toISOString().split('T')[0] : (data.completionDate || ''); } catch (e) { completionEl.value = data.completionDate || ''; }
+        }
+
+        // Reset and populate HR SPOC selects
+        const hrContainer = document.getElementById('hrSpocContainer');
+        hrContainer.innerHTML = '';
+        const spocs = (data.hrSpoc || '').split(',').map(s => s.trim()).filter(Boolean);
+        if (spocs.length === 0) {
+          hrContainer.innerHTML = `<div class="hrSpoc-row"><select name="hrSpoc[]" class="hrSpocSelect"><option value="">Select HR SPOC</option></select><button type="button" class="remove-btn" onclick="removeHRSpoc(this)">−</button></div>`;
+        } else {
+          spocs.forEach(s => {
+            const row = document.createElement('div'); row.className = 'hrSpoc-row';
+            row.innerHTML = `<select name="hrSpoc[]" class="hrSpocSelect"><option value="">Select HR SPOC</option></select><button type="button" class="remove-btn" onclick="removeHRSpoc(this)">−</button>`;
+            hrContainer.appendChild(row);
+          });
+        }
+        populateAllSpocDropdowns();
+        // Set selected values
+        const selects = hrContainer.querySelectorAll('.hrSpocSelect');
+        selects.forEach((sel, idx) => { if (spocs[idx]) sel.value = spocs[idx]; });
+
+        // Set global editing id so save uses PUT
+        window._editingProjectId = projectId;
+        // Open popup
+        const popup = document.getElementById('projectFormPopup'); if (popup) popup.style.display = 'flex';
+      } catch (e) { console.error(e); }
+    }
+      try {
+        var data = ev.data || {};
+        if (data && data.type === 'offerPopupOpened') {
+          // ensure overlay/backdrop is visible
+          var backdrop = document.getElementById('offerBackdrop');
+          var sec = document.getElementById('sectionOfferLetter');
+          if (!backdrop) {
+            backdrop = document.createElement('div');
+            backdrop.id = 'offerBackdrop';
+            backdrop.className = 'offer-backdrop';
+            document.body.appendChild(backdrop);
+            backdrop.addEventListener('click', function () { hideOfferOverlay(); });
+          }
+          backdrop.style.display = 'block';
+          if (sec) { sec.classList.add('offer-modal'); sec.style.display = 'flex'; }
+        } else if (data && data.type === 'offerPopupClosed') {
+          // hide overlay when iframe notifies popup closed
+          hideOfferOverlay();
+        }
+      } catch (e) { }
+    });
+
+    function logout() {
+      if (confirm("Are you sure you want to logout?")) {
+        ["token", "userId", "employeeName", "email", "employeeType", "userRoles"].forEach(k => localStorage.removeItem(k));
+        window.location.href = "index.html";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const hash = window.location.hash.replace("#", "");
+      if (hash && SECTION_MAP[hash]) { showSection(hash, null, true); }
+      else { showSection('dashboard', null, true); }
+    });
+  </script>
+</body>
+
+</html>

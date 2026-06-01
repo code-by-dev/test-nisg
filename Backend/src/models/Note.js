@@ -1,5 +1,13 @@
 const mongoose = require("mongoose");
 
+const AttachmentSchema = new mongoose.Schema({
+  originalName: { type: String, required: true },
+  storedName: { type: String, required: true },
+  mimeType: { type: String, required: true },
+  size: { type: Number, required: true },
+  path: { type: String, required: true },
+});
+
 const NoteSchema = new mongoose.Schema(
   {
     sender: {
@@ -12,11 +20,17 @@ const NoteSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+    subject: {
+      type: String,
+      default: "",
+      trim: true,
+    },
     content: {
       type: String,
       required: true,
       trim: true,
     },
+    attachments: [AttachmentSchema],
     status: {
       type: String,
       enum: ["Pending", "Approved", "Declined", "Forwarded"],

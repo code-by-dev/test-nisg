@@ -1,0 +1,393 @@
+const express = require("express");
+const router = express.Router();
+const Attendance = require("../models/Attendance");
+const OnboardingSubmission = require("../models/OnboardingSubmission");
+
+const normalizeString = (value) => String(value || "").trim();
+const escapeRegExp = (value) => String(value || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const normalizeNumericCtc = (value) => {
+  const text = String(value || "").trim();
+  if (!text) return "";
+  return text.replace(/,/g, "").replace(/[^\d.\-]/g, "");
+};
+
+const parseLocalDate = (dateStr) => {
+  if (!dateStr) return new Date();
+  const parts = dateStr.split('-');
+  if (parts.length === 3) {
+    const year = parseInt(parts[0], 10);
+    const month = parseInt(parts[1], 10) - 1;
+    const day = parseInt(parts[2], 10);
+    return new Date(year, month, day);
+  }
+  return new Date(dateStr);
+};
+
+const getFirstDayOfMonth = (monthName, yearStr) => {
+  const monthNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+  const monthIdx = monthNames.findIndex(m => m.toLowerCase() === monthName.toLowerCase());
+  const year = parseInt(yearStr);
+  if (monthIdx === -1 || isNaN(year)) {
+    return new Date();
+  }
+  return new Date(year, monthIdx, 1);
+};
+
+const getMonthsBetween = (startDateStr, endDate) => {
+  const start = parseLocalDate(startDateStr);
+  const end = new Date(endDate);
+  
+  start.setDate(1);
+  start.setHours(0, 0, 0, 0);
+  end.setDate(1);
+  end.setHours(0, 0, 0, 0);
+  
+  const monthNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+  
+  const result = [];
+  const current = new Date(start);
+  
+  let iterations = 0;
+  while (current <= end && iterations < 120) {
+    result.push({
+      monthName: monthNames[current.getMonth()],
+      year: current.getFullYear().toString()
+    });
+    current.setMonth(current.getMonth() + 1);
+    iterations++;
+  }
+  
+  return result;
+};
+
+const getCtcForEmployee = async (employeeCode, queryMonthName, queryYearStr, latestOnboardingCtc) => {
+  const attendanceDocs = await Attendance.find({ "records.employeeCode": employeeCode }).lean();
+  
+  const revisions = [];
+  attendanceDocs.forEach(doc => {
+    if (doc.records) {
+      const rec = doc.records.find(r => r.employeeCode === employeeCode);
+      if (rec && rec.revisedFrom) {
+        revisions.push({
+          oldCtc: rec.oldCtc,
+          newCtc: rec.newCtc,
+          revisedFrom: rec.revisedFrom
+        });
+      }
+    }
+  });
+
+  if (revisions.length === 0) {
+    return latestOnboardingCtc;
+  }
+
+  revisions.sort((a, b) => parseLocalDate(a.revisedFrom) - parseLocalDate(b.revisedFrom));
+
+  const queryDate = getFirstDayOfMonth(queryMonthName, queryYearStr);
+  queryDate.setHours(0, 0, 0, 0);
+
+  for (const rev of revisions) {
+    const revWefDate = parseLocalDate(rev.revisedFrom);
+    revWefDate.setDate(1);
+    revWefDate.setHours(0, 0, 0, 0);
+    if (queryDate < revWefDate) {
+      return rev.oldCtc;
+    }
+  }
+
+  const lastRevision = revisions[revisions.length - 1];
+  return lastRevision.newCtc || latestOnboardingCtc;
+};
+
+// POST save attendance records for a project+month+year (CTC is NOT saved here - it comes from OnboardingSubmission)
+router.post("/save", async (req, res) => {
+  try {
+    const { projectId, projectName, month, year, records } = req.body;
+
+    if (!projectId || !month || !year || !records || !Array.isArray(records)) {
+      return res.status(400).json({ error: "Missing required fields or records must be an array" });
+    }
+
+    let doc = await Attendance.findOne({ projectId, month, year });
+
+    if (!doc) {
+      // Create new document
+      const recordItems = records.map(r => ({
+        employeeCode: r.employeeCode,
+        employeeName: r.employeeName,
+        payday: r.payday !== undefined && r.payday !== '' ? Number(r.payday) : undefined,
+        lop: r.lop !== undefined && r.lop !== '' ? Number(r.lop) : undefined,
+        monthlyRate: r.monthlyRate !== undefined && r.monthlyRate !== '' ? Number(r.monthlyRate) : undefined,
+        remark: r.remark || "",
+        hrSpoc: r.hrSpoc || "",
+        dateOfJoining: r.dateOfJoining || "",
+        dateOfResign: r.dateOfResign || "",
+        dateOfLeaving: r.dateOfLeaving || "",
+        bankHold: r.bankHold || "",
+        resignRemarks: r.resignRemarks || "",
+        savedBy: r.savedBy || "Admin",
+        savedAt: new Date()
+        // NOTE: monthlyCtc is NOT saved here - it comes from OnboardingSubmission
+      }));
+
+      doc = new Attendance({
+        projectId,
+        projectName: projectName || "",
+        month,
+        year,
+        records: recordItems
+      });
+
+      await doc.save();
+    } else {
+      // Document exists, update matching records or push new ones
+      for (const r of records) {
+        const existingRecordIndex = doc.records.findIndex(existing => existing.employeeCode === r.employeeCode);
+        if (existingRecordIndex !== -1) {
+          // Update existing
+          const existing = doc.records[existingRecordIndex];
+          existing.employeeName = r.employeeName;
+          if (r.payday !== undefined && r.payday !== '') {
+            existing.payday = Number(r.payday);
+          }
+          if (r.lop !== undefined && r.lop !== '') {
+            existing.lop = Number(r.lop);
+          }
+          if (r.monthlyRate !== undefined && r.monthlyRate !== '') {
+            existing.monthlyRate = Number(r.monthlyRate);
+          }
+          if ("remark" in r) {
+            existing.remark = r.remark || "";
+          }
+          if ("hrSpoc" in r) {
+            existing.hrSpoc = r.hrSpoc || "";
+          }
+          if ("dateOfJoining" in r) {
+            existing.dateOfJoining = r.dateOfJoining || "";
+          }
+          if ("dateOfResign" in r) {
+            existing.dateOfResign = r.dateOfResign || "";
+          }
+          if ("dateOfLeaving" in r) {
+            existing.dateOfLeaving = r.dateOfLeaving || "";
+          }
+          if ("bankHold" in r) {
+            existing.bankHold = r.bankHold || "";
+          }
+          if ("resignRemarks" in r) {
+            existing.resignRemarks = r.resignRemarks || "";
+          }
+          existing.savedBy = r.savedBy || "Admin";
+          existing.savedAt = new Date();
+        } else {
+          // Insert new
+          doc.records.push({
+            employeeCode: r.employeeCode,
+            employeeName: r.employeeName,
+            payday: r.payday !== undefined && r.payday !== '' ? Number(r.payday) : undefined,
+            lop: r.lop !== undefined && r.lop !== '' ? Number(r.lop) : undefined,
+            monthlyRate: r.monthlyRate !== undefined && r.monthlyRate !== '' ? Number(r.monthlyRate) : undefined,
+            remark: r.remark || "",
+            hrSpoc: r.hrSpoc || "",
+            dateOfJoining: r.dateOfJoining || "",
+            dateOfResign: r.dateOfResign || "",
+            dateOfLeaving: r.dateOfLeaving || "",
+            bankHold: r.bankHold || "",
+            resignRemarks: r.resignRemarks || "",
+            savedBy: r.savedBy || "Admin",
+            savedAt: new Date()
+          });
+        }
+      }
+      await doc.save();
+    }
+
+    res.json({ success: true, message: "Attendance records processed successfully", doc });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET attendance records for a project+month+year
+// CTC is fetched from OnboardingSubmission and added to each record
+router.get("/", async (req, res) => {
+  try {
+    const { projectId, month, year } = req.query;
+
+    if (!projectId || !month || !year) {
+      return res.status(400).json({ error: "Missing query parameters: projectId, month, year" });
+    }
+
+    // Map short month names to full ones to handle robust multi-select months query
+    const shortToFullMonth = {
+      'jan': 'January', 'feb': 'February', 'mar': 'March', 'apr': 'April', 'may': 'May', 'jun': 'June',
+      'jul': 'July', 'aug': 'August', 'sep': 'September', 'oct': 'October', 'nov': 'November', 'dec': 'December'
+    };
+
+    const monthsInput = Array.isArray(month) ? month : [month];
+    const months = monthsInput.map(m => {
+      if (!m) return m;
+      const lower = m.toLowerCase().trim();
+      return shortToFullMonth[lower] || shortToFullMonth[lower.slice(0, 3)] || m;
+    });
+
+    const docs = await Attendance.find({
+      projectId,
+      month: { $in: months },
+      year
+    }).lean();
+
+    // Merge all records across months, latest record wins per employee
+    const merged = {};
+    docs.forEach(doc => {
+      if (doc && doc.records) {
+        doc.records.forEach(r => {
+          merged[r.employeeCode] = { 
+            ...(merged[r.employeeCode] || {}), 
+            ...r,
+            month: doc.month,
+            year: doc.year
+          };
+        });
+      }
+    });
+
+    let records = Object.values(merged);
+
+    // For each record, fetch the CTC from OnboardingSubmission (set once during onboarding)
+    if (records.length > 0) {
+      records = await Promise.all(records.map(async (record) => {
+        const employeeCode = normalizeString(record.employeeCode);
+        const projectCode = normalizeString(projectId);
+
+        let onboarding = null;
+        if (employeeCode) {
+          const employeeCodeRegex = new RegExp(`^${escapeRegExp(employeeCode)}$`, "i");
+          const baseQuery = { employeeCode: employeeCodeRegex };
+
+          if (projectCode) {
+            const projectCodeRegex = new RegExp(`^${escapeRegExp(projectCode)}$`, "i");
+            onboarding = await OnboardingSubmission.findOne({
+              ...baseQuery,
+              $or: [
+                { projectCode: projectCodeRegex },
+                { projectName: projectCodeRegex }
+              ]
+            }).lean();
+          }
+
+          if (!onboarding) {
+            onboarding = await OnboardingSubmission.findOne(baseQuery).lean();
+          }
+        }
+
+        let finalCtc = "";
+        if (record.ctcApplicable) {
+          finalCtc = record.ctcApplicable;
+        } else {
+          const latestOnboardingCtc = onboarding ? (onboarding.monthlyCTC || onboarding.ctc || "") : "";
+          finalCtc = await getCtcForEmployee(employeeCode, record.month || month, record.year || year, latestOnboardingCtc);
+        }
+
+        const cleanedCtc = normalizeNumericCtc(finalCtc);
+        record.monthlyCtc = cleanedCtc;
+        record.monthlyCTC = cleanedCtc;
+
+        // Populate revision details from the actual attendance record
+        // if they were saved during salary-revision
+        return record;
+      }));
+    }
+
+    // Support both the legacy direct array response and the new { success: true, data: [...] } wrapper
+    if (Array.isArray(month)) {
+      res.json({ success: true, data: records });
+    } else {
+      res.json(records);
+    }
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST salary revision for multiple employees
+router.post("/salary-revision", async (req, res) => {
+  try {
+    const { projectId, projectName, revisions } = req.body;
+
+    if (!projectId || !revisions || !Array.isArray(revisions)) {
+      return res.status(400).json({ error: "Missing required fields: projectId and revisions array are required" });
+    }
+
+    const savedBy = req.body.savedBy || "Admin";
+    const savedAt = new Date();
+
+    for (const rev of revisions) {
+      const { employeeCode, employeeName, wef, oldCtc, newCtc, remarks } = rev;
+
+      if (!employeeCode || !wef || !newCtc) {
+        continue; // Skip invalid or incomplete revision entries
+      }
+
+      // Clean CTC strings
+      const cleanedOldCtc = normalizeNumericCtc(oldCtc);
+      const cleanedNewCtc = normalizeNumericCtc(newCtc);
+
+
+
+      // 2. Generate months from effectiveFrom (wef) to current month
+      const months = getMonthsBetween(wef, new Date());
+
+      for (const { monthName, year } of months) {
+        let doc = await Attendance.findOne({ projectId, month: monthName, year });
+        if (!doc) {
+          doc = new Attendance({
+            projectId,
+            projectName: projectName || "",
+            month: monthName,
+            year,
+            records: []
+          });
+        }
+
+        const existingRecordIndex = doc.records.findIndex(existing => existing.employeeCode === employeeCode);
+        if (existingRecordIndex !== -1) {
+          const existing = doc.records[existingRecordIndex];
+          existing.oldCtc = cleanedOldCtc;
+          existing.newCtc = cleanedNewCtc;
+          existing.revisedFrom = wef;
+          existing.ctcApplicable = cleanedNewCtc;
+          existing.revisionRemarks = remarks || "";
+          existing.savedBy = savedBy;
+          existing.savedAt = savedAt;
+        } else {
+          doc.records.push({
+            employeeCode,
+            employeeName: employeeName || onboarding?.employeeName || "",
+            oldCtc: cleanedOldCtc,
+            newCtc: cleanedNewCtc,
+            revisedFrom: wef,
+            ctcApplicable: cleanedNewCtc,
+            revisionRemarks: remarks || "",
+            savedBy,
+            savedAt
+          });
+        }
+
+        await doc.save();
+      }
+    }
+
+    res.json({ success: true, message: "Salary revisions saved and processed successfully" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+module.exports = router;

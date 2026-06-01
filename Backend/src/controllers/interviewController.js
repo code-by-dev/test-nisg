@@ -1,4 +1,5 @@
 const Interview = require("../models/Interview");
+const Project = require("../models/Project");
 
 async function createInterview(req, res) {
   try {
@@ -58,7 +59,7 @@ async function updateCandidateStatus(req, res) {
 
     candidate.status = status;
     await interview.save();
-    
+
     res.json({ success: true, message: `Status updated to ${status}` });
   } catch (err) {
     console.error(err);
@@ -76,6 +77,15 @@ async function getInterviewActionPage(req, res) {
 
     const candidate = interview.candidates.find(c => c.email === email);
     if (!candidate) return res.send("<h1>Candidate not found</h1>");
+
+    let project = {};
+    if (interview.projectCode) {
+      project = await Project.findOne({ projectCode: interview.projectCode, designation: interview.designation }) ||
+        await Project.findOne({ projectCode: interview.projectCode }) || {};
+    } else {
+      project = await Project.findOne({ projectName: interview.projectName, designation: interview.designation }) ||
+        await Project.findOne({ projectName: interview.projectName }) || {};
+    }
 
     const html = `
     <!DOCTYPE html>
@@ -101,20 +111,43 @@ async function getInterviewActionPage(req, res) {
     <body>
       <div class="card" id="cardContent">
         <h1>Interview Invitation</h1>
-        <p>Dear ${candidate.name},</p>
-        <p>You have been invited for an interview with NISG.</p>
+        <p>Dear Candidate,</p>
+        <p>Greetings from National Institute for Smart Government (NISG). You are requested to appear in the interview as per the following details:-</p>
         
-        <div class="details">
-          <p><strong>Project:</strong> ${interview.projectName}</p>
-          <p><strong>Designation:</strong> ${interview.designation || 'N/A'}</p>
-          <p><strong>Department:</strong> ${interview.department}</p>
-          <p><strong>Date:</strong> ${interview.date}</p>
-          <p><strong>Reporting Time:</strong> ${candidate.reportingTime || interview.reportingTime}</p>
-          <p><strong>Venue:</strong> ${interview.venue}</p>
+        <div style="text-align: left; margin: 20px 0;">
+          <p>
+            <b>Job Designation:</b> ${interview.designation || 'N/A'}<br>
+            <b>Date of Interview:</b> ${interview.date || 'N/A'}<br>
+            <b>Reporting Time:</b> ${candidate.reportingTime || interview.reportingTime || 'N/A'}<br>
+            <b>Interview Venue:</b> ${interview.venue || 'N/A'}<br>
+            <b>Interview Link (if applicable):</b> ${interview.interviewLink || 'N/A'}
+          </p>
         </div>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; text-align: left;">
+          <tbody>
+            <tr>
+              <th style="padding: 10px; border: 1px solid #ddd; background-color: #f2f2f2; width: 35%;">Job Responsibilities</th>
+              <td style="padding: 10px; border: 1px solid #ddd; white-space: pre-wrap;">${project.jobResponsibilities || 'N/A'}</td>
+            </tr>
+            <tr>
+              <th style="padding: 10px; border: 1px solid #ddd; background-color: #f2f2f2;">Educational Qualification Required</th>
+              <td style="padding: 10px; border: 1px solid #ddd; white-space: pre-wrap;">${project.educationalQualificationRequired || 'N/A'}</td>
+            </tr>
+            <tr>
+              <th style="padding: 10px; border: 1px solid #ddd; background-color: #f2f2f2;">About Project</th>
+              <td style="padding: 10px; border: 1px solid #ddd;">${interview.aboutProject || 'N/A'}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>We request you to kindly confirm your availability for the interview.</p>
 
         <button class="btn btn-accept" onclick="updateStatus('Accepted')">Accept</button>
         <button class="btn btn-decline" onclick="updateStatus('Declined')">Decline</button>
+
+        <p style="margin-top: 30px; margin-bottom: 5px;">Thanks & Regards,</p>
+        <p style="margin-top: 0;"><strong>${interview.mobileNumber || ''}</strong></p>
       </div>
 
       <script>
@@ -155,17 +188,17 @@ async function updateInterview(req, res) {
   try {
     const { id } = req.params;
     const { projectName, projectCode, designation, department, venue, date, reportingTime, mobileNumber, aboutProject, candidates } = req.body;
-    
+
     const interview = await Interview.findByIdAndUpdate(
-      id, 
+      id,
       { projectName, projectCode, designation, department, venue, date, reportingTime, mobileNumber, aboutProject, candidates },
       { new: true }
     );
-    
+
     if (!interview) {
       return res.status(404).json({ success: false, message: "Interview not found" });
     }
-    
+
     res.json({ success: true, message: "Interview updated successfully" });
   } catch (err) {
     console.error(err);
@@ -184,10 +217,10 @@ async function deleteInterview(req, res) {
   }
 }
 
-module.exports = { 
-  createInterview, 
-  listInterviews, 
-  updateCandidateStatus, 
+module.exports = {
+  createInterview,
+  listInterviews,
+  updateCandidateStatus,
   getInterviewActionPage,
   updateInterview,
   deleteInterview

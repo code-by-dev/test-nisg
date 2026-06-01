@@ -270,10 +270,12 @@
     .sidebar {
       overflow: visible !important;
     }
+
     .role-switch-dropdown {
       display: none;
       z-index: 2000 !important;
     }
+
     .role-switch-dropdown.show {
       display: block !important;
     }
@@ -659,7 +661,7 @@
           </div>
           <div class="accordion-content">
 
-            <div class="grid-2">
+            <div class="grid-2" style="display: none;">
               <div>
                 <label>Project Name </label>
                 <input type="text" name="projectName">
@@ -684,7 +686,7 @@
                 <input type="text" name="employeeCode">
               </div>
             </div>
-            <div>
+            <div style="display: none;">
               <label>Employee Type</label>
               <select id="EmployeeType" name="EmployeeType" onchange="updateEmployeeOptions()">
                 <option value="">Select Type</option>
@@ -693,14 +695,14 @@
               </select>
             </div>
 
-            <div>
+            <div style="display: none;">
               <label>Sub-Employee Type</label>
               <select id="subemployeeCategory" name="subemployeeCategory">
                 <option value="">Select Category</option>
               </select>
             </div>
 
-            <div>
+            <div style="display: none;">
               <label>Vertical User</label>
               <select id="employeeType" name="employeeType">
                 <option value="">Select Type</option>
@@ -708,11 +710,11 @@
                 <option value="HR Admin">Admin - Delhi</option>
                 <option value="HR Admin">Admin - Hyderabad</option>
                 <option value="HR Admin">CBKM - Chamu</option>
-                <option value="HR Admin">Consulting - BHR - Delhi(Bipin)</option>
-                <option value="HR Admin">Consulting - BHR - Hyderabad</option>
+                <option value="HR Admin"></option>BHR - Delhi(Bipin)</option>
+                <option value="HR Admin">BHR - Hyderabad</option>
                 <option value="HR Admin">Consulting - Manish Kumar</option>
                 <option value="HR Admin">Consulting - Murali</option>
-                <option value="HR Admin">Consulting - Shrinath</option>
+                <option value="HR Admin">Consulting - Srinath</option>
                 <option value="HR Admin">Consulting - Veerraju</option>
                 <option value="HR Admin">Consulting - Vinay Kumar</option>
                 <option value="HR Admin">HR - Shrawan</option>
@@ -776,7 +778,7 @@
               </div>
               <div>
                 <label>Pan Number </label>
-                <input type="number" name="panNumber">
+                <input type="text" name="panNumber">
               </div>
             </div>
             <div class="grid-2">
@@ -839,6 +841,10 @@
             <input type="text" name="ifscCode">
 
             <div class="grid-2">
+              <div>
+                <label>Monthly CTC</label>
+                <input type="number" name="monthlyCTC" min="0">
+              </div>
               <div>
                 <label>Basic Pay </label>
                 <input type="text" name="basic">
@@ -1369,7 +1375,7 @@
     }
 
     // Add toggle function locally if not inherited correctly
-    window.toggleRoleDropdown = function() {
+    window.toggleRoleDropdown = function () {
       const dropdown = document.getElementById("roleSwitchDropdown");
       if (dropdown) {
         dropdown.classList.toggle("show");

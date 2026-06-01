@@ -17,7 +17,11 @@ const ALLOWED_ROLES = [
   "System Admin",
   "Project Admin",
   "Accounts",
+<<<<<<< HEAD
   "Vendor",
+=======
+  "BHR",
+>>>>>>> 44928e6f2fd840b50695d2de5a07991efeb5c750
 ];
 
 const SECRET_KEY = process.env.JWT_SECRET || "your-secret-key-change-in-production";
