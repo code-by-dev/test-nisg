@@ -797,15 +797,41 @@
         const sgst = inv.sgst || (inv.gst ? inv.gst / 2 : 0);
         const total = inv.total || inv.totalAmount || 0;
 
+        // Description
+        const popCtcDesc = document.getElementById('popCtcDescription');
+        if (popCtcDesc) popCtcDesc.textContent = inv.description || 'CTC of the employees';
+
         document.getElementById('popSalaryBilled').textContent = formatIndianCurrency(ctcAmt);
         document.getElementById('popManagementFeePercentLabel').textContent = mgmtFeesPercent.toFixed(2);
         document.getElementById('popManagementFeeAmount').textContent = formatIndianCurrency(mgmtFeesAmt);
+
+        // Admin fee row visibility
+        const popAdminFeeRow = document.getElementById('popAdminFeeRow');
+        if (popAdminFeeRow) {
+          popAdminFeeRow.style.display = (!mgmtFeesPercent || mgmtFeesPercent === 0) ? 'none' : '';
+        }
+
+        // Other Amount row
+        const otherAmt = inv.otherAmount || 0;
+        const popOtherAmountRow = document.getElementById('popOtherAmountRow');
+        if (popOtherAmountRow) {
+          if (!otherAmt || otherAmt === 0) {
+            popOtherAmountRow.style.display = 'none';
+          } else {
+            popOtherAmountRow.style.display = '';
+            document.getElementById('popOtherAmountDesc').textContent = inv.otherAmountDesc || 'Other Amount';
+            document.getElementById('popOtherAmountVal').textContent = formatIndianCurrency(otherAmt);
+          }
+        }
+
+        const subTotal = (ctcAmt + mgmtFeesAmt + otherAmt) || inv.subTotal || 0;
         document.getElementById('popSubTotal').textContent = formatIndianCurrency(subTotal);
-        document.getElementById('popCGST').textContent = formatIndianCurrency(cgst);
-        document.getElementById('popSGST').textContent = formatIndianCurrency(sgst);
+
+        const gst = inv.gst || (inv.cgst || 0) + (inv.sgst || 0) || 0;
+        document.getElementById('popGST').textContent = formatIndianCurrency(gst);
 
         // Calculate round off
-        const exactTotal = subTotal + cgst + sgst;
+        const exactTotal = subTotal + gst;
         const roundOff = total - exactTotal;
         document.getElementById('popRoundOff').textContent = (roundOff >= 0 ? "+" : "") + roundOff.toFixed(2);
         document.getElementById('popTotal').textContent = formatIndianCurrency(total, false) + ".00";
@@ -1484,16 +1510,21 @@
               <tbody>
                 <tr style="height:70px; vertical-align:top;">
                   <td style="border:1px solid #000; padding:8px; text-align:center;">1</td>
-                  <td style="border:1px solid #000; padding:8px;">CTC of the employees</td>
+                  <td style="border:1px solid #000; padding:8px;"><span id="popCtcDescription">CTC of the employees</span></td>
                   <td id="popSalaryBilled"
                     style="border:1px solid #000; padding:8px; text-align:right; font-weight:bold;">₹ 0.00</td>
                 </tr>
-                <tr style="height:70px; vertical-align:top;">
+                <tr id="popAdminFeeRow" style="height:70px; vertical-align:top;">
                   <td style="border:1px solid #000; padding:8px; text-align:center;">2</td>
                   <td style="border:1px solid #000; padding:8px;">Management Fees <span
                       id="popManagementFeePercentLabel">0.00</span>% on CTC</td>
                   <td id="popManagementFeeAmount"
                     style="border:1px solid #000; padding:8px; text-align:right; font-weight:bold;">₹ 0.00</td>
+                </tr>
+                <tr id="popOtherAmountRow" style="height:70px; vertical-align:top; display:none;">
+                  <td style="border:1px solid #000; padding:8px; text-align:center;">3</td>
+                  <td style="border:1px solid #000; padding:8px;"><span id="popOtherAmountDesc"></span></td>
+                  <td id="popOtherAmountVal" style="border:1px solid #000; padding:8px; text-align:right; font-weight:bold;"></td>
                 </tr>
                 <tr>
                   <td colspan="2" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">
@@ -1503,14 +1534,8 @@
                 </tr>
                 <tr>
                   <td colspan="2" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">
-                    CGST @9%</td>
-                  <td id="popCGST" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">
-                    ₹ 0.00</td>
-                </tr>
-                <tr>
-                  <td colspan="2" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">
-                    SGST @9%</td>
-                  <td id="popSGST" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">
+                    GST - IGST or (CGST+SGST)</td>
+                  <td id="popGST" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">
                     ₹ 0.00</td>
                 </tr>
                 <tr>

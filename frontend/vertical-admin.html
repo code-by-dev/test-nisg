@@ -1048,19 +1048,27 @@
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                 </div>
                 <div>
-                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Other Amount (₹)</label>
+                  <label
+                    style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Description</label>
+                  <input type="text" id="invDescription"
+                    style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
+                </div>
+                <div>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Other
+                    Amount (₹)</label>
                   <input type="number" id="invOtherAmount" min="0" step="0.01" oninput="calculateInvoice()"
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                 </div>
                 <div>
-                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Other Amount Description</label>
+                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Other
+                    Amount Description</label>
                   <input type="text" id="invOtherAmountDesc"
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                 </div>
                 <div>
                   <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">NISG
-                    Administration Fee (%) *</label>
-                  <input type="number" id="invAdminFeePercent" required min="0" max="100" step="0.01"
+                    Administration Fee (%)</label>
+                  <input type="number" id="invAdminFeePercent" min="0" max="100" step="0.01"
                     oninput="calculateInvoice()"
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                 </div>
@@ -1127,7 +1135,8 @@
                 </div>
 
                 <div style="grid-column: span 2;">
-                  <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Remarks</label>
+                  <label
+                    style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Remarks</label>
                   <textarea id="invRemarks" rows="2"
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;resize:vertical;"></textarea>
                 </div>
@@ -2938,29 +2947,35 @@
             const daysBefore = revDay - 1;
             const daysAfter = recDaysInMonth - daysBefore;
 
-            const oldCtcPerDay = oldCtcVal / recDaysInMonth;
-            const newCtcPerDay = newCtcVal / recDaysInMonth;
+            if (daysBefore === 0) {
+              // If revision starts on the 1st of the month, no pro-rata logic needed.
+              monthlyRate = newCtcVal;
+              // Let it fall through to standard calculation below.
+            } else {
+              const oldCtcPerDay = oldCtcVal / recDaysInMonth;
+              const newCtcPerDay = newCtcVal / recDaysInMonth;
 
-            // Compute full salary for each period and add
-            const fullMonthTotal = (oldCtcPerDay * daysBefore) + (newCtcPerDay * daysAfter);
+              // Compute full salary for each period and add
+              const fullMonthTotal = (oldCtcPerDay * daysBefore) + (newCtcPerDay * daysAfter);
 
-            // Scale by effectivePaydays if different from full month
-            const salaryPaid = recDaysInMonth > 0 ? (fullMonthTotal / recDaysInMonth) * effectivePaydays : 0;
+              // Scale by effectivePaydays if different from full month
+              const salaryPaid = recDaysInMonth > 0 ? (fullMonthTotal / recDaysInMonth) * effectivePaydays : 0;
 
-            const shortMonthName = shortMonths[recordMonthIndex] || month.substring(0, 3);
-            const zeroPad = (num) => String(num).padStart(2, '0');
-            const proRataRemarks = `Pro-rata: 01-${shortMonthName} to ${zeroPad(daysBefore)}-${shortMonthName} (${daysBefore} days @ ₹${oldCtcVal.toLocaleString()}) + ${zeroPad(revDay)}-${shortMonthName} to ${zeroPad(recDaysInMonth)}-${shortMonthName} (${daysAfter} days @ ₹${newCtcVal.toLocaleString()})`;
+              const shortMonthName = shortMonths[recordMonthIndex] || month.substring(0, 3);
+              const zeroPad = (num) => String(num).padStart(2, '0');
+              const proRataRemarks = `Pro-rata: 01-${shortMonthName} to ${zeroPad(daysBefore)}-${shortMonthName} (${daysBefore} days @ ₹${oldCtcVal.toLocaleString()}) + ${zeroPad(revDay)}-${shortMonthName} to ${zeroPad(recDaysInMonth)}-${shortMonthName} (${daysAfter} days @ ₹${newCtcVal.toLocaleString()})`;
 
-            return {
-              isProRata: true,
-              salaryPaid: salaryPaid,
-              monthlyRate: fullMonthTotal, // The blended rate for the full month
-              proRataRemarks: proRataRemarks,
-              daysBefore,
-              daysAfter,
-              oldCtcVal,
-              newCtcVal
-            };
+              return {
+                isProRata: true,
+                salaryPaid: salaryPaid,
+                monthlyRate: fullMonthTotal, // The blended rate for the full month
+                proRataRemarks: proRataRemarks,
+                daysBefore,
+                daysAfter,
+                oldCtcVal,
+                newCtcVal
+              };
+            }
           }
         }
       }
@@ -3071,9 +3086,10 @@
       const month = document.getElementById('invMonth').value;
       const projectFull = document.getElementById('invProjectName').value.trim();
       const ctc = parseFloat(document.getElementById('invCTC').value);
+      const invDescription = document.getElementById('invDescription').value.trim();
       const workingDays = parseInt(document.getElementById('invWorkingDays').value);
       const payDays = parseFloat(document.getElementById('invPaydays').value);
-      const adminFeePercent = parseFloat(document.getElementById('invAdminFeePercent').value);
+      const adminFeePercent = parseFloat(document.getElementById('invAdminFeePercent').value) || 0;
       const invoiceNo = document.getElementById('invInvoiceNo').value.trim();
       const invoiceDate = document.getElementById('invInvoiceDate').value;
       const invoiceMonth = document.getElementById('invInvoiceMonth').value;
@@ -3090,7 +3106,7 @@
 
       const sigFileInput = document.getElementById('invSignatureFile');
 
-      if (!month || !projectFull || isNaN(ctc) || isNaN(workingDays) || isNaN(payDays) || isNaN(adminFeePercent) || !invoiceNo || !invoiceDate ||
+      if (!month || !projectFull || isNaN(ctc) || isNaN(workingDays) || isNaN(payDays) || !invoiceNo || !invoiceDate ||
         !bankAccountName || !bankAccountNo || !bankIfsc || !bankName || !regCin || !regPan || !regGstn || !regStateCode || !regHsnSac) {
         alert('Please fill all required fields, including Bank and Registration Details.');
         return;
@@ -3187,8 +3203,8 @@
           const backupRate = emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0;
           const calcResult = calculateProRataSalary(rec, recMonth, recYear, paydays, backupRate);
 
-          // Prefer the saved monthlyRate from Attendance Sheet (Tab 1)
-          const monthlyRate = (rec.monthlyRate != null && rec.monthlyRate !== '') ? parseFloat(rec.monthlyRate) : calcResult.monthlyRate;
+          // Prefer the calculated rate if it's a pro-rata month, else prefer saved monthlyRate from Attendance Sheet
+          const monthlyRate = calcResult.isProRata ? calcResult.monthlyRate : ((rec.monthlyRate != null && rec.monthlyRate !== '') ? parseFloat(rec.monthlyRate) : calcResult.monthlyRate);
           const salaryPaid = (recDaysInMonth > 0) ? (monthlyRate / recDaysInMonth) * paydays : 0;
 
           let displayRemarks = remarks;
@@ -3260,7 +3276,10 @@
       const gst = parseFloat(document.getElementById('invCalcGST').value); // Decimal GST
       const totalAmount = parseFloat(document.getElementById('invCalcTotal').value); // Rounded Total
 
-      const subTotal = salaryBilled + adminFee; // Rounded Sub Total
+      const otherAmount = parseFloat(document.getElementById('invOtherAmount').value) || 0;
+      const otherAmountDesc = document.getElementById('invOtherAmountDesc').value.trim() || 'Other Amount';
+
+      const subTotal = salaryBilled + adminFee + otherAmount; // Rounded Sub Total
       const cgst = gst / 2;
       const sgst = gst / 2;
 
@@ -3276,6 +3295,7 @@
         adminFee,
         gst,
         totalAmount,
+        description: invDescription,
         invoiceNo,
         invoiceDate,
         invoiceMonth,
@@ -3306,6 +3326,8 @@
         ctcAmount: salaryBilled,
         managementFeesPercent: adminFeePercent,
         managementFeesAmount: adminFee,
+        otherAmount: otherAmount,
+        otherAmountDesc: otherAmountDesc,
         subTotal,
         cgst,
         sgst,
@@ -3446,9 +3468,10 @@
       const month = document.getElementById('invMonth').value;
       const projectFull = document.getElementById('invProjectName').value.trim();
       const ctc = parseFloat(document.getElementById('invCTC').value);
+      const invDescription = (document.getElementById('invDescription')?.value || '').trim();
       const workingDays = parseInt(document.getElementById('invWorkingDays').value);
       const payDays = parseFloat(document.getElementById('invPaydays').value);
-      const adminFeePercent = parseFloat(document.getElementById('invAdminFeePercent').value);
+      const adminFeePercent = parseFloat(document.getElementById('invAdminFeePercent').value) || 0;
       const invoiceNo = document.getElementById('invInvoiceNo').value.trim();
       const invoiceDate = document.getElementById('invInvoiceDate').value;
       const invoiceMonth = document.getElementById('invInvoiceMonth').value;
@@ -3463,7 +3486,7 @@
       const regStateCode = document.getElementById('invRegStateCode').value.trim();
       const regHsnSac = document.getElementById('invRegHsnSac').value.trim();
 
-      if (!month || !projectFull || isNaN(ctc) || isNaN(workingDays) || isNaN(payDays) || isNaN(adminFeePercent) || !invoiceNo || !invoiceDate ||
+      if (!month || !projectFull || isNaN(ctc) || isNaN(workingDays) || isNaN(payDays) || !invoiceNo || !invoiceDate ||
         !bankAccountName || !bankAccountNo || !bankIfsc || !bankName || !regCin || !regPan || !regGstn || !regStateCode || !regHsnSac) {
         alert('Please fill all required fields, including Bank and Registration Details, before previewing.');
         return;
@@ -3548,7 +3571,10 @@
       const gst = parseFloat(document.getElementById('invCalcGST').value) || 0;
       const totalAmount = parseFloat(document.getElementById('invCalcTotal').value) || 0;
 
-      const subTotal = salaryBilled + adminFee;
+      const otherAmount = parseFloat(document.getElementById('invOtherAmount').value) || 0;
+      const otherAmountDesc = document.getElementById('invOtherAmountDesc').value.trim() || 'Other Amount';
+
+      const subTotal = salaryBilled + adminFee + otherAmount;
       const cgst = gst / 2;
       const sgst = gst / 2;
 
@@ -3556,13 +3582,33 @@
       const exactTotal = subTotal + cgst + sgst;
       const roundOff = totalAmount - exactTotal;
 
-      document.getElementById('prevAdminFeePercentLabel').textContent = adminFeePercent;
+      document.getElementById('prevAdminFeePercentLabel').textContent = adminFeePercent || 0;
+      const adminFeeRow = document.getElementById('prevAdminFeeRow');
+      if (adminFeeRow) {
+        if (!adminFeePercent || adminFeePercent === 0) {
+          adminFeeRow.style.display = 'none';
+        } else {
+          adminFeeRow.style.display = '';
+        }
+      }
 
+      const otherAmountRow = document.getElementById('prevOtherAmountRow');
+      if (otherAmountRow) {
+        if (!otherAmount || otherAmount === 0) {
+          otherAmountRow.style.display = 'none';
+        } else {
+          otherAmountRow.style.display = '';
+          document.getElementById('prevOtherAmountDesc').textContent = otherAmountDesc;
+          document.getElementById('prevOtherAmountVal').textContent = formatIndianCurrency(otherAmount);
+        }
+      }
+
+      const descEl = document.getElementById('prevCtcDescription');
+      if (descEl) descEl.textContent = invDescription || 'CTC of the employees';
       document.getElementById('prevCtcAmount').textContent = formatIndianCurrency(salaryBilled);
       document.getElementById('prevAdminFeeAmount').textContent = formatIndianCurrency(adminFee);
       document.getElementById('prevSubTotalAmount').textContent = formatIndianCurrency(subTotal);
-      document.getElementById('prevCgstAmount').textContent = formatIndianCurrency(cgst);
-      document.getElementById('prevSgstAmount').textContent = formatIndianCurrency(sgst);
+      document.getElementById('prevGstAmount').textContent = formatIndianCurrency(gst);
       document.getElementById('prevRoundOff').textContent = (roundOff >= 0 ? "+" : "") + roundOff.toFixed(2);
       document.getElementById('prevTotalAmount').textContent = formatIndianCurrency(totalAmount, false) + ".00";
 
@@ -3724,22 +3770,44 @@
       const refText = inv.to?.refWorkOrder || inv.ref || '';
       document.getElementById('prevRef').textContent = refText.toLowerCase().startsWith("work order") ? refText : (refText ? "Work order – " + refText : '');
 
-      document.getElementById('prevAdminFeePercentLabel').textContent = inv.adminFeePercent || inv.managementFeesPercent || '0';
+      const adminFeePercent = inv.adminFeePercent || inv.managementFeesPercent || 0;
+      document.getElementById('prevAdminFeePercentLabel').textContent = adminFeePercent;
+
+      // Description
+      const descEl = document.getElementById('prevCtcDescription');
+      if (descEl) descEl.textContent = inv.description || 'CTC of the employees';
 
       document.getElementById('prevCtcAmount').textContent = formatIndianCurrency(inv.salaryBilled || inv.ctcAmount || 0);
       document.getElementById('prevAdminFeeAmount').textContent = formatIndianCurrency(inv.adminFee || inv.managementFeesAmount || 0);
 
-      const sub = (inv.salaryBilled || 0) + (inv.adminFee || 0);
+      // Admin fee row visibility
+      const adminFeeRow = document.getElementById('prevAdminFeeRow');
+      if (adminFeeRow) {
+        adminFeeRow.style.display = (!adminFeePercent || adminFeePercent === 0) ? 'none' : '';
+      }
+
+      // Other amount row
+      const otherAmt = inv.otherAmount || 0;
+      const otherAmountRow = document.getElementById('prevOtherAmountRow');
+      if (otherAmountRow) {
+        if (!otherAmt || otherAmt === 0) {
+          otherAmountRow.style.display = 'none';
+        } else {
+          otherAmountRow.style.display = '';
+          document.getElementById('prevOtherAmountDesc').textContent = inv.otherAmountDesc || 'Other Amount';
+          document.getElementById('prevOtherAmountVal').textContent = formatIndianCurrency(otherAmt);
+        }
+      }
+
+      const sub = (inv.salaryBilled || 0) + (inv.adminFee || 0) + otherAmt;
       document.getElementById('prevSubTotalAmount').textContent = formatIndianCurrency(sub);
 
-      const cgst = (inv.gst || 0) / 2;
-      const sgst = (inv.gst || 0) / 2;
-      document.getElementById('prevCgstAmount').textContent = formatIndianCurrency(cgst);
-      document.getElementById('prevSgstAmount').textContent = formatIndianCurrency(sgst);
+      const gst = inv.gst || 0;
+      document.getElementById('prevGstAmount').textContent = formatIndianCurrency(gst);
 
       // Calculate round off for submitted invoice
       const finalTotal = inv.totalAmount || inv.total || 0;
-      const exactTotal = sub + cgst + sgst;
+      const exactTotal = sub + gst;
       const roundOff = finalTotal - exactTotal;
       document.getElementById('prevRoundOff').textContent = (roundOff >= 0 ? "+" : "") + roundOff.toFixed(2);
       document.getElementById('prevTotalAmount').textContent = formatIndianCurrency(finalTotal, false) + ".00";
@@ -4183,8 +4251,8 @@
         const backupRate = emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0;
         const calcResult = calculateProRataSalary(rec, month, year, paydays, backupRate);
 
-        // Prefer the saved monthlyRate from Attendance Sheet (Tab 1), fall back to calculated
-        const monthlyRate = (rec.monthlyRate != null && rec.monthlyRate !== '') ? parseFloat(rec.monthlyRate) : calcResult.monthlyRate;
+        // Prefer the calculated rate if it's a pro-rata month, else prefer saved monthlyRate from Attendance Sheet
+        const monthlyRate = calcResult.isProRata ? calcResult.monthlyRate : ((rec.monthlyRate != null && rec.monthlyRate !== '') ? parseFloat(rec.monthlyRate) : calcResult.monthlyRate);
         const salaryPaid = (recDaysInMonth > 0) ? (monthlyRate / recDaysInMonth) * paydays : 0;
 
         let displayRemarks = remarks;
@@ -4843,33 +4911,33 @@
             <tbody>
               <tr style="height:70px; vertical-align:top;">
                 <td style="border:1px solid #000; padding:8px; text-align:center;">1</td>
-                <td style="border:1px solid #000; padding:8px;">CTC of the employees</td>
+                <td style="border:1px solid #000; padding:8px;"><span id="prevCtcDescription">CTC of the
+                    employees</span></td>
                 <td id="prevCtcAmount" style="border:1px solid #000; padding:8px; text-align:right; font-weight:bold;">
                 </td>
               </tr>
-              <tr style="height:70px; vertical-align:top;">
+              <tr id="prevAdminFeeRow" style="height:70px; vertical-align:top;">
                 <td style="border:1px solid #000; padding:8px; text-align:center;">2</td>
                 <td style="border:1px solid #000; padding:8px;">NISG Administration Fee <span
                     id="prevAdminFeePercentLabel"></span>%</td>
                 <td id="prevAdminFeeAmount"
                   style="border:1px solid #000; padding:8px; text-align:right; font-weight:bold;"></td>
               </tr>
+              <tr id="prevOtherAmountRow" style="height:70px; vertical-align:top; display:none;">
+                <td style="border:1px solid #000; padding:8px; text-align:center;">3</td>
+                <td style="border:1px solid #000; padding:8px;"><span id="prevOtherAmountDesc"></span></td>
+                <td id="prevOtherAmountVal" style="border:1px solid #000; padding:8px; text-align:right; font-weight:bold;"></td>
+              </tr>
               <tr>
-                <td colspan="2" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">Sub
+                <td colspan="2" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">
                   Total</td>
                 <td id="prevSubTotalAmount"
                   style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;"></td>
               </tr>
               <tr>
                 <td colspan="2" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">
-                  CGST @9%</td>
-                <td id="prevCgstAmount"
-                  style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;"></td>
-              </tr>
-              <tr>
-                <td colspan="2" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">
-                  SGST @9%</td>
-                <td id="prevSgstAmount"
+                  GST - IGST or (CGST+SGST)</td>
+                <td id="prevGstAmount"
                   style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;"></td>
               </tr>
               <tr>
@@ -4881,7 +4949,7 @@
               <tr>
                 <td colspan="2"
                   style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold; font-size:14px;">
-                  Total</td>
+                  Total Including GST</td>
                 <td id="prevTotalAmount"
                   style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold; font-size:14px; background:#f9f9f9;">
                 </td>

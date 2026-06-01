@@ -43,8 +43,11 @@ const invoiceSchema = new mongoose.Schema({
     refWorkOrder: String
   },
   ctcAmount: Number,
+  description: String,
   managementFeesPercent: Number,
   managementFeesAmount: Number,
+  otherAmount: Number,
+  otherAmountDesc: String,
   subTotal: Number,
   cgst: Number,
   sgst: Number,

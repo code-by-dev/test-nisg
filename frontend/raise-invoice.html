@@ -633,8 +633,8 @@
                     const backupRate = emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0;
                     const calcResult = calculateProRataSalary(rec, recMonth, recYear, paydays, backupRate);
 
-                    // Prefer the saved monthlyRate from Attendance Sheet (Tab 1)
-                    const monthlyRate = (rec.monthlyRate != null && rec.monthlyRate !== '') ? parseFloat(rec.monthlyRate) : calcResult.monthlyRate;
+                    // Prefer the calculated rate if it's a pro-rata month, else prefer saved monthlyRate from Attendance Sheet
+                    const monthlyRate = calcResult.isProRata ? calcResult.monthlyRate : ((rec.monthlyRate != null && rec.monthlyRate !== '') ? parseFloat(rec.monthlyRate) : calcResult.monthlyRate);
                     const salaryPaid = (recDaysInMonth > 0) ? (monthlyRate / recDaysInMonth) * paydays : 0;
 
                     let displayRemarks = remarks;
