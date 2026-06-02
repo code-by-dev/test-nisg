@@ -36,29 +36,8 @@
 
 
   <style>
-    /* Page background only (leave sidebar as-is) */
-    body {
-      background: #ffffff;
-    }
-
-    .dashboard {
-      background: #ffffff;
-    }
-
-    .main {
-      background: #ffffff;
-    }
-    /* Override global sidebar/background for pages where we want a white layout */
-    .sidebar {
-      background: #ffffff !important;
-      box-shadow: none !important;
-    }
-    body {
-      background-image: none !important;
-    }
-    /* Remove leftover purple gutter by reducing left margin for main content */
-    html, body { background: #ffffff !important; }
-    .main { margin-left: 20px !important; padding-left: 24px !important; }
+    /* Page-specific tweaks: keep global sidebar and spacing from style.css */
+    /* Avoid overriding `.sidebar` or `.main` so the shared layout stays consistent. */
     /* Ensure the page container spans wide enough to hide any background */
     .project-selection-container, .projects-grid, .profile-panel { max-width: 1200px; margin-left: auto; margin-right: auto; }
 

@@ -475,13 +475,17 @@ document.addEventListener("DOMContentLoaded", () => {
       const rawPayload = Object.fromEntries(new FormData(projectForm).entries());
 
       // Normalize bracket-suffixed keys and map departmentName → clientName
+      // Skip bracketed (array) keys here; we'll collect them explicitly below.
       const payload = {};
       for (const [key, value] of Object.entries(rawPayload)) {
-        if (cleanKey === 'departmentName') {
-          payload['clientName'] = value;
-          payload['departmentName'] = value; // keep both for backward compat
-        } else if (cleanKey !== 'designationWorkLocation') {
-          payload[cleanKey] = value;
+        // If this key is an indexed/array field (e.g. name[] or name[0]), defer processing
+        if (key.includes('[')) continue;
+
+        if (key === 'departmentName') {
+          payload.clientName = value;
+          payload.departmentName = value; // keep both for backward compat
+        } else {
+          payload[key] = value;
         }
       }
       payload.adminId = localStorage.getItem("userId");
@@ -493,17 +497,19 @@ document.addEventListener("DOMContentLoaded", () => {
         hrSpocSelects.forEach(sel => { if (sel.value) vals.push(sel.value); });
         payload.hrSpoc = vals.join(', ');
       }
+      const desigInputs = projectForm.querySelectorAll('[name="designation[]"]');
+      const jobInputs = projectForm.querySelectorAll('[name="jobResponsibilities[]"]');
       const eduInputs = projectForm.querySelectorAll('[name="educationalQualificationRequired[]"]');
       const expInputs = projectForm.querySelectorAll('[name="relevantExperienceRequired[]"]');
       const workLocInputs = projectForm.querySelectorAll('[name="designationWorkLocation[]"]');
 
       if (desigInputs.length > 0) {
         const desigs = [], jobs = [], edus = [], exps = [], locs = [];
-        desigInputs.forEach(inp => { if (inp.value.trim()) desigs.push(inp.value.trim()); });
-        jobInputs.forEach(inp => { jobs.push(inp.value.trim()); });
-        eduInputs.forEach(inp => { edus.push(inp.value.trim()); });
-        expInputs.forEach(inp => { exps.push(inp.value.trim()); });
-        workLocInputs.forEach(inp => { locs.push(inp.value.trim()); });
+        desigInputs.forEach(inp => { if (inp.value && inp.value.trim()) desigs.push(inp.value.trim()); });
+        jobInputs.forEach(inp => { if (inp.value && inp.value.trim()) jobs.push(inp.value.trim()); });
+        eduInputs.forEach(inp => { if (inp.value && inp.value.trim()) edus.push(inp.value.trim()); });
+        expInputs.forEach(inp => { if (inp.value && inp.value.trim()) exps.push(inp.value.trim()); });
+        workLocInputs.forEach(inp => { if (inp.value && inp.value.trim()) locs.push(inp.value.trim()); });
 
         payload.designation = desigs.join('|||');
         payload.jobResponsibilities = jobs.join('|||');
