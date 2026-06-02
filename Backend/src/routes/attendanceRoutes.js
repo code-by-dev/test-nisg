@@ -123,6 +123,7 @@ router.post("/save", async (req, res) => {
         employeeName: r.employeeName,
         payday: r.payday !== undefined && r.payday !== '' ? Number(r.payday) : undefined,
         lop: r.lop !== undefined && r.lop !== '' ? Number(r.lop) : undefined,
+        monthlyCtc: r.monthlyCtc !== undefined && r.monthlyCtc !== '' ? String(r.monthlyCtc) : undefined,
         monthlyRate: r.monthlyRate !== undefined && r.monthlyRate !== '' ? Number(r.monthlyRate) : undefined,
         remark: r.remark || "",
         hrSpoc: r.hrSpoc || "",
@@ -159,6 +160,9 @@ router.post("/save", async (req, res) => {
           if (r.lop !== undefined && r.lop !== '') {
             existing.lop = Number(r.lop);
           }
+          if (r.monthlyCtc !== undefined && r.monthlyCtc !== '') {
+            existing.monthlyCtc = String(r.monthlyCtc);
+          }
           if (r.monthlyRate !== undefined && r.monthlyRate !== '') {
             existing.monthlyRate = Number(r.monthlyRate);
           }
@@ -192,6 +196,7 @@ router.post("/save", async (req, res) => {
             employeeName: r.employeeName,
             payday: r.payday !== undefined && r.payday !== '' ? Number(r.payday) : undefined,
             lop: r.lop !== undefined && r.lop !== '' ? Number(r.lop) : undefined,
+            monthlyCtc: r.monthlyCtc !== undefined && r.monthlyCtc !== '' ? String(r.monthlyCtc) : undefined,
             monthlyRate: r.monthlyRate !== undefined && r.monthlyRate !== '' ? Number(r.monthlyRate) : undefined,
             remark: r.remark || "",
             hrSpoc: r.hrSpoc || "",

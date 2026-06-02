@@ -777,8 +777,12 @@
               </div>
             </div>
             <div>
+              <button id="updateSelectedBtn" onclick="enableSelectedRowsEditing()" class="proceed-btn"
+                style="margin: 0 8px 0 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #e67e22, #d35400); display: inline-flex; align-items: center; gap: 8px;">
+                ✏️ Update Selected
+              </button>
               <button id="saveAllAttendanceBtn" onclick="saveAllAttendance()" class="proceed-btn"
-                style="margin: 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #006db7, #005a96); display: flex; align-items: center; gap: 8px;">
+                style="margin: 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #006db7, #005a96); display: inline-flex; align-items: center; gap: 8px;">
                 💾 Save All
               </button>
             </div>
@@ -798,12 +802,11 @@
                 <th>Monthly Amount</th>
                 <th>HR SPOC</th>
                 <th>Remark</th>
-                <th>Action</th>
               </tr>
             </thead>
             <tbody id="tab1Body">
               <tr>
-                <td colspan="10">Data will load here</td>
+                <td colspan="11">Data will load here</td>
               </tr>
             </tbody>
           </table>
@@ -872,12 +875,11 @@
                 <th>Old CTC</th>
                 <th>New CTC</th>
                 <th>Remarks</th>
-                <th>Action</th>
               </tr>
             </thead>
             <tbody id="tab3Body">
               <tr>
-                <td colspan="8">Data will load here</td>
+                <td colspan="7">Data will load here</td>
               </tr>
             </tbody>
           </table>
@@ -1011,12 +1013,11 @@
                 <th>Bank Hold(Yes/No)</th>
                 <th>Remarks</th>
                 <th>HR SPOC</th>
-                <th>Action</th>
               </tr>
             </thead>
             <tbody id="tab6Body">
               <tr>
-                <td colspan="10">Data will load here</td>
+                <td colspan="9">Data will load here</td>
               </tr>
             </tbody>
           </table>
@@ -1841,9 +1842,8 @@
             row.style.background = ""; // Reset edit background
 
             // Always render the Update button! No more locked badge!
-            if (actionTd) {
-              actionTd.innerHTML = `<button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button>`;
-            }
+            // Recalculate monthly amount based on updated payday/LOP
+            calculateRowMonthlyRate(row);
           });
 
           const tab6Body = document.getElementById("tab6Body");
@@ -1861,7 +1861,6 @@
               const bankHoldSelect = row.querySelector('select[name="bankHold"]');
               const remarksInput = row.querySelector('input[name="resignRemarks"]');
               const hrSpocInput = row.querySelector('input[name="hrSpoc"]');
-              const actionTd = row.querySelector('button.update-row-btn')?.closest('td');
 
               if (saved) {
                 if (dojInput) {
@@ -1919,10 +1918,6 @@
 
               row.setAttribute("data-editing", "false");
               row.style.background = "";
-              if (actionTd) {
-                actionTd.innerHTML = `<button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button>`;
-              }
-
               calculateRowMonthlyRate(row);
             });
           }
@@ -1958,6 +1953,42 @@
         }
       }
 
+      function onLopInput(input) {
+        const row = input.closest('tr');
+        if (!row) return;
+        const lopVal = parseInt(input.value, 10);
+        const monthSelect = document.getElementById("attendanceMonthSelect");
+        const yearSelect = document.getElementById("attendanceYearSelect");
+        const selectedMonth = monthSelect ? monthSelect.value : new Date().toLocaleString("en-US", { month: "long" });
+        const selectedYear = yearSelect ? parseInt(yearSelect.value) : new Date().getFullYear();
+        const daysInMonth = getDaysInMonthForYear(selectedMonth, selectedYear);
+        const payDaysInput = row.querySelector('input[name="payDays"]');
+        const lop = isNaN(lopVal) ? 0 : lopVal;
+        if (payDaysInput) {
+          const newPay = Math.max(0, daysInMonth - lop);
+          payDaysInput.value = newPay;
+        }
+        calculateRowMonthlyRate(row);
+      }
+
+      function onPayDaysInput(input) {
+        const row = input.closest('tr');
+        if (!row) return;
+        const payVal = parseInt(input.value, 10);
+        const monthSelect = document.getElementById("attendanceMonthSelect");
+        const yearSelect = document.getElementById("attendanceYearSelect");
+        const selectedMonth = monthSelect ? monthSelect.value : new Date().toLocaleString("en-US", { month: "long" });
+        const selectedYear = yearSelect ? parseInt(yearSelect.value) : new Date().getFullYear();
+        const daysInMonth = getDaysInMonthForYear(selectedMonth, selectedYear);
+        const lopInput = row.querySelector('input[name="noofLeaveswopay"]');
+        const pay = isNaN(payVal) ? 0 : payVal;
+        if (lopInput) {
+          const newLop = Math.max(0, daysInMonth - pay);
+          lopInput.value = newLop;
+        }
+        calculateRowMonthlyRate(row);
+      }
+
       function enableRowEditing(btn) {
         const row = btn.closest("tr");
         if (!row) return;
@@ -1975,6 +2006,32 @@
         btn.textContent = "Editing...";
         btn.disabled = true;
         btn.style.opacity = "0.7";
+      }
+
+      // Enable editing for all currently selected rows (checkbox checked)
+      function enableSelectedRowsEditing() {
+        const checkedBoxes = document.querySelectorAll('.row-export-cb:checked');
+        if (!checkedBoxes || checkedBoxes.length === 0) {
+          alert('Please select one or more rows using the checkboxes, then click Update Selected.');
+          return;
+        }
+
+        checkedBoxes.forEach(cb => {
+          const row = cb.closest('tr');
+          if (!row) return;
+          row.setAttribute('data-editing', 'true');
+          row.querySelectorAll('input:not([type="checkbox"]):not([name="oldCtc"]):not([name="monthlyRate"]), select').forEach(element => {
+            element.disabled = false;
+          });
+          row.style.background = '#fff9f2';
+        });
+
+        // Focus first editable field of the first selected row for convenience
+        const first = checkedBoxes[0]?.closest('tr');
+        if (first) {
+          const f = first.querySelector('input:not([type="checkbox"]):not([disabled])');
+          if (f) f.focus();
+        }
       }
 
       async function saveAllAttendance() {
@@ -2005,6 +2062,7 @@
             const payDay = row.querySelector('input[name="payDays"]')?.value;
             const lwp = row.querySelector('input[name="noofLeaveswopay"]')?.value;
             const monthlyRate = row.querySelector('input[name="monthlyRate"]')?.value;
+            const monthlyCtc = row.querySelector('input[name="monthlyCtc"]')?.value;
             const hrSpoc = row.querySelector('input[name="hrSpoc"]')?.value || '';
             const remark = row.querySelector('input[name="remark"]')?.value || '';
 
@@ -2013,6 +2071,7 @@
               employeeName: name,
               payday: payDay !== undefined && payDay !== '' ? Number(payDay) : undefined,
               lop: lwp !== undefined && lwp !== '' ? Number(lwp) : undefined,
+              monthlyCtc: monthlyCtc !== undefined && monthlyCtc !== '' ? monthlyCtc : undefined,
               monthlyRate: monthlyRate !== undefined && monthlyRate !== '' ? Number(monthlyRate) : undefined,
               remark,
               hrSpoc,
@@ -2071,12 +2130,7 @@
               element.disabled = true;
             });
 
-            const actionButton = row.querySelector("button.update-row-btn");
-            if (actionButton) {
-              actionButton.textContent = "Update";
-              actionButton.disabled = false;
-              actionButton.style.opacity = "1";
-            }
+            // No per-row action buttons anymore; rows are locked after save
           });
 
           alert(`Successfully saved ${rows.length} record(s).`);
@@ -2155,15 +2209,14 @@
               <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
               <td>${emp.employeeCode || ''}</td>
               <td>${emp.employeeName || ''}</td>
-              <td><input type="number" name="payDays" oninput="calculateRowMonthlyRate(this.closest('tr'))" value="${saved.payday != null ? saved.payday : ''}" placeholder="0" style="padding: 6px; width: 60px;" disabled /></td>
-              <td><input type="number" name="noofLeaveswopay" class="noofLeaveswopay" value="${saved.lop != null ? saved.lop : ''}" style="padding: 6px; width: 60px;" disabled /></td>
+              <td><input type="number" name="payDays" oninput="onPayDaysInput(this)" value="${saved.payday != null ? saved.payday : ''}" placeholder="0" style="padding: 6px; width: 60px;" disabled /></td>
+              <td><input type="number" name="noofLeaveswopay" class="noofLeaveswopay" oninput="onLopInput(this)" value="${saved.lop != null ? saved.lop : ''}" style="padding: 6px; width: 60px;" disabled /></td>
               <td><span class="row-month-year" style="font-weight: 600; color: #2c3e50;">${period}</span></td>
               <td>${emp.projectName || emp.projectCode || ''}</td>
               <td><input type="text" name="monthlyCtc" oninput="calculateRowMonthlyRate(this.closest('tr'))" value="${saved.monthlyCtc || emp.monthlyCTC || emp.ctc || ''}" placeholder="CTC" style="padding: 6px; width: 80px;" disabled /></td>
               <td><input type="number" name="monthlyRate" value="${saved.monthlyRate != null ? saved.monthlyRate : ''}" placeholder="Rate" style="padding: 6px; width: 80px;" disabled readonly /></td>
               <td><input type="text" name="hrSpoc" value="${saved.hrSpoc || ''}" placeholder="HR SPOC" style="padding: 6px; width: 100px;" disabled /></td>
               <td><input type="text" name="remark" value="${saved.remark || ''}" placeholder="Remark" style="padding: 6px; width: 100px;" disabled /></td>
-              <td><button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button></td>
             `;
           } else {
             row1.setAttribute("data-saved", "false");
@@ -2173,15 +2226,14 @@
               <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
               <td>${emp.employeeCode || ''}</td>
               <td>${emp.employeeName || ''}</td>
-              <td><input type="number" name="payDays" oninput="calculateRowMonthlyRate(this.closest('tr'))" value="${daysInMonth}" placeholder="0" style="padding: 6px; width: 60px;" disabled /></td>
-              <td><input type="number" name="noofLeaveswopay" class="noofLeaveswopay" style="padding: 6px; width: 60px;" disabled /></td>
+              <td><input type="number" name="payDays" oninput="onPayDaysInput(this)" value="${daysInMonth}" placeholder="0" style="padding: 6px; width: 60px;" disabled /></td>
+              <td><input type="number" name="noofLeaveswopay" class="noofLeaveswopay" oninput="onLopInput(this)" style="padding: 6px; width: 60px;" disabled /></td>
               <td><span class="row-month-year" style="font-weight: 600; color: #2c3e50;">${period}</span></td>
               <td>${emp.projectName || emp.projectCode || ''}</td>
               <td><input type="text" name="monthlyCtc" oninput="calculateRowMonthlyRate(this.closest('tr'))" value="${emp.monthlyCTC || emp.ctc || ''}" placeholder="CTC" style="padding: 6px; width: 80px;" disabled /></td>
               <td><input type="number" name="monthlyRate" value="" placeholder="Rate" style="padding: 6px; width: 80px;" disabled readonly /></td>
               <td><input type="text" name="hrSpoc" value="${formatHrSpocForDisplay(emp.hrSpoc)}" placeholder="HR SPOC" style="padding: 6px; width: 100px;" disabled /></td>
               <td><input type="text" name="remark" placeholder="Remark" style="padding: 6px; width: 100px;" disabled /></td>
-              <td><button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button></td>
             `;
           }
           document.getElementById("tab1Body").appendChild(row1);
@@ -2231,7 +2283,6 @@
             <td><input type="text" name="oldCtc" value="${emp.monthlyCTC || emp.ctc || ''}" style="width:80px;" disabled></td>
             <td><input type="text" name="newCtc" style="width:80px;" disabled></td>
             <td><input type="text" name="remarks" style="width:120px;" disabled></td>
-            <td><button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button></td>
           `;
           document.getElementById("tab3Body").appendChild(row3);
 
@@ -2300,7 +2351,6 @@
             </td>
             <td><input type="text" name="resignRemarks" value="${saved?.resignRemarks || ''}" placeholder="Remarks" style="padding: 6px; width: 100px;" disabled /></td>
             <td><input type="text" name="hrSpoc" value="${saved?.hrSpoc || formatHrSpocForDisplay(emp.hrSpoc)}" placeholder="HR SPOC" style="padding: 6px; width: 120px;" disabled /></td>
-            <td><button class="update-row-btn" onclick="enableRowEditing(this)" style="background:#e67e22;color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:12px;transition: all 0.2s;">Update</button></td>
           `;
           document.getElementById("tab6Body").appendChild(row6);
 
@@ -2433,7 +2483,10 @@
             year,
             monthLabel,
             seatNo: payDay,
+            payday: payDay !== undefined && payDay !== '' ? Number(payDay) : undefined,
             leaveWithoutPay: Number(lwp),
+            monthlyCtc: row.querySelector('input[name="monthlyCtc"]')?.value || '',
+            monthlyRate: row.querySelector('input[name="monthlyRate"]')?.value || '',
             lastWorkingDay: row.querySelector('input[name="lastWorkingDay"]')?.value || '',
             exitDate: row.querySelector('input[name="exitDate"]')?.value || '',
             hrSpoc: hrSpoc,
@@ -2545,13 +2598,7 @@
                 element.disabled = true;
               });
 
-              // Reset update button
-              const actionBtn = row.querySelector("button.update-row-btn");
-              if (actionBtn) {
-                actionBtn.textContent = "Update";
-                actionBtn.disabled = false;
-                actionBtn.style.opacity = "1";
-              }
+              // No per-row update buttons present; rows are locked after save
 
               // Proactively update Old CTC
               const newCtcVal = row.querySelector('input[name="newCtc"]')?.value || '';

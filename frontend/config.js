@@ -1,11 +1,4 @@
-// =============================================
-// NISG HR — Central API Configuration
-// =============================================
-// Yeh file automatically detect karti hai:
-//   - Local development  → http://localhost:5000/api
-//   - Production server  → https://saral.nisg.org/api
-// Koi bhi change sirf YAHAN karo, baaki sab automatically update ho jaayega.
-// =============================================
+
 
 (function () {
   const hostname = window.location.hostname;
