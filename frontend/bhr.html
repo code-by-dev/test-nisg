@@ -520,6 +520,18 @@
           if (innerNav) innerNav.style.display = 'none';
         }
 
+        // Force white background on all iframes — overrides bg.jpg from style.css
+        if (iDoc && iDoc.head) {
+          var bgFix = iDoc.createElement('style');
+          bgFix.id = 'bhr-iframe-bg-fix';
+          bgFix.textContent = [
+            'body { background: #f7f9fc !important; background-image: none !important; }',
+            '.dashboard { background: #f7f9fc !important; }',
+            '.main { background: #f7f9fc !important; }'
+          ].join(' ');
+          iDoc.head.appendChild(bgFix);
+        }
+
         // OfferLetter iframe — hide offerletter's own workspace cards & preview so they don't show in background
         if (iframe.id === 'iframeOfferLetter' && iDoc) {
           var offerSection = iDoc.getElementById('offerSection');
@@ -1074,17 +1086,27 @@
           return (p.projectName || '').toLowerCase().includes(term) || (p.projectCode || '').toLowerCase().includes(term) || (p.clientName || '').toLowerCase().includes(term);
         });
         if (filtered.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="5" style="padding:14px; color:#666;">No projects found.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="6" style="padding:14px; text-align:center; color:#666;">No projects found.</td></tr>';
           return;
         }
         filtered.forEach(p => {
           const row = document.createElement('tr');
+          const createDate = p.createdAt ? new Date(p.createdAt).toLocaleDateString() : "-";
+          const compDate = p.projectCompletionDate ? new Date(p.projectCompletionDate).toLocaleDateString() : (p.completionDate || "-");
+          const safeId = p._id || '';
           row.innerHTML = `
-            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${p.projectName || ''}</td>
-            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${p.projectCode || ''}</td>
-            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${p.accountManager || ''}</td>
-            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${p.createdDate || ''}</td>
-            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${p.completionDate || ''}</td>
+            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${p.projectName || '-'}</td>
+            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${p.projectCode || '-'}</td>
+            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${p.accountManager || '-'}</td>
+            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${createDate}</td>
+            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">${compDate}</td>
+            <td style="padding:10px; border-bottom:1px solid #f0f4fb;">
+              <select onchange="handleProjectAction(this.value, '${safeId}')" style="padding:5px; border-radius:4px; border:1px solid #ccc;">
+                <option value="">Select</option>
+                <option value="update">Update</option>
+                <option value="delete">Delete</option>
+              </select>
+            </td>
           `;
           tbody.appendChild(row);
         });
