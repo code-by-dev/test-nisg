@@ -1084,10 +1084,10 @@ const fetchOnboardingData = async () => {
           ...doc,
           id,
           mongoId: id,
-          employeeName: doc.employeeName || '',
-          email: doc.email || doc.loginId || '',
-          projectName: doc.projectName || '',
-          projectCode: doc.projectCode || '',
+          employeeName: String(doc.employeeName || '').trim(),
+          email: String(doc.email || doc.loginId || '').trim(),
+          projectName: String(doc.projectName || '').trim(),
+          projectCode: String(doc.projectCode || '').trim(),
           dateSent: emailSent
             ? emailSent.toLocaleDateString()
             : created
