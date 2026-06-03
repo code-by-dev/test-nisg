@@ -532,6 +532,18 @@
           iDoc.head.appendChild(bgFix);
         }
 
+        // If parent is BHR, remove email connection block inside iframe to avoid overlap
+        try {
+          var parentRole = localStorage.getItem('employeeType');
+          if (parentRole === 'BHR') {
+            var emailBlock = iDoc.getElementById('emailConnectionBlock');
+            if (emailBlock) emailBlock.style.display = 'none';
+            // also try removing by id/class if different pages use another structure
+            var alt = iDoc.querySelector('[data-email-connection], .email-connection, #email-connection');
+            if (alt) alt.style.display = 'none';
+          }
+        } catch (e) { }
+
         // OfferLetter iframe — hide offerletter's own workspace cards & preview so they don't show in background
         if (iframe.id === 'iframeOfferLetter' && iDoc) {
           var offerSection = iDoc.getElementById('offerSection');
@@ -812,14 +824,14 @@
       </div>
 
       <!-- Profile Section (BHR) -->
-      <div id="sectionProfile" class="profile-panel vertical-form" style="max-width: 800px; display: none;">
+      <div id="sectionProfile" class="content-section profile-panel vertical-form" style="max-width: 800px; display: none;">
         <div
           style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #006db7; padding-bottom: 10px;">
           <h2 style="margin: 0; color: #006db7; font-size: 28px;">Profile Settings</h2>
         </div>
 
-        <div
-          style="background: #fff; border-radius: 14px; padding: 28px 32px; box-shadow: 0 2px 12px rgba(0,0,0,.08); border: 1px solid #e8edf5;">
+          <div id="emailConnectionBlock"
+            style="background: #fff; border-radius: 14px; padding: 28px 32px; box-shadow: 0 2px 12px rgba(0,0,0,.08); border: 1px solid #e8edf5;">
           <h3 style="margin: 0 0 16px; color: #2c3e50; font-size: 18px;">Email Connection</h3>
           <p style="color: #7f8c8d; font-size: 14px; margin-bottom: 24px;">Connect your Outlook account to enable email
             sending features.</p>
@@ -1099,10 +1111,17 @@
       if (meta && meta.iframeId) {
         lazyLoadIframe(meta.iframeId);
       }
-      // If opening profile, update email status
-      if (sectionId === 'profile' && typeof vaCheckEmailStatus === 'function') {
-        try { vaCheckEmailStatus(); } catch (e) { console.warn('vaCheckEmailStatus failed', e); }
-      }
+      // If opening profile, update email status and show email connection block for BHR
+      try {
+        var role = localStorage.getItem('employeeType');
+        var emailBlock = document.getElementById('emailConnectionBlock');
+        if (sectionId === 'profile') {
+          if (emailBlock && role === 'BHR') emailBlock.style.display = 'block';
+          if (typeof vaCheckEmailStatus === 'function') { try { vaCheckEmailStatus(); } catch (e) { console.warn('vaCheckEmailStatus failed', e); } }
+        } else {
+          if (emailBlock) emailBlock.style.display = 'none';
+        }
+      } catch (e) { }
 
       // Ensure the opened section is scrolled into view
       try {
