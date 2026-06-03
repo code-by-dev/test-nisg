@@ -651,7 +651,7 @@
 
   <div class="dashboard">
     <div class="sidebar">
-      <div class="bhr-profile">
+      <div class="bhr-profile" onclick="showSection('profile', event)">
         <img src="image.png" alt="BHR" class="bhr-img" />
         <p class="bhr-name" id="userDisplayName">BHR User</p>
         <p class="bhr-email" id="userDisplayEmail">user@nisg.org</p>
@@ -668,6 +668,8 @@
               class="icon">&#128203;</span> Employee Form</a></li>
         <li><a href="#" onclick="showSection('payroll', event)" id="navPayroll"><span class="icon">&#128176;</span>
             Monthly Payroll</a></li>
+        <li><a href="#" onclick="showSection('profile', event)" id="navProfile"><span class="icon">👤</span>
+          Profile</a></li>
       </ul>
 
       <button class="logout-btn" onclick="logout()">Logout</button>
@@ -806,6 +808,37 @@
           </div>
           <iframe id="iframeProjectCodes" class="iframe-section" data-src="ProjectCodes.html"
             onload="onIframeLoad(this, 'loaderProjectCodes')"></iframe>
+        </div>
+      </div>
+
+      <!-- Profile Section (BHR) -->
+      <div id="sectionProfile" class="profile-panel vertical-form" style="max-width: 800px; display: none;">
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #006db7; padding-bottom: 10px;">
+          <h2 style="margin: 0; color: #006db7; font-size: 28px;">Profile Settings</h2>
+        </div>
+
+        <div
+          style="background: #fff; border-radius: 14px; padding: 28px 32px; box-shadow: 0 2px 12px rgba(0,0,0,.08); border: 1px solid #e8edf5;">
+          <h3 style="margin: 0 0 16px; color: #2c3e50; font-size: 18px;">Email Connection</h3>
+          <p style="color: #7f8c8d; font-size: 14px; margin-bottom: 24px;">Connect your Outlook account to enable email
+            sending features.</p>
+
+          <div
+            style="display: flex; align-items: center; justify-content: space-between; background: #f8f9fa; padding: 16px 20px; border-radius: 10px; border: 1px solid #e9ecef;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div id="emailStatusDot" style="width: 12px; height: 12px; border-radius: 50%; background: #ccc;"></div>
+              <div style="display: flex; flex-direction: column;">
+                <span style="font-weight: 600; color: #34495e; font-size: 15px;">Outlook Email</span>
+                <span id="emailStatusText" style="color: #7f8c8d; font-size: 13px;">Checking status...</span>
+              </div>
+            </div>
+
+            <div id="emailActionButtons">
+              <button id="btnConnectEmail" onclick="vaConnectEmail()" class="btn-primary" style="display: none; background: #0078d4;">Connect Outlook</button>
+              <button id="btnDisconnectEmail" onclick="vaDisconnectEmail()" class="btn-secondary" style="display: none; color: #dc3545; background: #f8d7da; border: 1px solid #f5c6cb;">Disconnect</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1028,6 +1061,7 @@
 
     const SECTION_MAP = {
       dashboard: { navId: "navDashboard" },
+      profile: { navId: "navProfile" },
       workspace: { navId: "navWorkspace" },
       invoice: { navId: "navInvoice", iframeId: "iframeInvoice" },
       onboarding: { navId: "navOnboarding", iframeId: "iframeOnboarding" },
@@ -1065,6 +1099,18 @@
       if (meta && meta.iframeId) {
         lazyLoadIframe(meta.iframeId);
       }
+      // If opening profile, update email status
+      if (sectionId === 'profile' && typeof vaCheckEmailStatus === 'function') {
+        try { vaCheckEmailStatus(); } catch (e) { console.warn('vaCheckEmailStatus failed', e); }
+      }
+
+      // Ensure the opened section is scrolled into view
+      try {
+        if (target && typeof target.scrollIntoView === 'function') {
+          target.scrollIntoView({ behavior: 'auto', block: 'start' });
+          window.scrollBy(0, -8);
+        }
+      } catch (e) { /* ignore */ }
     }
 
     window.addEventListener('popstate', event => {
@@ -1217,6 +1263,85 @@
       if (confirm("Are you sure you want to logout?")) {
         ["token", "userId", "employeeName", "email", "employeeType", "userRoles"].forEach(k => localStorage.removeItem(k));
         window.location.href = "index.html";
+      }
+    }
+
+    // ── Profile / Outlook Email Integration (BHR) ──────────────────────────────────────────
+    async function vaCheckEmailStatus() {
+      try {
+        const res = await fetch(`${API_BASE}/email-accounts/status`, {
+          headers: getAuthHeaders()
+        });
+        const data = await res.json();
+
+        const dot = document.getElementById('emailStatusDot');
+        const txt = document.getElementById('emailStatusText');
+        const btnConn = document.getElementById('btnConnectEmail');
+        const btnDisc = document.getElementById('btnDisconnectEmail');
+
+        if (!dot || !txt || !btnConn || !btnDisc) return;
+
+        if (data.connected) {
+          dot.style.background = '#28a745';
+          txt.textContent = 'Connected as ' + (data.email || 'Outlook Account');
+          btnConn.style.display = 'none';
+          btnDisc.style.display = 'inline-block';
+        } else {
+          dot.style.background = '#dc3545';
+          txt.textContent = 'Disconnected';
+          btnConn.style.display = 'inline-block';
+          btnDisc.style.display = 'none';
+        }
+      } catch (err) {
+        console.error("Error checking email status:", err);
+        const txt = document.getElementById('emailStatusText');
+        if (txt) txt.textContent = "Error checking status";
+      }
+    }
+
+    function vaConnectEmail() {
+      const token = localStorage.getItem("token");
+      if (!token) return alert("You are not logged in.");
+
+      const width = 600;
+      const height = 600;
+      const left = (window.innerWidth - width) / 2;
+      const top = (window.innerHeight - height) / 2;
+
+      const popup = window.open(
+        `${API_BASE}/email-accounts/oauth/microsoft/start?token=${token}`,
+        'Connect Outlook',
+        `width=${width},height=${height},top=${top},left=${left}`
+      );
+
+      const listener = function (event) {
+        const msgType = event.data && (event.data.type || event.data);
+        if (msgType === 'OAUTH_EMAIL_CONNECTED') {
+          vaCheckEmailStatus();
+          window.removeEventListener('message', listener);
+        }
+      };
+      window.addEventListener('message', listener);
+    }
+
+    async function vaDisconnectEmail() {
+      if (!confirm("Are you sure you want to disconnect your email?")) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/email-accounts/disconnect`, {
+          method: 'DELETE',
+          headers: getAuthHeaders()
+        });
+        const data = await res.json();
+        if (data.success) {
+          vaCheckEmailStatus();
+          alert("Email disconnected successfully.");
+        } else {
+          alert(data.message || "Failed to disconnect email.");
+        }
+      } catch (err) {
+        console.error("Disconnect error:", err);
+        alert("Connection error.");
       }
     }
 
