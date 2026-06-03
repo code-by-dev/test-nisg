@@ -53,10 +53,25 @@ const corsOptions = {
 
     // Allow requests with no origin (mobile apps, curl requests)
     if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error("Not allowed by CORS"));
+      return callback(null, true);
     }
+
+    // During development, allow localhost origins flexibly
+    if (process.env.NODE_ENV !== "production") {
+      if (typeof origin === "string" && (origin.startsWith("http://localhost") || origin.startsWith("http://127.0.0.1"))) {
+        console.warn(`[CORS] Allowing development origin: ${origin}`);
+        return callback(null, true);
+      }
+
+      // Allow explicit wildcard via env for local testing: FRONTEND_URL='*'
+      if (process.env.FRONTEND_URL === "*" || process.env.FRONTEND_URL === "all") {
+        console.warn(`[CORS] FRONTEND_URL=${process.env.FRONTEND_URL} - allowing origin: ${origin}`);
+        return callback(null, true);
+      }
+    }
+
+    console.warn(`[CORS] Blocking origin: ${origin}`);
+    callback(new Error("Not allowed by CORS"));
   },
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
