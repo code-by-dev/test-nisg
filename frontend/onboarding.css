@@ -1,15 +1,9 @@
 body {
   margin: 0;
   padding: 0;
-  background-image: url("bg.jpg");
-  /* apni image ka path */
-  background-size: cover;
-  /* full screen cover kare */
-  background-position: center;
-  /* center se show ho */
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  /* scroll pe fixed rahe */
+  /* Use plain white background for onboarding pages */
+  background: #ffffff;
+  color: #222;
 }
 
 

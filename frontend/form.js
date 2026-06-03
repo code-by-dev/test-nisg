@@ -146,6 +146,8 @@ function switchRole(newRole) {
     window.location.href = "project-admin.html";
   } else if (newRole === "Employee") {
     window.location.href = "dashbboard.html";
+  } else if (newRole === "BHR") {
+    window.location.href = "bhr.html";
   } else {
     window.location.href = "dashbboard.html";
   }
@@ -1124,31 +1126,57 @@ const fetchOnboardingData = async () => {
 const renderProjectCards = async () => {
   const cardsContainer = document.getElementById('projectCardsView');
   if (!cardsContainer) return;
-  const data = currentOnboardingData.length ? currentOnboardingData : await fetchOnboardingData();
-  
+
+  // Always prefer fresh onboarding data from the server as the source-of-truth
+  // (fall back to cached `currentOnboardingData` only if API fails).
+  let data = [];
+  try {
+    data = await fetchOnboardingData();
+  } catch (err) {
+    console.warn('renderProjectCards: could not fetch onboarding data, using cache', err);
+    data = currentOnboardingData || [];
+  }
+
   const searchProjectEl = document.getElementById('searchProject');
   const projectSearchTerm = (searchProjectEl?.value || '').trim().toLowerCase();
 
+  // Debug logs: total onboarding records fetched
+  try {
+    console.log('[Onboarding] renderProjectCards: total records =', Array.isArray(data) ? data.length : 0);
+  } catch (e) { /* ignore */ }
+
+  // Group by projectCode when available, otherwise by projectName.
+  // Key format: <code>::<name> or <name>::
   const grouped = {};
   data.forEach(o => {
-    const pName = o.projectName || 'Unassigned';
-    const pCode = o.projectCode || '';
-    const key = `${pName}::${pCode}`;
-    if (!grouped[key]) {
-      grouped[key] = { name: pName, code: pCode, count: 0 };
-    }
+    const code = (o.projectCode || '').trim();
+    const name = (o.projectName || '').trim() || (code ? `Project ${code}` : 'Unassigned');
+    const key = code ? `${code}::${name}` : `name::${name}`;
+    if (!grouped[key]) grouped[key] = { name, code, count: 0 };
     grouped[key].count++;
   });
 
   cardsContainer.innerHTML = '';
-  
-  const sortedKeys = Object.keys(grouped).sort((a, b) => grouped[a].name.localeCompare(grouped[b].name));
-  
+
+  const sorted = Object.values(grouped).sort((a, b) => {
+    // sort by name then code
+    const na = (a.name || '').toLowerCase();
+    const nb = (b.name || '').toLowerCase();
+    if (na === nb) return (a.code || '').localeCompare(b.code || '');
+    return na.localeCompare(nb);
+  });
+
+  // Debug logs: unique project count and grouping keys
+  try {
+    const keys = Object.keys(grouped);
+    console.log('[Onboarding] renderProjectCards: unique projects =', keys.length);
+    console.log('[Onboarding] renderProjectCards: grouping keys =', keys.slice(0, 100));
+  } catch (e) { /* ignore */ }
+
   let hasMatches = false;
-  sortedKeys.forEach(key => {
-    const p = grouped[key];
+  sorted.forEach(p => {
     if (projectSearchTerm) {
-      if (!p.name.toLowerCase().includes(projectSearchTerm) && !p.code.toLowerCase().includes(projectSearchTerm)) {
+      if (!p.name.toLowerCase().includes(projectSearchTerm) && !(p.code || '').toLowerCase().includes(projectSearchTerm)) {
         return;
       }
     }

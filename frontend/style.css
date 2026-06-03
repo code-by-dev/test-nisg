@@ -5,11 +5,9 @@ body {
   padding: 0;
   font-family: Arial, Helvetica, sans-serif;
 
-  background-image: url("bg.jpg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
+  /* Use a plain white page background instead of the dark/navy image */
+  background: #ffffff;
+  color: #222;
 }
 
 
@@ -57,15 +55,16 @@ body {
   flex-direction: column;
   overflow: hidden; /* Sidebar container itself doesn't scroll */
 
-  background: linear-gradient(180deg, #1e3c72, #2a5298);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  /* lighter sidebar to match white page background */
+  background: linear-gradient(180deg, #ffffff, #f7f8fb);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
   z-index: 1100;
 }
 
 
 /* Dashboard title */
 .logo {
-  color: #fff;
+  color: #1e3c72;
   margin-bottom: 30px;
   font-weight: bold;
   font-size: 22px;
@@ -76,7 +75,7 @@ body {
 /* PROFILE SECTION (NEW IMPROVEMENT) */
 .admin-profile {
   text-align: center;
-  color: white;
+  color: #1e3c72;
   margin-bottom: 20px;
 }
 
@@ -135,7 +134,7 @@ body {
   gap: 12px;
 
   padding: 12px 18px;
-  color: white;
+  color: #1e3c72;
   text-decoration: none;
   border-radius: 12px;
 
@@ -150,16 +149,16 @@ body {
 
 /* Hover */
 .sidebar ul li a:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(30, 60, 114, 0.06);
 }
 
 
 /* Active */
 .sidebar ul li a.active {
-  background: white;
+  background: #e9f2ff;
   color: #1e3c72;
   font-weight: 600;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
 }
 
 
@@ -169,8 +168,8 @@ body {
   margin-bottom: 5px;
   flex-shrink: 0; /* Don't let button shrink */
 
-  background: white;
-  color: #1e3c72;
+  background: #1e3c72;
+  color: white;
 
   border: none;
   padding: 12px 20px;
@@ -183,12 +182,12 @@ body {
   align-self: center;
 
   transition: 0.3s;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
 }
 
 /* Logout hover */
 .logout-btn:hover {
-  background: #f2f2f2;
+  filter: brightness(0.95);
 }
 
 
