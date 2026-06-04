@@ -2158,6 +2158,9 @@
 
         // ── Role Switcher Setup ──────────────────────────────────────────
         setupRoleSwitcher();
+        // Preserve URL section handling and populate role switcher once
+        handleUrlSection();
+        populateRoleSwitcher();
 
         // ── Sidebar Visibility Based on Active Role ─────────────────────
         applySidebarVisibility(employeeType);
@@ -2522,16 +2525,7 @@
       }
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      checkAuth().then((authenticated) => {
-        if (authenticated) {
-          updateUserProfile();
-          handleUrlSection();
-          setupRoleSwitcher();
-          populateRoleSwitcher();
-        }
-      });
-    });
+    
   </script>
   <script src="global-ui.js"></script>
 </body>
