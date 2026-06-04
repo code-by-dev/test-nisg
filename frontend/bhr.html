@@ -479,6 +479,25 @@
       background: #3498db;
       box-shadow: 0 0 6px rgba(52, 152, 219, 0.5);
     }
+
+    /* Back button for onboarded list */
+    #onboardedBackBtn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: #006db7;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(0,109,183,0.12);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+      display: none; /* shown via JS for BHR */
+    }
+
+    #onboardedBackBtn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(0,109,183,0.18);
+    }
   </style>
 </head>
 
@@ -495,6 +514,7 @@
     var pendingOfferAction = null;
 
     function onIframeLoad(iframe, loaderId) {
+      console.log('[bhr] onIframeLoad for', iframe && iframe.id, 'loaderId=', loaderId);
       var loader = document.getElementById(loaderId);
       if (loader) loader.classList.add('hidden');
       try {
@@ -566,6 +586,7 @@
       } catch (e) {
         console.warn('iframe setup skipped:', e.message);
       }
+      console.log('[bhr] onIframeLoad completed for', iframe && iframe.id);
     }
 
     function openOfferLetterSection(action) {
@@ -861,9 +882,12 @@
           <input id="onboardedSearch" type="text" placeholder="Search projects..."
             style="padding:10px; border-radius:6px; border:1px solid #ccc; width:320px;"
             oninput="populateOnboardedTable(this.value)">
-          <button onclick="showSection('workspace', event)"
-            style="padding:8px 12px; border-radius:8px; background:#fff; border:1px solid #d0d5dd; cursor:pointer;">←
-            Back to Workspace</button>
+
+          <!-- Back button for BHR role (replaces blank box) -->
+          <button id="onboardedBackBtn" onclick="showSection('workspace', event)"
+            style="display:none;">
+            ← Back to Workspace
+          </button>
         </div>
 
         <table id="projectTable" style="width:100%; border-collapse:collapse;">
@@ -1062,6 +1086,15 @@
       if (typeof populateRoleSwitcher === 'function') {
         populateRoleSwitcher();
       }
+
+      // Show back button only for BHR role to return to workspace
+      try {
+        const backBtn = document.getElementById('onboardedBackBtn');
+        const role = localStorage.getItem('employeeType') || localStorage.getItem('nisg_actor');
+        if (backBtn && role === 'BHR') {
+          backBtn.style.display = 'inline-block';
+        }
+      } catch (e) { console.warn('back button init failed', e); }
     });
 
     function lazyLoadIframe(iframeId) {
@@ -1090,27 +1123,61 @@
       if (replaceHistory) { window.history.replaceState(state, "", url); }
       else { window.history.pushState(state, "", url); }
 
-      document.querySelectorAll(".content-section").forEach(s => {
-        s.classList.remove("active");
-        s.style.display = "none";
-      });
-      document.querySelectorAll(".sidebar-menu a").forEach(a => a.classList.remove("active"));
+        // Do not immediately hide current section if the target will load an iframe that isn't ready yet.
+        const currentActive = document.querySelector('.content-section.active');
+        document.querySelectorAll(".sidebar-menu a").forEach(a => a.classList.remove("active"));
 
       const key = sectionId.charAt(0).toUpperCase() + sectionId.slice(1);
       const target = document.getElementById("section" + key);
-      if (target) {
-        target.classList.add("active");
-        target.style.display = "block";
-      }
-
       const meta = SECTION_MAP[sectionId];
+      console.log('[bhr] showSection ->', sectionId, 'meta=', meta);
       if (meta && meta.navId) {
         const navEl = document.getElementById(meta.navId);
         if (navEl) navEl.classList.add("active");
       }
+
+      // If target uses an iframe and it's not yet loaded, keep current view visible
+      // while the iframe loads to avoid a blank flash. Swap to the iframe section
+      // only after the iframe `load` event fires.
       if (meta && meta.iframeId) {
-        lazyLoadIframe(meta.iframeId);
+        const iframe = document.getElementById(meta.iframeId);
+        const loaderId = ({ iframeInvoice: 'loaderInvoice', iframeOnboarding: 'loaderOnboarding', iframePayroll: 'loaderPayroll', iframeOfferLetter: 'loaderOfferLetter', iframeProjectCodes: 'loaderProjectCodes' })[meta.iframeId] || null;
+
+        // If iframe already loaded previously, show immediately.
+        if (iframe && iframe.dataset.loaded === 'true') {
+          // hide others now and show target
+          if (currentActive && currentActive !== target) {
+            currentActive.classList.remove('active'); currentActive.style.display = 'none';
+          }
+          if (target) { target.classList.add('active'); target.style.display = 'block'; }
+        } else if (iframe) {
+          // Show loader on target, keep current active visible until load completes
+          try { if (loaderId) { const ld = document.getElementById(loaderId); if (ld) ld.classList.remove('hidden'); } } catch (e) { }
+
+          // Ensure iframe starts loading
+          lazyLoadIframe(meta.iframeId);
+
+          // Attach a one-time load handler to swap sections after iframe finishes initializing
+          const onLoadedSwap = function () {
+            try {
+              // hide previous active
+              if (currentActive && currentActive !== target) { currentActive.classList.remove('active'); currentActive.style.display = 'none'; }
+              // show the target section
+              if (target) { target.classList.add('active'); target.style.display = 'block'; }
+            } catch (e) { console.warn('swap after iframe load failed', e); }
+            // remove this listener
+            iframe.removeEventListener('load', onLoadedSwap);
+          };
+
+          iframe.addEventListener('load', onLoadedSwap);
+        }
+        // done handling iframe case
+        return;
       }
+
+      // Non-iframe target: immediately hide others and show target
+      document.querySelectorAll('.content-section').forEach(s => { s.classList.remove('active'); s.style.display = 'none'; });
+      if (target) { target.classList.add('active'); target.style.display = 'block'; }
       // If opening profile, update email status and show email connection block for BHR
       try {
         var role = localStorage.getItem('employeeType');

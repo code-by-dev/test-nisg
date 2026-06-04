@@ -14,6 +14,7 @@
 
   // Global variables — sabhi pages use kar sakte hain
   window.NISG_API_ORIGIN = NISG_API_ORIGIN;
+  
   window.API_BASE = NISG_API_ORIGIN + "/api";
 
   console.log("[NISG Config] Environment:", isLocal ? "LOCAL" : "PRODUCTION");

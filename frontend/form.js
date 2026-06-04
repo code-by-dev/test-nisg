@@ -1,13 +1,28 @@
 // Main initialization logic
 // Navigation and Modal Functions
 
-const NISG_API_ORIGIN =
-  ["localhost", "127.0.0.1"].includes(window.location.hostname)
-    ? `http://${window.location.hostname}:5000`
-    : (window.location.hostname === "43.231.249.169" ? "http://43.231.249.169:5000" : "https://saral.nisg.org");
-window.NISG_API_ORIGIN = NISG_API_ORIGIN;
-window.API = `${NISG_API_ORIGIN}/api`;
-window.API_BASE = window.API;
+// Ensure API origin is set only once and exposed globally
+(function () {
+  if (typeof window.NISG_API_ORIGIN === 'undefined') {
+    const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+    const computedOrigin = isLocal
+      ? `http://${window.location.hostname}:5000`
+      : (window.location.hostname === "43.231.249.169" ? "http://43.231.249.169:5000" : "https://saral.nisg.org");
+    window.NISG_API_ORIGIN = computedOrigin;
+  }
+
+  // Ensure API variables are available
+  window.API = window.API || `${window.NISG_API_ORIGIN}/api`;
+  window.API_BASE = window.API_BASE || window.API;
+
+  // Prevent duplicate runtime initialization (event listeners, side-effects)
+  if (window.__FORM_INIT_DONE) {
+    console.log('[form.js] Initialization skipped (already done)');
+    return;
+  }
+  window.__FORM_INIT_DONE = true;
+})();
+
 const API_BASE = window.API_BASE;
 
 // Global listener for Project Name changes in Interview Invite form

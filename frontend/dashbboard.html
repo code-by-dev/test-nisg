@@ -1817,7 +1817,7 @@
       const fallbackEmail = localStorage.getItem("email") || "you@example.com";
       const fallbackPic = localStorage.getItem("profilePic");
 
-      if (profilePicEl && fallbackPic) profileImgEl.src = fallbackPic;
+      if (profileImgEl && fallbackPic) profileImgEl.src = fallbackPic;
       if (profileNameEl) profileNameEl.textContent = fallbackName;
       if (profileEmailEl) profileEmailEl.textContent = fallbackEmail;
       if (newNameInput) newNameInput.value = fallbackName;

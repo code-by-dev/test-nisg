@@ -471,14 +471,18 @@
     </div>
 
     <script>
-        const NISG_API_ORIGIN =
-            ["localhost", "127.0.0.1"].includes(window.location.hostname)
-                ? `http://${window.location.hostname}:5000`
-                : (window.location.hostname === "43.231.249.169" ? "http://43.231.249.169:5000" : "https://saral.nisg.org");
-
-        window.NISG_API_ORIGIN = NISG_API_ORIGIN;
-        const API = `${NISG_API_ORIGIN}/api`;
-        const API_BASE = API;
+        (function () {
+            if (typeof window.NISG_API_ORIGIN === 'undefined') {
+                const origin = ["localhost", "127.0.0.1"].includes(window.location.hostname)
+                    ? `http://${window.location.hostname}:5000`
+                    : (window.location.hostname === "43.231.249.169" ? "http://43.231.249.169:5000" : "https://saral.nisg.org");
+                window.NISG_API_ORIGIN = origin;
+            }
+            window.API = window.API || `${window.NISG_API_ORIGIN}/api`;
+            window.API_BASE = window.API_BASE || window.API;
+        })();
+        const API = window.API_BASE;
+        const API_BASE = window.API_BASE;
 
         const forgotModal = document.getElementById("forgotModal");
         const openForgot = document.getElementById("openForgotModal");
