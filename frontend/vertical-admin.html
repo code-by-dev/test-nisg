@@ -915,10 +915,25 @@
               Save Selected Projects</button>
           </div>
 
-          <div style="margin-bottom:14px; display:flex; justify-content:flex-end; align-items: center; gap: 15px;">
+          <div style="margin-bottom:14px; display:flex; justify-content:flex-end; align-items: center; gap: 10px;">
             <button class="act-btn" onclick="downloadProjectCodes()"
               style="background: #27ae60; color: white; margin-right: auto; padding: 13px 12px; font-size: 12px;">📥
               Download All Project Codes</button>
+
+            <!-- Sum button & result box – visible only on My Projects tab -->
+            <div id="myProjectsSumBar" style="display:none; align-items:center; gap:8px;">
+              <button id="myProjectsSumBtn" onclick="calculateMyProjectsRevenue()"
+                style="padding:10px 16px; background:linear-gradient(135deg,#7c3aed,#5b21b6); color:#fff; border:none; border-radius:7px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; box-shadow:0 2px 8px rgba(124,58,237,0.35); transition:all 0.2s;"
+                onmouseover="this.style.boxShadow='0 4px 14px rgba(124,58,237,0.55)'; this.style.transform='translateY(-1px)';"
+                onmouseout="this.style.boxShadow='0 2px 8px rgba(124,58,237,0.35)'; this.style.transform='';"
+                title="Calculate total Revenue Booked for all currently visible My Projects">
+                Σ&nbsp;Sum Revenue
+              </button>
+              <input type="text" id="myProjectsRevenueSum" readonly
+                placeholder="—"
+                style="padding:9px 12px; border-radius:7px; border:2px solid #7c3aed; width:190px; font-size:13px; font-weight:700; color:#5b21b6; background:#f5f3ff; text-align:right; cursor:default; outline:none; letter-spacing:0.3px;">
+            </div>
+
             <input type="text" id="wsSearchCode" placeholder="Search by Project Name or Code"
               oninput="renderApprovedCodesTable()"
               style="padding:9px 12px;border-radius:6px;border:1px solid #ccc;width:280px;font-size:14px;">
@@ -2168,12 +2183,70 @@
         activeBtn.style.background = '#eef4fb';
       }
 
+      // ── Show / hide the Revenue Sum bar (My Projects tab only) ──────────────
+      const sumBar = document.getElementById('myProjectsSumBar');
+      if (sumBar) {
+        sumBar.style.display = (tab === 'my') ? 'flex' : 'none';
+        if (tab !== 'my') {
+          const sumDisplay = document.getElementById('myProjectsRevenueSum');
+          if (sumDisplay) sumDisplay.value = '';
+        }
+      }
+
       renderApprovedCodesTable();
+    }
+
+    // ── calculateMyProjectsRevenue ───────────────────────────────────────────
+    // Sums the Revenue Booked column for all projects currently visible in
+    // the My Projects tab, honouring any active search filter.
+    function calculateMyProjectsRevenue() {
+      if (_currentVaTab !== 'my') return;
+
+      const term = (document.getElementById('wsSearchCode')?.value || '').toLowerCase();
+      const loggedInEmail = (localStorage.getItem('email') || '').toLowerCase();
+      const selectionCompleted = localStorage.getItem('projectSelectionCompleted') === 'true';
+
+      const visibleProjects = (_allCodes || []).filter(r => {
+        if (r.status !== 'approved') return false;
+        if (selectionCompleted) {
+          const claimedIds = JSON.parse(localStorage.getItem('claimedProjectIds') || '[]');
+          const isClaimed = claimedIds.includes(r._id);
+          const isOwner = (r.submittedByEmail || '').toLowerCase() === loggedInEmail;
+          if (!isClaimed && !isOwner) return false;
+        }
+        if (!term) return true;
+        return (r.projectName || '').toLowerCase().includes(term) ||
+               (r.generatedCode || '').toLowerCase().includes(term);
+      });
+
+      let total = 0;
+      visibleProjects.forEach(p => {
+        const raw = String(p.revenueBooked || '').replace(/[^0-9.]/g, '');
+        const num = parseFloat(raw);
+        if (!isNaN(num)) total += num;
+      });
+
+      function fmtIndian(n) {
+        const fixed = n.toFixed(2);
+        const parts = fixed.split('.');
+        let last3 = parts[0].slice(-3);
+        const rest = parts[0].slice(0, -3);
+        if (rest) last3 = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + last3;
+        const dec = parseInt(parts[1], 10);
+        return '\u20B9\u00A0' + last3 + (dec > 0 ? '.' + parts[1] : '');
+      }
+
+      const displayEl = document.getElementById('myProjectsRevenueSum');
+      if (displayEl) displayEl.value = fmtIndian(total);
     }
 
     function renderApprovedCodesTable() {
       const tbody = document.getElementById('approvedCodesBody');
       if (!tbody) return;
+
+      // ── Always keep Sum bar in sync with active tab (handles initial load too) ──
+      const _sumBar = document.getElementById('myProjectsSumBar');
+      if (_sumBar) _sumBar.style.display = (_currentVaTab === 'my') ? 'flex' : 'none';
 
       const term = (document.getElementById('wsSearchCode')?.value || '').toLowerCase();
       const loggedInEmail = (localStorage.getItem("email") || "").toLowerCase();
