@@ -4766,7 +4766,10 @@ function generateProjectRowHtml(p, options = {}) {
   // Selection checkbox for Vertical Admin initial setup (NOT Vertical Head)
   if (isVerticalAdmin && currentTab === "my" && !selectionCompleted) {
     rowContent += `<td><input type="checkbox" class="project-claim-chk" value="${docId}"></td>`;
+  } else if (activeRole === "Accounts") {
+    rowContent += `<td><input type="checkbox" class="accounts-sum-chk" data-revenue="${esc(revenueBooked || '0')}" value="${docId}"></td>`;
   }
+
 
   rowContent += `
     <td>${esc(name)}</td>
@@ -4832,7 +4835,11 @@ function syncProjectTableHeaders(tableId) {
   // Checkbox header for Vertical Admin initial setup only (NOT Vertical Head)
   if (isVerticalAdmin && currentTab === "my" && !selectionCompleted) {
     headerHtml += `<th>Select</th>`;
+  } else if (activeRole === "Accounts") {
+    headerHtml += `<th>Select <input type="checkbox" id="accountsSelectAllChk" onclick="if(window.toggleAllAccountsSum) toggleAllAccountsSum(this.checked);" style="margin-left: 5px; cursor: pointer;" title="Select All"></th>`;
   }
+
+
 
   allCols.forEach(col => {
     let visible = true;

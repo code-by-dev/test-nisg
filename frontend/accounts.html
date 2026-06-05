@@ -290,9 +290,16 @@
           style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
           <div class="filters"
             style="margin-bottom: 20px; display: flex; gap: 15px; align-items: center; justify-content: flex-end;">
-            <button class="act-btn" onclick="downloadProjectCodes()"
-              style="background: #27ae60; color: white; margin-right: auto; padding: 13px 12px; font-size: 12px;">📥
-              Download All Project Codes</button>
+            <div style="margin-right: auto; display: flex; align-items: center; gap: 10px;" id="accountsActionGroup">
+              <button class="act-btn" onclick="downloadProjectCodes()"
+                style="background: #27ae60; color: white; padding: 13px 12px; font-size: 12px;">📥
+                Download All Project Codes</button>
+              <button class="act-btn" id="accSumBtn" onclick="calculateAccountsSum()"
+                style="background: #7c3aed; color: white; padding: 13px 12px; font-size: 12px; font-weight: bold; display: none;">
+                Σ -Sum</button>
+              <input type="text" id="accountsSumResult" readonly value="₹ 0.00"
+                style="padding:9px 12px; border-radius:7px; border:2px solid #7c3aed; width:190px; font-size:13px; font-weight:700; color:#5b21b6; background:#f5f3ff; text-align:right; cursor:default; outline:none; letter-spacing:0.3px;">
+            </div>
             <select id="accFyFilter"
               onchange="renderProjectCodeTable(document.getElementById('searchProjectCode').value, this.value)"
               style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-size: 13px; background: #fff; cursor: pointer; width: 140px;">
@@ -309,6 +316,7 @@
             style="width: 100%; border-collapse: collapse; text-align: left;">
             <thead>
               <tr style="background-color: #f8f9fa;">
+                <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Select</th>
                 <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Project Name</th>
                 <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Project Code</th>
                 <th style="padding: 12px; border: 1px solid #dee2e6; color: #1a3f9e;">Client Name</th>
@@ -333,7 +341,8 @@
           style="background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #e8edf5;">
           <div style="margin-bottom: 24px; display: flex; gap: 20px; align-items: flex-end;">
             <div style="flex: 1;">
-              <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Select Month</label>
+              <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Select
+                Month</label>
               <select id="accInvMonthFilter" onchange="filterInvoices()"
                 style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;height:40px;">
                 <option value="">All Months</option>
@@ -352,13 +361,19 @@
               </select>
             </div>
             <div style="flex: 1;">
-              <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Search Project</label>
-              <input type="text" id="accInvProjectFilter" onkeyup="filterInvoices()" placeholder="Search by Name or Code"
+              <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Search
+                Project</label>
+              <input type="text" id="accInvProjectFilter" onkeyup="filterInvoices()"
+                placeholder="Search by Name or Code"
                 style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;height:40px;">
             </div>
             <div style="display:flex; gap:8px; align-items:center;">
-              <button id="btnShowPending" onclick="showPendingInvoices()" style="padding:8px 12px; background:#006db7; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:700;">Pending Invoices</button>
-              <button id="btnShowAll" onclick="showAllInvoices()" style="padding:8px 12px; background:#e9ecef; color:#111; border:none; border-radius:8px; cursor:pointer; font-weight:700;">All Invoices</button>
+              <button id="btnShowPending" onclick="showPendingInvoices()"
+                style="padding:8px 12px; background:#006db7; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:700;">Pending
+                Invoices</button>
+              <button id="btnShowAll" onclick="showAllInvoices()"
+                style="padding:8px 12px; background:#e9ecef; color:#111; border:none; border-radius:8px; cursor:pointer; font-weight:700;">All
+                Invoices</button>
             </div>
           </div>
 
@@ -715,7 +730,7 @@
               ${inv.status && inv.status.toLowerCase() === 'pending' ? `
                 <button onclick="acceptInvoice('${inv._id}')" style="padding:6px 10px; margin-right:6px; background:#16a34a; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;">Accept</button>
                 <button onclick="rejectInvoice('${inv._id}')" style="padding:6px 10px; background:#dc2626; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;">Reject</button>
-              ` : (inv.status || '') }
+              ` : (inv.status || '')}
             </td>
           </tr>
         `;
@@ -1458,6 +1473,50 @@
     }
     // setupRoleSwitcher, switchRole etc. are inherited from form.js
 
+    window.toggleAllAccountsSum = function (checked) {
+      document.querySelectorAll('.accounts-sum-chk').forEach(chk => {
+        // Only toggle checkboxes that are in rows currently visible (i.e. not display: none if there was any client-side hiding, though here filtering re-renders rows)
+        if (chk.closest('tr').style.display !== 'none') {
+          chk.checked = checked;
+        }
+      });
+    };
+
+    window.calculateAccountsSum = function () {
+      let total = 0;
+      document.querySelectorAll('.accounts-sum-chk:checked').forEach(chk => {
+        let revNum = 0;
+        const tr = chk.closest('tr');
+        const revInput = tr.querySelector('input[id^="rev_"]');
+        if (revInput) {
+          let revStr = revInput.value.replace(/,/g, '');
+          revNum = parseFloat(revStr) || 0;
+        } else {
+          let revStr = chk.getAttribute('data-revenue') || "0";
+          revStr = revStr.replace(/,/g, '');
+          revNum = parseFloat(revStr) || 0;
+        }
+        total += revNum;
+      });
+
+      const resultBox = document.getElementById("accountsSumResult");
+      if (resultBox) {
+        resultBox.value = "₹ " + formatIndianCurrency(total, true);
+      }
+    };
+
+    // Show the Sum tools if the active role is Accounts
+    document.addEventListener("DOMContentLoaded", () => {
+      setTimeout(() => {
+        const activeRole = localStorage.getItem("employeeType");
+        if (activeRole === "Accounts") {
+          const sumBtn = document.getElementById("accSumBtn");
+          const sumRes = document.getElementById("accountsSumResult");
+          if (sumBtn) sumBtn.style.display = "inline-block";
+          if (sumRes) sumRes.style.display = "inline-block";
+        }
+      }, 500);
+    });
   </script>
 
   <!-- Modal: Process/View Invoice Detail -->
@@ -1583,7 +1642,8 @@
               <tbody>
                 <tr style="height:70px; vertical-align:top;">
                   <td style="border:1px solid #000; padding:8px; text-align:center;">1</td>
-                  <td style="border:1px solid #000; padding:8px;"><span id="popCtcDescription">CTC of the employees</span></td>
+                  <td style="border:1px solid #000; padding:8px;"><span id="popCtcDescription">CTC of the
+                      employees</span></td>
                   <td id="popSalaryBilled"
                     style="border:1px solid #000; padding:8px; text-align:right; font-weight:bold;">₹ 0.00</td>
                 </tr>
@@ -1597,7 +1657,8 @@
                 <tr id="popOtherAmountRow" style="height:70px; vertical-align:top; display:none;">
                   <td style="border:1px solid #000; padding:8px; text-align:center;">3</td>
                   <td style="border:1px solid #000; padding:8px;"><span id="popOtherAmountDesc"></span></td>
-                  <td id="popOtherAmountVal" style="border:1px solid #000; padding:8px; text-align:right; font-weight:bold;"></td>
+                  <td id="popOtherAmountVal"
+                    style="border:1px solid #000; padding:8px; text-align:right; font-weight:bold;"></td>
                 </tr>
                 <tr>
                   <td colspan="2" style="border:1px solid #000; padding:6px 12px; text-align:right; font-weight:bold;">
