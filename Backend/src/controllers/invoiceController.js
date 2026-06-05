@@ -33,7 +33,18 @@ exports.getInvoiceById = async (req, res) => {
 exports.updateInvoiceStatus = async (req, res) => {
   try {
     const { status, remarks } = req.body;
-    const invoice = await Invoice.findByIdAndUpdate(req.params.id, { status, remarks }, { new: true });
+    // Record status change in history
+    const changer = (req.user && (req.user.employeeName || req.user.email || req.user._id)) || 'system';
+    const historyEntry = { status, by: changer, at: new Date(), remark: remarks };
+
+    const invoice = await Invoice.findById(req.params.id);
+    if (!invoice) return res.status(404).json({ success: false, message: "Invoice not found" });
+
+    invoice.status = status;
+    invoice.remarks = remarks || invoice.remarks;
+    invoice.statusHistory = invoice.statusHistory || [];
+    invoice.statusHistory.push(historyEntry);
+    await invoice.save();
     if (!invoice) return res.status(404).json({ success: false, message: "Invoice not found" });
     res.status(200).json({ success: true, invoice });
   } catch (error) {
@@ -60,13 +71,48 @@ exports.approveInvoice = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invoice number and file are required" });
     }
 
-    const invoice = await Invoice.findByIdAndUpdate(
-      req.params.id,
-      { status: "Approved", invoiceNumber, invoiceFilePath },
-      { new: true }
-    );
+    const invoice = await Invoice.findById(req.params.id);
+    if (!invoice) return res.status(404).json({ success: false, message: "Invoice not found" });
+
+    invoice.status = "Approved";
+    invoice.invoiceNumber = invoiceNumber;
+    invoice.invoiceFilePath = invoiceFilePath;
+    invoice.statusHistory = invoice.statusHistory || [];
+    invoice.statusHistory.push({ status: 'Approved', by: (req.user && (req.user.employeeName || req.user.email || req.user._id)) || 'system', at: new Date(), remark: '' });
+    await invoice.save();
 
     if (!invoice) return res.status(404).json({ success: false, message: "Invoice not found" });
+    res.status(200).json({ success: true, invoice });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Server Error", error: error.message });
+  }
+};
+
+// Update invoice content (used by invoice creator to edit & resubmit)
+exports.updateInvoice = async (req, res) => {
+  try {
+    const invoice = await Invoice.findById(req.params.id);
+    if (!invoice) return res.status(404).json({ success: false, message: "Invoice not found" });
+
+    // Only allow updating invoice fields (not status directly here)
+    const updatable = [
+      'month', 'projectName', 'projectId', 'ctc', 'salaryBilled', 'adminFee', 'gst', 'totalAmount',
+      'description', 'invoiceNo', 'invoiceDate', 'invoiceMonth', 'to', 'managementFeesAmount', 'otherAmount', 'otherAmountDesc',
+      'subTotal', 'cgst', 'sgst', 'total', 'bankDetails', 'bankAccountName', 'bankAccountNo', 'bankIfsc', 'bankName',
+      'regCin', 'regPan', 'regGstn', 'regStateCode', 'regHsnSac', 'annexureData'
+    ];
+
+    updatable.forEach(k => {
+      if (req.body[k] !== undefined) invoice[k] = req.body[k];
+    });
+
+    // When user resubmits, reset status to pending and clear remarks
+    invoice.status = 'pending';
+    invoice.remarks = '';
+    invoice.statusHistory = invoice.statusHistory || [];
+    invoice.statusHistory.push({ status: 'Returned/Resubmitted', by: (req.user && (req.user.employeeName || req.user.email || req.user._id)) || 'user', at: new Date(), remark: 'Resubmitted after edit' });
+
+    await invoice.save();
     res.status(200).json({ success: true, invoice });
   } catch (error) {
     res.status(500).json({ success: false, message: "Server Error", error: error.message });

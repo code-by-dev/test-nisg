@@ -64,6 +64,13 @@ const invoiceSchema = new mongoose.Schema({
   },
   annexureData: Array,
   status: { type: String, default: 'pending' },
+  // History of status changes
+  statusHistory: [{
+    status: String,
+    by: String,
+    at: { type: Date, default: Date.now },
+    remark: String
+  }],
   generatedBy: String,
   generatedAt: { type: Date, default: Date.now }
 }, {

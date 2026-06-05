@@ -1220,13 +1220,16 @@
                       Total (₹)</th>
                     <th
                       style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;text-align:center;width:120px;">
+                      Status</th>
+                    <th
+                      style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;text-align:center;width:120px;">
                       Action</th>
                   </tr>
                 </thead>
                 <tbody id="submittedInvoicesBody">
                   <tr>
-                    <td colspan="7" style="text-align:center;color:#777;">No invoices submitted yet.</td>
-                  </tr>
+                      <td colspan="8" style="text-align:center;color:#777;">No invoices submitted yet.</td>
+                    </tr>
                 </tbody>
               </table>
             </div>
@@ -2088,6 +2091,7 @@
     let _allCodes = [];
     let _currentVaTab = 'all';
     let _editingRequestId = null; // Track if we are editing a rejected request
+    let _editingInvoiceId = null; // Track if editing a submitted invoice for resubmit
 
     function switchWsTab(tab) {
       const isRequest = tab === 'request';
@@ -3351,15 +3355,25 @@
       if (btnBank) btnBank.textContent = 'Saving Invoice...';
 
       try {
-        const res = await fetch(`${API_BASE}/invoices`, {
-          method: 'POST',
-          headers: getAuthHeaders(),
-          body: JSON.stringify(payload)
-        });
+        let res;
+        if (_editingInvoiceId) {
+          // Update existing invoice (resubmit)
+          res = await fetch(`${API_BASE}/invoices/${_editingInvoiceId}`, {
+            method: 'PATCH',
+            headers: getAuthHeaders(),
+            body: JSON.stringify(payload)
+          });
+        } else {
+          res = await fetch(`${API_BASE}/invoices`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify(payload)
+          });
+        }
 
         const data = await res.json();
         if (data.success) {
-          alert('Invoice generated and sent to Accounts.');
+          alert(_editingInvoiceId ? 'Invoice updated and resubmitted.' : 'Invoice generated and sent to Accounts.');
           document.getElementById('raiseInvoiceForm').reset();
           document.getElementById('invSignatureFileName').textContent = 'No file chosen';
           document.getElementById('invSignatureFileName').style.color = '#64748b';
@@ -3368,7 +3382,7 @@
             document.getElementById('invDocumentFileName').style.color = '#64748b';
           }
           calculateInvoice();
-
+          _editingInvoiceId = null;
           setTimeout(() => {
             switchInvTab('list');
           }, 500);
@@ -3675,6 +3689,10 @@
         if (data.success && data.invoices.length > 0) {
           let html = '';
           data.invoices.forEach(inv => {
+            const status = inv.status || 'pending';
+            const statusLabel = `<span class="pill ${status === 'Approved' || status === 'approved' ? 'pill-approved' : (status === 'Rejected' || status === 'rejected' ? 'pill-rejected' : 'pill-pending')}" style="font-weight:800;">${status}</span>`;
+            const remark = inv.remarks ? `<div style="font-size:12px;color:#991b1b;margin-top:6px;">Remark: ${esc(inv.remarks)}</div>` : '';
+
             html += `
               <tr style="border-bottom: 1px solid #e0e5f0;">
                 <td>${inv.month}</td>
@@ -3683,6 +3701,7 @@
                 <td>${formatIndianCurrency(inv.adminFee || inv.managementFeesAmount || 0)}</td>
                 <td>${formatIndianCurrency(inv.gst || 0)}</td>
                 <td style="font-weight:bold;color:#006db7;">${formatIndianCurrency(inv.totalAmount || inv.total || 0, false)}.00</td>
+                <td style="text-align:center;">${statusLabel}${remark}</td>
                 <td style="text-align:center; position:relative;">
                   <div style="position:relative; display:inline-block;">
                     <button type="button" onclick="toggleInvoiceActionDropdown(event, '${inv._id}')" style="padding:6px 12px; font-size:12px; background:#006db7; color:white; border:none; border-radius:6px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:4px; transition: all 0.2s;" onmouseover="this.style.background='#005a96'" onmouseout="this.style.background='#006db7'">
@@ -3694,6 +3713,7 @@
                       <a href="#" onclick="viewSubmittedCalculations(event, '${inv._id}')" style="color:#334155; padding:8px 16px; text-decoration:none; display:block; font-size:13px; text-align:left; font-weight:500; transition:all 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='none'">🧮 Calculations</a>
                     </div>
                   </div>
+                  ${status.toLowerCase() === 'rejected' ? `<button type="button" onclick="editSubmittedInvoice('${inv._id}')" style="margin-left:10px;padding:6px 10px;background:#f59e0b;border:none;border-radius:6px;color:#fff;font-weight:700;cursor:pointer;">Edit & Resubmit</button>` : ''}
                 </td>
               </tr>
             `;
@@ -3733,6 +3753,46 @@
 
     window.closeInvoiceCalculationsModal = function () {
       document.getElementById('invoiceCalculationsModal').style.display = 'none';
+    }
+
+    // Edit a submitted invoice (populate form and switch to form for editing/resubmit)
+    window.editSubmittedInvoice = async function (id) {
+      try {
+        const res = await fetch(`${API_BASE}/invoices/${id}`, { headers: getAuthHeaders() });
+        const data = await res.json();
+        if (!data.success) return alert('Failed to load invoice for editing.');
+        const inv = data.invoice;
+
+        // Populate basic fields (best-effort)
+        if (document.getElementById('invMonth')) document.getElementById('invMonth').value = inv.month || '';
+        if (document.getElementById('invProjectName')) document.getElementById('invProjectName').value = (inv.projectName || '') + (inv.projectCode ? (' (' + inv.projectCode + ')') : '');
+        if (document.getElementById('invCTC')) document.getElementById('invCTC').value = inv.salaryBilled || inv.ctc || '';
+        if (document.getElementById('invAdminFeePercent')) document.getElementById('invAdminFeePercent').value = inv.managementFeesPercent || inv.adminFeePercent || '';
+        if (document.getElementById('invOtherAmount')) document.getElementById('invOtherAmount').value = inv.otherAmount || '';
+        if (document.getElementById('invOtherAmountDesc')) document.getElementById('invOtherAmountDesc').value = inv.otherAmountDesc || '';
+        if (document.getElementById('invInvoiceNo')) document.getElementById('invInvoiceNo').value = inv.invoiceNo || '';
+        if (document.getElementById('invInvoiceDate')) document.getElementById('invInvoiceDate').value = inv.invoiceDate || '';
+        if (document.getElementById('invInvoiceMonth')) document.getElementById('invInvoiceMonth').value = inv.invoiceMonth || inv.month || '';
+        if (document.getElementById('invDescription')) document.getElementById('invDescription').value = inv.description || '';
+        if (inv.bankAccountName && document.getElementById('invBankAccountName')) document.getElementById('invBankAccountName').value = inv.bankAccountName || (inv.bankDetails && inv.bankDetails.accountNo) || '';
+        if (inv.bankAccountNo && document.getElementById('invBankAccountNo')) document.getElementById('invBankAccountNo').value = inv.bankAccountNo || (inv.bankDetails && inv.bankDetails.accountNo) || '';
+        if (inv.bankIfsc && document.getElementById('invBankIfsc')) document.getElementById('invBankIfsc').value = inv.bankIfsc || (inv.bankDetails && inv.bankDetails.ifsCode) || '';
+        if (inv.bankName && document.getElementById('invBankName')) document.getElementById('invBankName').value = inv.bankName || '';
+        if (inv.regCin && document.getElementById('invRegCin')) document.getElementById('invRegCin').value = inv.regCin || '';
+        if (inv.regPan && document.getElementById('invRegPan')) document.getElementById('invRegPan').value = inv.regPan || '';
+        if (inv.regGstn && document.getElementById('invRegGstn')) document.getElementById('invRegGstn').value = inv.regGstn || '';
+
+        _editingInvoiceId = id;
+        // Update submit button text
+        const btn = document.getElementById('invSubmitBtn');
+        if (btn) btn.textContent = 'Update & Resubmit';
+
+        switchInvTab('form');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        console.error(err);
+        alert('Failed to load invoice for editing.');
+      }
     }
 
     window.viewSubmittedCalculations = function (event, invoiceId) {

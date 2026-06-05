@@ -356,6 +356,10 @@
               <input type="text" id="accInvProjectFilter" onkeyup="filterInvoices()" placeholder="Search by Name or Code"
                 style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;height:40px;">
             </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button id="btnShowPending" onclick="showPendingInvoices()" style="padding:8px 12px; background:#006db7; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:700;">Pending Invoices</button>
+              <button id="btnShowAll" onclick="showAllInvoices()" style="padding:8px 12px; background:#e9ecef; color:#111; border:none; border-radius:8px; cursor:pointer; font-weight:700;">All Invoices</button>
+            </div>
           </div>
 
           <div id="invoiceListTableWrapper">
@@ -376,11 +380,13 @@
                     Submition Date</th>
                   <th style="padding:12px;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">
                     Action</th>
+                  <th style="padding:12px;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">
+                    Approval</th>
                 </tr>
               </thead>
               <tbody id="accInvoiceTbody">
                 <tr>
-                  <td colspan="7" style="text-align:center;padding:20px;color:#777;">Loading submitted invoices...</td>
+                  <td colspan="8" style="text-align:center;padding:20px;color:#777;">Loading submitted invoices...</td>
                 </tr>
               </tbody>
             </table>
@@ -654,18 +660,36 @@
         const data = await res.json();
         if (data.success) {
           _allInvoices = data.invoices;
-          renderInvoices(_allInvoices);
+          // Default to show Pending invoices first for Accounts
+          showPendingInvoices();
         }
       } catch (err) {
         console.error(err);
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:red;">Error loading invoices</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:red;">Error loading invoices</td></tr>';
       }
+    }
+
+    function showPendingInvoices() {
+      const btnP = document.getElementById('btnShowPending');
+      const btnA = document.getElementById('btnShowAll');
+      if (btnP) { btnP.style.background = '#006db7'; btnP.style.color = '#fff'; }
+      if (btnA) { btnA.style.background = '#e9ecef'; btnA.style.color = '#111'; }
+      const pend = _allInvoices.filter(i => (i.status || '').toLowerCase() === 'pending');
+      renderInvoices(pend);
+    }
+
+    function showAllInvoices() {
+      const btnP = document.getElementById('btnShowPending');
+      const btnA = document.getElementById('btnShowAll');
+      if (btnA) { btnA.style.background = '#006db7'; btnA.style.color = '#fff'; }
+      if (btnP) { btnP.style.background = '#e9ecef'; btnP.style.color = '#111'; }
+      renderInvoices(_allInvoices);
     }
 
     function renderInvoices(invoices) {
       const tbody = document.getElementById('accInvoiceTbody');
       if (invoices.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:#777;">No invoices found matching criteria.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#777;">No invoices found matching criteria.</td></tr>';
         return;
       }
       tbody.innerHTML = invoices.map((inv, index) => {
@@ -686,6 +710,12 @@
             <td style="padding:12px;font-size:13px;">${generatedDate}</td>
             <td style="padding:12px;">
               <button onclick="viewInvoiceDetails('${inv._id}')" style="padding:6px 12px; background:#006db7; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600; transition: all 0.2s;" onmouseover="this.style.background='#005aa3'" onmouseout="this.style.background='#006db7'">View</button>
+            </td>
+            <td style="padding:12px;">
+              ${inv.status && inv.status.toLowerCase() === 'pending' ? `
+                <button onclick="acceptInvoice('${inv._id}')" style="padding:6px 10px; margin-right:6px; background:#16a34a; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;">Accept</button>
+                <button onclick="rejectInvoice('${inv._id}')" style="padding:6px 10px; background:#dc2626; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;">Reject</button>
+              ` : (inv.status || '') }
             </td>
           </tr>
         `;
@@ -1058,6 +1088,49 @@
       } catch (err) {
         console.error(err);
         alert("Error updating invoice status.");
+      }
+    }
+
+    // Accept invoice directly from list
+    window.acceptInvoice = async function (id) {
+      if (!confirm('Accept this invoice and mark as Approved?')) return;
+      try {
+        const res = await fetch(`${API_BASE}/invoices/${id}/status`, {
+          method: 'PATCH',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ status: 'Approved', remarks: '' })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert('Invoice approved.');
+          loadInvoices();
+        } else alert(data.message || 'Failed to update status.');
+      } catch (err) {
+        console.error(err);
+        alert('Error updating invoice status.');
+      }
+    }
+
+    // Reject invoice with mandatory remark
+    window.rejectInvoice = async function (id) {
+      const remarks = prompt('Please enter rejection remarks (required):');
+      if (remarks === null) return;
+      if (!remarks.trim()) return alert('Remarks are required for rejection.');
+      if (!confirm('Reject this invoice and send back to creator?')) return;
+      try {
+        const res = await fetch(`${API_BASE}/invoices/${id}/status`, {
+          method: 'PATCH',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ status: 'Rejected', remarks })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert('Invoice rejected and returned to creator.');
+          loadInvoices();
+        } else alert(data.message || 'Failed to update status.');
+      } catch (err) {
+        console.error(err);
+        alert('Error updating invoice status.');
       }
     }
 
