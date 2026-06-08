@@ -62,7 +62,18 @@ const invoiceSchema = new mongoose.Schema({
     stateCode: String,
     hsnSac: String
   },
-  annexureData: Array,
+  annexureData: [{
+    serialNo: Number,
+    employeeCode: String,
+    employeeName: String,
+    designation: String,
+    dateOfJoining: String,
+    lastWorkingDay: String,
+    paydays: Number,
+    monthlyRate: Number,
+    salaryPaid: Number,
+    remarks: String
+  }],
   status: { type: String, default: 'pending' },
   // History of status changes
   statusHistory: [{

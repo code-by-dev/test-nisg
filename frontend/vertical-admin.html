@@ -3241,19 +3241,26 @@
       const year = document.getElementById('invYear')?.value || new Date().getFullYear().toString();
       let annexureData = [];
       try {
-        const empRes = await fetch(`${API_BASE}/onboarding/list?projectCode=${encodeURIComponent(projectCode)}`);
+        const empRes = await fetch(`${API_BASE}/onboarding/list?projectCode=${encodeURIComponent(projectCode)}`, { headers: getAuthHeaders() });
         const empData = await empRes.json();
         const employees = empData.items || empData || [];
 
-        const monthArr = month.split(',').filter(Boolean);
+        const monthArr = month.split(',').map(m => m.trim()).filter(Boolean);
         let monthQuery = '';
         monthArr.forEach(m => {
           monthQuery += `&month[]=${encodeURIComponent(m)}`;
         });
+        if (monthArr.length === 1) {
+          monthQuery += `&month=${encodeURIComponent(monthArr[0])}`;
+        }
 
-        const attRes = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(projectCode)}${monthQuery}&year=${encodeURIComponent(year)}`);
+        const attRes = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(projectCode)}${monthQuery}&year=${encodeURIComponent(year)}`, { headers: getAuthHeaders() });
         const responseData = await attRes.json();
-        const savedRecords = responseData.success ? responseData.data : responseData;
+        let savedRecords = responseData.success ? responseData.data : responseData;
+        // Normalize to array regardless of response shape
+        if (!Array.isArray(savedRecords)) {
+          savedRecords = savedRecords.items || savedRecords.records || [];
+        }
 
         if (!savedRecords || savedRecords.length === 0) {
           alert('⚠️ No saved attendance / monthly payout records found for this project in this month. Please fill and save the attendance sheet first.');
@@ -3300,6 +3307,10 @@
         });
       } catch (annexErr) {
         console.error("Error compiling annexure data:", annexErr);
+        alert('⚠️ Error reading attendance/payroll data: ' + (annexErr.message || annexErr) + '\nPlease try again or contact support.');
+        if (btn) { btn.disabled = false; btn.textContent = 'Generate Invoice'; }
+        if (btnBank) { btnBank.disabled = false; btnBank.textContent = 'Generate Invoice & Annexure (With Bank)'; }
+        return;
       }
 
       // 3. Upload Signature File

@@ -3,10 +3,14 @@ const { saveFileToMongo } = require("../config/multer");
 
 exports.createInvoice = async (req, res) => {
   try {
+    const annexureRows = req.body.annexureData ? req.body.annexureData.length : 'undefined';
+    console.log(`[createInvoice] projectName="${req.body.projectName}" month="${req.body.month}" annexureData rows=${annexureRows}`);
     const newInvoice = new Invoice(req.body);
     await newInvoice.save();
+    console.log(`[createInvoice] Saved invoice _id=${newInvoice._id}, annexureData rows saved=${newInvoice.annexureData ? newInvoice.annexureData.length : 0}`);
     res.status(201).json({ success: true, invoice: newInvoice });
   } catch (error) {
+    console.error("[createInvoice] Error:", error.message);
     res.status(500).json({ success: false, message: "Server Error", error: error.message });
   }
 };
