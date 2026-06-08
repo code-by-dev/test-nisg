@@ -4772,8 +4772,10 @@ function generateProjectRowHtml(p, options = {}) {
 
 
   rowContent += `
-    <td>${esc(name)}</td>
-    <td><strong style="color:#006db7;">${esc(code)}</strong></td>
+    <td>
+      <div>${esc(name)}</div>
+      <strong style="color:#006db7; display:block; margin-top:4px;">${esc(code)}</strong>
+    </td>
     <td>${esc(client)}</td>
     <td>${esc(ministry)}</td>
   `;
@@ -4819,8 +4821,7 @@ function syncProjectTableHeaders(tableId) {
   const currentTab = window._currentProjectTab || 'all';
 
   const allCols = [
-    { id: "col-name", text: "Project Name" },
-    { id: "col-code", text: "Project Code" },
+    { id: "col-name-code", text: "Project Name(Project Code)" },
     { id: "col-client", text: "Client Name" },
     { id: "col-ministry", text: "Ministry/State" },
     { id: "col-revenue", text: "Revenue Booked" },
