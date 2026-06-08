@@ -36,7 +36,7 @@ exports.getInvoiceById = async (req, res) => {
 
 exports.updateInvoiceStatus = async (req, res) => {
   try {
-    const { status, remarks } = req.body;
+    const { status, remarks, approvalDocFileId, approvalDocFileName } = req.body;
     // Record status change in history
     const changer = (req.user && (req.user.employeeName || req.user.email || req.user._id)) || 'system';
     const historyEntry = { status, by: changer, at: new Date(), remark: remarks };
@@ -46,6 +46,12 @@ exports.updateInvoiceStatus = async (req, res) => {
 
     invoice.status = status;
     invoice.remarks = remarks || invoice.remarks;
+    if (approvalDocFileId) invoice.approvalDocFileId = approvalDocFileId;
+    if (approvalDocFileName) invoice.approvalDocFileName = approvalDocFileName;
+    if (status === 'Approved') {
+      invoice.approvedAt = new Date();
+      invoice.approvedBy = changer;
+    }
     invoice.statusHistory = invoice.statusHistory || [];
     invoice.statusHistory.push(historyEntry);
     await invoice.save();

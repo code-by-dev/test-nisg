@@ -3776,6 +3776,7 @@
                       <a href="#" onclick="viewSubmittedTaxInvoice(event, '${inv._id}')" style="color:#334155; padding:8px 16px; text-decoration:none; display:block; font-size:13px; text-align:left; font-weight:500; transition:all 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='none'">📄 Tax Invoice</a>
                       <a href="#" onclick="viewSubmittedAnnexure(event, '${inv._id}')" style="color:#334155; padding:8px 16px; text-decoration:none; display:block; font-size:13px; text-align:left; font-weight:500; transition:all 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='none'">📊 Annexure-I (Attendance)</a>
                       <a href="#" onclick="viewSubmittedCalculations(event, '${inv._id}')" style="color:#334155; padding:8px 16px; text-decoration:none; display:block; font-size:13px; text-align:left; font-weight:500; transition:all 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='none'">🧮 Calculations</a>
+                      ${inv.approvalDocFileId ? `<a href="#" onclick="window.open('${API_BASE}/files/view/${inv.approvalDocFileId}', '_blank')" style="color:#334155; padding:8px 16px; text-decoration:none; display:block; font-size:13px; text-align:left; font-weight:500; transition:all 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='none'">✅ Acceptance Doc</a>` : ''}
                     </div>
                   </div>
                 </td>

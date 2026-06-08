@@ -82,6 +82,10 @@ const invoiceSchema = new mongoose.Schema({
     at: { type: Date, default: Date.now },
     remark: String
   }],
+  approvalDocFileId: String,
+  approvalDocFileName: String,
+  approvedAt: Date,
+  approvedBy: String,
   generatedBy: String,
   generatedAt: { type: Date, default: Date.now }
 }, {

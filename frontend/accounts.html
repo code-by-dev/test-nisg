@@ -992,6 +992,17 @@
           statusSpan.style.color = getStatusColor(inv.status);
         }
 
+        // Acceptance Doc Tab
+        const btnTabAcceptance = document.getElementById('btnPopupTabAcceptance');
+        if (btnTabAcceptance) {
+          if (inv.approvalDocFileId) {
+            btnTabAcceptance.style.display = 'inline-block';
+            document.getElementById('acceptanceDocViewerBtn').onclick = () => window.open(`${API_BASE}/files/view/${inv.approvalDocFileId}`, '_blank');
+          } else {
+            btnTabAcceptance.style.display = 'none';
+          }
+        }
+
         // Hide/Show Approve/Reject buttons if already approved or rejected
         const btnReject = document.getElementById('btnPopReject');
         const btnApprove = document.getElementById('btnPopApprove');
@@ -1020,6 +1031,7 @@
       document.getElementById('popupTabPanelInvoice').style.display = 'none';
       document.getElementById('popupTabPanelAnnexure').style.display = 'none';
       document.getElementById('popupTabPanelBank').style.display = 'none';
+      if (document.getElementById('popupTabPanelAcceptance')) document.getElementById('popupTabPanelAcceptance').style.display = 'none';
 
       document.querySelectorAll('.popup-tab-btn').forEach(btn => {
         btn.classList.remove('active');
@@ -1042,6 +1054,12 @@
       } else if (tab === 'bank') {
         document.getElementById('popupTabPanelBank').style.display = 'block';
         const activeBtn = document.getElementById('btnPopupTabBank');
+        activeBtn.classList.add('active');
+        activeBtn.style.color = '#006db7';
+        activeBtn.style.borderBottom = '3px solid #006db7';
+      } else if (tab === 'acceptance') {
+        document.getElementById('popupTabPanelAcceptance').style.display = 'block';
+        const activeBtn = document.getElementById('btnPopupTabAcceptance');
         activeBtn.classList.add('active');
         activeBtn.style.color = '#006db7';
         activeBtn.style.borderBottom = '3px solid #006db7';
@@ -1077,6 +1095,12 @@
     }
 
     window.processInvoiceStatus = async function (newStatus) {
+      if (newStatus === 'Approved') {
+        window._pendingApprovalInvoiceId = window._selectedPopInvoice._id;
+        document.getElementById('approvalDocModal').style.display = 'flex';
+        return;
+      }
+
       let remarks = "";
       if (newStatus === 'Rejected') {
         remarks = prompt("Please enter remarks/reason for rejection:");
@@ -1108,22 +1132,8 @@
 
     // Accept invoice directly from list
     window.acceptInvoice = async function (id) {
-      if (!confirm('Accept this invoice and mark as Approved?')) return;
-      try {
-        const res = await fetch(`${API_BASE}/invoices/${id}/status`, {
-          method: 'PATCH',
-          headers: getAuthHeaders(),
-          body: JSON.stringify({ status: 'Approved', remarks: '' })
-        });
-        const data = await res.json();
-        if (data.success) {
-          alert('Invoice approved.');
-          loadInvoices();
-        } else alert(data.message || 'Failed to update status.');
-      } catch (err) {
-        console.error(err);
-        alert('Error updating invoice status.');
-      }
+      window._pendingApprovalInvoiceId = id;
+      document.getElementById('approvalDocModal').style.display = 'flex';
     }
 
     // Reject invoice with mandatory remark
@@ -1550,6 +1560,9 @@
         <button class="popup-tab-btn" id="btnPopupTabBank" onclick="switchPopupTab('bank')"
           style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; color: #64748b; transition: all 0.2s; font-size:13px;">🧮
           Calculations</button>
+        <button class="popup-tab-btn" id="btnPopupTabAcceptance" onclick="switchPopupTab('acceptance')"
+          style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; color: #64748b; transition: all 0.2s; font-size:13px; display:none;">✅
+          Acceptance Doc</button>
       </div>
 
       <!-- Modal Content (Scrollable) -->
@@ -1892,6 +1905,17 @@
           </div>
         </div>
 
+        <!-- Tab 4: Acceptance Doc -->
+        <div id="popupTabPanelAcceptance" style="width:100%; max-width:800px; display:none; background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:30px; box-shadow:0 4px 6px rgba(0,0,0,0.05); text-align:center;">
+          <h4 style="margin:0 0 16px 0; color:#006db7; border-bottom:1px solid #f1f5f9; padding-bottom:10px; font-weight:700; font-size:16px;">
+            ✅ Acceptance Document
+          </h4>
+          <p style="color:#475569; font-size:14px; margin-bottom:24px;">An approval document has been uploaded for this invoice.</p>
+          <button type="button" id="acceptanceDocViewerBtn" style="padding:10px 24px; background:#006db7; color:#fff; border:none; border-radius:8px; font-weight:600; font-size:14px; cursor:pointer; box-shadow:0 2px 5px rgba(0,0,0,0.1); transition:all 0.2s;" onmouseover="this.style.background='#005a96'" onmouseout="this.style.background='#006db7'">
+            📄 View / Download Document
+          </button>
+        </div>
+
       </div>
 
       <!-- Modal Footer Controls -->
@@ -1905,6 +1929,110 @@
     </div>
   </div>
 
+  <!-- Approval Document Modal -->
+  <div id="approvalDocModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:3000; align-items:center; justify-content:center; padding:20px;">
+    <div style="background:#fff; border-radius:12px; max-width:500px; width:100%; padding:24px; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+      <h3 style="margin-top:0; color:#1a3f9e; margin-bottom:16px;">Approve Invoice</h3>
+      <p style="font-size:14px; color:#475569; margin-bottom:16px;">Please upload the signed approval document (PDF/Word) before approving this invoice. Max size: 5MB.</p>
+      
+      <input type="file" id="approvalDocFile" accept=".pdf,.doc,.docx" style="display:block; width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:20px; font-size:14px;" onchange="validateApprovalDoc(this)">
+      
+      <div style="display:flex; justify-content:flex-end; gap:12px;">
+        <button type="button" onclick="closeApprovalModal()" style="padding:10px 16px; border:1px solid #cbd5e1; background:#fff; color:#475569; border-radius:8px; cursor:pointer; font-weight:600;">Cancel</button>
+        <button type="button" id="submitApprovalBtn" onclick="submitInvoiceApproval()" style="padding:10px 20px; background:#16a34a; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600;">Approve & Upload</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function closeApprovalModal() {
+      document.getElementById('approvalDocModal').style.display = 'none';
+      document.getElementById('approvalDocFile').value = '';
+    }
+
+    function validateApprovalDoc(input) {
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        if (file.size > 5 * 1024 * 1024) {
+          alert("File size exceeds 5MB limit. Please select a smaller file.");
+          input.value = '';
+          return false;
+        }
+      }
+      return true;
+    }
+
+    async function submitInvoiceApproval() {
+      const fileInput = document.getElementById('approvalDocFile');
+      if (!fileInput.files || fileInput.files.length === 0) {
+        return alert("Please select an approval document to upload.");
+      }
+      
+      const file = fileInput.files[0];
+      const btn = document.getElementById('submitApprovalBtn');
+      
+      try {
+        btn.disabled = true;
+        btn.textContent = 'Uploading...';
+        
+        // 1. Upload file
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('category', 'other');
+        formData.append('relatedEntityType', 'Invoice');
+        
+        const uploadRes = await fetch(`${API_BASE}/files/upload`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          },
+          body: formData
+        });
+        
+        const uploadData = await uploadRes.json();
+        if (!uploadData.success) {
+          alert('Failed to upload document: ' + (uploadData.message || 'Unknown error'));
+          btn.disabled = false;
+          btn.textContent = 'Approve & Upload';
+          return;
+        }
+        
+        const approvalDocFileId = uploadData.data.fileId || uploadData.data._id;
+        const approvalDocFileName = file.name;
+        
+        // 2. Approve Invoice
+        btn.textContent = 'Approving...';
+        const invoiceId = window._pendingApprovalInvoiceId;
+        
+        const patchRes = await fetch(`${API_BASE}/invoices/${invoiceId}/status`, {
+          method: 'PATCH',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ 
+            status: 'Approved', 
+            remarks: '',
+            approvalDocFileId,
+            approvalDocFileName
+          })
+        });
+        
+        const patchData = await patchRes.json();
+        if (patchData.success) {
+          alert('Invoice successfully approved!');
+          closeApprovalModal();
+          if (window.closeInvoiceDetailsPopup) closeInvoiceDetailsPopup();
+          if (window.loadInvoices) loadInvoices();
+        } else {
+          alert(patchData.message || 'Failed to update invoice status.');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('An error occurred during approval process.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Approve & Upload';
+      }
+    }
+  </script>
   <script src="global-ui.js"></script>
 </body>
 
