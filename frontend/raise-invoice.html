@@ -3019,9 +3019,6 @@
         monthlyRate = parseFloat(String(rawRate).replace(/,/g, '')) || 0;
       } else {
         monthlyRate = parseFloat(String(empBackupRate).replace(/,/g, '')) || 0;
-        if (monthlyRate > 100000) {
-          monthlyRate = monthlyRate / 12;
-        }
       }
 
       // 2. Check for mid-month salary revision
@@ -3303,8 +3300,8 @@
           const backupRate = emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0;
           const calcResult = calculateProRataSalary(rec, recMonth, recYear, paydays, backupRate);
 
-          // Prefer the calculated rate if it's a pro-rata month, else prefer saved monthlyRate from Attendance Sheet
-          const monthlyRate = calcResult.isProRata ? calcResult.monthlyRate : ((rec.monthlyRate != null && rec.monthlyRate !== '') ? parseFloat(rec.monthlyRate) : calcResult.monthlyRate);
+          // Use calculated Monthly CTC directly
+          const monthlyRate = calcResult.monthlyRate;
           const salaryPaid = (recDaysInMonth > 0) ? (monthlyRate / recDaysInMonth) * paydays : 0;
 
           let displayRemarks = remarks;
@@ -4411,8 +4408,8 @@
         const backupRate = emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0;
         const calcResult = calculateProRataSalary(rec, month, year, paydays, backupRate);
 
-        // Prefer the calculated rate if it's a pro-rata month, else prefer saved monthlyRate from Attendance Sheet
-        const monthlyRate = calcResult.isProRata ? calcResult.monthlyRate : ((rec.monthlyRate != null && rec.monthlyRate !== '') ? parseFloat(rec.monthlyRate) : calcResult.monthlyRate);
+        // Use calculated Monthly CTC directly
+        const monthlyRate = calcResult.monthlyRate;
         const salaryPaid = (recDaysInMonth > 0) ? (monthlyRate / recDaysInMonth) * paydays : 0;
 
         let displayRemarks = remarks;
