@@ -4745,19 +4745,38 @@ function generateProjectRowHtml(p, options = {}) {
 
   let revenueTd = "", periodTd = "";
   if (showFinancials) {
+    const revenueBookedArr = Array.isArray(p.revenueBooked) ? p.revenueBooked : [];
+    const revenueDataStr = esc(JSON.stringify(revenueBookedArr));
+    const defaultFy = (window._currentFyFilter && window._currentFyFilter !== "all") ? window._currentFyFilter : period;
+
     if (activeRole === "Accounts" && docId && options.inEditMode) {
       const fyOptions = options.fyOptions || [];
-      const periodDropdown = `<select id="period_${docId}" ${options.inEditMode ? "" : "disabled"} style="padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:12px;width:116px;background:${options.inEditMode ? "#fff" : "#f8fafc"};">
+      const entry = revenueBookedArr.find(r => r.fy === defaultFy);
+      const displayRevenue = entry ? entry.amount : "";
+
+      const periodDropdown = `<select id="period_${docId}" ${options.inEditMode ? "" : "disabled"} style="padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:12px;width:116px;background:${options.inEditMode ? "#fff" : "#f8fafc"};"
+        onchange="const data = ${revenueDataStr.replace(/"/g, '&quot;')}; const fy = this.value; const entry = data.find(r => r.fy === fy); document.getElementById('rev_${docId}').value = entry ? entry.amount : '';">
         <option value="">— Select FY —</option>
-        ${fyOptions.map(fy => `<option value="${fy}"${fy === period ? " selected" : ""}>${fy}</option>`).join("")}
+        ${fyOptions.map(fy => `<option value="${fy}"${fy === defaultFy ? " selected" : ""}>${fy}</option>`).join("")}
       </select>`;
-      revenueTd = `<td><input id="rev_${docId}" type="text" ${options.inEditMode ? "" : "disabled"} value="${esc(revenueBooked)}" 
-        oninput="this.value = this.value.replace(/[^0-9,]/g, '')"
-        placeholder="e.g. 1,00,000" style="width:110px;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:12px;background:${options.inEditMode ? "#fff" : "#f8fafc"};"></td>`;
+      revenueTd = `<td><input id="rev_${docId}" type="text" ${options.inEditMode ? "" : "disabled"} value="${esc(displayRevenue)}" 
+        oninput="this.value = this.value.replace(/[^0-9,.]/g, '')"
+        placeholder="e.g. 100000" style="width:110px;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:12px;background:${options.inEditMode ? "#fff" : "#f8fafc"};"></td>`;
       periodTd = `<td>${periodDropdown}</td>`;
     } else {
-      revenueTd = `<td>${esc(revenueBooked || "—")}</td>`;
-      periodTd = `<td>${esc(period || "—")}</td>`;
+      let displayRevenue = "";
+      let displayPeriod = "—";
+      if (window._currentFyFilter && window._currentFyFilter !== "all") {
+        const entry = revenueBookedArr.find(r => r.fy === window._currentFyFilter);
+        displayRevenue = entry ? entry.amount : "";
+        displayPeriod = window._currentFyFilter;
+      } else {
+        const sum = revenueBookedArr.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        displayRevenue = sum > 0 ? sum : "";
+        displayPeriod = "Multiple";
+      }
+      revenueTd = `<td>${esc(displayRevenue || "—")}</td>`;
+      periodTd = `<td>${esc(displayPeriod || "—")}</td>`;
     }
   }
 
@@ -4921,6 +4940,7 @@ async function renderProjectCodeTable(filterTerm = "", fyFilter = "all") {
 
   const term = (filterTerm || "").toLowerCase();
   const fySelected = (fyFilter || "all");
+  window._currentFyFilter = fySelected;
 
   const filtered = projectCodes.filter(p => {
     const name = (p.projectName || p["Project Name"] || "").toLowerCase();
@@ -5021,20 +5041,31 @@ window.saveAllFinancials = async function () {
   }
 
   const revInputs = document.querySelectorAll("[id^='rev_']");
+  const selectedFY = document.getElementById("accFyFilter")?.value || "all";
   let ok = 0, fail = 0;
 
   try {
     for (const revInput of revInputs) {
       const docId = revInput.id.replace("rev_", "");
       const perSelect = document.getElementById(`period_${docId}`);
-      const revenueBooked = revInput.value.trim();
-      const period = perSelect ? perSelect.value : "";
+      const rawAmount = revInput.value.replace(/,/g, '').trim();
+      const amount = parseFloat(rawAmount);
+      
+      let fy = perSelect ? perSelect.value : "";
+      if (!fy || fy === "all") {
+          fy = (selectedFY !== "all") ? selectedFY : "";
+      }
+
+      if (!fy || isNaN(amount)) {
+        console.warn(`Skipping save for ${docId}: missing FY or invalid amount.`);
+        continue;
+      }
 
       try {
         const res = await fetch(`${API_BASE}/project-codes/${docId}/financials`, {
           method: "PATCH",
           headers: getAuthHeaders(),
-          body: JSON.stringify({ revenueBooked, period })
+          body: JSON.stringify({ fy: fy, amount: amount })
         });
         const d = await res.json();
         if (d.success) ok++; else fail++;

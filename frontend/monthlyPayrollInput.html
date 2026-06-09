@@ -1781,6 +1781,8 @@
 
             const empData = projectEmployees.find(e => e.employeeCode === employeeCode);
             const defaultCtc = empData ? (empData.monthlyCTC || empData.ctc || '') : '';
+            // Always fall back to data-ctc stored at render time if lookup returns empty
+            const ctcFallback = defaultCtc || row.dataset.ctc || '';
 
             if (monthSpan) {
               monthSpan.textContent = period;
@@ -1797,7 +1799,7 @@
                 lopInput.disabled = true;
               }
               if (monthlyCtcInput) {
-                monthlyCtcInput.value = saved.monthlyCtc || defaultCtc || '';
+                monthlyCtcInput.value = saved.monthlyCtc || ctcFallback || '';
                 monthlyCtcInput.disabled = true;
               }
               if (monthlyRateInput) {
@@ -1826,7 +1828,7 @@
                 lopInput.disabled = true;
               }
               if (monthlyCtcInput) {
-                monthlyCtcInput.value = defaultCtc || '';
+                monthlyCtcInput.value = ctcFallback || '';
                 monthlyCtcInput.disabled = true;
               }
               if (monthlyRateInput) {
@@ -2207,6 +2209,7 @@
           // --- TAB 1: Attendance ---
           const row1 = document.createElement("tr");
           row1.setAttribute("data-employee-id", emp._id || "");
+          row1.setAttribute("data-ctc", emp.monthlyCTC || emp.ctc || "");
 
           if (saved) {
             row1.setAttribute("data-saved", "true");
