@@ -39,7 +39,13 @@
     /* Page-specific tweaks: keep global sidebar and spacing from style.css */
     /* Avoid overriding `.sidebar` or `.main` so the shared layout stays consistent. */
     /* Ensure the page container spans wide enough to hide any background */
-    .project-selection-container, .projects-grid, .profile-panel { max-width: 1200px; margin-left: auto; margin-right: auto; }
+    .project-selection-container,
+    .projects-grid,
+    .profile-panel {
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
 
     /* PROJECT SELECTION STYLES */
     .project-selection-container {
@@ -1679,8 +1685,8 @@
       function filterEmployeeSelection() {
         const q = document.getElementById("selectionEmployeeSearch").value.toLowerCase();
         const filtered = projectEmployees.filter(emp =>
-          (emp.employeeName || '').toLowerCase().includes(q) ||
-          (emp.employeeCode || '').toLowerCase().includes(q)
+          String(emp.employeeName || '').toLowerCase().includes(q) ||
+          String(emp.employeeCode || '').toLowerCase().includes(q)
         );
         displayEmployeeSelection(filtered);
       }
