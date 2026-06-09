@@ -7,6 +7,7 @@ const ProjectCodeRequest = require("../models/ProjectCodeRequest");
 const User = require("../models/User");
 const { protect } = require("../middleware/auth");
 const { saveFileToMongo } = require("../config/multer");
+const mongoose = require("mongoose");
 
 
 // ── Multer config: Memory storage (files go to MongoDB) ──
@@ -306,28 +307,42 @@ router.post("/", protect, upload.single("workOrder"), async (req, res) => {
 // ── PATCH /api/project-codes/:id/financials (Accounts only — update revenueBooked & period)
 router.patch("/:id/financials", protect, async (req, res) => {
   try {
-    const { revenueBooked, period } = req.body || {};
+    const { fy, amount } = req.body || {};
     // Restrict to Accounts or Admin roles
     const authorizedRoles = ["Accounts", "Admin", "System Admin", "Project Admin", "HR Admin"];
     if (!authorizedRoles.includes(req.userRole)) {
       return res.status(403).json({ success: false, message: "Forbidden: Not authorized to update financials" });
     }
 
-    if (revenueBooked && !/^[0-9,]*$/.test(revenueBooked)) {
-      return res.status(400).json({ success: false, message: "Invalid Revenue format. Only numbers and commas allowed." });
-    }
-
-    const updated = await ProjectCode.findByIdAndUpdate(
-      req.params.id,
-      { $set: { revenueBooked: revenueBooked || "", period: period || "" } },
-      { new: true, runValidators: false }
-    ).lean();
-
-    if (!updated) {
+    const docId = req.params.id;
+    // Use native collection to bypass Mongoose CastError if revenueBooked is a string in DB
+    const collection = mongoose.connection.collection("projectcodes");
+    const rawProject = await collection.findOne({ _id: new mongoose.Types.ObjectId(docId) });
+    
+    if (!rawProject) {
       return res.status(404).json({ success: false, message: "Project code not found" });
     }
 
-    res.json({ success: true, request: updated });
+    let revenueArr = [];
+    if (Array.isArray(rawProject.revenueBooked)) {
+      revenueArr = rawProject.revenueBooked;
+    } // If it's a string/number, we ignore it and start fresh with []
+
+    if (fy && amount !== undefined && !isNaN(amount)) {
+      const existing = revenueArr.find(r => r.fy === fy);
+      if (existing) {
+        existing.amount = amount;
+      } else {
+        revenueArr.push({ fy, amount });
+      }
+      
+      await collection.updateOne(
+        { _id: new mongoose.Types.ObjectId(docId) },
+        { $set: { revenueBooked: revenueArr, period: fy } }
+      );
+    }
+
+    res.json({ success: true });
   } catch (err) {
     console.error("[financials PATCH]", err);
     res.status(500).json({ success: false, message: err.message });
