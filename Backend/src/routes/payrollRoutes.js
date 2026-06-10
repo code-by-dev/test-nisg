@@ -47,7 +47,26 @@ const getPayrollData = async (req, res) => {
       filter.project = { $regex: project, $options: "i" };
     }
     const data = await Payroll.find(filter).lean();
-    res.json(data);
+
+    // Pull monthlyCTC from the base employee document, not the monthly record
+    const enrichedData = await Promise.all(data.map(async (record) => {
+      let baseCtc = "";
+      if (record.employeeCode) {
+        const emp = await Onboarding.findOne({ employeeCode: record.employeeCode }).lean();
+        if (emp && emp.monthlyCTC) baseCtc = emp.monthlyCTC;
+      } else if (record.employeeId) {
+        const emp = await Onboarding.findById(record.employeeId).lean();
+        if (emp && emp.monthlyCTC) baseCtc = emp.monthlyCTC;
+      }
+      
+      if (baseCtc) {
+        record.monthlyCTC = baseCtc;
+        record.monthlyCtc = baseCtc;
+      }
+      return record;
+    }));
+
+    res.json(enrichedData);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -77,6 +96,13 @@ const savePayrollData = async (req, res) => {
       } else {
         filter.name = item.name;
       }
+
+      // Save monthlyCTC on the base employee document directly from the Excel upload
+      const parsedMonthlyCTC = item.monthlyCTC || item.monthlyCtc || item.ctc;
+      if (item.employeeId && parsedMonthlyCTC) {
+        await Onboarding.findByIdAndUpdate(item.employeeId, { monthlyCTC: parsedMonthlyCTC });
+      }
+
 
       const update = {
         employeeId: item.employeeId || undefined,
