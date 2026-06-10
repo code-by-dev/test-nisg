@@ -1234,13 +1234,16 @@
                       style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;">
                       Total (₹)</th>
                     <th
+                      style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;text-align:center;">
+                      Status</th>
+                    <th
                       style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;text-align:center;width:120px;">
                       Action</th>
                   </tr>
                 </thead>
                 <tbody id="submittedInvoicesBody">
                   <tr>
-                    <td colspan="7" style="text-align:center;color:#777;">No invoices submitted yet.</td>
+                    <td colspan="8" style="text-align:center;color:#777;">No invoices submitted yet.</td>
                   </tr>
                 </tbody>
               </table>
@@ -3243,23 +3246,15 @@
         const employees = empData.items || empData || [];
 
         const monthArr = month.split(',').map(m => m.trim()).filter(Boolean);
-        let monthQuery = '';
-        monthArr.forEach(m => {
-          monthQuery += `&month[]=${encodeURIComponent(m)}`;
-        });
-        if (monthArr.length === 1) {
-          monthQuery += `&month=${encodeURIComponent(monthArr[0])}`;
-        }
+        // Always use month[]=X so the backend correctly receives an array param
+        const monthQuery = monthArr.map(m => `&month[]=${encodeURIComponent(m)}`).join('');
 
         const attRes = await fetch(`${API_BASE}/attendance?projectId=${encodeURIComponent(projectCode)}${monthQuery}&year=${encodeURIComponent(year)}`, { headers: getAuthHeaders() });
-        const responseData = await attRes.json();
-        let savedRecords = responseData.success ? responseData.data : responseData;
-        // Normalize to array regardless of response shape
-        if (!Array.isArray(savedRecords)) {
-          savedRecords = savedRecords.items || savedRecords.records || [];
-        }
+        // Backend now always returns a plain array
+        const attJson = await attRes.json();
+        const savedRecords = Array.isArray(attJson) ? attJson : [];
 
-        if (!savedRecords || savedRecords.length === 0) {
+        if (savedRecords.length === 0) {
           alert('⚠️ No saved attendance / monthly payout records found for this project in this month. Please fill and save the attendance sheet first.');
           if (btn) { btn.disabled = false; btn.textContent = 'Generate Invoice'; }
           if (btnBank) { btnBank.disabled = false; btnBank.textContent = 'Generate Invoice & Annexure (With Bank)'; }
@@ -3299,7 +3294,8 @@
             paydays: paydays,
             monthlyRate: monthlyRate,
             salaryPaid: salaryPaid,
-            remarks: displayRemarks
+            remarks: displayRemarks,
+            month: recMonth
           };
         });
       } catch (annexErr) {
@@ -3732,19 +3728,19 @@
     }
 
     function getStatusBg(status) {
-      if (status === 'Approved') return '#dcfce7';
-      if (status === 'Returned') return '#fee2e2';
+      if (status === 'Approved' || status === 'approved') return '#dcfce7';
+      if (status === 'Returned' || status === 'Rejected' || status === 'rejected') return '#fee2e2';
       return '#fef9c3';
     }
     function getStatusColor(status) {
-      if (status === 'Approved') return '#166534';
-      if (status === 'Returned') return '#991b1b';
+      if (status === 'Approved' || status === 'approved') return '#166534';
+      if (status === 'Returned' || status === 'Rejected' || status === 'rejected') return '#991b1b';
       return '#854d0e';
     }
 
     async function renderSubmittedInvoices() {
       const tbody = document.getElementById('submittedInvoicesBody');
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Loading...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Loading...</td></tr>';
 
       try {
         const res = await fetch(`${API_BASE}/invoices`, {
@@ -3764,6 +3760,12 @@
                 <td>${formatIndianCurrency(inv.adminFee || inv.managementFeesAmount || 0)}</td>
                 <td>${formatIndianCurrency(inv.gst || 0)}</td>
                 <td style="font-weight:bold;color:#006db7;">${formatIndianCurrency(inv.totalAmount || inv.total || 0, false)}.00</td>
+                <td style="text-align:center;">
+                  <span style="display:inline-block; padding:4px 10px; border-radius:12px; font-size:12px; font-weight:600; background:${getStatusBg(inv.status || 'pending')}; color:${getStatusColor(inv.status || 'pending')}; text-transform:capitalize;">
+                    ${inv.status || 'pending'}
+                  </span>
+                  ${(inv.status === 'Rejected' || inv.status === 'Returned' || inv.status === 'rejected') && inv.remarks ? `<div style="font-size:11px; color:#991b1b; margin-top:4px;">Remark: ${inv.remarks}</div>` : ''}
+                </td>
                 <td style="text-align:center; position:relative;">
                   <div style="position:relative; display:inline-block;">
                     <button type="button" onclick="toggleInvoiceActionDropdown(event, '${inv._id}')" style="padding:6px 12px; font-size:12px; background:#006db7; color:white; border:none; border-radius:6px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:4px; transition: all 0.2s;" onmouseover="this.style.background='#005a96'" onmouseout="this.style.background='#006db7'">
@@ -3776,17 +3778,24 @@
                       ${inv.approvalDocFileId ? `<a href="#" onclick="window.open('${API_BASE}/files/view/${inv.approvalDocFileId}', '_blank')" style="color:#334155; padding:8px 16px; text-decoration:none; display:block; font-size:13px; text-align:left; font-weight:500; transition:all 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='none'">✅ Acceptance Doc</a>` : ''}
                     </div>
                   </div>
+                  ${(inv.status === 'Rejected' || inv.status === 'Returned' || inv.status === 'rejected') ? `
+                  <div style="margin-top:6px;">
+                    <button type="button" onclick="editAndResubmitInvoice(event, '${inv._id}')" style="width:100%; padding:6px 12px; font-size:12px; background:#f59e0b; color:white; border:none; border-radius:6px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; transition: all 0.2s;" onmouseover="this.style.background='#d97706'" onmouseout="this.style.background='#f59e0b'">
+                      ✏️ Edit & Resubmit
+                    </button>
+                  </div>
+                  ` : ''}
                 </td>
               </tr>
             `;
           });
           tbody.innerHTML = html;
         } else {
-          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#777;">No invoices submitted yet.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#777;">No invoices submitted yet.</td></tr>';
         }
       } catch (err) {
         console.error(err);
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:red;">Failed to load invoices.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:red;">Failed to load invoices.</td></tr>';
       }
     }
 
@@ -3826,6 +3835,51 @@
       document.getElementById('calcModalGST').textContent = '₹ ' + formatIndianCurrency(inv.gst || 0);
       document.getElementById('calcModalTotal').textContent = '₹ ' + formatIndianCurrency(inv.totalAmount || 0, false) + '.00';
       document.getElementById('invoiceCalculationsModal').style.display = 'flex';
+    }
+
+    window.editAndResubmitInvoice = function (event, invoiceId) {
+      if (event) event.preventDefault();
+      const inv = (window.submittedInvoicesList || []).find(i => i._id === invoiceId);
+      if (!inv) return;
+
+      // Switch to the Raise Invoice Form Tab
+      if (typeof switchInvTab === 'function') {
+        switchInvTab('form');
+      }
+
+      // Prefill Project Name
+      const projectSelect = document.getElementById('invProjectName');
+      if (projectSelect) {
+        const projectCode = inv.projectId;
+        projectSelect.value = projectCode ? `${inv.projectName} (${projectCode})` : inv.projectName;
+      }
+
+      // Prefill Month (handling custom multiselect)
+      const hiddenInput = document.getElementById('invMonth');
+      if (hiddenInput && inv.month) {
+        hiddenInput.value = inv.month;
+        const monthsArr = inv.month.split(',').map(m => m.trim());
+        const list = document.getElementById('invMonthDropdownList');
+        if (list) {
+          const checkboxes = list.querySelectorAll('input[type="checkbox"]');
+          checkboxes.forEach(cb => {
+            cb.checked = monthsArr.includes(cb.value);
+          });
+        }
+        if (typeof updateMonthDropdownLabel === 'function') {
+          updateMonthDropdownLabel();
+        }
+      }
+
+      // Prefill Year
+      const yearSelect = document.getElementById('invYear');
+      if (yearSelect && inv.year) {
+        yearSelect.value = inv.year;
+        yearSelect.dispatchEvent(new Event('change'));
+      }
+
+      // Scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     window.viewSubmittedTaxInvoice = function (event, invoiceId) {
@@ -4152,7 +4206,7 @@
 
     async function openFinalTableModal() {
       const projectFull = document.getElementById('invProjectName').value;
-      const monthArr = getSelectedMonths();
+      let monthArr = getSelectedMonths();
       const year = document.getElementById('invYear').value;
 
       if (!projectFull || monthArr.length === 0 || !year) {
@@ -4184,9 +4238,21 @@
       document.getElementById('modalMonthNav').style.display = 'none'; // Hide until loaded
       document.getElementById('modalMonthTitle').textContent = `Loading...`;
 
-      // Sort months chronologically
-      const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      monthArr.sort((a, b) => monthNames.indexOf(a) - monthNames.indexOf(b));
+      // Normalize month names (accept both 'Jan'/'January') and sort chronologically
+      const fullMonthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      const shortToFull = { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December' };
+      const normalizeMonth = (m) => {
+        if (!m) return m;
+        m = String(m).trim();
+        if (fullMonthNames.includes(m)) return m;
+        const s = m.slice(0,3);
+        if (shortToFull[s]) return shortToFull[s];
+        // fallback: try to match by prefix
+        const found = fullMonthNames.find(f => f.toLowerCase().startsWith(m.toLowerCase()));
+        return found || m;
+      };
+      monthArr = monthArr.map(normalizeMonth);
+      monthArr.sort((a, b) => fullMonthNames.indexOf(a) - fullMonthNames.indexOf(b));
 
       // Initialize state
       window.currentModalMonthsList = monthArr;
@@ -4276,6 +4342,30 @@
       const employees = window.currentModalEmployees;
       const savedRecords = window.currentModalDataMap[month] || [];
       window.currentModalRecords = savedRecords; // For saveModalChanges compatibility
+
+      // Render Month Tabs UI (one button per month)
+      const tabsEl = document.getElementById('modalMonthTabs');
+      if (tabsEl) {
+        if (window.currentModalMonthsList.length > 1) {
+          tabsEl.style.display = 'flex';
+        } else {
+          tabsEl.style.display = 'none';
+        }
+        tabsEl.innerHTML = '';
+        window.currentModalMonthsList.forEach((m, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'month-tab' + (i === index ? ' active' : '');
+          b.textContent = m;
+          b.onclick = () => {
+            if (window.currentModalMonthIndex !== i) {
+              window.currentModalMonthIndex = i;
+              renderFinalTableMonth(i);
+            }
+          };
+          tabsEl.appendChild(b);
+        });
+      }
 
       // Update Nav UI
       const navEl = document.getElementById('modalMonthNav');
@@ -4381,17 +4471,22 @@
                 >
               </td>
               <td class="modal-salary-cell">₹ ${salaryPaid.toFixed(2)}${calcResult.isProRata ? `<br><small style="color: #64748b; font-size: 11px; font-weight: 500;">${calcResult.proRataRemarks}</small>` : ''}</td>
-              <td>${displayRemarks || '—'}</td>
+              <td style="min-width:140px;">
+                <textarea class="modal-remark-input"
+                  data-employee-code="${rec.employeeCode || ''}"
+                  disabled
+                  rows="2"
+                  style="width:100%; resize:vertical; border:1px solid #d0d5dd; border-radius:4px; padding:4px 6px; font-size:12px; box-sizing:border-box; background:transparent; font-family:inherit;">${remarks || ''}</textarea>
+              </td>
             </tr>
           `;
       });
 
       tbody.innerHTML = html;
-      document.getElementById('modalTotalMonthlyRate').textContent = `₹ ${totalMonthlyRate.toFixed(2)}`;
-      document.getElementById('modalTotalSalaryPaid').textContent = `₹ ${totalSalaryPaid.toFixed(2)}`;
-
-      window.currentModalMonthTotalsMap[month] = totalSalaryPaid;
-      updateInvoiceCTCField(totalSalaryPaid);
+      // Render totals row and sync overall invoice CTC
+      renderTotals(savedRecords);
+      window.currentModalMonthTotalsMap[month] = (document.querySelector('.tot-salary-paid') ? parseFloat(String(document.querySelector('.tot-salary-paid').textContent).replace(/[₹,\s]/g, '')) : 0) || totalSalaryPaid;
+      updateInvoiceCTCField(window.currentModalMonthTotalsMap[month]);
     }
 
     function calculateModalRowSalary(inputEl) {
@@ -4447,6 +4542,41 @@
       updateInvoiceCTCField(totalSalaryPaid);
     }
 
+    function renderTotals(rows) {
+      if (!rows || !Array.isArray(rows)) rows = [];
+      // rows are the savedRecords for selected month. Compute totals consistent with renderFinalTableMonth
+      let totalMonthlyRate = 0;
+      let totalSalaryPaid = 0;
+      const month = window.currentModalMonthsList[window.currentModalMonthIndex];
+      const year = window.currentModalYear;
+
+      rows.forEach(rec => {
+        const emp = (window.currentModalEmployees || []).find(e => String(e.employeeCode || '').trim() === String(rec.employeeCode || '').trim()) || {};
+        const recDaysInMonth = getDaysInMonthForYear(month, parseInt(year));
+        const paydays = rec.payday != null ? rec.payday : recDaysInMonth;
+        const backupRate = emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0;
+        const calcResult = calculateProRataSalary(rec, month, year, paydays, backupRate);
+        const monthlyRate = calcResult.monthlyRate || 0;
+        const salaryPaid = (recDaysInMonth > 0) ? (monthlyRate / recDaysInMonth) * paydays : 0;
+        totalMonthlyRate += Number(monthlyRate) || 0;
+        totalSalaryPaid += Number(salaryPaid) || 0;
+      });
+
+      const row = document.getElementById('annexureTotalsRow');
+      if (row) {
+        const mCell = row.querySelector('.tot-monthly-rate');
+        const sCell = row.querySelector('.tot-salary-paid');
+        if (mCell) mCell.textContent = `₹ ${totalMonthlyRate.toFixed(2)}`;
+        if (sCell) sCell.textContent = `₹ ${totalSalaryPaid.toFixed(2)}`;
+      }
+
+      // Also update hidden modal totals ids for backward compatibility
+      const modalRateEl = document.getElementById('modalTotalMonthlyRate');
+      const modalSalaryEl = document.getElementById('modalTotalSalaryPaid');
+      if (modalRateEl) modalRateEl.textContent = `₹ ${totalMonthlyRate.toFixed(2)}`;
+      if (modalSalaryEl) modalSalaryEl.textContent = `₹ ${totalSalaryPaid.toFixed(2)}`;
+    }
+
     function enableModalEditing() {
       // Enable payday input fields
       const inputs = document.querySelectorAll('.modal-payday-input');
@@ -4463,6 +4593,15 @@
         input.style.border = '1px solid #e67e22';
         input.style.background = '#fffbf5';
         input.title = 'Edit Monthly Rate (will update Salary Paid)';
+      });
+
+      // Enable remark input fields
+      const remarkInputs = document.querySelectorAll('.modal-remark-input');
+      remarkInputs.forEach(input => {
+        input.disabled = false;
+        input.style.border = '1px solid #7c3aed';
+        input.style.background = '#faf5ff';
+        input.title = 'Edit Remarks';
       });
 
       // Show Save button, Hide Update button
@@ -4497,10 +4636,12 @@
         document.querySelectorAll('#modalTableBody tr').forEach(row => {
           const input = row.querySelector('.modal-payday-input');
           const rateInput = row.querySelector('.modal-monthly-rate-input');
+          const remarkInput = row.querySelector('.modal-remark-input');
           if (input) {
             const employeeCode = input.getAttribute('data-employee-code');
             const payday = parseFloat(input.value) || 0;
             const editedMonthlyRate = rateInput ? (parseFloat(rateInput.value) || 0) : null;
+            const editedRemark = remarkInput ? remarkInput.value.trim() : null;
 
             // Find matching saved record to keep other details intact
             const existingRecord = (window.currentModalRecords || []).find(r =>
@@ -4512,7 +4653,7 @@
               employeeName: existingRecord.employeeName || row.querySelectorAll('td')[2]?.textContent || '',
               payday: payday,
               lop: existingRecord.lop || 0,
-              remark: existingRecord.remark || '',
+              remark: editedRemark !== null ? editedRemark : (existingRecord.remark || ''),
               hrSpoc: existingRecord.hrSpoc || '',
               monthlyCtc: existingRecord.monthlyCtc || existingRecord.monthlyCTC || '',
               savedBy: existingRecord.savedBy || 'Admin'
@@ -4698,6 +4839,11 @@
           onmouseover="this.style.color='#000'" onmouseout="this.style.color='#aaa'">&times;</span>
       </div>
 
+      <!-- Month Tabs (one button per month) -->
+      <div id="modalMonthTabs" style="display:none; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+        <!-- Buttons populated dynamically -->
+      </div>
+
       <!-- Modal Body -->
       <div style="overflow-x:auto; max-height:60vh; margin-bottom:16px;">
         <table border="1" cellpadding="8"
@@ -4720,10 +4866,10 @@
             <!-- Rows will be loaded here -->
           </tbody>
           <tfoot>
-            <tr style="background:#f8fbff; font-weight:bold; color:#003a8f;">
+            <tr id="annexureTotalsRow" style="background:#f8fbff; font-weight:bold; color:#003a8f;">
               <td colspan="7" style="text-align:right; padding-right:12px;">Total Salary:</td>
-              <td id="modalTotalMonthlyRate">0.00</td>
-              <td id="modalTotalSalaryPaid">0.00</td>
+              <td class="tot-monthly-rate">₹ 0.00</td>
+              <td class="tot-salary-paid">₹ 0.00</td>
               <td></td>
             </tr>
           </tfoot>
@@ -5240,6 +5386,35 @@
     #modalTableBody td {
       padding: 8px;
       border: 1px solid #e8edf5;
+    }
+
+    /* Month tab buttons above the annexure table */
+    #modalMonthTabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    #modalMonthTabs .month-tab {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 600;
+      color: #334155;
+      transition: all 0.12s ease;
+    }
+
+    #modalMonthTabs .month-tab:hover {
+      background: #f1f5f9;
+    }
+
+    #modalMonthTabs .month-tab.active {
+      background: #006db7;
+      color: #fff;
+      border-color: #006db7;
     }
 
     #modalTableBody tr:hover {

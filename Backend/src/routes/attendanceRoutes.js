@@ -223,7 +223,9 @@ router.post("/save", async (req, res) => {
 // CTC is fetched from OnboardingSubmission and added to each record
 router.get("/", async (req, res) => {
   try {
-    const { projectId, month, year } = req.query;
+    let month = req.query['month[]'] || req.query.month;
+
+    const { projectId, year } = req.query;
 
     if (!projectId || !month || !year) {
       return res.status(400).json({ error: "Missing query parameters: projectId, month, year" });
@@ -248,22 +250,19 @@ router.get("/", async (req, res) => {
       year
     }).lean();
 
-    // Merge all records across months, latest record wins per employee
-    const merged = {};
+    // Flatten all records across months
+    let records = [];
     docs.forEach(doc => {
       if (doc && doc.records) {
         doc.records.forEach(r => {
-          merged[r.employeeCode] = { 
-            ...(merged[r.employeeCode] || {}), 
+          records.push({ 
             ...r,
             month: doc.month,
             year: doc.year
-          };
+          });
         });
       }
     });
-
-    let records = Object.values(merged);
 
     // For each record, fetch the CTC from OnboardingSubmission (set once during onboarding)
     if (records.length > 0) {
@@ -311,11 +310,8 @@ router.get("/", async (req, res) => {
     }
 
     // Support both the legacy direct array response and the new { success: true, data: [...] } wrapper
-    if (Array.isArray(month)) {
-      res.json({ success: true, data: records });
-    } else {
-      res.json(records);
-    }
+    res.json(records);
+
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

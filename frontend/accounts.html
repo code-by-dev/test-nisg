@@ -919,30 +919,90 @@
         }
 
         const annexureTbody = document.getElementById('popAnnexureTbody');
+        const monthTabsEl = document.getElementById('popAnnexureMonthTabs');
         const annexArray = inv.annexureData || [];
+        const normalizeMonth = (m) => {
+          if (!m) return '';
+          const full = { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December' };
+          m = String(m).trim();
+          if (full[m]) return full[m];
+          if (Object.values(full).includes(m)) return m;
+          const s = m.slice(0,3);
+          return full[s] || m;
+        };
+
         if (annexArray.length === 0) {
+          if (monthTabsEl) monthTabsEl.style.display = 'none';
           annexureTbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">No employee payroll records attached in this invoice.</td></tr>';
         } else {
-          annexureTbody.innerHTML = annexArray.map((row) => {
+          // Build month list from annexure rows
+          const months = Array.from(new Set(annexArray.map(r => normalizeMonth(r.month || r.recordMonth || r.invoiceMonth || inv.month)))).filter(Boolean);
+          // Render month tabs
+          if (monthTabsEl) {
+            monthTabsEl.innerHTML = '';
+            if (months.length > 1) {
+              monthTabsEl.style.display = 'flex';
+            } else {
+              monthTabsEl.style.display = 'none';
+            }
+            months.forEach((m, idx) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'month-tab' + (idx === 0 ? ' active' : '');
+              btn.textContent = m;
+              btn.dataset.month = m;
+              btn.style.padding = '6px 10px';
+              btn.style.borderRadius = '6px';
+              btn.style.border = '1px solid #cbd5e1';
+              btn.style.cursor = 'pointer';
+              if (idx === 0) btn.style.background = '#006db7';
+              btn.onclick = function () {
+                // set active
+                monthTabsEl.querySelectorAll('.month-tab').forEach(b => { b.classList.remove('active'); b.style.background = 'transparent'; b.style.color = ''; });
+                this.classList.add('active');
+                this.style.background = '#006db7';
+                this.style.color = '#fff';
+                renderPopAnnexureTable(this.dataset.month);
+              };
+              monthTabsEl.appendChild(btn);
+            });
+          }
+
+          // Render initial table for first month (auto-select)
+          const initialMonth = (Array.isArray(months) && months[0]) || normalizeMonth(inv.month);
+          renderPopAnnexureTable(initialMonth);
+        }
+
+        function renderPopAnnexureTable(selectedMonth) {
+          const sel = selectedMonth || '';
+          const rows = annexArray.filter(r => normalizeMonth(r.month || r.recordMonth || r.invoiceMonth || inv.month) === sel);
+          if (!rows || rows.length === 0) {
+            annexureTbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">No records for selected month.</td></tr>';
+            // zero totals
+            const totRow = document.getElementById('popAnnexureTotalsRow');
+            if (totRow) {
+              const mCell = totRow.querySelector('.tot-monthly-rate');
+              const sCell = totRow.querySelector('.tot-salary-paid');
+              if (mCell) mCell.textContent = '₹ 0.00';
+              if (sCell) sCell.textContent = '₹ 0.00';
+            }
+            return;
+          }
+
+          annexureTbody.innerHTML = rows.map((row, idx) => {
             let designation = row.designation;
             let doj = row.dateOfJoining;
-
-            // Dynamically look up from master onboarding list if empty/missing/placeholder
-            if (!designation || designation === '—' || designation.trim() === '' || !doj || doj === '—' || doj.trim() === '') {
+            if ((!designation || designation === '—' || designation.trim() === '') || (!doj || doj === '—' || doj.trim() === '')) {
               const matchedEmp = employees.find(e => String(e.employeeCode || '').trim() === String(row.employeeCode || '').trim());
               if (matchedEmp) {
-                if (!designation || designation === '—' || designation.trim() === '') {
-                  designation = matchedEmp.employeeDesignation || '';
-                }
-                if (!doj || doj === '—' || doj.trim() === '') {
-                  doj = matchedEmp.dateOfJoining || '';
-                }
+                if (!designation || designation === '—' || designation.trim() === '') designation = matchedEmp.employeeDesignation || '';
+                if (!doj || doj === '—' || doj.trim() === '') doj = matchedEmp.dateOfJoining || '';
               }
             }
 
             return `
               <tr style="border-bottom: 1px solid #e2e8f0;">
-                <td style="padding:8px;">${row.serialNo || row.sNo || '—'}</td>
+                <td style="padding:8px;">${idx + 1}</td>
                 <td style="padding:8px;">${row.employeeCode || '—'}</td>
                 <td style="padding:8px; font-weight:600;">${row.employeeName || '—'}</td>
                 <td style="padding:8px;">${designation || '—'}</td>
@@ -954,6 +1014,17 @@
               </tr>
             `;
           }).join('');
+
+          // render totals
+          const totalMonthlyRate = rows.reduce((s,r) => s + (Number(r.monthlyRate) || 0), 0);
+          const totalSalaryPaid = rows.reduce((s,r) => s + (Number(r.salaryPaid) || 0), 0);
+          const totRow = document.getElementById('popAnnexureTotalsRow');
+          if (totRow) {
+            const mCell = totRow.querySelector('.tot-monthly-rate');
+            const sCell = totRow.querySelector('.tot-salary-paid');
+            if (mCell) mCell.textContent = `₹ ${totalMonthlyRate.toLocaleString()}`;
+            if (sCell) sCell.textContent = `₹ ${totalSalaryPaid.toLocaleString()}`;
+          }
         }
 
         // Tab 3: Calculations panel
@@ -1789,6 +1860,8 @@
               Download Annexure PDF</button>
           </h4>
           <div style="overflow-x:auto;">
+            <div id="popAnnexureMonthTabs" style="display:none; margin-bottom:10px; gap:8px;">
+            </div>
             <table id="popAnnexureTable" border="1" cellpadding="8"
               style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
               <thead>
@@ -1810,6 +1883,14 @@
                     attached.</td>
                 </tr>
               </tbody>
+              <tfoot>
+                <tr id="popAnnexureTotalsRow" style="background:#f8fafc; font-weight:bold; color:#003a8f;">
+                  <td colspan="6" style="text-align:right; padding-right:12px;">Total:</td>
+                  <td class="tot-monthly-rate">₹ 0.00</td>
+                  <td class="tot-salary-paid">₹ 0.00</td>
+                  <td></td>
+                </tr>
+              </tfoot>
             </table>
           </div>
         </div>
