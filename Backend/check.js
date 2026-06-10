@@ -1,0 +1,1 @@
+const mongoose = require('mongoose'); mongoose.connect('mongodb://127.0.0.1:27017/hr_dashboard').then(async () => { const Attendance = require('./src/models/Attendance'); const docs = await Attendance.find({ year: 2026, month: { $in: ['April', 'May', 'June'] } }); console.log(docs.map(d => ({ p: d.projectId, m: d.month }))); process.exit(0); });
