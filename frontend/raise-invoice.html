@@ -4456,7 +4456,13 @@
                 >
               </td>
               <td class="modal-salary-cell">₹ ${salaryPaid.toFixed(2)}${calcResult.isProRata ? `<br><small style="color: #64748b; font-size: 11px; font-weight: 500;">${calcResult.proRataRemarks}</small>` : ''}</td>
-              <td>${displayRemarks || '—'}</td>
+              <td style="min-width:140px;">
+                <textarea class="modal-remark-input"
+                  data-employee-code="${rec.employeeCode || ''}"
+                  disabled
+                  rows="2"
+                  style="width:100%; resize:vertical; border:1px solid #d0d5dd; border-radius:4px; padding:4px 6px; font-size:12px; box-sizing:border-box; background:transparent; font-family:inherit;">${remarks || ''}</textarea>
+              </td>
             </tr>
           `;
       });
@@ -4540,6 +4546,15 @@
         input.title = 'Edit Monthly Rate (will update Salary Paid)';
       });
 
+      // Enable remark input fields
+      const remarkInputs = document.querySelectorAll('.modal-remark-input');
+      remarkInputs.forEach(input => {
+        input.disabled = false;
+        input.style.border = '1px solid #7c3aed';
+        input.style.background = '#faf5ff';
+        input.title = 'Edit Remarks';
+      });
+
       // Show Save button, Hide Update button
       document.getElementById('modalUpdateBtn').style.display = 'none';
       document.getElementById('modalSaveBtn').style.display = 'inline-block';
@@ -4572,10 +4587,12 @@
         document.querySelectorAll('#modalTableBody tr').forEach(row => {
           const input = row.querySelector('.modal-payday-input');
           const rateInput = row.querySelector('.modal-monthly-rate-input');
+          const remarkInput = row.querySelector('.modal-remark-input');
           if (input) {
             const employeeCode = input.getAttribute('data-employee-code');
             const payday = parseFloat(input.value) || 0;
             const editedMonthlyRate = rateInput ? (parseFloat(rateInput.value) || 0) : null;
+            const editedRemark = remarkInput ? remarkInput.value.trim() : null;
 
             // Find matching saved record to keep other details intact
             const existingRecord = (window.currentModalRecords || []).find(r =>
@@ -4587,7 +4604,7 @@
               employeeName: existingRecord.employeeName || row.querySelectorAll('td')[2]?.textContent || '',
               payday: payday,
               lop: existingRecord.lop || 0,
-              remark: existingRecord.remark || '',
+              remark: editedRemark !== null ? editedRemark : (existingRecord.remark || ''),
               hrSpoc: existingRecord.hrSpoc || '',
               monthlyCtc: existingRecord.monthlyCtc || existingRecord.monthlyCTC || '',
               savedBy: existingRecord.savedBy || 'Admin'

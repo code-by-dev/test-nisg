@@ -1234,13 +1234,16 @@
                       style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;">
                       Total (₹)</th>
                     <th
+                      style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;text-align:center;">
+                      Status</th>
+                    <th
                       style="padding:12px;color:#475569;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;text-align:center;width:120px;">
                       Action</th>
                   </tr>
                 </thead>
                 <tbody id="submittedInvoicesBody">
                   <tr>
-                    <td colspan="7" style="text-align:center;color:#777;">No invoices submitted yet.</td>
+                    <td colspan="8" style="text-align:center;color:#777;">No invoices submitted yet.</td>
                   </tr>
                 </tbody>
               </table>
@@ -3732,19 +3735,19 @@
     }
 
     function getStatusBg(status) {
-      if (status === 'Approved') return '#dcfce7';
-      if (status === 'Returned') return '#fee2e2';
+      if (status === 'Approved' || status === 'approved') return '#dcfce7';
+      if (status === 'Returned' || status === 'Rejected' || status === 'rejected') return '#fee2e2';
       return '#fef9c3';
     }
     function getStatusColor(status) {
-      if (status === 'Approved') return '#166534';
-      if (status === 'Returned') return '#991b1b';
+      if (status === 'Approved' || status === 'approved') return '#166534';
+      if (status === 'Returned' || status === 'Rejected' || status === 'rejected') return '#991b1b';
       return '#854d0e';
     }
 
     async function renderSubmittedInvoices() {
       const tbody = document.getElementById('submittedInvoicesBody');
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Loading...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Loading...</td></tr>';
 
       try {
         const res = await fetch(`${API_BASE}/invoices`, {
@@ -3764,6 +3767,12 @@
                 <td>${formatIndianCurrency(inv.adminFee || inv.managementFeesAmount || 0)}</td>
                 <td>${formatIndianCurrency(inv.gst || 0)}</td>
                 <td style="font-weight:bold;color:#006db7;">${formatIndianCurrency(inv.totalAmount || inv.total || 0, false)}.00</td>
+                <td style="text-align:center;">
+                  <span style="display:inline-block; padding:4px 10px; border-radius:12px; font-size:12px; font-weight:600; background:${getStatusBg(inv.status || 'pending')}; color:${getStatusColor(inv.status || 'pending')}; text-transform:capitalize;">
+                    ${inv.status || 'pending'}
+                  </span>
+                  ${(inv.status === 'Rejected' || inv.status === 'Returned' || inv.status === 'rejected') && inv.remarks ? `<div style="font-size:11px; color:#991b1b; margin-top:4px;">Remark: ${inv.remarks}</div>` : ''}
+                </td>
                 <td style="text-align:center; position:relative;">
                   <div style="position:relative; display:inline-block;">
                     <button type="button" onclick="toggleInvoiceActionDropdown(event, '${inv._id}')" style="padding:6px 12px; font-size:12px; background:#006db7; color:white; border:none; border-radius:6px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:4px; transition: all 0.2s;" onmouseover="this.style.background='#005a96'" onmouseout="this.style.background='#006db7'">
@@ -3776,17 +3785,24 @@
                       ${inv.approvalDocFileId ? `<a href="#" onclick="window.open('${API_BASE}/files/view/${inv.approvalDocFileId}', '_blank')" style="color:#334155; padding:8px 16px; text-decoration:none; display:block; font-size:13px; text-align:left; font-weight:500; transition:all 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='none'">✅ Acceptance Doc</a>` : ''}
                     </div>
                   </div>
+                  ${(inv.status === 'Rejected' || inv.status === 'Returned' || inv.status === 'rejected') ? `
+                  <div style="margin-top:6px;">
+                    <button type="button" onclick="editAndResubmitInvoice(event, '${inv._id}')" style="width:100%; padding:6px 12px; font-size:12px; background:#f59e0b; color:white; border:none; border-radius:6px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; transition: all 0.2s;" onmouseover="this.style.background='#d97706'" onmouseout="this.style.background='#f59e0b'">
+                      ✏️ Edit & Resubmit
+                    </button>
+                  </div>
+                  ` : ''}
                 </td>
               </tr>
             `;
           });
           tbody.innerHTML = html;
         } else {
-          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#777;">No invoices submitted yet.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#777;">No invoices submitted yet.</td></tr>';
         }
       } catch (err) {
         console.error(err);
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:red;">Failed to load invoices.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:red;">Failed to load invoices.</td></tr>';
       }
     }
 
@@ -3826,6 +3842,51 @@
       document.getElementById('calcModalGST').textContent = '₹ ' + formatIndianCurrency(inv.gst || 0);
       document.getElementById('calcModalTotal').textContent = '₹ ' + formatIndianCurrency(inv.totalAmount || 0, false) + '.00';
       document.getElementById('invoiceCalculationsModal').style.display = 'flex';
+    }
+
+    window.editAndResubmitInvoice = function (event, invoiceId) {
+      if (event) event.preventDefault();
+      const inv = (window.submittedInvoicesList || []).find(i => i._id === invoiceId);
+      if (!inv) return;
+
+      // Switch to the Raise Invoice Form Tab
+      if (typeof switchInvTab === 'function') {
+        switchInvTab('form');
+      }
+
+      // Prefill Project Name
+      const projectSelect = document.getElementById('invProjectName');
+      if (projectSelect) {
+        const projectCode = inv.projectId;
+        projectSelect.value = projectCode ? `${inv.projectName} (${projectCode})` : inv.projectName;
+      }
+
+      // Prefill Month (handling custom multiselect)
+      const hiddenInput = document.getElementById('invMonth');
+      if (hiddenInput && inv.month) {
+        hiddenInput.value = inv.month;
+        const monthsArr = inv.month.split(',').map(m => m.trim());
+        const list = document.getElementById('invMonthDropdownList');
+        if (list) {
+          const checkboxes = list.querySelectorAll('input[type="checkbox"]');
+          checkboxes.forEach(cb => {
+            cb.checked = monthsArr.includes(cb.value);
+          });
+        }
+        if (typeof updateMonthDropdownLabel === 'function') {
+          updateMonthDropdownLabel();
+        }
+      }
+
+      // Prefill Year
+      const yearSelect = document.getElementById('invYear');
+      if (yearSelect && inv.year) {
+        yearSelect.value = inv.year;
+        yearSelect.dispatchEvent(new Event('change'));
+      }
+
+      // Scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     window.viewSubmittedTaxInvoice = function (event, invoiceId) {
@@ -4381,7 +4442,13 @@
                 >
               </td>
               <td class="modal-salary-cell">₹ ${salaryPaid.toFixed(2)}${calcResult.isProRata ? `<br><small style="color: #64748b; font-size: 11px; font-weight: 500;">${calcResult.proRataRemarks}</small>` : ''}</td>
-              <td>${displayRemarks || '—'}</td>
+              <td style="min-width:140px;">
+                <textarea class="modal-remark-input"
+                  data-employee-code="${rec.employeeCode || ''}"
+                  disabled
+                  rows="2"
+                  style="width:100%; resize:vertical; border:1px solid #d0d5dd; border-radius:4px; padding:4px 6px; font-size:12px; box-sizing:border-box; background:transparent; font-family:inherit;">${remarks || ''}</textarea>
+              </td>
             </tr>
           `;
       });
@@ -4465,6 +4532,15 @@
         input.title = 'Edit Monthly Rate (will update Salary Paid)';
       });
 
+      // Enable remark input fields
+      const remarkInputs = document.querySelectorAll('.modal-remark-input');
+      remarkInputs.forEach(input => {
+        input.disabled = false;
+        input.style.border = '1px solid #7c3aed';
+        input.style.background = '#faf5ff';
+        input.title = 'Edit Remarks';
+      });
+
       // Show Save button, Hide Update button
       document.getElementById('modalUpdateBtn').style.display = 'none';
       document.getElementById('modalSaveBtn').style.display = 'inline-block';
@@ -4497,10 +4573,12 @@
         document.querySelectorAll('#modalTableBody tr').forEach(row => {
           const input = row.querySelector('.modal-payday-input');
           const rateInput = row.querySelector('.modal-monthly-rate-input');
+          const remarkInput = row.querySelector('.modal-remark-input');
           if (input) {
             const employeeCode = input.getAttribute('data-employee-code');
             const payday = parseFloat(input.value) || 0;
             const editedMonthlyRate = rateInput ? (parseFloat(rateInput.value) || 0) : null;
+            const editedRemark = remarkInput ? remarkInput.value.trim() : null;
 
             // Find matching saved record to keep other details intact
             const existingRecord = (window.currentModalRecords || []).find(r =>
@@ -4512,7 +4590,7 @@
               employeeName: existingRecord.employeeName || row.querySelectorAll('td')[2]?.textContent || '',
               payday: payday,
               lop: existingRecord.lop || 0,
-              remark: existingRecord.remark || '',
+              remark: editedRemark !== null ? editedRemark : (existingRecord.remark || ''),
               hrSpoc: existingRecord.hrSpoc || '',
               monthlyCtc: existingRecord.monthlyCtc || existingRecord.monthlyCTC || '',
               savedBy: existingRecord.savedBy || 'Admin'
