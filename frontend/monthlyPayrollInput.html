@@ -1666,22 +1666,31 @@
         loadEmployeesForSelection(name);
       }
 
-      let projectEmployees = [];
+let projectEmployees = [];
 
-      async function loadEmployeesForSelection(projectName) {
-        const tbody = document.getElementById("selectionTableBody");
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 60px; color: #7f8c8d; background: white; border-radius: 12px;">Loading employees in project...</td></tr>';
+async function loadEmployeesForSelection(projectName) {
+  const tbody = document.getElementById("selectionTableBody");
+  tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 60px; color: #7f8c8d; background: white; border-radius: 12px;">Loading employees in project...</td></tr>';
 
-        try {
-          const res = await fetch(`${PAYROLL_API_BASE}/onboarding/list?project=${encodeURIComponent(projectName)}`);
-          const data = await res.json();
-          projectEmployees = data.items || data || [];
-          displayEmployeeSelection(projectEmployees);
-        } catch (err) {
-          console.error(err);
-          tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 60px; color: #e74c3c; background: white; border-radius: 12px;">Error loading employees.</td></tr>';
-        }
-      }
+  try {
+    const res = await fetch(`${PAYROLL_API_BASE}/onboarding/list?project=${encodeURIComponent(projectName)}`);
+    const data = await res.json();
+
+    projectEmployees = data.items || data || [];
+
+    // Sort by employeeCode in ascending order
+    projectEmployees.sort((a, b) => {
+      const codeA = parseInt(String(a.employeeCode || '').trim(), 10) || 0;
+      const codeB = parseInt(String(b.employeeCode || '').trim(), 10) || 0;
+      return codeA - codeB;
+    });
+
+    displayEmployeeSelection(projectEmployees);
+  } catch (err) {
+    console.error(err);
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 60px; color: #e74c3c; background: white; border-radius: 12px;">Error loading employees.</td></tr>';
+  }
+}
 
       function filterEmployeeSelection() {
         const q = document.getElementById("selectionEmployeeSearch").value.toLowerCase();

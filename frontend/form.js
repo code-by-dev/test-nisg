@@ -4952,9 +4952,10 @@ async function renderProjectCodeTable(filterTerm = "", fyFilter = "all") {
     
     if (window._currentProjectTab === 'my' && !isOwner) return false;
 
+    const matchesFy = (fySelected === "all" || period === fySelected);
     const matchesSearch = (!term || name.includes(term) || code.includes(term) || am.includes(term) || rm.includes(term) || period.toLowerCase().includes(term));
 
-    return matchesSearch;
+    return matchesFy && matchesSearch;
   }).sort((a, b) => {
     const numA = parseInt((a.generatedCode || a["Project Code"] || "").slice(-4), 10) || 0;
     const numB = parseInt((b.generatedCode || b["Project Code"] || "").slice(-4), 10) || 0;
@@ -5012,26 +5013,6 @@ async function renderProjectCodeTable(filterTerm = "", fyFilter = "all") {
     row.innerHTML = generateProjectRowHtml(p, { inEditMode, fyOptions });
     table.appendChild(row);
   });
-
-  // Load revenue amounts for selected FY
-  if (isAccounts) {
-    const fyToLoad = fySelected === "all" ? "" : fySelected;
-    try {
-      const revRes = await fetch(`${API_BASE}/revenue?fy=${encodeURIComponent(fyToLoad)}`, { headers: getAuthHeaders() });
-      const revData = await revRes.json();
-      const revenueMap = {};
-      (revData.entries || revData.data || revData || []).forEach(r => {
-        revenueMap[r.projectId] = r.amount;
-      });
-      document.querySelectorAll('input[id^="rev_"]').forEach(input => {
-        const projectId = input.id.replace('rev_', '');
-        const val = revenueMap[projectId];
-        input.value = val != null ? val : '';
-      });
-    } catch (e) {
-      console.error("Failed to load revenue for FY:", e);
-    }
-  }
 }
 
 // ── enableFinancialsEdit: unlock all inputs/selects when Update is clicked ──
