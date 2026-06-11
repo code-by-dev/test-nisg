@@ -3261,13 +3261,7 @@
           return;
         }
 
-        annexureData = [...savedRecords]
-              .sort((a, b) => {
-              const codeA = parseInt(String(a.employeeCode || '').trim(), 10) || 0;
-              const codeB = parseInt(String(b.employeeCode || '').trim(), 10) || 0;
-              return codeA - codeB;
-            })
-        .map((rec, idx) => {
+        annexureData = savedRecords.map((rec, idx) => {
           const emp = employees.find(e => String(e.employeeCode || '').trim() === String(rec.employeeCode || '').trim()) || {};
 
           const recMonth = rec.month || monthArr[0];
@@ -4828,7 +4822,18 @@
           <p id="modalMonthTitle" style="margin:4px 0 0; color:#666; font-size:14px; font-weight:600;">For the Month of
           </p>
         </div>
-
+        <div id="modalMonthNav"
+          style="display:none; align-items:center; gap:12px; background:#f8fafc; padding:6px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+          <button type="button" id="modalPrevBtn" onclick="prevFinalTableMonth()"
+            style="padding:4px 10px; background:#fff; border:1px solid #cbd5e1; border-radius:4px; cursor:pointer; color:#475569; font-weight:600; font-size:13px;"
+            onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#fff'">← Previous</button>
+          <span id="modalMonthIndicator"
+            style="font-size:14px; font-weight:600; color:#1e293b; min-width:120px; text-align:center;">Month 1 of
+            3</span>
+          <button type="button" id="modalNextBtn" onclick="nextFinalTableMonth()"
+            style="padding:4px 10px; background:#fff; border:1px solid #cbd5e1; border-radius:4px; cursor:pointer; color:#475569; font-weight:600; font-size:13px;"
+            onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#fff'">Next →</button>
+        </div>
         <span onclick="closeFinalTableModal()"
           style="color:#aaa; font-size:28px; font-weight:bold; cursor:pointer; line-height:20px;"
           onmouseover="this.style.color='#000'" onmouseout="this.style.color='#aaa'">&times;</span>
