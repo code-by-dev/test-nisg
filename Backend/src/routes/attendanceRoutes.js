@@ -391,4 +391,117 @@ router.post("/salary-revision", async (req, res) => {
   }
 });
 
+router.post("/tab-data", async (req, res) => {
+  try {
+    const { projectId, projectName, sheetName, records } = req.body;
+
+    if (!projectId || !sheetName || !Array.isArray(records) || records.length === 0) {
+      return res.status(400).json({ error: "projectId, sheetName and records are required" });
+    }
+
+    const month = sheetName;
+    const year = new Date().getFullYear().toString();
+
+    let doc = await Attendance.findOne({ projectId, month, year });
+
+    if (!doc) {
+      doc = new Attendance({
+        projectId,
+        projectName: projectName || "",
+        month,
+        year,
+        records: []
+      });
+    }
+
+    for (const r of records) {
+      if (!r.employeeCode) continue;
+
+      const existingIdx = doc.records.findIndex(e => e.employeeCode === r.employeeCode);
+      const mapped = mapTabFields(sheetName, r);
+
+      if (existingIdx !== -1) {
+        Object.assign(doc.records[existingIdx], mapped, {
+          sheetName,
+          savedBy: "Admin",
+          savedAt: new Date()
+        });
+      } else {
+        doc.records.push({
+          employeeCode: r.employeeCode,
+          employeeName: r.employeeName,
+          sheetName,
+          ...mapped,
+          savedBy: "Admin",
+          savedAt: new Date()
+        });
+      }
+    }
+
+    await doc.save();
+    res.json({ success: true, saved: records.length });
+  } catch (err) {
+    console.error("tab-data save error:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+function mapTabFields(sheetName, r) {
+  const get = (key) => r[key] !== undefined ? r[key] : '';
+
+  if (sheetName === 'New Joiner Pay Master') {
+    return {
+      basic: get('col_3'), dateOfJoining: get('col_4'), daAllowance: get('col_5'),
+      cca: get('col_6'), childHostel: get('col_7'), hra: get('col_8'),
+      specialAllowance: get('col_9'), booksAndMagazineAllowance: get('col_10'),
+      eduall: get('col_11'), uniformAllowance: get('col_12'),
+      communicationAllowance: get('col_13'), drvall: get('col_14'),
+      fulall: get('col_15'), sodexo: get('col_16'), gift: get('col_17'),
+      ltarim: get('col_18'), employerEsi: get('col_19'), employerPf: get('col_20'),
+      gratuity: get('col_21'), variablePay: get('col_22'), ctc: get('col_23'),
+      avpay: get('col_24'), mvpay: get('col_25'),
+    };
+  }
+
+  if (sheetName === 'HRD Master Change' || sheetName === 'New Joiner HRD Master') {
+    return {
+      dateOfJoining: get('col_3'), dol: get('col_4'), dateOfBirth: get('col_5'),
+      gender: get('col_6'), region: get('col_7'), locName: get('col_8'),
+      state: get('col_9'), payrollGroup: get('col_10'), vertical: get('col_11'),
+      dsgName: get('col_12'), grdName: get('col_13'), businessUnit: get('col_14'),
+      functionName: get('col_15'), costName: get('col_16'), panNo: get('col_17'),
+      pfNo: get('col_18'), esiNo: get('col_19'), uanNo: get('col_20'),
+      aadhaarNo: get('col_21'), maritalStatus: get('col_22'),
+      fatherHusbandName: get('col_23'), bankName: get('col_24'),
+      bankAccountNo: get('col_25'), ifscCode: get('col_26'), email: get('col_27'),
+      mobileNo: get('col_28'), hrSpoc: get('col_29'),
+    };
+  }
+
+  if (sheetName === 'One Time Payment') {
+    return {
+      bonus: get('col_3'), varpay: get('col_4'), awdall: get('col_5'),
+      gift: get('col_6'), othern: get('col_7'), matben: get('col_8'),
+      lvncas: get('col_9'), notpay: get('col_10'), gratuity: get('col_11'),
+      refbon: get('col_12'), incent: get('col_13'), relall: get('col_14'),
+      variablePay: get('col_15'), vpPrvYr: get('col_16'), vpCurYr: get('col_17'),
+      projectAllowance: get('col_18'), vpf: get('col_19'), gpfded: get('col_20'),
+      hbaded: get('col_21'), apgli: get('col_22'), cugded: get('col_23'),
+      gsided: get('col_24'), othded: get('col_25'), lonSaladv: get('col_26'),
+      lonOther: get('col_27'), insded: get('col_28'), lunded: get('col_29'),
+      notded: get('col_30'), donate: get('col_31'),
+    };
+  }
+
+  if (sheetName === 'Medical') {
+    return {
+      medicalSelf: get('col_3'), medicalParents: get('col_4'),
+      medicalParentsSenior: get('col_5'), handicappedChild: get('col_6'),
+      medicalRelatives: get('col_7'), hrSpoc: get('col_8'),
+    };
+  }
+
+  return {};
+}
+
 module.exports = router;

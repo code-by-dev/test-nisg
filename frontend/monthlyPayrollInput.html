@@ -570,6 +570,23 @@
     }
 
     /* ============================== */
+    .vd-tab-btn {
+      padding: 8px 14px;
+      border: none;
+      background: transparent;
+      border-bottom: 3px solid transparent;
+      font-size: 13px;
+      cursor: pointer;
+      color: #5a6981;
+      white-space: nowrap;
+      margin-bottom: -2px;
+    }
+    .vd-tab-btn.active {
+      color: #006db7;
+      border-bottom-color: #006db7;
+      font-weight: 600;
+    }
+    .vd-tab-btn:hover { color: #006db7; }
   </style>
 
 </head>
@@ -840,7 +857,19 @@
 
         <!-- TAB 2 -->
         <div id="tab2" class="tab-content">
-          <h3>New Joiner Pay Master</h3>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3 style="margin: 0;">New Joiner Pay Master</h3>
+            <div>
+              <button onclick="enableEditingForSelectedEmployees('tab2')" class="proceed-btn"
+                style="margin: 0 8px 0 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #e67e22, #d35400); display: inline-flex; align-items: center; gap: 8px;">
+                ✏️ Update Selected
+              </button>
+              <button onclick="saveTabData('tab2')" class="proceed-btn"
+                style="margin: 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #006db7, #005a96); display: inline-flex; align-items: center; gap: 8px;">
+                💾 Save All
+              </button>
+            </div>
+          </div>
           <table class="selection-table">
             <thead>
               <tr>
@@ -883,13 +912,21 @@
 
         <!-- TAB 3 -->
         <div id="tab3" class="tab-content">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-            <h3 style="margin: 0;">Salary Revision</h3>
-            <button id="saveSalaryRevisionBtn" onclick="saveSalaryRevision()" class="proceed-btn"
-              style="margin: 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #006db7, #005a96); display: flex; align-items: center; gap: 8px;">
-              💾 Save All
-            </button>
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px;">
+            <h3>Salary Revision</h3>
+            <div>
+              <button onclick="enableEditingForSelectedEmployees('tab3')" class="proceed-btn"
+                style="margin: 0 8px 0 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #e67e22, #d35400); display: inline-flex; align-items: center; gap: 8px;">
+                ✏️ Update Selected
+              </button>
+              <button onclick="saveTabData('tab3')" class="proceed-btn"
+                style="margin: 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #006db7, #005a96); display: inline-flex; align-items: center; gap: 8px;">
+                💾 Save All
+              </button>
+            </div>
           </div>
+
           <table class="selection-table">
             <thead>
               <tr>
@@ -913,7 +950,19 @@
 
         <!-- TAB 4 -->
         <div id="tab4" class="tab-content">
-          <h3>HRD Master Change</h3>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3 style="margin: 0;">HRD Master Change</h3>
+            <div>
+              <button onclick="enableEditingForSelectedEmployees('tab4')" class="proceed-btn"
+                style="margin: 0 8px 0 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #e67e22, #d35400); display: inline-flex; align-items: center; gap: 8px;">
+                ✏️ Update Selected
+              </button>
+              <button onclick="saveTabData('tab4')" class="proceed-btn"
+                style="margin: 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #006db7, #005a96); display: inline-flex; align-items: center; gap: 8px;">
+                💾 Save All
+              </button>
+            </div>
+          </div>
           <table class="selection-table">
             <thead>
               <tr>
@@ -958,7 +1007,19 @@
 
         <!-- TAB 5 -->
         <div id="tab5" class="tab-content">
-          <h3>One Time Payment & Deduction</h3>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3 style="margin: 0;">One Time Payment &amp; Deduction</h3>
+            <div>
+              <button onclick="enableEditingForSelectedEmployees('tab5')" class="proceed-btn"
+                style="margin: 0 8px 0 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #e67e22, #d35400); display: inline-flex; align-items: center; gap: 8px;">
+                ✏️ Update Selected
+              </button>
+              <button onclick="saveTabData('tab5')" class="proceed-btn"
+                style="margin: 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #006db7, #005a96); display: inline-flex; align-items: center; gap: 8px;">
+                💾 Save All
+              </button>
+            </div>
+          </div>
           <table class="selection-table">
 
             <thead>
@@ -1021,10 +1082,16 @@
           <div
             style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px;">
             <h3>Resigned Details</h3>
-            <button id="saveResignedDetailsBtn" onclick="saveAllAttendance()" class="proceed-btn"
-              style="margin: 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #006db7, #005a96); display: flex; align-items: center; gap: 8px;">
-              💾 Save Resigned Details
-            </button>
+            <div>
+              <button onclick="enableEditingForSelectedEmployees('tab6')" class="proceed-btn"
+                style="margin: 0 8px 0 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #e67e22, #d35400); display: inline-flex; align-items: center; gap: 8px;">
+                ✏️ Update Selected
+              </button>
+              <button onclick="saveTabData('tab6')" class="proceed-btn"
+                style="margin: 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #006db7, #005a96); display: inline-flex; align-items: center; gap: 8px;">
+                💾 Save All
+              </button>
+            </div>
           </div>
           <table class="selection-table">
             <thead>
@@ -1051,7 +1118,19 @@
 
         <!-- TAB 7 -->
         <div id="tab7" class="tab-content">
-          <h3>New Joiner HRD Master</h3>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3 style="margin: 0;">New Joiner HRD Master</h3>
+            <div>
+              <button onclick="enableEditingForSelectedEmployees('tab7')" class="proceed-btn"
+                style="margin: 0 8px 0 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #e67e22, #d35400); display: inline-flex; align-items: center; gap: 8px;">
+                ✏️ Update Selected
+              </button>
+              <button onclick="saveTabData('tab7')" class="proceed-btn"
+                style="margin: 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #006db7, #005a96); display: inline-flex; align-items: center; gap: 8px;">
+                💾 Save All
+              </button>
+            </div>
+          </div>
           <table class="selection-table">
             <thead>
               <tr>
@@ -1098,7 +1177,19 @@
 
         <!-- TAB 8 -->
         <div id="tab8" class="tab-content">
-          <h3>Medical Deduction</h3>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3 style="margin: 0;">Medical Deduction</h3>
+            <div>
+              <button onclick="enableEditingForSelectedEmployees('tab8')" class="proceed-btn"
+                style="margin: 0 8px 0 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #e67e22, #d35400); display: inline-flex; align-items: center; gap: 8px;">
+                ✏️ Update Selected
+              </button>
+              <button onclick="saveTabData('tab8')" class="proceed-btn"
+                style="margin: 0; padding: 10px 20px; font-size: 13px; background: linear-gradient(135deg, #006db7, #005a96); display: inline-flex; align-items: center; gap: 8px;">
+                💾 Save All
+              </button>
+            </div>
+          </div>
           <table class="selection-table">
             <thead>
               <tr>
@@ -1142,108 +1233,53 @@
     </div>
 
     <div id="payrollHistoryModal" class="modal-overlay">
-      <div class="modal-card">
+      <div class="modal-card" style="max-width:1100px; width:95vw;">
         <div class="modal-header">
           <div>
-            <h2>Payroll History</h2>
-            <p style="margin:8px 0 0; color:#5a6981; font-size:14px;">Filter saved payroll records, view details, and
-              edit entries securely.</p>
+            <h2>View Saved Payroll Data</h2>
+            <p style="margin:8px 0 0; color:#5a6981; font-size:14px;">
+              Showing saved records for <strong id="viewDataProjectLabel">selected project</strong>
+            </p>
           </div>
           <button class="modal-close-btn" onclick="closePayrollHistory()">×</button>
         </div>
-        <div class="modal-toolbar">
-          <select id="historyMonthFilter" onchange="loadPayrollHistory(1)"></select>
-          <select id="historyYearFilter" onchange="loadPayrollHistory(1)"></select>
-          <input id="historySearchInput" type="search" placeholder="Search employee, project, or remark"
-            oninput="loadPayrollHistory(1)">
-          <button onclick="loadPayrollHistory(1)">Refresh</button>
+
+        <!-- Tab switcher -->
+        <div style="display:flex; gap:6px; flex-wrap:wrap; padding:16px 24px 0; border-bottom:2px solid #e8ecf0; margin-bottom:0;">
+          <button class="vd-tab-btn active" onclick="switchViewDataTab('Attendance')" id="vdTab_Attendance">Attendance</button>
+          <button class="vd-tab-btn" onclick="switchViewDataTab('New Joiner Pay Master')" id="vdTab_NewJoinerPayMaster">New Joiner Pay Master</button>
+          <button class="vd-tab-btn" onclick="switchViewDataTab('Salary Revision')" id="vdTab_SalaryRevision">Salary Revision</button>
+          <button class="vd-tab-btn" onclick="switchViewDataTab('HRD Master Change')" id="vdTab_HRDMasterChange">HRD Master Change</button>
+          <button class="vd-tab-btn" onclick="switchViewDataTab('One Time Payment')" id="vdTab_OneTimePayment">One Time Payment</button>
+          <button class="vd-tab-btn" onclick="switchViewDataTab('Resigned Details')" id="vdTab_ResignedDetails">Resigned Details</button>
+          <button class="vd-tab-btn" onclick="switchViewDataTab('New Joiner HRD Master')" id="vdTab_NewJoinerHRDMaster">New Joiner HRD Master</button>
+          <button class="vd-tab-btn" onclick="switchViewDataTab('Medical')" id="vdTab_Medical">Medical</button>
         </div>
-        <div class="modal-body">
-          <div class="modal-table-wrapper">
-            <div id="historyLoadingState" class="history-loading-state">Loading payroll history…</div>
-            <div id="historyEmptyState" class="history-empty-state" style="display:none;">No payroll records found.
-            </div>
-            <div id="historyTableWrapper" style="display:none;">
-              <div style="overflow:auto; width:100%;">
-                <table class="history-table">
-                  <thead>
-                    <tr>
-                      <th>Employee Name</th>
-                      <th>Project</th>
-                      <th>Sheet</th>
-                      <th>Month / Year</th>
-                      <th>Pay Code</th>
-                      <th>LWP</th>
-                      <th>HR SPOC</th>
-                      <th>Remark</th>
-                      <th>Created</th>
-                      <th>Updated</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody id="payrollHistoryTableBody"></tbody>
-                </table>
-              </div>
-              <div id="historyPagination" class="history-pagination"></div>
-            </div>
+
+        <div class="modal-body" style="padding:20px 24px; display:block;">
+          <!-- Month/Year filter row -->
+          <div style="display:flex; gap:10px; align-items:center; margin-bottom:16px;">
+            <input id="vdSearchInput" type="search" placeholder="Search employee name or code"
+              oninput="renderViewDataTable()"
+              style="padding:8px 12px; border:1px solid #dde3ec; border-radius:8px; font-size:13px; flex:1; min-width:180px;">
+            <select id="vdMonthFilter" onchange="loadViewDataTab()" style="padding:8px 12px; border:1px solid #dde3ec; border-radius:8px; font-size:13px; width:auto; flex:0 0 auto;">
+              <option value="">All Months</option>
+              <option>January</option><option>February</option><option>March</option>
+              <option>April</option><option>May</option><option>June</option>
+              <option>July</option><option>August</option><option>September</option>
+              <option>October</option><option>November</option><option>December</option>
+            </select>
+            <select id="vdYearFilter" onchange="loadViewDataTab()" style="padding:8px 12px; border:1px solid #dde3ec; border-radius:8px; font-size:13px; width:auto; flex:0 0 auto;"></select>
           </div>
 
-          <div id="historyDetailPanel" class="history-sidebar" style="display:none;">
-            <h3>Payroll Record Details</h3>
-            <div class="history-detail-field">
-              <label>Employee</label>
-              <div id="detailEmployeeName" style="font-weight:700; color:#172b4d;"></div>
-            </div>
-            <div class="history-detail-field">
-              <label>Project</label>
-              <div id="detailProjectName" style="font-weight:700; color:#172b4d;"></div>
-            </div>
-            <div class="history-detail-field">
-              <label>Sheet</label>
-              <div id="detailSheetName" style="font-weight:700; color:#172b4d;"></div>
-            </div>
-            <div class="history-detail-field">
-              <label>Month / Year</label>
-              <div id="detailMonth" style="font-weight:700; color:#172b4d;"></div>
-            </div>
-            <div class="history-detail-field">
-              <label>Created At</label>
-              <div id="detailCreatedAt" style="font-weight:700; color:#172b4d;"></div>
-            </div>
-            <div class="history-detail-field">
-              <label>Last Updated</label>
-              <div id="detailUpdatedAt" style="font-weight:700; color:#172b4d;"></div>
-            </div>
-            <div class="history-detail-field">
-              <label>Pay Code / Seat No</label>
-              <input id="detailSeatNo" type="text">
-            </div>
-            <div class="history-detail-field">
-              <label>Leave Without Pay</label>
-              <input id="detailLeaveWithoutPay" type="number">
-            </div>
-            <div class="history-detail-field">
-              <label>Last Working Day</label>
-              <input id="detailLastWorkingDay" type="date">
-            </div>
-            <div class="history-detail-field">
-              <label>Exit Date</label>
-              <input id="detailExitDate" type="date">
-            </div>
-            <div class="history-detail-field">
-              <label>HR SPOC</label>
-              <input id="detailHrSpoc" type="text">
-            </div>
-            <div class="history-detail-field">
-              <label>Remark</label>
-              <textarea id="detailRemark"></textarea>
-            </div>
-            <input id="detailPayrollRecordId" type="hidden">
-            <div class="history-sidebar-footer">
-              <button onclick="savePayrollHistoryDetail()" id="historyDetailSaveBtn" style="display:none;">Save
-                Changes</button>
-              <button onclick="closePayrollHistoryDetail()" style="background:#bdc3c7;">Close Detail</button>
-            </div>
+          <!-- Table area -->
+          <div id="vdLoading" style="text-align:center; padding:40px; color:#64748b; font-size:14px;">Loading…</div>
+          <div id="vdEmpty" style="display:none; text-align:center; padding:40px; color:#64748b; font-size:14px;">No records found for this tab.</div>
+          <div id="vdTableWrapper" style="display:none; overflow:auto; max-height:420px;">
+            <table style="width:100%; border-collapse:collapse; font-size:13px;" id="vdTable">
+              <thead id="vdThead" style="position:sticky; top:0; background:#f0f4f8; z-index:1;"></thead>
+              <tbody id="vdTbody"></tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -1251,6 +1287,21 @@
 
     <script src="form.js"></script>
     <script>
+
+      function toInputDate(val) {
+  if (!val) return '';
+  // Already YYYY-MM-DD
+  if (/^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
+  // Convert DD-MM-YYYY → YYYY-MM-DD
+  if (/^\d{2}-\d{2}-\d{4}$/.test(val)) {
+    const [d, m, y] = val.split('-');
+    return `${y}-${m}-${d}`;
+  }
+  // Fallback: let Date parse it
+  const d = new Date(val);
+  return isNaN(d) ? '' : d.toISOString().slice(0, 10);
+}
+
       function updateUserProfile() {
         const employeeName = localStorage.getItem("employeeName") || "Staff";
         const email = localStorage.getItem("email") || "";
@@ -1365,244 +1416,191 @@
       let selectedProjectCode = "";
       let selectedProjectName = "";
       let selectedEmployees = [];
-      let payrollHistoryRecordsMap = {};
-      let payrollHistoryCurrentPage = 1;
-      const payrollHistoryPageSize = 8;
-
-      function getMonthOptions() {
-        return [
-          { value: "all", label: "All Months" },
-          { value: "January", label: "January" },
-          { value: "February", label: "February" },
-          { value: "March", label: "March" },
-          { value: "April", label: "April" },
-          { value: "May", label: "May" },
-          { value: "June", label: "June" },
-          { value: "July", label: "July" },
-          { value: "August", label: "August" },
-          { value: "September", label: "September" },
-          { value: "October", label: "October" },
-          { value: "November", label: "November" },
-          { value: "December", label: "December" }
-        ];
-      }
-
-      function getYearOptions() {
-        const currentYear = new Date().getFullYear();
-        return Array.from({ length: 8 }, (_, index) => currentYear - 4 + index);
-      }
-
-      function renderPayrollHistoryFilters() {
-        const monthSelect = document.getElementById('historyMonthFilter');
-        const yearSelect = document.getElementById('historyYearFilter');
-        if (!monthSelect || !yearSelect) return;
-
-        monthSelect.innerHTML = getMonthOptions().map(opt => `<option value="${opt.value}">${opt.label}</option>`).join('');
-        const years = getYearOptions();
-        yearSelect.innerHTML = `<option value="all">All Years</option>${years.map(year => `<option value="${year}">${year}</option>`).join('')}`;
-
-        const now = new Date();
-        const currentMonth = getMonthOptions().find(opt => opt.value === now.toLocaleString('default', { month: 'long' }))?.value || 'all';
-        monthSelect.value = currentMonth;
-        yearSelect.value = now.getFullYear();
-      }
-
-      function setPayrollHistoryLoading(isLoading) {
-        document.getElementById('historyLoadingState').style.display = isLoading ? 'block' : 'none';
-        document.getElementById('historyTableWrapper').style.display = isLoading ? 'none' : 'block';
-      }
-
-      function showPayrollHistoryEmpty(message) {
-        const emptyState = document.getElementById('historyEmptyState');
-        emptyState.textContent = message || 'No payroll records found for the selected filters.';
-        emptyState.style.display = 'block';
-        document.getElementById('historyTableWrapper').style.display = 'none';
-      }
-
-      function hidePayrollHistoryEmpty() {
-        document.getElementById('historyEmptyState').style.display = 'none';
-      }
+      // ── VIEW DATA MODAL ──────────────────────────────────────────────
+      let _vdCurrentTab = 'Attendance';
+      let _vdAllRecords = []; // raw records fetched for current tab+project+month+year
 
       async function openPayrollHistory() {
+        if (!selectedProjectCode) {
+          alert('Please select a project first.');
+          return;
+        }
         document.getElementById('payrollHistoryModal').style.display = 'flex';
-        renderPayrollHistoryFilters();
-        await loadPayrollHistory(1);
+        document.getElementById('viewDataProjectLabel').textContent = selectedProjectName || selectedProjectCode;
+
+        // Populate year dropdown
+        const yearSel = document.getElementById('vdYearFilter');
+        yearSel.innerHTML = '<option value="">All Years</option>';
+        const curYear = new Date().getFullYear();
+        for (let y = curYear; y >= curYear - 4; y--) {
+          yearSel.innerHTML += `<option value="${y}">${y}</option>`;
+        }
+        yearSel.value = String(curYear);
+
+        await loadViewDataTab();
       }
 
       function closePayrollHistory() {
         document.getElementById('payrollHistoryModal').style.display = 'none';
-        document.getElementById('historyDetailPanel').style.display = 'none';
       }
 
-      async function loadPayrollHistory(page = 1) {
-        payrollHistoryCurrentPage = page;
-        const monthFilter = document.getElementById('historyMonthFilter').value;
-        const yearFilter = document.getElementById('historyYearFilter').value;
-        const searchTerm = document.getElementById('historySearchInput').value.trim();
+      function switchViewDataTab(tabName) {
+        _vdCurrentTab = tabName;
+        // Update active button
+        document.querySelectorAll('.vd-tab-btn').forEach(b => b.classList.remove('active'));
+        const safeId = 'vdTab_' + tabName.replace(/\s+/g, '');
+        const btn = document.getElementById(safeId);
+        if (btn) btn.classList.add('active');
+        loadViewDataTab();
+      }
 
-        const params = new URLSearchParams();
-        params.set('page', page);
-        params.set('pageSize', payrollHistoryPageSize);
+      async function loadViewDataTab() {
+        const month = document.getElementById('vdMonthFilter').value;
+        const year  = document.getElementById('vdYearFilter').value;
 
-        if (monthFilter && monthFilter !== 'all') params.set('month', monthFilter);
-        if (yearFilter && yearFilter !== 'all') params.set('year', yearFilter);
-        if (selectedProjectCode) params.set('projectCode', selectedProjectCode);
-        if (searchTerm) params.set('search', searchTerm);
-
-        const employeeIds = selectedEmployees.filter(e => e._id).map(e => e._id).join(',');
-        const employeeCodes = selectedEmployees.filter(e => e.employeeCode).map(e => e.employeeCode).join(',');
-        if (employeeIds) params.set('employeeIds', employeeIds);
-        if (!employeeIds && employeeCodes) params.set('employeeCodes', employeeCodes);
-        if (searchTerm) {
-          params.set('employeeName', searchTerm);
-          params.set('project', searchTerm);
-        }
-
-        setPayrollHistoryLoading(true);
-        hidePayrollHistoryEmpty();
+        document.getElementById('vdLoading').style.display = 'block';
+        document.getElementById('vdEmpty').style.display = 'none';
+        document.getElementById('vdTableWrapper').style.display = 'none';
 
         try {
-          const url = `${PAYROLL_API_BASE}/payroll/history?${params.toString()}`;
-          const res = await fetch(url, {
-            headers: getAuthHeaders()
-          });
-          if (!res.ok) throw new Error('Unable to fetch history');
-          const result = await res.json();
-          let rows = result.items || [];
-          payrollHistoryRecordsMap = {};
-          const tbody = document.getElementById('payrollHistoryTableBody');
-          tbody.innerHTML = '';
+          // Tab 1 (Attendance), Tab 3 (Salary Revision), Tab 6 (Resigned Details)
+          // are stored with real month/year keys.
+          // Tabs 2,4,5,7,8 use sheetName as the "month" key (from /tab-data route).
+          let records = [];
 
-          if (rows.length === 0 && monthFilter && monthFilter !== 'all') {
-            // If current-month filter returns no data, fall back to showing all payroll history.
-            const fallbackParams = new URLSearchParams(params);
-            fallbackParams.delete('month');
-            fallbackParams.set('page', page);
-            const fallbackRes = await fetch(`${PAYROLL_API_BASE}/payroll/history?${fallbackParams.toString()}`, {
-              headers: getAuthHeaders()
-            });
-            if (fallbackRes.ok) {
-              const fallbackResult = await fallbackRes.json();
-              rows = fallbackResult.items || [];
+          const isStandardTab = ['Attendance', 'Salary Revision', 'Resigned Details'].includes(_vdCurrentTab);
+
+          if (isStandardTab) {
+            // Fetch from /attendance with month+year filters
+            const params = new URLSearchParams({ projectId: selectedProjectCode });
+            if (month) params.set('month[]', month);
+            if (year)  params.set('year', year);
+
+            const res = await fetch(`${PAYROLL_API_BASE}/attendance?${params}`, { headers: getAuthHeaders() });
+            const data = await res.json();
+            const allRecs = Array.isArray(data) ? data : [];
+
+            if (_vdCurrentTab === 'Attendance') {
+              records = allRecs.filter(r => !r.sheetName || r.sheetName === 'Attendance');
+            } else if (_vdCurrentTab === 'Salary Revision') {
+              records = allRecs.filter(r => r.revisedFrom); // salary revision records have revisedFrom
+            } else if (_vdCurrentTab === 'Resigned Details') {
+              records = allRecs.filter(r => r.dateOfResign || r.dateOfLeaving);
             }
+          } else {
+            // Tabs 2,4,5,7,8 — stored with sheetName as "month" field
+            const params = new URLSearchParams({
+              projectId: selectedProjectCode,
+              'month[]': _vdCurrentTab,
+              year: year || new Date().getFullYear().toString()
+            });
+            const res = await fetch(`${PAYROLL_API_BASE}/attendance?${params}`, { headers: getAuthHeaders() });
+            const data = await res.json();
+            records = Array.isArray(data) ? data : [];
           }
 
-          if (rows.length === 0) {
-            showPayrollHistoryEmpty('No payroll history was found for the selected filters.');
-            setPayrollHistoryLoading(false);
-            renderPayrollHistoryPagination(0);
-            return;
-          }
-
-          rows.forEach(item => {
-            payrollHistoryRecordsMap[item._id] = item;
-            const displayMonth = item.monthLabel || `${item.month || ''} ${item.year || ''}`.trim();
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-              <td>${item.employeeName || item.name || ''}</td>
-              <td>${item.projectName || item.project || ''}</td>
-              <td>${item.sheetName || 'Payroll Sheet'}</td>
-              <td>${displayMonth}</td>
-              <td>${item.seatNo || ''}</td>
-              <td>${item.leaveWithoutPay != null ? item.leaveWithoutPay : ''}</td>
-              <td>${item.hrSpoc || ''}</td>
-              <td>${item.remark || ''}</td>
-              <td>${item.createdAt ? new Date(item.createdAt).toLocaleString() : ''}</td>
-              <td>${item.updatedAt ? new Date(item.updatedAt).toLocaleString() : ''}</td>
-              <td>
-                <button class="history-action-btn" onclick="showPayrollHistoryDetail('${item._id}')">View</button>
-                <button class="history-action-btn" onclick="editPayrollHistoryRecord('${item._id}')">Edit</button>
-              </td>
-            `;
-            tbody.appendChild(tr);
-          });
-
-          renderPayrollHistoryPagination(result.total || rows.length);
+          _vdAllRecords = records;
+          renderViewDataTable();
         } catch (err) {
           console.error(err);
-          showPayrollHistoryEmpty('Failed to load payroll history. Please refresh and try again.');
-        } finally {
-          setPayrollHistoryLoading(false);
+          document.getElementById('vdLoading').style.display = 'none';
+          document.getElementById('vdEmpty').textContent = 'Failed to load data. Please try again.';
+          document.getElementById('vdEmpty').style.display = 'block';
         }
       }
 
-      function renderPayrollHistoryPagination(total) {
-        const pagination = document.getElementById('historyPagination');
-        const totalPages = Math.max(1, Math.ceil(total / payrollHistoryPageSize));
-        const current = Math.min(payrollHistoryCurrentPage, totalPages);
+      function renderViewDataTable() {
+        document.getElementById('vdLoading').style.display = 'none';
+        const search = document.getElementById('vdSearchInput').value.toLowerCase().trim();
+        const filtered = _vdAllRecords.filter(r =>
+          !search ||
+          (r.employeeName || '').toLowerCase().includes(search) ||
+          (r.employeeCode || '').toLowerCase().includes(search)
+        );
 
-        pagination.innerHTML = `
-          <button onclick="loadPayrollHistory(${Math.max(1, current - 1)})" ${current === 1 ? 'disabled' : ''}>Previous</button>
-          <span>Page ${current} of ${totalPages}</span>
-          <button onclick="loadPayrollHistory(${Math.min(totalPages, current + 1)})" ${current === totalPages ? 'disabled' : ''}>Next</button>
-        `;
-      }
-
-      function showPayrollHistoryDetail(recordId) {
-        const record = payrollHistoryRecordsMap[recordId];
-        if (!record) return;
-
-        const detailPanel = document.getElementById('historyDetailPanel');
-        detailPanel.style.display = 'block';
-        document.getElementById('detailEmployeeName').textContent = record.employeeName || record.name || 'N/A';
-        document.getElementById('detailProjectName').textContent = record.projectName || record.project || 'N/A';
-        document.getElementById('detailSheetName').textContent = record.sheetName || 'Payroll Sheet';
-        document.getElementById('detailMonth').textContent = record.monthLabel || `${record.month || ''} ${record.year || ''}`.trim();
-        document.getElementById('detailCreatedAt').textContent = record.createdAt ? new Date(record.createdAt).toLocaleString() : 'N/A';
-        document.getElementById('detailUpdatedAt').textContent = record.updatedAt ? new Date(record.updatedAt).toLocaleString() : 'N/A';
-        document.getElementById('detailSeatNo').value = record.seatNo || '';
-        document.getElementById('detailLeaveWithoutPay').value = record.leaveWithoutPay != null ? record.leaveWithoutPay : '';
-        document.getElementById('detailLastWorkingDay').value = record.lastWorkingDay || '';
-        document.getElementById('detailExitDate').value = record.exitDate || '';
-        document.getElementById('detailHrSpoc').value = record.hrSpoc || '';
-        document.getElementById('detailRemark').value = record.remark || '';
-        document.getElementById('detailPayrollRecordId').value = record._id;
-      }
-
-      async function editPayrollHistoryRecord(recordId) {
-        showPayrollHistoryDetail(recordId);
-        const saveButton = document.getElementById('historyDetailSaveBtn');
-        if (saveButton) {
-          saveButton.style.display = 'inline-flex';
+        if (filtered.length === 0) {
+          document.getElementById('vdEmpty').style.display = 'block';
+          document.getElementById('vdTableWrapper').style.display = 'none';
+          return;
         }
+
+        document.getElementById('vdEmpty').style.display = 'none';
+        document.getElementById('vdTableWrapper').style.display = 'block';
+
+        const { headers, rows } = _vdBuildTableData(_vdCurrentTab, filtered);
+
+        document.getElementById('vdThead').innerHTML =
+          '<tr>' + headers.map(h => `<th style="padding:10px 12px; text-align:left; font-weight:600; font-size:12px; white-space:nowrap;">${h}</th>`).join('') + '</tr>';
+
+        document.getElementById('vdTbody').innerHTML = rows.map(row =>
+          '<tr style="border-bottom:1px solid #f0f4f8;">' +
+          row.map(cell => `<td style="padding:9px 12px; white-space:nowrap; font-size:13px;">${cell ?? '—'}</td>`).join('') +
+          '</tr>'
+        ).join('');
       }
 
-      async function savePayrollHistoryDetail() {
-        const recordId = document.getElementById('detailPayrollRecordId').value;
-        if (!recordId) return;
+      function _vdBuildTableData(tabName, records) {
+        const fmt = v => v || '—';
 
-        const payload = {
-          seatNo: document.getElementById('detailSeatNo').value,
-          leaveWithoutPay: Number(document.getElementById('detailLeaveWithoutPay').value) || 0,
-          lastWorkingDay: document.getElementById('detailLastWorkingDay').value,
-          exitDate: document.getElementById('detailExitDate').value,
-          hrSpoc: document.getElementById('detailHrSpoc').value,
-          remark: document.getElementById('detailRemark').value
-        };
-
-        try {
-          const res = await fetch(`${PAYROLL_API_BASE}/payroll/${recordId}`, {
-            method: 'PATCH',
-            headers: {
-              ...getAuthHeaders(),
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(payload)
-          });
-          if (!res.ok) throw new Error('Update failed');
-          const result = await res.json();
-          if (!result.success) throw new Error(result.message || 'Update failed');
-          await loadPayrollHistory(payrollHistoryCurrentPage);
-          alert('Payroll record updated successfully.');
-        } catch (err) {
-          console.error(err);
-          alert('Unable to save payroll history changes at this time.');
+        if (tabName === 'Attendance') {
+          return {
+            headers: ['Employee Name', 'Code', 'Month', 'Year', 'Pay Days', 'LOP', 'Monthly Rate', 'Monthly CTC', 'HR SPOC', 'Remark'],
+            rows: records.map(r => [fmt(r.employeeName), fmt(r.employeeCode), fmt(r.month), fmt(r.year),
+              fmt(r.payday), fmt(r.lop), fmt(r.monthlyRate), fmt(r.monthlyCtc), fmt(r.hrSpoc), fmt(r.remark)])
+          };
         }
+        if (tabName === 'Salary Revision') {
+          return {
+            headers: ['Employee Name', 'Code', 'Month', 'Year', 'Old CTC', 'New CTC', 'Revised From', 'Remarks'],
+            rows: records.map(r => [fmt(r.employeeName), fmt(r.employeeCode), fmt(r.month), fmt(r.year),
+              fmt(r.oldCtc), fmt(r.newCtc), fmt(r.revisedFrom), fmt(r.revisionRemarks)])
+          };
+        }
+        if (tabName === 'Resigned Details') {
+          return {
+            headers: ['Employee Name', 'Code', 'Month', 'Year', 'Date of Joining', 'Date of Resign', 'Date of Leaving', 'Bank Hold', 'Remarks'],
+            rows: records.map(r => [fmt(r.employeeName), fmt(r.employeeCode), fmt(r.month), fmt(r.year),
+              fmt(r.dateOfJoining), fmt(r.dateOfResign), fmt(r.dateOfLeaving), fmt(r.bankHold), fmt(r.resignRemarks)])
+          };
+        }
+        if (tabName === 'New Joiner Pay Master') {
+          return {
+            headers: ['Employee Name', 'Code', 'DOJ', 'Basic', 'HRA', 'DA', 'CCA', 'Special Allow.', 'Comm. Allow.', 'Sodexo', 'Gift', 'LTA', 'Gratuity', 'CTC'],
+            rows: records.map(r => [fmt(r.employeeName), fmt(r.employeeCode), fmt(r.dateOfJoining),
+              fmt(r.basic), fmt(r.hra), fmt(r.daAllowance), fmt(r.cca), fmt(r.specialAllowance),
+              fmt(r.communicationAllowance), fmt(r.sodexo), fmt(r.gift), fmt(r.ltarim), fmt(r.gratuity), fmt(r.ctc)])
+          };
+        }
+        if (tabName === 'HRD Master Change' || tabName === 'New Joiner HRD Master') {
+          return {
+            headers: ['Employee Name', 'Code', 'DOJ', 'DOB', 'Gender', 'State', 'Designation', 'PAN', 'UAN', 'Aadhaar', 'Bank', 'Account No', 'IFSC', 'Email'],
+            rows: records.map(r => [fmt(r.employeeName), fmt(r.employeeCode), fmt(r.dateOfJoining),
+              fmt(r.dateOfBirth), fmt(r.gender), fmt(r.state), fmt(r.dsgName),
+              fmt(r.panNo), fmt(r.uanNo), fmt(r.aadhaarNo), fmt(r.bankName),
+              fmt(r.bankAccountNo), fmt(r.ifscCode), fmt(r.email)])
+          };
+        }
+        if (tabName === 'One Time Payment') {
+          return {
+            headers: ['Employee Name', 'Code', 'Bonus', 'Var Pay', 'Award Allow.', 'Gift', 'Other Earn.', 'Gratuity', 'Incentive', 'VPF', 'Ins. Ded.', 'Donate'],
+            rows: records.map(r => [fmt(r.employeeName), fmt(r.employeeCode),
+              fmt(r.bonus), fmt(r.varpay), fmt(r.awdall), fmt(r.gift), fmt(r.othern),
+              fmt(r.gratuity), fmt(r.incent), fmt(r.vpf), fmt(r.insded), fmt(r.donate)])
+          };
+        }
+        if (tabName === 'Medical') {
+          return {
+            headers: ['Employee Name', 'Code', 'Medical Self', 'Medical Parents', 'Parents Senior', 'Handicapped Child', 'Relatives', 'HR SPOC'],
+            rows: records.map(r => [fmt(r.employeeName), fmt(r.employeeCode),
+              fmt(r.medicalSelf), fmt(r.medicalParents), fmt(r.medicalParentsSenior),
+              fmt(r.handicappedChild), fmt(r.medicalRelatives), fmt(r.hrSpoc)])
+          };
+        }
+        return { headers: [], rows: [] };
       }
+      // ── END VIEW DATA MODAL ──────────────────────────────────────────
 
-      function closePayrollHistoryDetail() {
-        document.getElementById('historyDetailPanel').style.display = 'none';
-      }
+
 
       async function loadProjects() {
         const grid = document.getElementById("projectsGrid");
@@ -2290,33 +2288,35 @@ async function loadEmployeesForSelection(projectName) {
 
           // --- TAB 2: New Joiner Pay Master ---
           const row2 = document.createElement("tr");
+          row2.setAttribute("data-employee-code", emp.employeeCode || "");
+          row2.setAttribute("data-editing", "false");
           row2.innerHTML = `
             <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
             <td>${emp.employeeName || ''}</td>
             <td>${emp.employeeCode || ''}</td>
-            <td><input type="text" value="${emp.basic || ''}" style="width:70px;"></td>
-            <td><input type="date" value="${emp.dateOfJoining || ''}"></td>
-            <td><input type="text" value="${emp.daAllowance || ''}" style="width:60px;"></td>
-            <td><input type="text" value="${emp.cca || ''}" style="width:60px;"></td>
-            <td><input type="text" value="${emp.childHostel || ''}" style="width:60px;"></td>
-            <td><input type="text" value="${emp.hra || ''}" style="width:60px;"></td>
-            <td><input type="text" value="${emp.specialAllowance || ''}" style="width:60px;"></td>
-            <td><input type="text" value="${emp.booksAndMagazineAllowance || ''}" style="width:60px;"></td>
-            <td><input type="text" value="${emp.eduall || ''}" style="width:60px;"></td>
-            <td><input type="text" value="${emp.uniformAllowance || ''}" style="width:60px;"></td>
-            <td><input type="text" value="${emp.communicationAllowance || ''}" style="width:60px;"></td>
-            <td><input type="text" value="${emp.drvall || ''}" style="width:60px;"></td>
-            <td><input type="text" value="${emp.fulall || ''}" style="width:60px;"></td>
-            <td><input type="text" value="${emp.sodexo || ''}" style="width:60px;"></td>
-            <td><input type="text" value="${emp.gift || ''}" style="width:60px;"></td>
-            <td><input type="text" value="${emp.ltarim || ''}" style="width:60px;"></td>
-            <td><input type="text" value="" style="width:60px;"></td>
-            <td><input type="text" value="${emp.employersContributionToEPF || ''}" style="width:60px;"></td>
-            <td><input type="text" value="${emp.gratuity || ''}" style="width:60px;"></td>
-            <td><input type="text" value="" style="width:60px;"></td>
-            <td><input type="text" value="${emp.monthlyCTC || emp.ctc || ''}" style="width:60px;"></td>
-            <td><input type="text" value="" style="width:60px;"></td>
-            <td><input type="text" value="" style="width:60px;"></td>
+            <td><input type="text" value="${emp.basic || ''}" style="width:70px;" disabled></td>
+            <td><input type="date" value="${toInputDate(emp.dateOfJoining)}" disabled></td>
+            <td><input type="text" value="${emp.daAllowance || ''}" style="width:60px;" disabled></td>
+            <td><input type="text" value="${emp.cca || ''}" style="width:60px;" disabled></td>
+            <td><input type="text" value="${emp.childHostel || ''}" style="width:60px;" disabled></td>
+            <td><input type="text" value="${emp.hra || ''}" style="width:60px;" disabled></td>
+            <td><input type="text" value="${emp.specialAllowance || ''}" style="width:60px;" disabled></td>
+            <td><input type="text" value="${emp.booksAndMagazineAllowance || ''}" style="width:60px;" disabled></td>
+            <td><input type="text" value="${emp.eduall || ''}" style="width:60px;" disabled></td>
+            <td><input type="text" value="${emp.uniformAllowance || ''}" style="width:60px;" disabled></td>
+            <td><input type="text" value="${emp.communicationAllowance || ''}" style="width:60px;" disabled></td>
+            <td><input type="text" value="${emp.drvall || ''}" style="width:60px;" disabled></td>
+            <td><input type="text" value="${emp.fulall || ''}" style="width:60px;" disabled></td>
+            <td><input type="text" value="${emp.sodexo || ''}" style="width:60px;" disabled></td>
+            <td><input type="text" value="${emp.gift || ''}" style="width:60px;" disabled></td>
+            <td><input type="text" value="${emp.ltarim || ''}" style="width:60px;" disabled></td>
+            <td><input type="text" value="" style="width:60px;" disabled></td>
+            <td><input type="text" value="${emp.employersContributionToEPF || ''}" style="width:60px;" disabled></td>
+            <td><input type="text" value="${emp.gratuity || ''}" style="width:60px;" disabled></td>
+            <td><input type="text" value="" style="width:60px;" disabled></td>
+            <td><input type="text" value="${emp.monthlyCTC || emp.ctc || ''}" style="width:60px;" disabled></td>
+            <td><input type="text" value="" style="width:60px;" disabled></td>
+            <td><input type="text" value="" style="width:60px;" disabled></td>
           `;
           document.getElementById("tab2Body").appendChild(row2);
 
@@ -2335,45 +2335,49 @@ async function loadEmployeesForSelection(projectName) {
 
           // --- TAB 4: HRD Master Change ---
           const row4 = document.createElement("tr");
+          row4.setAttribute("data-employee-code", emp.employeeCode || "");
+          row4.setAttribute("data-editing", "false");
           row4.innerHTML = `
             <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
             <td>${emp.employeeName || ''}</td>
             <td>${emp.employeeCode || ''}</td>
-            <td><input type="date" value="${emp.dateOfJoining || ''}"></td>
-            <td><input type="date"></td>
-            <td><input type="date" value="${emp.dateOfBirth || ''}"></td>
-            <td><input type="text" value="${emp.gender || ''}" style="width:70px;"></td>
-            <td><input type="text" style="width:70px;"></td>
-            <td><input type="text" style="width:80px;"></td>
-            <td><input type="text" value="${emp.state || ''}" style="width:80px;"></td>
-            <td><input type="text" style="width:80px;"></td>
-            <td><input type="text" style="width:80px;"></td>
-            <td><input type="text" value="${emp.employeeDesignation || ''}" style="width:100px;"></td>
-            <td><input type="text" style="width:70px;"></td>
-            <td><input type="text" style="width:100px;"></td>
-            <td><input type="text" style="width:100px;"></td>
-            <td><input type="text" style="width:100px;"></td>
-            <td><input type="text" value="${emp.panNumber || ''}" style="width:90px;"></td>
-            <td><input type="text" style="width:90px;"></td>
-            <td><input type="text" style="width:90px;"></td>
-            <td><input type="text" value="${emp.uanNumber || ''}" style="width:90px;"></td>
-            <td><input type="text" value="${emp.aadhaarNumber || ''}" style="width:90px;"></td>
-            <td><input type="text" value="${emp.maritalStatus || ''}" style="width:80px;"></td>
-            <td><input type="text" value="${emp.fatherName || ''}" style="width:100px;"></td>
-            <td><input type="text" value="${emp.bankName || ''}" style="width:100px;"></td>
-            <td><input type="text" value="${emp.bankAccountNumber || ''}" style="width:100px;"></td>
-            <td><input type="text" value="${emp.ifscCode || ''}" style="width:90px;"></td>
-            <td><input type="text" value="${emp.email || ''}" style="width:120px;"></td>
+            <td><input type="date" value="${toInputDate(emp.dateOfJoining)}" disabled></td>
+            <td><input type="date" disabled></td>
+            <td><input type="date" value="${emp.dateOfBirth || ''}" disabled></td>
+            <td><input type="text" value="${emp.gender || ''}" style="width:70px;" disabled></td>
+            <td><input type="text" style="width:70px;" disabled></td>
+            <td><input type="text" style="width:80px;" disabled></td>
+            <td><input type="text" value="${emp.state || ''}" style="width:80px;" disabled></td>
+            <td><input type="text" style="width:80px;" disabled></td>
+            <td><input type="text" style="width:80px;" disabled></td>
+            <td><input type="text" value="${emp.employeeDesignation || ''}" style="width:100px;" disabled></td>
+            <td><input type="text" style="width:70px;" disabled></td>
+            <td><input type="text" style="width:100px;" disabled></td>
+            <td><input type="text" style="width:100px;" disabled></td>
+            <td><input type="text" style="width:100px;" disabled></td>
+            <td><input type="text" value="${emp.panNumber || ''}" style="width:90px;" disabled></td>
+            <td><input type="text" style="width:90px;" disabled></td>
+            <td><input type="text" style="width:90px;" disabled></td>
+            <td><input type="text" value="${emp.uanNumber || ''}" style="width:90px;" disabled></td>
+            <td><input type="text" value="${emp.aadhaarNumber || ''}" style="width:90px;" disabled></td>
+            <td><input type="text" value="${emp.maritalStatus || ''}" style="width:80px;" disabled></td>
+            <td><input type="text" value="${emp.fatherName || ''}" style="width:100px;" disabled></td>
+            <td><input type="text" value="${emp.bankName || ''}" style="width:100px;" disabled></td>
+            <td><input type="text" value="${emp.bankAccountNumber || ''}" style="width:100px;" disabled></td>
+            <td><input type="text" value="${emp.ifscCode || ''}" style="width:90px;" disabled></td>
+            <td><input type="text" value="${emp.email || ''}" style="width:120px;" disabled></td>
           `;
           document.getElementById("tab4Body").appendChild(row4);
 
           // --- TAB 5: One Time Payment ---
           const row5 = document.createElement("tr");
+          row5.setAttribute("data-employee-code", emp.employeeCode || "");
+          row5.setAttribute("data-editing", "false");
           row5.innerHTML = `
             <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
             <td>${emp.employeeName || ''}</td>
             <td>${emp.employeeCode || ''}</td>
-            ${Array(29).fill('<td><input type="text" style="width:50px;"></td>').join('')}
+            ${Array(29).fill('<td><input type="text" style="width:50px;" disabled></td>').join('')}
           `;
           document.getElementById("tab5Body").appendChild(row5);
 
@@ -2386,7 +2390,7 @@ async function loadEmployeesForSelection(projectName) {
             <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
             <td>${emp.employeeCode || ''}</td>
             <td>${emp.employeeName || ''}</td>
-            <td><input type="date" name="dateOfJoining" value="${saved?.dateOfJoining || emp.dateOfJoining || ''}" disabled></td>
+            <td><input type="date" name="dateOfJoining" value="${toInputDate(saved?.dateOfJoining || emp.dateOfJoining)}" disabled></td>
             <td><input type="date" name="dateOfResign" value="${saved?.dateOfResign || ''}" disabled></td>
             <td><input type="date" name="dateOfLeaving" value="${saved?.dateOfLeaving || ''}" disabled></td>
             <td>
@@ -2403,52 +2407,56 @@ async function loadEmployeesForSelection(projectName) {
 
           // --- TAB 7: New Joiner HRD Master ---
           const row7 = document.createElement("tr");
+          row7.setAttribute("data-employee-code", emp.employeeCode || "");
+          row7.setAttribute("data-editing", "false");
           row7.innerHTML = `
             <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
             <td>${emp.employeeName || ''}</td>
             <td>${emp.employeeCode || ''}</td>
-            <td><input type="date" value="${emp.dateOfJoining || ''}"></td>
-            <td><input type="date"></td>
-            <td><input type="date" value="${emp.dateOfBirth || ''}"></td>
-            <td><input type="text" value="${emp.gender || ''}" style="width:70px;"></td>
-            <td><input type="text" style="width:70px;"></td>
-            <td><input type="text" style="width:80px;"></td>
-            <td><input type="text" value="${emp.state || ''}" style="width:80px;"></td>
-            <td><input type="text" style="width:80px;"></td>
-            <td><input type="text" style="width:80px;"></td>
-            <td><input type="text" value="${emp.employeeDesignation || ''}" style="width:100px;"></td>
-            <td><input type="text" style="width:70px;"></td>
-            <td><input type="text" style="width:100px;"></td>
-            <td><input type="text" style="width:100px;"></td>
-            <td><input type="text" style="width:100px;"></td>
-            <td><input type="text" value="${emp.panNumber || ''}" style="width:90px;"></td>
-            <td><input type="text" style="width:90px;"></td>
-            <td><input type="text" style="width:90px;"></td>
-            <td><input type="text" value="${emp.uanNumber || ''}" style="width:90px;"></td>
-            <td><input type="text" value="${emp.aadhaarNumber || ''}" style="width:90px;"></td>
-            <td><input type="text" value="${emp.maritalStatus || ''}" style="width:80px;"></td>
-            <td><input type="text" value="${emp.fatherName || ''}" style="width:100px;"></td>
-            <td><input type="text" value="${emp.bankName || ''}" style="width:100px;"></td>
-            <td><input type="text" value="${emp.bankAccountNumber || ''}" style="width:100px;"></td>
-            <td><input type="text" value="${emp.ifscCode || ''}" style="width:90px;"></td>
-            <td><input type="text" value="${emp.email || ''}" style="width:120px;"></td>
-            <td><input type="text" value="${emp.mobileNumber || ''}" style="width:100px;"></td>
-            <td><input type="text" value="${formatHrSpocForDisplay(emp.hrSpoc)}" style="width:100px;"></td>
+            <td><input type="date" value="${toInputDate(emp.dateOfJoining)}" disabled></td>
+            <td><input type="date" disabled></td>
+            <td><input type="date" value="${emp.dateOfBirth || ''}" disabled></td>
+            <td><input type="text" value="${emp.gender || ''}" style="width:70px;" disabled></td>
+            <td><input type="text" style="width:70px;" disabled></td>
+            <td><input type="text" style="width:80px;" disabled></td>
+            <td><input type="text" value="${emp.state || ''}" style="width:80px;" disabled></td>
+            <td><input type="text" style="width:80px;" disabled></td>
+            <td><input type="text" style="width:80px;" disabled></td>
+            <td><input type="text" value="${emp.employeeDesignation || ''}" style="width:100px;" disabled></td>
+            <td><input type="text" style="width:70px;" disabled></td>
+            <td><input type="text" style="width:100px;" disabled></td>
+            <td><input type="text" style="width:100px;" disabled></td>
+            <td><input type="text" style="width:100px;" disabled></td>
+            <td><input type="text" value="${emp.panNumber || ''}" style="width:90px;" disabled></td>
+            <td><input type="text" style="width:90px;" disabled></td>
+            <td><input type="text" style="width:90px;" disabled></td>
+            <td><input type="text" value="${emp.uanNumber || ''}" style="width:90px;" disabled></td>
+            <td><input type="text" value="${emp.aadhaarNumber || ''}" style="width:90px;" disabled></td>
+            <td><input type="text" value="${emp.maritalStatus || ''}" style="width:80px;" disabled></td>
+            <td><input type="text" value="${emp.fatherName || ''}" style="width:100px;" disabled></td>
+            <td><input type="text" value="${emp.bankName || ''}" style="width:100px;" disabled></td>
+            <td><input type="text" value="${emp.bankAccountNumber || ''}" style="width:100px;" disabled></td>
+            <td><input type="text" value="${emp.ifscCode || ''}" style="width:90px;" disabled></td>
+            <td><input type="text" value="${emp.email || ''}" style="width:120px;" disabled></td>
+            <td><input type="text" value="${emp.mobileNumber || ''}" style="width:100px;" disabled></td>
+            <td><input type="text" value="${formatHrSpocForDisplay(emp.hrSpoc)}" style="width:100px;" disabled></td>
           `;
           document.getElementById("tab7Body").appendChild(row7);
 
           // --- TAB 8: Medical Deduction ---
           const row8 = document.createElement("tr");
+          row8.setAttribute("data-employee-code", emp.employeeCode || "");
+          row8.setAttribute("data-editing", "false");
           row8.innerHTML = `
             <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
             <td>${emp.employeeName || ''}</td>
             <td>${emp.employeeCode || ''}</td>
-            <td><input type="text" style="width:80px;"></td>
-            <td><input type="text" style="width:80px;"></td>
-            <td><input type="text" style="width:80px;"></td>
-            <td><input type="text" style="width:80px;"></td>
-            <td><input type="text" style="width:150px;"></td>
-            <td><input type="text" value="${formatHrSpocForDisplay(emp.hrSpoc)}" style="width:100px;"></td>
+            <td><input type="text" style="width:80px;" disabled></td>
+            <td><input type="text" style="width:80px;" disabled></td>
+            <td><input type="text" style="width:80px;" disabled></td>
+            <td><input type="text" style="width:80px;" disabled></td>
+            <td><input type="text" style="width:150px;" disabled></td>
+            <td><input type="text" value="${formatHrSpocForDisplay(emp.hrSpoc)}" style="width:100px;" disabled></td>
           `;
           document.getElementById("tab8Body").appendChild(row8);
         });
@@ -2783,8 +2791,271 @@ async function loadEmployeesForSelection(projectName) {
       }
 
 
+      // =====================================================================
+      // COMMON PAYROLL EDIT FRAMEWORK
+      // Tracks which employee codes are "selected" (from Employee Selection page).
+      // Used by tabs 2–8 to gate which rows become editable on "Update Selected".
+      // Tab 1 (Attendance) and Tab 3 (Salary Revision) use their own pre-existing
+      // save APIs which are preserved intact; this framework delegates to them.
+      // =====================================================================
+
+      // Registry of selected employee codes set when proceedToPayroll() runs
+      let _selectedEmployeeCodes = new Set();
+
+      // Called by enableEditingForSelectedEmployees and saveTabData
+      function _getTabBody(tabId) {
+        return document.getElementById(`${tabId}Body`);
+      }
+
+      /**
+       * enableEditingForSelectedEmployees(tabId)
+       * Enables inputs only for rows whose employee code is in _selectedEmployeeCodes.
+       * Rows for non-selected employees stay disabled.
+       * For tab1 and tab3, delegates to the existing handler.
+       */
+      function enableEditingForSelectedEmployees(tabId) {
+        // Tab1 (Attendance) uses its own per-row checkbox + enableSelectedRowsEditing()
+        if (tabId === 'tab1') { enableSelectedRowsEditing(); return; }
+        // Tab3 (Salary Revision) uses its own per-row Update buttons — same approach
+        if (tabId === 'tab3') { enableSelectedRowsEditing(); return; }
+
+        if (_selectedEmployeeCodes.size === 0) {
+          alert('No employees are selected. Please go back to Employee Selection and choose employees first.');
+          return;
+        }
+
+        const tbody = _getTabBody(tabId);
+        if (!tbody) return;
+
+        let unlocked = 0;
+        Array.from(tbody.querySelectorAll('tr')).forEach(row => {
+          if (row.cells.length === 1 && row.cells[0].colSpan > 1) return; // placeholder
+          const empCode = row.getAttribute('data-employee-code') ||
+                          row.children[2]?.innerText?.trim() || '';
+          if (!_selectedEmployeeCodes.has(empCode)) return; // not selected — stay locked
+
+          row.setAttribute('data-editing', 'true');
+          row.querySelectorAll('input:not([type="checkbox"]), select, textarea').forEach(el => {
+            el.disabled = false;
+          });
+          row.style.background = '#fff9f2';
+          unlocked++;
+        });
+
+        if (unlocked === 0) {
+          alert('None of the visible rows match the selected employees. Make sure you loaded data with "Load Input Data" first.');
+        }
+      }
+
+      /**
+       * disableEditingForTab(tabId)
+       * Locks all inputs in the tab back to read-only and clears the edit highlight.
+       */
+      function disableEditingForTab(tabId) {
+        const tbody = _getTabBody(tabId);
+        if (!tbody) return;
+        Array.from(tbody.querySelectorAll('tr')).forEach(row => {
+          if (row.cells.length === 1 && row.cells[0].colSpan > 1) return;
+          row.setAttribute('data-editing', 'false');
+          row.querySelectorAll('input:not([type="checkbox"]), select, textarea').forEach(el => {
+            el.disabled = true;
+          });
+          row.style.background = '';
+        });
+      }
+
+      /**
+       * saveTabData(tabId)
+       * Collects all rows with data-editing="true" for the given tab,
+       * posts them to the appropriate backend endpoint, then locks the tab.
+       * Tab1 and Tab6 delegate to saveAllAttendance().
+       * Tab3 delegates to saveSalaryRevision().
+       * Tabs 2, 4, 5, 7, 8 use the generic /attendance/tab-data endpoint.
+       */
+      async function saveTabData(tabId) {
+        if (tabId === 'tab1') { await saveAllAttendance(); return; }
+        if (tabId === 'tab3') { await saveSalaryRevision(); return; }
+        if (tabId === 'tab6') { await _saveResignedDetails(); return; }
+
+        const tabNames = {
+          tab2: 'New Joiner Pay Master',
+          tab4: 'HRD Master Change',
+          tab5: 'One Time Payment',
+          tab7: 'New Joiner HRD Master',
+          tab8: 'Medical'
+        };
+
+        const tbody = _getTabBody(tabId);
+        if (!tbody) return;
+
+        const editingRows = Array.from(tbody.querySelectorAll('tr')).filter(
+          row => row.getAttribute('data-editing') === 'true'
+        );
+
+        if (editingRows.length === 0) {
+          alert("No rows have been unlocked for editing. Click 'Update Selected' first.");
+          return;
+        }
+
+        // Collect field data generically from each editing row
+        const records = editingRows.map(row => {
+          const empCode = row.getAttribute('data-employee-code') ||
+                          row.children[2]?.innerText?.trim() || '';
+          const empName = row.children[1]?.innerText?.trim() || '';
+          const fields = {};
+          row.querySelectorAll('input:not([type="checkbox"]), select, textarea').forEach(el => {
+            if (el.name) fields[el.name] = el.value;
+          });
+          // Also capture by column index for unnamed inputs
+          Array.from(row.cells).forEach((cell, i) => {
+            const inp = cell.querySelector('input:not([type="checkbox"]), select, textarea');
+            if (inp && !inp.name) fields[`col_${i}`] = inp.value;
+          });
+          return { employeeCode: empCode, employeeName: empName, ...fields };
+        });
+
+        // Find the save button for this tab and show spinner
+        const saveBtn = document.querySelector(`#${tabId} button[onclick="saveTabData('${tabId}')"]`);
+        const originalHtml = saveBtn ? saveBtn.innerHTML : '';
+        if (saveBtn) { saveBtn.innerHTML = '⏳ Saving...'; saveBtn.disabled = true; }
+
+        try {
+          const payload = {
+            projectId: selectedProjectCode,
+            projectName: selectedProjectName,
+            sheetName: tabNames[tabId],
+            records
+          };
+
+          const res = await fetch(`${PAYROLL_API_BASE}/attendance/tab-data`, {
+            method: 'POST',
+            headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.error || `Save failed (HTTP ${res.status})`);
+          }
+
+          // Lock all edited rows
+          editingRows.forEach(row => {
+            row.setAttribute('data-editing', 'false');
+            row.setAttribute('data-saved', 'true');
+            row.querySelectorAll('input:not([type="checkbox"]), select, textarea').forEach(el => {
+              el.disabled = true;
+            });
+            row.style.background = '';
+          });
+
+          alert(`Successfully saved ${records.length} record(s) for ${tabNames[tabId]}.`);
+        } catch (err) {
+          console.error(err);
+          alert(`Error saving data: ${err.message}`);
+        } finally {
+          if (saveBtn) { saveBtn.innerHTML = originalHtml; saveBtn.disabled = false; }
+        }
+      }
+
+      /**
+       * _saveResignedDetails()
+       * Dedicated save for Tab 6 (Resigned Details) — mirrors saveAllAttendance()
+       * but only operates on tab6Body editing rows, using the same /attendance/save API.
+       */
+      async function _saveResignedDetails() {
+        const tbody = document.getElementById('tab6Body');
+        if (!tbody) return;
+
+        const rows = Array.from(tbody.querySelectorAll('tr')).filter(
+          row => row.getAttribute('data-editing') === 'true'
+        );
+
+        if (rows.length === 0) {
+          alert("No rows have been unlocked for editing. Click 'Update Selected' first.");
+          return;
+        }
+
+        const selectedMonth = document.getElementById('attendanceMonthSelect').value;
+        const selectedYear = document.getElementById('attendanceYearSelect').value;
+
+        const records = rows.map(row => {
+          const employeeCode = row.children[1]?.innerText?.trim() || '';
+          const employeeName = row.children[2]?.innerText?.trim() || '';
+          return {
+            employeeCode,
+            employeeName,
+            dateOfJoining: row.querySelector('input[name="dateOfJoining"]')?.value || '',
+            dateOfResign: row.querySelector('input[name="dateOfResign"]')?.value || '',
+            dateOfLeaving: row.querySelector('input[name="dateOfLeaving"]')?.value || '',
+            bankHold: row.querySelector('select[name="bankHold"]')?.value || '',
+            resignRemarks: row.querySelector('input[name="resignRemarks"]')?.value || '',
+            hrSpoc: row.querySelector('input[name="hrSpoc"]')?.value || '',
+            savedBy: 'Admin'
+          };
+        });
+
+        const saveBtn = document.querySelector('#tab6 button[onclick="saveTabData(\'tab6\')"]');
+        const originalHtml = saveBtn ? saveBtn.innerHTML : '';
+        if (saveBtn) { saveBtn.innerHTML = '⏳ Saving...'; saveBtn.disabled = true; }
+
+        try {
+          const res = await fetch(`${PAYROLL_API_BASE}/attendance/save`, {
+            method: 'POST',
+            headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              projectId: selectedProjectCode,
+              projectName: selectedProjectName,
+              month: selectedMonth,
+              year: selectedYear,
+              records
+            })
+          });
+
+          if (!res.ok) throw new Error('Save failed');
+
+          rows.forEach(row => {
+            row.setAttribute('data-saved', 'true');
+            row.setAttribute('data-editing', 'false');
+            row.style.background = '';
+            row.querySelectorAll('input:not([type="checkbox"]), select').forEach(el => {
+              el.disabled = true;
+            });
+          });
+
+          alert(`Successfully saved ${rows.length} resigned detail record(s).`);
+        } catch (err) {
+          console.error(err);
+          alert('Error saving resigned details. Please try again.');
+        } finally {
+          if (saveBtn) { saveBtn.innerHTML = originalHtml; saveBtn.disabled = false; }
+        }
+      }
+
+      // =====================================================================
+      // Patch proceedToPayroll to populate _selectedEmployeeCodes registry
+      // so enableEditingForSelectedEmployees knows which rows to unlock.
+      // =====================================================================
+      const _originalProceedToPayroll = proceedToPayroll;
+      proceedToPayroll = function () {
+        const selectedIndices = Array.from(document.querySelectorAll('.row-checkbox:checked'))
+          .map(cb => parseInt(cb.dataset.index));
+
+        if (selectedIndices.length === 0) {
+          alert('Please select at least one employee to proceed.');
+          return;
+        }
+
+        // Populate the registry before delegating to original function
+        _selectedEmployeeCodes = new Set(
+          selectedIndices.map(idx => String(projectEmployees[idx]?.employeeCode || ''))
+        );
+
+        _originalProceedToPayroll();
+      };
+      // =====================================================================
+      // END COMMON PAYROLL EDIT FRAMEWORK
+      // =====================================================================
+
     </script>
-  </div>
-</body>
 
 </html>
