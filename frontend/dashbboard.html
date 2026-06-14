@@ -1323,12 +1323,12 @@
               ${row('Location', v.location)}
               ${row('HR SPOC', v.hrSpoc)}
               ${row('Status', v.isEnabled ? '<span style="color:green;font-weight:bold;">Active</span>' : '<span style="color:red;font-weight:bold;">Disabled</span>')}
-              ${row('Share Link', v.uniqueLink ? `
+              ${v.isEnabled ? row('Share Link', v.uniqueLink ? `
                 <div style="display:flex; align-items:center; gap:8px;">
                   <span style="color:#666; font-size:11px; flex:1; word-break:break-all;">${window.location.origin}/job-description.html?token=${v.uniqueLink}</span>
                   <button onclick="copyJobLink('${v.uniqueLink}', this)" class="cand-view-btn" style="padding:4px 8px; font-size:11px; white-space:nowrap;">📋 Copy Link</button>
                 </div>
-              ` : '<span style="color:#888;">Link not available</span>')}
+              ` : '<span style="color:#888;">Link not available</span>') : ''}
               ${row('Posted On', new Date(v.createdAt).toLocaleString('en-IN'))}
               ${row('Total Applications', v.applicationCount || 0)}
             </div>`;
