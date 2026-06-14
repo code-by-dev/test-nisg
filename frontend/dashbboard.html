@@ -1024,24 +1024,55 @@
               </div>
             </div>
 
-            <div
-              style="overflow-x:auto; background: #fff; border-radius: 12px; border: 1px solid rgba(137, 156, 238, 0.18); box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
-              <table id="vacanciesTable" style="width: 100%; border-collapse: collapse;">
-                <thead>
-                  <tr style="background: rgba(15, 24, 61, 0.05); border-bottom: 1px solid rgba(137, 156, 238, 0.18);">
-                    <th style="padding: 14px; text-align: center; font-size: 16px; color: #121b45;">#</th>
-                    <th style="padding: 14px; text-align: center; font-size: 16px; color: #121b45;">Project Name</th>
-                    <th style="padding: 14px; text-align: center; font-size: 16px; color: #121b45;">Position</th>
-                    <th style="padding: 14px; text-align: center; font-size: 16px; color: #121b45;">View</th>
-                    <th style="padding: 14px; text-align: center; font-size: 16px; color: #121b45;">Status</th>
-                  </tr>
-                </thead>
-                <tbody id="vacanciesBody">
-                  <tr>
-                    <td colspan="5" style="text-align:center; padding:30px; color:#8fa2d8;">Loading vacancies...</td>
-                  </tr>
-                </tbody>
-              </table>
+            <style>
+              .project-card-header:hover {
+                background: #f8f9fb !important;
+              }
+              .switch-wrapper {
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                cursor: pointer;
+                user-select: none;
+              }
+              .switch-track {
+                width: 44px;
+                height: 24px;
+                border-radius: 24px;
+                background-color: #ff7e82;
+                position: relative;
+                transition: background-color 0.3s ease;
+              }
+              .switch-track.on {
+                background-color: #52dd91;
+              }
+              .switch-thumb {
+                width: 18px;
+                height: 18px;
+                background-color: #ffffff;
+                border-radius: 50%;
+                position: absolute;
+                top: 3px;
+                left: 3px;
+                transition: transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+                box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+              }
+              .switch-track.on .switch-thumb {
+                transform: translateX(20px);
+              }
+              .switch-label {
+                font-size: 13px;
+                font-weight: 700;
+                color: #ff7e82;
+                transition: color 0.3s ease;
+              }
+              .switch-label.on {
+                color: #52dd91;
+              }
+            </style>
+            <!-- API: map project.positions here (container for accordion) -->
+            <div id="vacanciesAccordion">
+              <div style="text-align:center; padding:30px; color:#8fa2d8;">Loading vacancies...</div>
             </div>
           </div>
         </div>
@@ -1056,26 +1087,9 @@
                 placeholder="Search by name, email, project..." oninput="filterCandidates()">
             </div>
 
-            <div style="overflow-x:auto;">
-              <table id="candidatesTable">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Applying For</th>
-                    <th>Project</th>
-                    <th>Applied On</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody id="candidatesBody">
-                  <tr>
-                    <td colspan="8" style="text-align:center; padding:30px;">Loading candidates...</td>
-                  </tr>
-                </tbody>
-              </table>
+            <!-- API: map applications here (container for accordion) -->
+            <div id="candidatesAccordion">
+              <div style="text-align:center; padding:30px; color:#8fa2d8;">Loading candidates...</div>
             </div>
           </div>
         </div>
@@ -1172,22 +1186,137 @@
 
         function filterVacancies() {
           const query = (document.getElementById('vacanciesSearch').value || '').toLowerCase().trim();
-          const rows = document.querySelectorAll('#vacanciesBody tr[data-vacancy-id]');
-          rows.forEach(row => {
-            const project = (row.dataset.project || '').toLowerCase();
-            const position = (row.dataset.position || '').toLowerCase();
-            row.style.display = (!query || project.includes(query) || position.includes(query)) ? '' : 'none';
+          if (!query) {
+            renderVacanciesAccordion(allVacancies);
+            return;
+          }
+          const filtered = allVacancies.filter(v => {
+            const project = (v.projectName || '').toLowerCase();
+            const position = ((v.designations || []).join(', ')).toLowerCase();
+            return project.includes(query) || position.includes(query);
           });
+          renderVacanciesAccordion(filtered);
+        }
+
+        window.expandedAccordions = window.expandedAccordions || new Set();
+
+        function toggleAccordion(id, pName) {
+          const body = document.getElementById('body-' + id);
+          const icon = document.getElementById('icon-' + id);
+          if (body.style.maxHeight && body.style.maxHeight !== '0px') {
+            body.style.maxHeight = '0px';
+            icon.style.transform = 'rotate(0deg)';
+            if (pName) window.expandedAccordions.delete(pName);
+          } else {
+            body.style.maxHeight = body.scrollHeight + 200 + 'px';
+            icon.style.transform = 'rotate(180deg)';
+            if (pName) window.expandedAccordions.add(pName);
+          }
+        }
+
+        function renderVacanciesAccordion(list) {
+          const container = document.getElementById('vacanciesAccordion');
+          if (!list || list.length === 0) {
+            container.innerHTML = `
+              <div style="text-align:center; padding:50px; color:#8fa2d8; background:#fff; border-radius:14px; border:1px solid rgba(137,156,238,0.18);">
+                <div style="font-size:48px; margin-bottom:16px;">📂</div>
+                <div style="font-size:16px; font-weight:600; color:#121b45;">No job posts found</div>
+              </div>
+            `;
+            return;
+          }
+
+          // API: map project.positions here
+          // Group by project name
+          const projects = {};
+          list.forEach(v => {
+            const pName = v.projectName || 'Uncategorized';
+            if (!projects[pName]) projects[pName] = [];
+            projects[pName].push(v);
+          });
+
+          let html = '';
+          Object.keys(projects).forEach((pName, idx) => {
+            const jobs = projects[pName];
+            const totalJobs = jobs.length;
+            const activeJobs = jobs.filter(j => j.isEnabled).length;
+            const disabledJobs = totalJobs - activeJobs;
+
+            let tbodyHtml = '';
+            jobs.forEach((v, jIdx) => {
+              const positionText = (v.designations || []).join(', ');
+              const isOn = v.isEnabled;
+              const statusBadge = isOn
+                ? '<span style="padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700; background:rgba(73,205,131,0.18); color:#2ea064;">Enabled</span>'
+                : '<span style="padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700; background:#f8d7da; color:#842029;">Disabled</span>';
+              const toggleBtn = '<div class="switch-wrapper" onclick="toggleVacancy(\'' + v._id + '\', this)">' +
+                '<div class="switch-track ' + (isOn ? 'on' : '') + '"><div class="switch-thumb"></div></div>' +
+                '<span class="switch-label ' + (isOn ? 'on' : '') + '">' + (isOn ? 'Enabled' : 'Disabled') + '</span>' +
+              '</div>';
+
+              const viewBtn = '<button onclick="viewJobDetails(\'' + v._id + '\')" class="cand-view-btn" style="padding:6px 14px; background:rgba(78,104,255,0.1); color:#4e68ff; border:1px solid rgba(78,104,255,0.2); border-radius:8px; font-weight:600; font-size:12px; cursor:pointer; transition:all 0.2s;">View Details</button>';
+              tbodyHtml += `
+                <tr style="border-bottom:1px solid rgba(137,156,238,0.08);">
+                  <td style="padding:12px 14px; font-size:13px; color:#617d98;">${jIdx + 1}</td>
+                  <td style="padding:12px 14px; font-size:13px; font-weight:600; color:#121b45;">${positionText}</td>
+                  <td style="padding:12px 14px; text-align:center;">${statusBadge}</td>
+                  <td style="padding:12px 14px; text-align:center;">
+                    <!-- API: toggleVacancy updates this specific position -->
+                    ${toggleBtn}
+                  </td>
+                  <td style="padding:12px 14px; text-align:right;">${viewBtn}</td>
+                </tr>
+              `;
+            });
+
+            const safeName = pName.replace(/'/g, "\\'");
+            const isExpanded = window.expandedAccordions && window.expandedAccordions.has(pName);
+
+            html += `
+              <div class="project-card" style="background:#fff; border-radius:14px; border:1px solid rgba(137,156,238,0.18); margin-bottom:16px; box-shadow:0 4px 12px rgba(0,0,0,0.05); overflow:hidden;">
+                <div class="project-card-header" onclick="toggleAccordion('${idx}', '${safeName}')" style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; cursor:pointer; background:#fff; transition:background 0.3s ease;">
+                  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <span style="font-size:20px;">📁</span>
+                    <span style="font-size:16px; font-weight:600; color:#121b45;">${pName} ${jobs[0].projectCode ? '(' + jobs[0].projectCode + ')' : ''}</span>
+                    <span style="padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700; background:rgba(78,104,255,0.15); color:#4e68ff; margin-left:8px;">${totalJobs} Jobs</span>
+                    <span style="padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700; background:rgba(73,205,131,0.18); color:#2ea064;">${activeJobs} Active</span>
+                    <span style="padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700; background:#f8d7da; color:#842029;">${disabledJobs} Disabled</span>
+                  </div>
+                  <div style="color:#8fa2d8; font-size:14px; transition:transform 0.3s ease; transform:${isExpanded ? 'rotate(180deg)' : 'rotate(0deg)'};" id="icon-${idx}">▼</div>
+                </div>
+                <div id="body-${idx}" style="max-height:${isExpanded ? '5000px' : '0px'}; overflow:hidden; transition:max-height 0.3s ease;">
+                  <div style="padding:0 20px 20px 20px;">
+                    <table style="width:100%; border-collapse:collapse; margin-top:8px;">
+                      <thead>
+                        <tr style="background:rgba(15,24,61,0.03); border-bottom:1px solid rgba(137,156,238,0.18);">
+                          <th style="padding:10px 14px; text-align:left; font-size:13px; font-weight:600; color:#121b45; border-radius:8px 0 0 8px;">#</th>
+                          <th style="padding:10px 14px; text-align:left; font-size:13px; font-weight:600; color:#121b45;">Position Name</th>
+                          <th style="padding:10px 14px; text-align:center; font-size:13px; font-weight:600; color:#121b45;">Status</th>
+                          <th style="padding:10px 14px; text-align:center; font-size:13px; font-weight:600; color:#121b45;">Toggle</th>
+                          <th style="padding:10px 14px; text-align:right; font-size:13px; font-weight:600; color:#121b45; border-radius:0 8px 8px 0;">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${tbodyHtml}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            `;
+          });
+
+          container.innerHTML = html;
         }
 
         async function loadVacancies() {
-          const tbody = document.getElementById('vacanciesBody');
+          const container = document.getElementById('vacanciesAccordion');
           try {
             console.log('[loadVacancies] Starting...', { API_BASE });
 
             const isHealthy = await checkBackendHealth();
             if (!isHealthy) {
-              tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;color:#c62828;"><strong>⚠️ Backend Server Not Responding</strong></td></tr>';
+              container.innerHTML = '<div style="text-align:center;padding:30px;color:#c62828;"><strong>⚠️ Backend Server Not Responding</strong></div>';
               return;
             }
 
@@ -1200,34 +1329,15 @@
 
             const data = await res.json();
             if (!data.success || !data.vacancies || data.vacancies.length === 0) {
-              tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;color:#888;">No posted vacancies yet</td></tr>';
+              renderVacanciesAccordion([]);
               return;
             }
 
             allVacancies = data.vacancies;
-            tbody.innerHTML = data.vacancies.map((v, i) => {
-              const isOn = v.isEnabled;
-              const positionText = (v.designations || []).join(', ');
-              return `
-                <tr style="border-bottom: 1px solid rgba(137, 156, 238, 0.12);" data-vacancy-id="${v._id}" data-project="${v.projectName.toLowerCase()}" data-position="${positionText.toLowerCase()}">
-                  <td style="padding: 14px; font-size: 13px; text-align: center;">${i + 1}</td>
-                  <td style="padding: 14px; font-size: 13px; font-weight: 600; text-align: center;">${v.projectName}</td>
-                  <td style="padding: 14px; font-size: 13px; font-weight: 600; text-align: center; color: #121b45;">
-                    ${positionText}
-                  </td>
-                  <td style="padding: 14px; text-align: center;">
-                    <button onclick="viewJobDetails('${v._id}')" class="cand-view-btn">View Details</button>
-                  </td>
-                  <td style="padding: 14px; text-align: center;">
-                    <button onclick="toggleVacancy('${v._id}', this)" class="${isOn ? 'vacancy-btn-disable' : 'vacancy-btn-enable'}" style="width: 100px; padding: 6px; font-size: 11px;">
-                      ${isOn ? '🔒 Disable' : '✅ Enable'}
-                    </button>
-                  </td>
-                </tr>`;
-            }).join('');
+            renderVacanciesAccordion(allVacancies);
           } catch (err) {
             console.error('[loadVacancies] Error:', err);
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:30px;color:#c62828;">Error loading vacancies</td></tr>`;
+            document.getElementById('vacanciesAccordion').innerHTML = `<div style="text-align:center;padding:30px;color:#c62828;">Error loading vacancies</div>`;
           }
         }
 
@@ -1273,20 +1383,19 @@
         }
 
         async function loadCandidates() {
-          const tbody = document.getElementById('candidatesBody');
+          const container = document.getElementById('candidatesAccordion');
           try {
             console.log('[loadCandidates] Starting...', { API_BASE });
 
-            // Check if backend is running
             const isHealthy = await checkBackendHealth();
             if (!isHealthy) {
-              tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#c62828;"><strong>⚠️ Backend Server Not Responding</strong><br><small>Please ensure backend is running on port 5000</small></td></tr>';
+              container.innerHTML = '<div style="text-align:center;padding:30px;color:#c62828;"><strong>⚠️ Backend Server Not Responding</strong><br><small>Please ensure backend is running on port 5000</small></div>';
               return;
             }
 
             const token = localStorage.getItem('token');
             if (!token) {
-              tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#c62828;">❌ Authentication token missing</td></tr>';
+              container.innerHTML = '<div style="text-align:center;padding:30px;color:#c62828;">❌ Authentication token missing</div>';
               return;
             }
 
@@ -1306,7 +1415,7 @@
             }
 
             if (!data.applications || data.applications.length === 0) {
-              tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#888;">No applications yet</td></tr>';
+              renderCandidates([]);
               return;
             }
 
@@ -1314,31 +1423,110 @@
             renderCandidates(allCandidates);
           } catch (err) {
             console.error('[loadCandidates] Error:', err);
-            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:30px;color:#c62828;"><strong>❌ Error loading candidates</strong><br><small>${err.message}</small></td></tr>`;
+            document.getElementById('candidatesAccordion').innerHTML = `<div style="text-align:center;padding:30px;color:#c62828;"><strong>❌ Error loading candidates</strong><br><small>${err.message}</small></div>`;
+          }
+        }
+
+        window.expandedAccordionsApps = window.expandedAccordionsApps || new Set();
+
+        function toggleAccordionApps(id, pName) {
+          const body = document.getElementById('body-apps-' + id);
+          const icon = document.getElementById('icon-apps-' + id);
+          if (body.style.maxHeight && body.style.maxHeight !== '0px') {
+            body.style.maxHeight = '0px';
+            icon.style.transform = 'rotate(0deg)';
+            if (pName) window.expandedAccordionsApps.delete(pName);
+          } else {
+            body.style.maxHeight = body.scrollHeight + 300 + 'px';
+            icon.style.transform = 'rotate(180deg)';
+            if (pName) window.expandedAccordionsApps.add(pName);
           }
         }
 
         function renderCandidates(list) {
-          const tbody = document.getElementById('candidatesBody');
-          if (list.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#888;">No matching candidates</td></tr>';
+          const container = document.getElementById('candidatesAccordion');
+          if (!list || list.length === 0) {
+            container.innerHTML = `
+              <div style="text-align:center; padding:50px; color:#8fa2d8; background:#fff; border-radius:14px; border:1px solid rgba(137,156,238,0.18);">
+                <div style="font-size:48px; margin-bottom:16px;">📂</div>
+                <div style="font-size:16px; font-weight:600; color:#121b45;">No applications received yet</div>
+              </div>
+            `;
             return;
           }
-          tbody.innerHTML = list.map((app, i) => {
-            const date = new Date(app.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-            const rowBg = i % 2 === 0 ? '#fff' : '#f8f9fb';
-            return `
-  <tr>
-    <td>${i + 1}</td>
-    <td style="font-weight:600;">${app.fullName || '—'}</td>
-    <td>${app.email || '—'}</td>
-    <td>${app.phone || '—'}</td>
-    <td><span class="cand-desig-pill">${app.designation || '—'}</span></td>
-    <td>${app.projectName || '—'}</td>
-    <td>${date}</td>
-    <td><button onclick="viewCandidate('${app._id}')" class="cand-view-btn">View</button></td>
-  </tr>`;
-          }).join('');
+
+          // API: map application fields here
+          // Group by project name
+          const projects = {};
+          list.forEach(app => {
+            const pName = app.projectName || 'Uncategorized';
+            if (!projects[pName]) projects[pName] = [];
+            projects[pName].push(app);
+          });
+
+          let html = '';
+          Object.keys(projects).forEach((pName, idx) => {
+            const apps = projects[pName];
+            const totalApps = apps.length;
+
+            let tbodyHtml = '';
+            apps.forEach((app, aIdx) => {
+              const date = new Date(app.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+              tbodyHtml += `
+                <tr style="border-bottom:1px solid rgba(137,156,238,0.08);">
+                  <td style="padding:12px 14px; font-size:13px; color:#617d98;">${aIdx + 1}</td>
+                  <td style="padding:12px 14px; font-size:13px; font-weight:600; color:#121b45;">${app.fullName || '—'}</td>
+                  <td style="padding:12px 14px; font-size:13px; color:#333;">${app.email || '—'}</td>
+                  <td style="padding:12px 14px; font-size:13px; color:#333;">${app.phone || '—'}</td>
+                  <td style="padding:12px 14px; text-align:center;"><span class="cand-desig-pill">${app.designation || '—'}</span></td>
+                  <td style="padding:12px 14px; text-align:center; font-size:13px; color:#333;">${date}</td>
+                  <td style="padding:12px 14px; text-align:right;">
+                    <button onclick="viewCandidate('${app._id}')" class="cand-view-btn" style="padding:6px 14px; background:rgba(78,104,255,0.1); color:#4e68ff; border:1px solid rgba(78,104,255,0.2); border-radius:8px; font-weight:600; font-size:12px; cursor:pointer; transition:all 0.2s;">
+                      View
+                    </button>
+                  </td>
+                </tr>
+              `;
+            });
+
+            const safeName = pName.replace(/'/g, "\\'");
+            const isExpanded = window.expandedAccordionsApps.has(pName);
+
+            html += `
+              <div class="project-card" style="background:#fff; border-radius:14px; border:1px solid rgba(137,156,238,0.18); margin-bottom:16px; box-shadow:0 4px 12px rgba(0,0,0,0.05); overflow:hidden;">
+                <div class="project-card-header" onclick="toggleAccordionApps('${idx}', '${safeName}')" style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; cursor:pointer; background:#fff; transition:background 0.3s ease;">
+                  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <span style="font-size:20px;">📁</span>
+                    <span style="font-size:16px; font-weight:600; color:#121b45;">${pName}</span>
+                    <span style="padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700; background:rgba(78,104,255,0.15); color:#4e68ff; margin-left:8px;">${totalApps} Applications</span>
+                  </div>
+                  <div style="color:#8fa2d8; font-size:14px; transition:transform 0.3s ease; transform:${isExpanded ? 'rotate(180deg)' : 'rotate(0deg)'};" id="icon-apps-${idx}">▼</div>
+                </div>
+                <div id="body-apps-${idx}" style="max-height:${isExpanded ? '5000px' : '0px'}; overflow:hidden; transition:max-height 0.3s ease;">
+                  <div style="padding:0 20px 20px 20px;">
+                    <table style="width:100%; border-collapse:collapse; margin-top:8px;">
+                      <thead>
+                        <tr style="background:rgba(15,24,61,0.03); border-bottom:1px solid rgba(137,156,238,0.18);">
+                          <th style="padding:10px 14px; text-align:left; font-size:13px; font-weight:600; color:#121b45; border-radius:8px 0 0 8px;">#</th>
+                          <th style="padding:10px 14px; text-align:left; font-size:13px; font-weight:600; color:#121b45;">Name</th>
+                          <th style="padding:10px 14px; text-align:left; font-size:13px; font-weight:600; color:#121b45;">Email</th>
+                          <th style="padding:10px 14px; text-align:left; font-size:13px; font-weight:600; color:#121b45;">Phone</th>
+                          <th style="padding:10px 14px; text-align:center; font-size:13px; font-weight:600; color:#121b45;">Applying For</th>
+                          <th style="padding:10px 14px; text-align:center; font-size:13px; font-weight:600; color:#121b45;">Applied On</th>
+                          <th style="padding:10px 14px; text-align:right; font-size:13px; font-weight:600; color:#121b45; border-radius:0 8px 8px 0;">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${tbodyHtml}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            `;
+          });
+
+          container.innerHTML = html;
         }
 
         function filterCandidates() {
@@ -1350,6 +1538,13 @@
             (a.projectName || '').toLowerCase().includes(q) ||
             (a.designation || '').toLowerCase().includes(q)
           );
+          
+          window.expandedAccordionsApps = window.expandedAccordionsApps || new Set();
+          filtered.forEach(a => {
+            const pName = a.projectName || 'Uncategorized';
+            window.expandedAccordionsApps.add(pName);
+          });
+
           renderCandidates(filtered);
         }
 
@@ -1419,7 +1614,16 @@
           document.getElementById('candidateDetailModal').style.display = 'none';
         }
 
-        async function toggleVacancy(id, btn) {
+        async function toggleVacancy(id, element) {
+          if (element && element.classList.contains('switch-wrapper')) {
+            const track = element.querySelector('.switch-track');
+            const label = element.querySelector('.switch-label');
+            if (track) track.classList.toggle('on');
+            if (label) {
+              label.classList.toggle('on');
+              label.innerText = label.classList.contains('on') ? 'Enabled' : 'Disabled';
+            }
+          }
           try {
             const token = localStorage.getItem('token');
             const res = await fetch(`${API_BASE}/jobs/${id}/toggle`, {
@@ -2525,7 +2729,7 @@
       }
     }
 
-    
+
   </script>
   <script src="global-ui.js"></script>
 </body>
