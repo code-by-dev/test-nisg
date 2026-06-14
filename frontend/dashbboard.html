@@ -135,46 +135,7 @@
       transition: all 0.2s;
     }
 
-    /* Candidates Table */
-    #candidatesSection .cand-table-wrap {
-      background: linear-gradient(165deg, rgba(96, 124, 250, 0.9), rgba(26, 52, 156, 0.92));
-      border: 1px solid rgba(124, 149, 255, 0.18);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 10px 24px rgba(4, 8, 23, 0.3);
-      margin-top: 8px;
-    }
 
-    #candidatesTable {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
-    }
-
-    #candidatesTable thead tr {
-      background: rgba(15, 24, 61, 0.55);
-    }
-
-    #candidatesTable th {
-      padding: 10px 12px;
-      text-align: left;
-      font-weight: 600;
-      font-size: 13px;
-      color: #121b45;
-      border-bottom: 1px solid rgba(137, 156, 238, 0.18);
-    }
-
-    #candidatesTable td {
-      padding: 10px 12px;
-      color: #121b45;
-      border-bottom: 1px solid rgba(137, 156, 238, 0.12);
-      font-size: 13px;
-      background: rgba(255, 255, 255, 0.7);
-    }
-
-    #candidatesTable tr:hover td {
-      background: rgba(42, 54, 107, 0.3);
-    }
 
     .cand-desig-pill {
       background: rgba(117, 142, 248, 0.2);
@@ -183,16 +144,6 @@
       border-radius: 12px;
       font-size: 12px;
       border: 1px solid rgba(134, 158, 255, 0.25);
-    }
-
-    .cand-search {
-      padding: 8px 14px;
-      border: 1px solid rgba(124, 149, 255, 0.3);
-      border-radius: 8px;
-      font-size: 14px;
-      width: 260px;
-      background: rgba(15, 24, 61, 0.55);
-      color: #e9edff;
     }
 
     .cand-search::placeholder {
@@ -1079,12 +1030,15 @@
 
         <div id="candTabApps" style="display:none; padding: 0 24px;">
           <!-- Applications Table -->
-          <div class="cand-table-wrap">
+          <div style="margin-bottom:32px;">
             <div
               style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
               <h2 style="color: #121b45; font-size: 20px; margin: 0;">📋 Applications Received</h2>
-              <input type="text" id="candidateSearch" class="cand-search"
-                placeholder="Search by name, email, project..." oninput="filterCandidates()">
+              <div style="position:relative;">
+                <span style="position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:14px; color:#8fa2d8;">🔍</span>
+                <input type="text" id="candidateSearch" placeholder="Search by name, email, project..." oninput="filterCandidates()"
+                  style="padding:8px 14px 8px 32px; border:1px solid rgba(124,149,255,0.35); border-radius:8px; font-size:13px; width:260px; background:#fff; color:#121b45; outline:none; box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+              </div>
             </div>
 
             <!-- API: map applications here (container for accordion) -->
