@@ -46,7 +46,7 @@ const JobApplicationSchema = new mongoose.Schema(
       },
     ],
 
-    status: { type: String, enum: ["new", "reviewed", "shortlisted", "rejected"], default: "new" },
+    status: { type: String, enum: ["new", "reviewed", "shortlisted", "hired", "rejected"], default: "new" },
   },
   { timestamps: true }
 );

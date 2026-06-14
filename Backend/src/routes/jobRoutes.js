@@ -14,6 +14,7 @@ const {
   getApplication,
   downloadResume,
   downloadExtraDoc,
+  updateApplicationStatus,
 } = require("../controllers/jobController");
 
 const router = express.Router();
@@ -59,5 +60,6 @@ router.get("/applications",      protect, listApplications);         // Candidat
 router.get("/applications/:id",  protect, getApplication);           // Single candidate view
 router.get("/applications/:id/resume/download", protect, downloadResume); // Download resume
 router.get("/applications/:id/extra-doc/:docId", protect, downloadExtraDoc); // Download extra doc
+router.patch("/applications/:id/status", protect, updateApplicationStatus); // Update status
 
 module.exports = router;

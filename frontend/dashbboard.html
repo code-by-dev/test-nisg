@@ -1397,6 +1397,20 @@
           }
         }
 
+        function getBadgeStyle(status) {
+          switch (status) {
+            case 'shortlisted': return 'background:rgba(0,109,183,0.15); color:#006db7;';
+            case 'hired': return 'background:rgba(46,125,50,0.15); color:#2e7d32;';
+            case 'rejected': return 'background:rgba(211,47,47,0.15); color:#d32f2f;';
+            default: return 'background:#f0f0f0; color:#666;';
+          }
+        }
+
+        function capitalize(str) {
+          if (!str) return '';
+          return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
         function renderCandidates(list) {
           const container = document.getElementById('candidatesAccordion');
           if (!list || list.length === 0) {
@@ -1422,6 +1436,9 @@
           Object.keys(projects).forEach((pName, idx) => {
             const apps = projects[pName];
             const totalApps = apps.length;
+            const relatedVacancy = allVacancies.find(v => v.projectName === pName);
+            const projectCode = apps[0].projectCode || (relatedVacancy ? relatedVacancy.projectCode : '');
+            const pCodeDisplay = projectCode ? ` (${projectCode})` : '';
 
             let tbodyHtml = '';
             apps.forEach((app, aIdx) => {
@@ -1434,6 +1451,9 @@
                   <td style="padding:12px 14px; font-size:13px; color:#333;">${app.phone || '—'}</td>
                   <td style="padding:12px 14px; text-align:center;"><span class="cand-desig-pill">${app.designation || '—'}</span></td>
                   <td style="padding:12px 14px; text-align:center; font-size:13px; color:#333;">${date}</td>
+                  <td style="padding:12px 14px; text-align:center;">
+                    <span id="badge-${app._id}" style="padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700; ${getBadgeStyle(app.status)}">${capitalize(app.status || 'new')}</span>
+                  </td>
                   <td style="padding:12px 14px; text-align:right;">
                     <button onclick="viewCandidate('${app._id}')" class="cand-view-btn" style="padding:6px 14px; background:rgba(78,104,255,0.1); color:#4e68ff; border:1px solid rgba(78,104,255,0.2); border-radius:8px; font-weight:600; font-size:12px; cursor:pointer; transition:all 0.2s;">
                       View
@@ -1451,7 +1471,7 @@
                 <div class="project-card-header" onclick="toggleAccordionApps('${idx}', '${safeName}')" style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; cursor:pointer; background:#fff; transition:background 0.3s ease;">
                   <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                     <span style="font-size:20px;">📁</span>
-                    <span style="font-size:16px; font-weight:600; color:#121b45;">${pName}</span>
+                    <span style="font-size:16px; font-weight:600; color:#121b45;">${pName}${pCodeDisplay}</span>
                     <span style="padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700; background:rgba(78,104,255,0.15); color:#4e68ff; margin-left:8px;">${totalApps} Applications</span>
                   </div>
                   <div style="color:#8fa2d8; font-size:14px; transition:transform 0.3s ease; transform:${isExpanded ? 'rotate(180deg)' : 'rotate(0deg)'};" id="icon-apps-${idx}">▼</div>
@@ -1467,6 +1487,7 @@
                           <th style="padding:10px 14px; text-align:left; font-size:13px; font-weight:600; color:#121b45;">Phone</th>
                           <th style="padding:10px 14px; text-align:center; font-size:13px; font-weight:600; color:#121b45;">Applying For</th>
                           <th style="padding:10px 14px; text-align:center; font-size:13px; font-weight:600; color:#121b45;">Applied On</th>
+                          <th style="padding:10px 14px; text-align:center; font-size:13px; font-weight:600; color:#121b45;">Status</th>
                           <th style="padding:10px 14px; text-align:right; font-size:13px; font-weight:600; color:#121b45; border-radius:0 8px 8px 0;">Action</th>
                         </tr>
                       </thead>
@@ -1558,6 +1579,11 @@
             `).join(''))
                 : ''
               }
+      </div>
+      <div style="margin-top:20px; display:flex; gap:12px; justify-content:center; border-top:1px solid #eee; padding-top:20px;">
+        <button onclick="updateApplicantStatus('${a._id}', 'shortlisted')" style="padding:10px 24px; background:#006db7; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px;">Shortlist</button>
+        <button onclick="updateApplicantStatus('${a._id}', 'hired')" style="padding:10px 24px; background:#2e7d32; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px;">Hire</button>
+        <button onclick="updateApplicantStatus('${a._id}', 'rejected')" style="padding:10px 24px; background:#d32f2f; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px;">Reject</button>
       </div>`;
           } catch (err) {
             content.innerHTML = '<div style="color:#c62828;text-align:center;padding:20px;">Error loading details</div>';
@@ -1566,6 +1592,58 @@
 
         function closeCandidateModal() {
           document.getElementById('candidateDetailModal').style.display = 'none';
+        }
+
+        async function updateApplicantStatus(id, status) {
+          try {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_BASE}/jobs/applications/${id}/status`, {
+              method: 'PATCH',
+              headers: { 
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ status })
+            });
+            const data = await res.json();
+            if (data.success) {
+              // Update badge in table if exists
+              const badge = document.getElementById('badge-' + id);
+              if (badge) {
+                badge.innerText = capitalize(status);
+                badge.style = `padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700; ${getBadgeStyle(status)}`;
+              }
+              // Update allCandidates list locally
+              const idx = allCandidates.findIndex(a => a._id === id);
+              if (idx !== -1) allCandidates[idx].status = status;
+              
+              if (status === 'shortlisted' && idx !== -1) {
+                const applicant = allCandidates[idx];
+                localStorage.setItem('pendingInterviewAutofill', JSON.stringify(applicant));
+                showToast("✅ Applicant has been shortlisted successfully!");
+              } else {
+                showToast('Status updated to ' + capitalize(status));
+              }
+            } else {
+              alert(data.message || 'Failed to update status');
+            }
+          } catch (err) {
+            alert('Error: ' + err.message);
+          }
+        }
+
+        function showToast(message) {
+          const toast = document.createElement("div");
+          toast.textContent = message;
+          toast.style.cssText = `
+            position: fixed; bottom: 30px; right: 30px; z-index: 9999;
+            background: #006db7; color: #fff; padding: 14px 22px;
+            border-radius: 10px; font-size: 14px; font-weight: 600;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            animation: fadeInUp 0.3s ease;
+          `;
+          document.body.appendChild(toast);
+          setTimeout(() => toast.remove(), 3500);
         }
 
         async function toggleVacancy(id, element) {

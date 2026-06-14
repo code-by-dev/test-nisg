@@ -1039,6 +1039,43 @@ ${data.mobileNumber || "N/A"}
       }
 
       loadInterviews();
+
+      // Handle autofill from Shortlisted applicant
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('autofill') === 'true') {
+        setTimeout(async () => {
+          const autofillData = JSON.parse(localStorage.getItem('pendingInterviewAutofill') || 'null');
+          if (autofillData) {
+            openInterviewForm();
+            document.getElementById("projectName").value = autofillData.projectName || "";
+            // The codebase has interviewProjectCode but maybe it wasn't populated on applicant
+            // If project loaded, try to load designations
+            if (typeof loadInterviewDesignations === "function") {
+              await loadInterviewDesignations(null, autofillData.projectName || "");
+            } else {
+              await fetchDesignations(autofillData.designation);
+            }
+            
+            setTimeout(() => {
+              const cName = document.querySelector(".candidate-name");
+              const cEmail = document.querySelector(".candidate-email");
+              const desigSelect = document.querySelector(".designation-select");
+              if (cName) cName.value = autofillData.fullName || "";
+              if (cEmail) cEmail.value = autofillData.email || "";
+              if (desigSelect && autofillData.designation) {
+                desigSelect.value = autofillData.designation;
+                desigSelect.dispatchEvent(new Event('change'));
+              }
+              // Set the main designation field
+              const mainDesig = document.getElementById("designation");
+              if (mainDesig && autofillData.designation) {
+                mainDesig.value = autofillData.designation;
+              }
+              localStorage.removeItem('pendingInterviewAutofill');
+            }, 500);
+          }
+        }, 500);
+      }
     };
 
     function applyFilters() {

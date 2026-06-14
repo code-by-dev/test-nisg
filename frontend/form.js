@@ -3335,7 +3335,7 @@ async function renderProjectSuggestions(query, inputElement, suggestionsElement,
   suggestionsElement.innerHTML = '<div style="opacity:0.7; cursor:default; padding:10px;">Searching…</div>';
   suggestionsElement.style.display = 'block';
 
-  fetchProjectSuggestionsFromApi(q).then((items) => {
+  fetchProjectSuggestionsFromApi(q).then(async (items) => {
     suggestionsElement.innerHTML = '';
 
     if (!items || items.length === 0) {
@@ -3345,47 +3345,45 @@ async function renderProjectSuggestions(query, inputElement, suggestionsElement,
       div.style.cursor = 'default';
       div.style.padding = '10px';
       suggestionsElement.appendChild(div);
-      suggestionsElement.style.display = 'block';
-      return;
-    }
-
-    items.forEach(p => {
-      const displayText = p.projectCode ? `${p.projectName} (${p.projectCode})` : p.projectName;
-      const div = document.createElement('div');
-      div.className = 'suggestion-item';
-      div.innerHTML = `<span class="suggestion-name">${escapeHtml(p.projectName)}</span>
-        <span class="suggestion-code" style="font-size:11px;color:#006db7;">${escapeHtml(p.projectCode || '')}</span>`;
-      div.addEventListener('click', function () {
-        if (inputElement) inputElement.value = p.projectName;
-        if (codeElement) codeElement.value = p.projectCode || '';
-        if (inputElement && inputElement.id === 'projectName') {
-          const clientEl = document.getElementById('clientName');
-          if (clientEl && p.clientName) clientEl.value = p.clientName;
-          // Load designations from the Projects database for interview form
-          const pCode = p.projectCode || '';
-          const projectNameInput = document.getElementById('projectName');
-          const projectCodeInput = document.getElementById('interviewProjectCode');
-          if (projectNameInput && pCode) projectNameInput.value = pCode ? `${p.projectName} (${pCode})` : p.projectName;
-          if (projectCodeInput) projectCodeInput.value = pCode;
-          if (typeof loadInterviewDesignations === 'function') {
-            loadInterviewDesignations(pCode, p.projectName || "");
+    } else {
+      items.forEach(p => {
+        const displayText = p.projectCode ? `${p.projectName} (${p.projectCode})` : p.projectName;
+        const div = document.createElement('div');
+        div.className = 'suggestion-item';
+        div.innerHTML = `<span class="suggestion-name">${escapeHtml(p.projectName)}</span>
+          <span class="suggestion-code" style="font-size:11px;color:#006db7;">${escapeHtml(p.projectCode || '')}</span>`;
+        div.addEventListener('click', function () {
+          if (inputElement) inputElement.value = p.projectName;
+          if (codeElement) codeElement.value = p.projectCode || '';
+          if (inputElement && inputElement.id === 'projectName') {
+            const clientEl = document.getElementById('clientName');
+            if (clientEl && p.clientName) clientEl.value = p.clientName;
+            // Load designations from the Projects database for interview form
+            const pCode = p.projectCode || '';
+            const projectNameInput = document.getElementById('projectName');
+            const projectCodeInput = document.getElementById('interviewProjectCode');
+            if (projectNameInput && pCode) projectNameInput.value = pCode ? `${p.projectName} (${pCode})` : p.projectName;
+            if (projectCodeInput) projectCodeInput.value = pCode;
+            if (typeof loadInterviewDesignations === 'function') {
+              loadInterviewDesignations(pCode, p.projectName || "");
+            }
           }
-        }
-        // For onboarding, load designations
+          // For onboarding, load designations
 
-        if (codeElement && codeElement.id === 'onboardingProjectCode') {
-          if (typeof loadDesignationsForProject === 'function') loadDesignationsForProject(p.projectCode);
-          autofillOnboardingProjectDetails(p);
-          if (typeof autofillOnboardingFromOffer === 'function') autofillOnboardingFromOffer(p.projectName);
-        }
-        if (!codeElement && inputElement && inputElement.id === 'offerProject') {
-          if (typeof autofillOfferFormFromOffer === 'function') autofillOfferFormFromOffer(p.projectName);
-        }
-        suggestionsElement.style.display = 'none';
+          if (codeElement && codeElement.id === 'onboardingProjectCode') {
+            if (typeof loadDesignationsForProject === 'function') loadDesignationsForProject(p.projectCode);
+            autofillOnboardingProjectDetails(p);
+            if (typeof autofillOnboardingFromOffer === 'function') autofillOnboardingFromOffer(p.projectName);
+          }
+          if (!codeElement && inputElement && inputElement.id === 'offerProject') {
+            if (typeof autofillOfferFormFromOffer === 'function') autofillOfferFormFromOffer(p.projectName);
+          }
+          suggestionsElement.style.display = 'none';
+        });
+        suggestionsElement.appendChild(div);
       });
-      suggestionsElement.appendChild(div);
-    });
-
+    }
+    
     suggestionsElement.style.display = 'block';
   });
 }
@@ -3439,6 +3437,8 @@ const interviewProjectInput = document.getElementById("projectName");
 const interviewSuggestionsList = document.getElementById("interviewProjectSuggestions");
 const interviewProjectCodeInput = document.getElementById("interviewProjectCode");
 let interviewSuggestionTimeout;
+
+// Replaced renderShortlistedApplicantSuggestions with fetchShortlistedByName below
 
 if (interviewProjectInput && interviewSuggestionsList) {
   // Load project codes eagerly
@@ -4257,6 +4257,36 @@ function addCandidate(data = {}) {
 
   container.appendChild(div);
 
+  // Applicant Name search dropdown for shortlisted candidates
+  const nameInput = div.querySelector('.candidate-grid input[type="text"]');
+  const nameSuggestionBox = document.createElement("div");
+  nameSuggestionBox.className = "applicant-name-suggestions";
+  nameSuggestionBox.style.cssText = `
+    position: absolute; z-index: 9999; background: #fff;
+    border: 1px solid #ddd; border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    max-height: 220px; overflow-y: auto; display: none;
+    min-width: 280px;
+  `;
+  nameInput.parentElement.style.position = "relative";
+  nameInput.parentElement.appendChild(nameSuggestionBox);
+
+  let nameSearchTimeout;
+  nameInput.addEventListener("input", function () {
+    clearTimeout(nameSearchTimeout);
+    const query = this.value.trim();
+    if (query.length < 2) { nameSuggestionBox.style.display = "none"; return; }
+    nameSearchTimeout = setTimeout(() => {
+      fetchShortlistedByName(query, nameSuggestionBox, div);
+    }, 300);
+  });
+
+  document.addEventListener("click", function (e) {
+    if (!nameInput.contains(e.target) && !nameSuggestionBox.contains(e.target)) {
+      nameSuggestionBox.style.display = "none";
+    }
+  });
+
   const select = div.querySelector('.designation-select');
   if (select) {
     select.addEventListener('change', function () {
@@ -4288,6 +4318,99 @@ function addCandidate(data = {}) {
 
   // Populate dropdown for this new candidate
   updateCandidateDesignationDropdowns();
+}
+
+async function fetchShortlistedByName(query, suggestionBox, candidateDiv) {
+  let rawProjectName = document.getElementById("projectName")?.value?.trim() || "";
+  let projectName = rawProjectName;
+  
+  // If the input has the format "Project Name (CODE)", extract just the project name
+  const match = rawProjectName.match(/^(.*?)\s*\([^)]+\)$/);
+  if (match) {
+    projectName = match[1].trim();
+  }
+  
+  // Fallback to window object
+  if (!projectName && window._selectedInterviewProject) {
+    projectName = window._selectedInterviewProject.projectName || window._selectedInterviewProject["Project Name"] || "";
+  }
+  
+  console.log("[Debug] Fetching shortlisted for project:", projectName, "| query:", query, "| rawInput:", rawProjectName);
+  
+  try {
+    const token = localStorage.getItem("token");
+    // Pass both name query AND project filter
+    let url = `${API_BASE}/jobs/applications?status=shortlisted`;
+    if (projectName) url += `&projectName=${encodeURIComponent(projectName)}`;
+    
+    const res = await fetch(url, {
+      headers: { "Authorization": "Bearer " + token }
+    });
+    const data = await res.json();
+    const allApplicants = data.applications || data || [];
+    const applicants = allApplicants.filter(a => {
+      const isShortlisted = a.status === 'shortlisted';
+      const nameMatch = a.fullName?.toLowerCase().includes(query.toLowerCase());
+      const projectMatch = !projectName || 
+        a.projectName?.toLowerCase().trim() === projectName.toLowerCase().trim();
+      return isShortlisted && nameMatch && projectMatch;
+    });
+    
+    suggestionBox.innerHTML = "";
+    if (!applicants.length) { suggestionBox.style.display = "none"; return; }
+    
+    applicants.forEach(applicant => {
+      const item = document.createElement("div");
+      item.style.cssText = "padding: 10px 14px; cursor: pointer; border-bottom: 1px solid #f5f5f5; font-size: 13px;";
+      item.innerHTML = `
+        <div style="font-weight:600; color:#1a1a2e;">${applicant.fullName}</div>
+        <div style="font-size:11px; color:#888;">${applicant.designation} · ${applicant.projectName}</div>
+      `;
+      item.addEventListener("mouseenter", () => item.style.background = "#f0f7ff");
+      item.addEventListener("mouseleave", () => item.style.background = "#fff");
+      item.addEventListener("click", () => {
+        // Autofill all fields in THIS candidate box
+        const inputs = Array.from(candidateDiv.querySelectorAll("input"))
+          .filter(inp => !inp.classList.contains('edu-qual-display') && !inp.classList.contains('rel-exp-display') && !inp.classList.contains('job-resp-display'));
+        
+        inputs[0].value = applicant.fullName        || "";  // Name
+        inputs[1].value = applicant.email           || "";  // Email
+        inputs[2].value = applicant.phone           || "";  // Phone
+        inputs[3].value = applicant.preferredLocation || ""; // Current Location
+        inputs[4].value = applicant.qualification   || "";  // Educational Qualification
+        inputs[5].value = applicant.experience      || "";  // Total Experience
+        inputs[6].value = applicant.currentEmployer || "";  // Current Company
+        inputs[7].value = applicant.currentDesignation || ""; // Current Designation
+        inputs[8].value = applicant.currentCtc      || "";  // Annual Salary
+        
+        // Set designation dropdown
+        const desigSelect = candidateDiv.querySelector(".designation-select");
+        if (desigSelect && applicant.designation) {
+          // Try to match existing option first
+          const opt = Array.from(desigSelect.options).find(o => o.value === applicant.designation);
+          if (opt) {
+            desigSelect.value = applicant.designation;
+          } else {
+            // Add as new option and select
+            const newOpt = document.createElement("option");
+            newOpt.value = applicant.designation;
+            newOpt.textContent = applicant.designation;
+            newOpt.selected = true;
+            desigSelect.appendChild(newOpt);
+          }
+          desigSelect.dispatchEvent(new Event("change"));
+        }
+        
+        suggestionBox.style.display = "none";
+      });
+      suggestionBox.appendChild(item);
+    });
+    
+    suggestionBox.style.display = "block";
+  } catch (err) {
+    console.error("[Interview] Applicant name search failed:", err);
+    suggestionBox.style.display = "none";
+  }
 }
 
 // ── Column mapping: maps internal field names → accepted Excel column header aliases ──

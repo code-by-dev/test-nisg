@@ -581,12 +581,16 @@
       white-space: nowrap;
       margin-bottom: -2px;
     }
+
     .vd-tab-btn.active {
       color: #006db7;
       border-bottom-color: #006db7;
       font-weight: 600;
     }
-    .vd-tab-btn:hover { color: #006db7; }
+
+    .vd-tab-btn:hover {
+      color: #006db7;
+    }
   </style>
 
 </head>
@@ -685,8 +689,7 @@
                 Select All Employees
               </label>
             </div>
-            <span id="selectionCounter"
-              style="font-size: 13px; font-weight: 600; color: #7f8c8d; padding-left: 4px;">
+            <span id="selectionCounter" style="font-size: 13px; font-weight: 600; color: #7f8c8d; padding-left: 4px;">
               Selected: 0 Employees
             </span>
           </div>
@@ -1245,14 +1248,22 @@
         </div>
 
         <!-- Tab switcher -->
-        <div style="display:flex; gap:6px; flex-wrap:wrap; padding:16px 24px 0; border-bottom:2px solid #e8ecf0; margin-bottom:0;">
-          <button class="vd-tab-btn active" onclick="switchViewDataTab('Attendance')" id="vdTab_Attendance">Attendance</button>
-          <button class="vd-tab-btn" onclick="switchViewDataTab('New Joiner Pay Master')" id="vdTab_NewJoinerPayMaster">New Joiner Pay Master</button>
-          <button class="vd-tab-btn" onclick="switchViewDataTab('Salary Revision')" id="vdTab_SalaryRevision">Salary Revision</button>
-          <button class="vd-tab-btn" onclick="switchViewDataTab('HRD Master Change')" id="vdTab_HRDMasterChange">HRD Master Change</button>
-          <button class="vd-tab-btn" onclick="switchViewDataTab('One Time Payment')" id="vdTab_OneTimePayment">One Time Payment</button>
-          <button class="vd-tab-btn" onclick="switchViewDataTab('Resigned Details')" id="vdTab_ResignedDetails">Resigned Details</button>
-          <button class="vd-tab-btn" onclick="switchViewDataTab('New Joiner HRD Master')" id="vdTab_NewJoinerHRDMaster">New Joiner HRD Master</button>
+        <div
+          style="display:flex; gap:6px; flex-wrap:wrap; padding:16px 24px 0; border-bottom:2px solid #e8ecf0; margin-bottom:0;">
+          <button class="vd-tab-btn active" onclick="switchViewDataTab('Attendance')"
+            id="vdTab_Attendance">Attendance</button>
+          <button class="vd-tab-btn" onclick="switchViewDataTab('New Joiner Pay Master')"
+            id="vdTab_NewJoinerPayMaster">New Joiner Pay Master</button>
+          <button class="vd-tab-btn" onclick="switchViewDataTab('Salary Revision')" id="vdTab_SalaryRevision">Salary
+            Revision</button>
+          <button class="vd-tab-btn" onclick="switchViewDataTab('HRD Master Change')" id="vdTab_HRDMasterChange">HRD
+            Master Change</button>
+          <button class="vd-tab-btn" onclick="switchViewDataTab('One Time Payment')" id="vdTab_OneTimePayment">One Time
+            Payment</button>
+          <button class="vd-tab-btn" onclick="switchViewDataTab('Resigned Details')" id="vdTab_ResignedDetails">Resigned
+            Details</button>
+          <button class="vd-tab-btn" onclick="switchViewDataTab('New Joiner HRD Master')"
+            id="vdTab_NewJoinerHRDMaster">New Joiner HRD Master</button>
           <button class="vd-tab-btn" onclick="switchViewDataTab('Medical')" id="vdTab_Medical">Medical</button>
         </div>
 
@@ -1262,19 +1273,30 @@
             <input id="vdSearchInput" type="search" placeholder="Search employee name or code"
               oninput="renderViewDataTable()"
               style="padding:8px 12px; border:1px solid #dde3ec; border-radius:8px; font-size:13px; flex:1; min-width:180px;">
-            <select id="vdMonthFilter" onchange="loadViewDataTab()" style="padding:8px 12px; border:1px solid #dde3ec; border-radius:8px; font-size:13px; width:auto; flex:0 0 auto;">
+            <select id="vdMonthFilter" onchange="loadViewDataTab()"
+              style="padding:8px 12px; border:1px solid #dde3ec; border-radius:8px; font-size:13px; width:auto; flex:0 0 auto;">
               <option value="">All Months</option>
-              <option>January</option><option>February</option><option>March</option>
-              <option>April</option><option>May</option><option>June</option>
-              <option>July</option><option>August</option><option>September</option>
-              <option>October</option><option>November</option><option>December</option>
+              <option>January</option>
+              <option>February</option>
+              <option>March</option>
+              <option>April</option>
+              <option>May</option>
+              <option>June</option>
+              <option>July</option>
+              <option>August</option>
+              <option>September</option>
+              <option>October</option>
+              <option>November</option>
+              <option>December</option>
             </select>
-            <select id="vdYearFilter" onchange="loadViewDataTab()" style="padding:8px 12px; border:1px solid #dde3ec; border-radius:8px; font-size:13px; width:auto; flex:0 0 auto;"></select>
+            <select id="vdYearFilter" onchange="loadViewDataTab()"
+              style="padding:8px 12px; border:1px solid #dde3ec; border-radius:8px; font-size:13px; width:auto; flex:0 0 auto;"></select>
           </div>
 
           <!-- Table area -->
           <div id="vdLoading" style="text-align:center; padding:40px; color:#64748b; font-size:14px;">Loading…</div>
-          <div id="vdEmpty" style="display:none; text-align:center; padding:40px; color:#64748b; font-size:14px;">No records found for this tab.</div>
+          <div id="vdEmpty" style="display:none; text-align:center; padding:40px; color:#64748b; font-size:14px;">No
+            records found for this tab.</div>
           <div id="vdTableWrapper" style="display:none; overflow:auto; max-height:420px;">
             <table style="width:100%; border-collapse:collapse; font-size:13px;" id="vdTable">
               <thead id="vdThead" style="position:sticky; top:0; background:#f0f4f8; z-index:1;"></thead>
@@ -1289,18 +1311,18 @@
     <script>
 
       function toInputDate(val) {
-  if (!val) return '';
-  // Already YYYY-MM-DD
-  if (/^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
-  // Convert DD-MM-YYYY → YYYY-MM-DD
-  if (/^\d{2}-\d{2}-\d{4}$/.test(val)) {
-    const [d, m, y] = val.split('-');
-    return `${y}-${m}-${d}`;
-  }
-  // Fallback: let Date parse it
-  const d = new Date(val);
-  return isNaN(d) ? '' : d.toISOString().slice(0, 10);
-}
+        if (!val) return '';
+        // Already YYYY-MM-DD
+        if (/^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
+        // Convert DD-MM-YYYY → YYYY-MM-DD
+        if (/^\d{2}-\d{2}-\d{4}$/.test(val)) {
+          const [d, m, y] = val.split('-');
+          return `${y}-${m}-${d}`;
+        }
+        // Fallback: let Date parse it
+        const d = new Date(val);
+        return isNaN(d) ? '' : d.toISOString().slice(0, 10);
+      }
 
       function updateUserProfile() {
         const employeeName = localStorage.getItem("employeeName") || "Staff";
@@ -1456,7 +1478,7 @@
 
       async function loadViewDataTab() {
         const month = document.getElementById('vdMonthFilter').value;
-        const year  = document.getElementById('vdYearFilter').value;
+        const year = document.getElementById('vdYearFilter').value;
 
         document.getElementById('vdLoading').style.display = 'block';
         document.getElementById('vdEmpty').style.display = 'none';
@@ -1474,7 +1496,7 @@
             // Fetch from /attendance with month+year filters
             const params = new URLSearchParams({ projectId: selectedProjectCode });
             if (month) params.set('month[]', month);
-            if (year)  params.set('year', year);
+            if (year) params.set('year', year);
 
             const res = await fetch(`${PAYROLL_API_BASE}/attendance?${params}`, { headers: getAuthHeaders() });
             const data = await res.json();
@@ -1546,54 +1568,54 @@
           return {
             headers: ['Employee Name', 'Code', 'Month', 'Year', 'Pay Days', 'LOP', 'Monthly Rate', 'Monthly CTC', 'HR SPOC', 'Remark'],
             rows: records.map(r => [fmt(r.employeeName), fmt(r.employeeCode), fmt(r.month), fmt(r.year),
-              fmt(r.payday), fmt(r.lop), fmt(r.monthlyRate), fmt(r.monthlyCtc), fmt(r.hrSpoc), fmt(r.remark)])
+            fmt(r.payday), fmt(r.lop), fmt(r.monthlyRate), fmt(r.monthlyCtc), fmt(r.hrSpoc), fmt(r.remark)])
           };
         }
         if (tabName === 'Salary Revision') {
           return {
             headers: ['Employee Name', 'Code', 'Month', 'Year', 'Old CTC', 'New CTC', 'Revised From', 'Remarks'],
             rows: records.map(r => [fmt(r.employeeName), fmt(r.employeeCode), fmt(r.month), fmt(r.year),
-              fmt(r.oldCtc), fmt(r.newCtc), fmt(r.revisedFrom), fmt(r.revisionRemarks)])
+            fmt(r.oldCtc), fmt(r.newCtc), fmt(r.revisedFrom), fmt(r.revisionRemarks)])
           };
         }
         if (tabName === 'Resigned Details') {
           return {
             headers: ['Employee Name', 'Code', 'Month', 'Year', 'Date of Joining', 'Date of Resign', 'Date of Leaving', 'Bank Hold', 'Remarks'],
             rows: records.map(r => [fmt(r.employeeName), fmt(r.employeeCode), fmt(r.month), fmt(r.year),
-              fmt(r.dateOfJoining), fmt(r.dateOfResign), fmt(r.dateOfLeaving), fmt(r.bankHold), fmt(r.resignRemarks)])
+            fmt(r.dateOfJoining), fmt(r.dateOfResign), fmt(r.dateOfLeaving), fmt(r.bankHold), fmt(r.resignRemarks)])
           };
         }
         if (tabName === 'New Joiner Pay Master') {
           return {
             headers: ['Employee Name', 'Code', 'DOJ', 'Basic', 'HRA', 'DA', 'CCA', 'Special Allow.', 'Comm. Allow.', 'Sodexo', 'Gift', 'LTA', 'Gratuity', 'CTC'],
             rows: records.map(r => [fmt(r.employeeName), fmt(r.employeeCode), fmt(r.dateOfJoining),
-              fmt(r.basic), fmt(r.hra), fmt(r.daAllowance), fmt(r.cca), fmt(r.specialAllowance),
-              fmt(r.communicationAllowance), fmt(r.sodexo), fmt(r.gift), fmt(r.ltarim), fmt(r.gratuity), fmt(r.ctc)])
+            fmt(r.basic), fmt(r.hra), fmt(r.daAllowance), fmt(r.cca), fmt(r.specialAllowance),
+            fmt(r.communicationAllowance), fmt(r.sodexo), fmt(r.gift), fmt(r.ltarim), fmt(r.gratuity), fmt(r.ctc)])
           };
         }
         if (tabName === 'HRD Master Change' || tabName === 'New Joiner HRD Master') {
           return {
             headers: ['Employee Name', 'Code', 'DOJ', 'DOB', 'Gender', 'State', 'Designation', 'PAN', 'UAN', 'Aadhaar', 'Bank', 'Account No', 'IFSC', 'Email'],
             rows: records.map(r => [fmt(r.employeeName), fmt(r.employeeCode), fmt(r.dateOfJoining),
-              fmt(r.dateOfBirth), fmt(r.gender), fmt(r.state), fmt(r.dsgName),
-              fmt(r.panNo), fmt(r.uanNo), fmt(r.aadhaarNo), fmt(r.bankName),
-              fmt(r.bankAccountNo), fmt(r.ifscCode), fmt(r.email)])
+            fmt(r.dateOfBirth), fmt(r.gender), fmt(r.state), fmt(r.dsgName),
+            fmt(r.panNo), fmt(r.uanNo), fmt(r.aadhaarNo), fmt(r.bankName),
+            fmt(r.bankAccountNo), fmt(r.ifscCode), fmt(r.email)])
           };
         }
         if (tabName === 'One Time Payment') {
           return {
             headers: ['Employee Name', 'Code', 'Bonus', 'Var Pay', 'Award Allow.', 'Gift', 'Other Earn.', 'Gratuity', 'Incentive', 'VPF', 'Ins. Ded.', 'Donate'],
             rows: records.map(r => [fmt(r.employeeName), fmt(r.employeeCode),
-              fmt(r.bonus), fmt(r.varpay), fmt(r.awdall), fmt(r.gift), fmt(r.othern),
-              fmt(r.gratuity), fmt(r.incent), fmt(r.vpf), fmt(r.insded), fmt(r.donate)])
+            fmt(r.bonus), fmt(r.varpay), fmt(r.awdall), fmt(r.gift), fmt(r.othern),
+            fmt(r.gratuity), fmt(r.incent), fmt(r.vpf), fmt(r.insded), fmt(r.donate)])
           };
         }
         if (tabName === 'Medical') {
           return {
             headers: ['Employee Name', 'Code', 'Medical Self', 'Medical Parents', 'Parents Senior', 'Handicapped Child', 'Relatives', 'HR SPOC'],
             rows: records.map(r => [fmt(r.employeeName), fmt(r.employeeCode),
-              fmt(r.medicalSelf), fmt(r.medicalParents), fmt(r.medicalParentsSenior),
-              fmt(r.handicappedChild), fmt(r.medicalRelatives), fmt(r.hrSpoc)])
+            fmt(r.medicalSelf), fmt(r.medicalParents), fmt(r.medicalParentsSenior),
+            fmt(r.handicappedChild), fmt(r.medicalRelatives), fmt(r.hrSpoc)])
           };
         }
         return { headers: [], rows: [] };
@@ -1683,31 +1705,31 @@
         loadEmployeesForSelection(name);
       }
 
-let projectEmployees = [];
+      let projectEmployees = [];
 
-async function loadEmployeesForSelection(projectName) {
-  const tbody = document.getElementById("selectionTableBody");
-  tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 60px; color: #7f8c8d; background: white; border-radius: 12px;">Loading employees in project...</td></tr>';
+      async function loadEmployeesForSelection(projectName) {
+        const tbody = document.getElementById("selectionTableBody");
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 60px; color: #7f8c8d; background: white; border-radius: 12px;">Loading employees in project...</td></tr>';
 
-  try {
-    const res = await fetch(`${PAYROLL_API_BASE}/onboarding/list?project=${encodeURIComponent(projectName)}`);
-    const data = await res.json();
+        try {
+          const res = await fetch(`${PAYROLL_API_BASE}/onboarding/list?project=${encodeURIComponent(projectName)}`);
+          const data = await res.json();
 
-    projectEmployees = data.items || data || [];
+          projectEmployees = data.items || data || [];
 
-    // Sort by employeeCode in ascending order
-    projectEmployees.sort((a, b) => {
-      const codeA = parseInt(String(a.employeeCode || '').trim(), 10) || 0;
-      const codeB = parseInt(String(b.employeeCode || '').trim(), 10) || 0;
-      return codeA - codeB;
-    });
+          // Sort by employeeCode in ascending order
+          projectEmployees.sort((a, b) => {
+            const codeA = parseInt(String(a.employeeCode || '').trim(), 10) || 0;
+            const codeB = parseInt(String(b.employeeCode || '').trim(), 10) || 0;
+            return codeA - codeB;
+          });
 
-    displayEmployeeSelection(projectEmployees);
-  } catch (err) {
-    console.error(err);
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 60px; color: #e74c3c; background: white; border-radius: 12px;">Error loading employees.</td></tr>';
-  }
-}
+          displayEmployeeSelection(projectEmployees);
+        } catch (err) {
+          console.error(err);
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 60px; color: #e74c3c; background: white; border-radius: 12px;">Error loading employees.</td></tr>';
+        }
+      }
 
       function filterEmployeeSelection() {
         const q = document.getElementById("selectionEmployeeSearch").value.toLowerCase();
@@ -2831,7 +2853,7 @@ async function loadEmployeesForSelection(projectName) {
         Array.from(tbody.querySelectorAll('tr')).forEach(row => {
           if (row.cells.length === 1 && row.cells[0].colSpan > 1) return; // placeholder
           const empCode = row.getAttribute('data-employee-code') ||
-                          row.children[2]?.innerText?.trim() || '';
+            row.children[2]?.innerText?.trim() || '';
           if (!_selectedEmployeeCodes.has(empCode)) return; // not selected — stay locked
 
           row.setAttribute('data-editing', 'true');
@@ -2900,7 +2922,7 @@ async function loadEmployeesForSelection(projectName) {
         // Collect field data generically from each editing row
         const records = editingRows.map(row => {
           const empCode = row.getAttribute('data-employee-code') ||
-                          row.children[2]?.innerText?.trim() || '';
+            row.children[2]?.innerText?.trim() || '';
           const empName = row.children[1]?.innerText?.trim() || '';
           const fields = {};
           row.querySelectorAll('input:not([type="checkbox"]), select, textarea').forEach(el => {

@@ -481,6 +481,45 @@ const downloadExtraDoc = async (req, res) => {
   }
 };
 
+// ─── UPDATE APPLICATION STATUS ────────────────────────────────────────────────
+const updateApplicationStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+    
+    if (!["new", "reviewed", "shortlisted", "hired", "rejected"].includes(status)) {
+      return res.status(400).json({ success: false, message: "Invalid status" });
+    }
+
+    const app = await JobApplication.findById(id);
+    if (!app) return res.status(404).json({ success: false, message: "Application not found" });
+
+    // Authorization check
+    const user = req.user;
+    const vacancy = await JobVacancy.findById(app.vacancyId);
+    if (vacancy) {
+      const userName = user.fullName || user.name || user.employeeName || "";
+      const userEmail = (user.email || "").toLowerCase();
+      const isOwner = vacancy.postedBy?.toString() === user._id.toString();
+      const isHrSpoc = (vacancy.hrSpoc || "").toLowerCase().includes(userName.toLowerCase()) || 
+                       (vacancy.hrSpoc || "").toLowerCase().includes(userEmail);
+      const isPostedByName = (vacancy.postedByName || "").toLowerCase() === userName.toLowerCase();
+      
+      if (!isOwner && !isHrSpoc && !isPostedByName && user.employeeType !== 'Admin' && user.employeeType !== 'System Admin') {
+        return res.status(403).json({ success: false, message: "Permission denied to update status" });
+      }
+    }
+
+    app.status = status;
+    await app.save();
+
+    res.json({ success: true, message: "Application status updated successfully", status: app.status });
+  } catch (err) {
+    console.error("updateApplicationStatus error:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 module.exports = {
   postVacancy,
   listVacancies,
@@ -492,4 +531,5 @@ module.exports = {
   getApplication,
   downloadResume,
   downloadExtraDoc,
+  updateApplicationStatus,
 };
