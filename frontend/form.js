@@ -4320,6 +4320,17 @@ function addCandidate(data = {}) {
   updateCandidateDesignationDropdowns();
 }
 
+function calculateAgeFromDob(dob) {
+  if (!dob) return "";
+  const birthDate = new Date(dob);
+  if (isNaN(birthDate)) return "";
+  const today = new Date();
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const m = today.getMonth() - birthDate.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
+  return age;
+}
+
 async function fetchShortlistedByName(query, suggestionBox, candidateDiv) {
   let rawProjectName = document.getElementById("projectName")?.value?.trim() || "";
   let projectName = rawProjectName;
@@ -4382,6 +4393,10 @@ async function fetchShortlistedByName(query, suggestionBox, candidateDiv) {
         inputs[6].value = applicant.currentEmployer || "";  // Current Company
         inputs[7].value = applicant.currentDesignation || ""; // Current Designation
         inputs[8].value = applicant.currentCtc      || "";  // Annual Salary
+        
+        if (inputs[11] !== undefined) {
+          inputs[11].value = calculateAgeFromDob(applicant.dob);
+        }
         
         // Set designation dropdown
         const desigSelect = candidateDiv.querySelector(".designation-select");

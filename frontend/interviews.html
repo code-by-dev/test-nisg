@@ -243,6 +243,7 @@
               <option value="Pending">Pending</option>
               <option value="Accepted">Accepted</option>
               <option value="Declined">Declined</option>
+              <option value="Hired">Hired</option>
             </select>
             <button onclick="clearFilters()" style="padding: 8px 10px; font-size: 12px; cursor: pointer;">
               Clear
@@ -669,6 +670,7 @@
         let statusColor = "black";
         if (i.status === "Accepted") statusColor = "green";
         if (i.status === "Declined") statusColor = "red";
+        if (i.status === "Hired") statusColor = "#2e7d32";
 
         // Find the original allInterviews index for action handling
         const origIdx = allInterviews.findIndex(a =>
@@ -697,6 +699,7 @@
                 `<button onclick="handleAction('send', ${origIdx})" style="padding: 4px 8px; font-size: 11px; cursor: pointer; background: #006db7; color: #fff; border: none; border-radius: 4px;">📧 Send Email</button>` : 
                 `<span style="color:#aaa;font-size:11px; text-align: center; border: 1px dashed #ddd; border-radius: 4px; padding: 2px;">No access</span>`;
             })()}
+            <button onclick="handleAction('hire', ${origIdx})" style="padding: 4px 8px; font-size: 11px; cursor: pointer; background: #2e7d32; color: #fff; border: none; border-radius: 4px;">✅ Hire</button>
           </div>
         </td>
 
@@ -727,6 +730,42 @@
 
       if (action === "send") {
         sendEmail(item);
+      }
+
+      if (action === "hire") {
+        if (!confirm(`Mark ${item.name} as Hired?`)) return;
+        
+        try {
+          const res = await fetch(`${API_BASE}/interviews/${item._id}/candidates/${item.candidateId}/status`, {
+            method: "PATCH",
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ status: "Hired" })
+          });
+          const result = await res.json();
+          if (res.ok) {
+            // Update local state
+            allInterviews[currIndex].status = "Hired";
+            renderCandidatesTable();
+            if (typeof showToast === "function") {
+              showToast("✅ Candidate has been marked as Hired!");
+            } else {
+              alert("✅ Candidate has been marked as Hired!");
+            }
+          } else {
+            if (typeof showToast === "function") {
+              showToast("❌ Failed to update status: " + (result.message || "Unknown error"));
+            } else {
+              alert("❌ Failed to update status: " + (result.message || "Unknown error"));
+            }
+          }
+        } catch (err) {
+          console.error("[Hire] Error:", err);
+          if (typeof showToast === "function") {
+            showToast("❌ Network error. Please try again.");
+          } else {
+            alert("❌ Network error. Please try again.");
+          }
+        }
       }
     }
 
@@ -1101,6 +1140,27 @@ ${data.mobileNumber || "N/A"}
 
     function closeDetailModal() {
       document.getElementById("detailViewModal").style.display = "none";
+    }
+
+    function showToast(message) {
+      const existing = document.getElementById("hireToast");
+      if (existing) existing.remove();
+
+      const toast = document.createElement("div");
+      toast.id = "hireToast";
+      toast.textContent = message;
+      toast.style.cssText = `
+        position: fixed; bottom: 30px; right: 30px; z-index: 9999;
+        background: #2e7d32; color: #fff; padding: 14px 22px;
+        border-radius: 10px; font-size: 14px; font-weight: 600;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        transition: opacity 0.4s ease;
+      `;
+      document.body.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 400);
+      }, 3500);
     }
   </script>
 

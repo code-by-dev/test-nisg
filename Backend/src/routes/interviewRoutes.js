@@ -1,6 +1,6 @@
 const express = require("express");
 
-const { createInterview, listInterviews, updateCandidateStatus, getInterviewActionPage, updateInterview, deleteInterview } = require("../controllers/interviewController");
+const { createInterview, listInterviews, updateCandidateStatus, updateCandidateStatusById, getInterviewActionPage, updateInterview, deleteInterview } = require("../controllers/interviewController");
 
 const router = express.Router();
 

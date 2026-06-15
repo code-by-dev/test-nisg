@@ -43,7 +43,7 @@ async function updateCandidateStatus(req, res) {
     const { email } = req.params;
     const { status } = req.body;
 
-    if (!["Accepted", "Declined"].includes(status)) {
+    if (!["Accepted", "Declined", "Hired"].includes(status)) {
       return res.status(400).json({ success: false, message: "Invalid status" });
     }
 
@@ -52,7 +52,9 @@ async function updateCandidateStatus(req, res) {
       return res.status(404).json({ success: false, message: "Interview not found" });
     }
 
-    const candidate = interview.candidates.find(c => c.email === email);
+    const candidate = interview.candidates.find(
+      c => c.email === email || c._id.toString() === email
+    );
     if (!candidate) {
       return res.status(404).json({ success: false, message: "Candidate not found in this interview" });
     }
@@ -64,6 +66,33 @@ async function updateCandidateStatus(req, res) {
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false, message: "Error updating status", error: err.message });
+  }
+}
+
+async function updateCandidateStatusById(req, res) {
+  try {
+    const { id, candidateId } = req.params;
+    const { status } = req.body;
+
+    const interview = await Interview.findById(id);
+    if (!interview) {
+      return res.status(404).json({ success: false, message: "Interview not found" });
+    }
+
+    const candidate = interview.candidates.find(
+      c => c._id.toString() === candidateId
+    );
+    if (!candidate) {
+      return res.status(404).json({ success: false, message: "Candidate not found in this interview" });
+    }
+
+    candidate.status = status;
+    await interview.save();
+
+    return res.json({ success: true, message: "Status updated", status });
+  } catch (err) {
+    console.error("[PATCH candidate status]", err);
+    return res.status(500).json({ success: false, message: err.message });
   }
 }
 
@@ -221,6 +250,7 @@ module.exports = {
   createInterview,
   listInterviews,
   updateCandidateStatus,
+  updateCandidateStatusById,
   getInterviewActionPage,
   updateInterview,
   deleteInterview
