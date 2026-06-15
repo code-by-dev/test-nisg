@@ -1,3 +1,4 @@
+const mongoose    = require("mongoose");
 const crypto      = require("crypto");
 const path        = require("path");
 const fs          = require("fs");
@@ -6,6 +7,7 @@ const JobApplication = require("../models/JobApplication");
 const Project     = require("../models/Project");
 const MongoFile   = require("../models/MongoFile");
 const { saveFileToMongo } = require("../config/multer");
+const { openDownloadStream } = require("../utils/gridfsUtils");
 
 // ─── POST VACANCY ──────────────────────────────────────────────────────────────
 // Called when HR clicks "Post to Website" in onboarding form
@@ -355,12 +357,38 @@ const downloadResume = async (req, res) => {
       const mongoId = app.resumePath.replace("mongofile:", "");
       const mongoFile = await MongoFile.findById(mongoId);
 
-      if (mongoFile) {
+      if (mongoFile && mongoFile.gridfsId) {
         const filename = app.resumeFileName || mongoFile.originalName || "resume.pdf";
         res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(filename)}"`);
         res.setHeader("Content-Type", mongoFile.mimeType);
         res.setHeader("Content-Length", mongoFile.size);
-        return res.send(mongoFile.data);
+        
+        try {
+          const downloadStream = openDownloadStream(mongoFile.gridfsId);
+          downloadStream.on("error", (error) => {
+            console.error("GridFS download error:", error);
+            if (!res.headersSent) {
+              res.status(500).json({ success: false, message: "Error reading file from database" });
+            }
+          });
+          return downloadStream.pipe(res);
+        } catch (streamErr) {
+          console.error("GridFS stream error:", streamErr);
+          return res.status(500).json({ success: false, message: "Error opening file stream" });
+        }
+      } else {
+        // Fallback for un-migrated files: fetch raw document from MongoDB to access the removed 'data' field
+        const rawDoc = await mongoose.connection.db.collection('mongofiles').findOne({ _id: mongoFile._id });
+        if (rawDoc && rawDoc.data) {
+          const filename = app.resumeFileName || mongoFile.originalName || "resume.pdf";
+          res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(filename)}"`);
+          res.setHeader("Content-Type", mongoFile.mimeType);
+          
+          // Mongoose buffers in raw documents are often stored as Binary objects. 
+          const buffer = Buffer.isBuffer(rawDoc.data) ? rawDoc.data : (rawDoc.data.buffer || rawDoc.data);
+          res.setHeader("Content-Length", buffer.length);
+          return res.send(buffer);
+        }
       }
 
       return res.status(404).json({ success: false, message: "Resume file not found in database" });
@@ -456,12 +484,36 @@ const downloadExtraDoc = async (req, res) => {
       const mongoId = doc.path.replace("mongofile:", "");
       const mongoFile = await MongoFile.findById(mongoId);
 
-      if (mongoFile) {
+      if (mongoFile && mongoFile.gridfsId) {
         const filename = doc.fileName || mongoFile.originalName || "document";
         res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(filename)}"`);
         res.setHeader("Content-Type", mongoFile.mimeType);
         res.setHeader("Content-Length", mongoFile.size);
-        return res.send(mongoFile.data);
+        
+        try {
+          const downloadStream = openDownloadStream(mongoFile.gridfsId);
+          downloadStream.on("error", (error) => {
+            console.error("GridFS download error:", error);
+            if (!res.headersSent) {
+              res.status(500).json({ success: false, message: "Error reading file from database" });
+            }
+          });
+          return downloadStream.pipe(res);
+        } catch (streamErr) {
+          console.error("GridFS stream error:", streamErr);
+          return res.status(500).json({ success: false, message: "Error opening file stream" });
+        }
+      } else {
+        const rawDoc = await mongoose.connection.db.collection('mongofiles').findOne({ _id: mongoFile._id });
+        if (rawDoc && rawDoc.data) {
+          const filename = doc.fileName || mongoFile.originalName || "document";
+          res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(filename)}"`);
+          res.setHeader("Content-Type", mongoFile.mimeType);
+          
+          const buffer = Buffer.isBuffer(rawDoc.data) ? rawDoc.data : (rawDoc.data.buffer || rawDoc.data);
+          res.setHeader("Content-Length", buffer.length);
+          return res.send(buffer);
+        }
       }
 
       return res.status(404).json({ success: false, message: "Document file not found in database" });

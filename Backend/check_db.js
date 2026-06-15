@@ -1,20 +1,34 @@
-const fs = require("fs");
-const path = require("path");
-require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
-const mongoose = require("mongoose");
-const Invoice = require("./src/models/Invoice");
+const mongoose = require('mongoose');
+require('dotenv').config({ path: '../.env' });
 
-async function check() {
-  const uri = process.env.MONGO_URI || "mongodb://localhost:27017/saral";
-  await mongoose.connect(uri);
-  console.log("Connected to DB:", uri);
-  const invoices = await Invoice.find().sort({ createdAt: -1 });
-  console.log(`Found ${invoices.length} invoices`);
-  invoices.forEach((inv, i) => {
-    console.log(`\nInvoice ${i + 1}: Project ${inv.projectName}, Month ${inv.month}`);
-    console.log("AnnexureData:", JSON.stringify(inv.annexureData, null, 2));
-  });
-  await mongoose.disconnect();
+async function main() {
+  try {
+    await mongoose.connect(process.env.MONGO_URI || process.env.MONGODB_URI);
+    const db = mongoose.connection.db;
+    
+    const app = await db.collection('jobapplications').findOne({_id: new mongoose.Types.ObjectId('6a2fe6c9d0e27b2c30379c12')});
+    if (!app) {
+      console.log('Application not found');
+      return;
+    }
+    console.log('Resume Path:', app.resumePath);
+    
+    if (app.resumePath && app.resumePath.startsWith('mongofile:')) {
+      const mId = app.resumePath.replace('mongofile:', '');
+      const doc = await MongoFile.findById(mId);
+      console.log('Doc get data:', !!doc.get('data'), 'typeof:', typeof doc.get('data'));
+      
+      if (mFile.gridfsId) {
+        const gridFile = await db.collection('documents.files').findOne({_id: mFile.gridfsId});
+        console.log('GridFS file exists?', !!gridFile);
+        if (gridFile) console.log('GridFS file length:', gridFile.length);
+      }
+    }
+  } catch (err) {
+    console.error(err);
+  } finally {
+    mongoose.disconnect();
+  }
 }
 
-check();
+main();
