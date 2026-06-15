@@ -1,30 +1,54 @@
-const { v4: uuidv4 } = require("uuid");
-const MongoFile = require("../models/MongoFile");
-const FileUpload = require("../models/FileUpload");
+/**
+ * fileController.js
+ * ─────────────────────────────────────────────────────────────────────────────
+ * Thin HTTP controller layer — validates requests, delegates to fileService,
+ * and returns structured JSON responses with correct HTTP status codes.
+ *
+ * All binary I/O (GridFS streaming) lives in fileService / gridfsUtils.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
+"use strict";
+
 const User = require("../models/User");
+const { CONFIG, validateUploadedFile } = require("../config/multer");
 const {
-  validateUploadedFile,
-  calculateFileHash,
-  CONFIG,
-} = require("../config/multer");
+  uploadFileService,
+  streamFileService,
+  getFileMetadataService,
+  listUserFilesService,
+  listAllFilesService,
+  deleteFileService,
+  getFileStatisticsService,
+  isValidObjectId,
+} = require("../services/fileService");
 
-// ===========================
-// UPLOAD FILE → MongoDB
-// ===========================
+// ─────────────────────────────────────────────
+// Helper: send a service-layer error as an HTTP response
+// ─────────────────────────────────────────────
 
+function sendError(res, error, fallbackStatus = 500) {
+  const status = error.statusCode || fallbackStatus;
+  return res.status(status).json({
+    success: false,
+    message: error.message || "An unexpected error occurred",
+  });
+}
+
+// ─────────────────────────────────────────────
+// POST /upload
+// ─────────────────────────────────────────────
+
+/**
+ * Upload a file: validate → stream to GridFS → save MongoFile metadata.
+ */
 const uploadFile = async (req, res) => {
   try {
-    const { category, relatedEntityType, relatedEntityId, allowedRoles, notes } =
-      req.body;
-
     if (!req.file) {
-      return res.status(400).json({
-        success: false,
-        message: "No file uploaded",
-      });
+      return res.status(400).json({ success: false, message: "No file uploaded" });
     }
 
-    // Validate uploaded file
+    // Run multer-level validation
     const validationErrors = validateUploadedFile(req.file);
     if (validationErrors.length > 0) {
       return res.status(400).json({
@@ -34,7 +58,9 @@ const uploadFile = async (req, res) => {
       });
     }
 
-    // Validate category
+    const { category, relatedEntityType, relatedEntityId, notes } = req.body;
+
+    // Validate category if provided
     if (category && !CONFIG.CATEGORIES.includes(category.toLowerCase())) {
       return res.status(400).json({
         success: false,
@@ -42,464 +68,230 @@ const uploadFile = async (req, res) => {
       });
     }
 
-    // Get user details
+    // Fetch full user record for metadata
     const user = await User.findById(req.user._id);
     if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: "User not found",
-      });
+      return res.status(401).json({ success: false, message: "User not found" });
     }
 
-    // Save file to MongoDB
-    const mongoFile = new MongoFile({
-      originalName: req.file.originalname,
-      mimeType: req.file.mimetype,
-      size: req.file.size,
-      data: req.file.buffer,
+    const saved = await uploadFileService(req.file, {
       category: (category || "other").toLowerCase(),
-      uploadedBy: user._id,
+      uploadedBy: user,
       relatedEntityType: relatedEntityType || "Other",
       relatedEntityId: relatedEntityId || null,
-      metadata: {
-        fileHash: calculateFileHash(req.file.buffer),
-        uploadedByName: user.employeeName,
-        uploadedByEmail: user.email,
-        uploadedByRole: user.employeeType,
-        ipAddress: req.ip || req.connection.remoteAddress,
-        userAgent: req.get("user-agent"),
-        notes: notes || "",
-      },
+      notes: notes || "",
+      ipAddress: req.ip || req.connection?.remoteAddress || "",
+      userAgent: req.get("user-agent") || "",
     });
 
-    const savedFile = await mongoFile.save();
-
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
-      message: "File uploaded successfully",
+      message: "File uploaded successfully to GridFS",
       data: {
-        fileId: savedFile._id,
-        originalFileName: savedFile.originalName,
-        fileType: savedFile.mimeType,
-        fileSize: savedFile.size,
-        fileSizeReadable: savedFile.sizeReadable,
-        category: savedFile.category,
-        status: "active",
-        uploadedAt: savedFile.createdAt,
-        _id: savedFile._id,
+        fileId: saved._id,
+        originalFileName: saved.originalName,
+        mimeType: saved.mimeType,
+        fileSize: saved.size,
+        fileSizeReadable: saved.sizeReadable,
+        category: saved.category,
+        gridfsId: saved.gridfsId,
+        uploadedAt: saved.createdAt,
       },
     });
   } catch (error) {
-    console.error("File upload error:", error);
-    res.status(500).json({
-      success: false,
-      message: "File upload failed",
-      error: error.message,
-    });
+    console.error("[fileController] uploadFile error:", error);
+    return sendError(res, error);
   }
 };
 
-// ===========================
-// DOWNLOAD FILE (attachment)
-// ===========================
+// ─────────────────────────────────────────────
+// GET /files/:id/download
+// ─────────────────────────────────────────────
 
+/**
+ * Download a file as an attachment (triggers browser Save-As dialog).
+ * Streams directly from GridFS — never loads entire file into memory.
+ */
 const downloadFile = async (req, res) => {
   try {
-    const { fileId } = req.params;
+    const fileId = req.params.id || req.params.fileId;
 
     if (!fileId) {
-      return res.status(400).json({
-        success: false,
-        message: "File ID is required",
-      });
+      return res.status(400).json({ success: false, message: "File ID is required" });
     }
 
-    // Try MongoDB first
-    const mongoFile = await MongoFile.findById(fileId);
-
-    if (mongoFile) {
-      res.setHeader(
-        "Content-Disposition",
-        `attachment; filename="${encodeURIComponent(mongoFile.originalName)}"`
-      );
-      res.setHeader("Content-Type", mongoFile.mimeType);
-      res.setHeader("Content-Length", mongoFile.size);
-      res.setHeader("X-Content-Type-Options", "nosniff");
-      res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-      return res.send(mongoFile.data);
+    if (!isValidObjectId(fileId)) {
+      return res.status(400).json({ success: false, message: "Invalid file ID format" });
     }
 
-    // Fallback: try old FileUpload system
-    const oldFile = await FileUpload.findOne({
-      $or: [{ fileId: fileId }, { _id: fileId }],
-      status: { $ne: "deleted" },
-    });
-
-    if (!oldFile) {
-      return res.status(404).json({
-        success: false,
-        message: "File not found",
-      });
-    }
-
-    // Old disk-based file — try to serve from disk
-    const fs = require("fs");
-    const path = require("path");
-    const diskPath = path.join(__dirname, "..", "..", "uploads", oldFile.filePath);
-
-    if (fs.existsSync(diskPath)) {
-      res.setHeader(
-        "Content-Disposition",
-        `attachment; filename="${encodeURIComponent(oldFile.originalFileName)}"`
-      );
-      res.setHeader("Content-Type", oldFile.mimeType);
-      return res.sendFile(diskPath);
-    }
-
-    return res.status(404).json({
-      success: false,
-      message: "File not found on disk or in database",
-    });
+    await streamFileService(fileId, res, "attachment");
   } catch (error) {
-    console.error("File download error:", error);
+    console.error("[fileController] downloadFile error:", error);
     if (!res.headersSent) {
-      res.status(500).json({
-        success: false,
-        message: "Download failed",
-        error: error.message,
-      });
+      return sendError(res, error);
     }
   }
 };
 
-// ===========================
-// VIEW FILE (inline in browser)
-// ===========================
+// ─────────────────────────────────────────────
+// GET /files/:id/view
+// ─────────────────────────────────────────────
 
+/**
+ * View a file inline in the browser (PDF, image, etc.).
+ * Authenticated + any logged-in HR user can view.
+ * Streams directly from GridFS.
+ */
 const viewFile = async (req, res) => {
   try {
-    const { fileId } = req.params;
+    const fileId = req.params.id || req.params.fileId;
 
     if (!fileId) {
-      return res.status(400).json({
-        success: false,
-        message: "File ID is required",
-      });
+      return res.status(400).json({ success: false, message: "File ID is required" });
     }
 
-    const mongoFile = await MongoFile.findById(fileId);
-
-    if (mongoFile) {
-      // Inline disposition — opens in browser for PDFs, images, etc.
-      res.setHeader(
-        "Content-Disposition",
-        `inline; filename="${encodeURIComponent(mongoFile.originalName)}"`
-      );
-      res.setHeader("Content-Type", mongoFile.mimeType);
-      res.setHeader("Content-Length", mongoFile.size);
-      res.setHeader("X-Content-Type-Options", "nosniff");
-      res.setHeader("Cache-Control", "public, max-age=3600");
-      return res.send(mongoFile.data);
+    if (!isValidObjectId(fileId)) {
+      return res.status(400).json({ success: false, message: "Invalid file ID format" });
     }
 
-    // Fallback for old files on disk
-    const fs = require("fs");
-    const path = require("path");
-    const oldFile = await FileUpload.findOne({
-      $or: [{ fileId: fileId }, { _id: fileId }],
-      status: { $ne: "deleted" },
-    });
-
-    if (oldFile) {
-      const diskPath = path.join(__dirname, "..", "..", "uploads", oldFile.filePath);
-      if (fs.existsSync(diskPath)) {
-        res.setHeader("Content-Type", oldFile.mimeType);
-        res.setHeader(
-          "Content-Disposition",
-          `inline; filename="${encodeURIComponent(oldFile.originalFileName)}"`
-        );
-        return res.sendFile(diskPath);
-      }
-    }
-
-    return res.status(404).json({
-      success: false,
-      message: "File not found",
-    });
+    await streamFileService(fileId, res, "inline");
   } catch (error) {
-    console.error("File view error:", error);
+    console.error("[fileController] viewFile error:", error);
     if (!res.headersSent) {
-      res.status(500).json({
-        success: false,
-        message: "View failed",
-        error: error.message,
-      });
+      return sendError(res, error);
     }
   }
 };
 
-// ===========================
-// DELETE FILE
-// ===========================
+// ─────────────────────────────────────────────
+// DELETE /files/:id
+// ─────────────────────────────────────────────
 
+/**
+ * Delete a file: removes from GridFS first, then deletes MongoFile metadata.
+ */
 const deleteFile = async (req, res) => {
   try {
-    const { fileId } = req.params;
+    const fileId = req.params.id || req.params.fileId;
 
     if (!fileId) {
-      return res.status(400).json({
-        success: false,
-        message: "File ID is required",
-      });
+      return res.status(400).json({ success: false, message: "File ID is required" });
     }
 
-    // Try MongoDB
-    const mongoFile = await MongoFile.findById(fileId);
-    if (mongoFile) {
-      await MongoFile.findByIdAndDelete(fileId);
-      return res.json({ success: true, message: "File deleted successfully" });
+    if (!isValidObjectId(fileId)) {
+      return res.status(400).json({ success: false, message: "Invalid file ID format" });
     }
 
-    // Fallback: old system soft delete
-    const oldFile = await FileUpload.findOne({
-      $or: [{ fileId: fileId }, { _id: fileId }],
-      status: { $ne: "deleted" },
-    });
+    await deleteFileService(fileId, req.user._id.toString());
 
-    if (!oldFile) {
-      return res.status(404).json({
-        success: false,
-        message: "File not found or already deleted",
-      });
-    }
-
-    oldFile.status = "deleted";
-    oldFile.deletedAt = new Date();
-    oldFile.deletedBy = req.user._id;
-    await oldFile.save();
-
-    res.json({ success: true, message: "File deleted successfully" });
+    return res.json({ success: true, message: "File deleted successfully" });
   } catch (error) {
-    console.error("File deletion error:", error);
-    res.status(500).json({
-      success: false,
-      message: "File deletion failed",
-      error: error.message,
-    });
+    console.error("[fileController] deleteFile error:", error);
+    return sendError(res, error);
   }
 };
 
-// ===========================
-// GET FILE DETAILS
-// ===========================
+// ─────────────────────────────────────────────
+// GET /files/:id
+// ─────────────────────────────────────────────
 
+/**
+ * Get metadata for a single file (no binary data in response).
+ */
 const getFileDetails = async (req, res) => {
   try {
-    const { fileId } = req.params;
+    const fileId = req.params.id || req.params.fileId;
 
     if (!fileId) {
-      return res.status(400).json({
-        success: false,
-        message: "File ID is required",
-      });
+      return res.status(400).json({ success: false, message: "File ID is required" });
     }
 
-    // Try MongoDB first (exclude data field for performance)
-    const mongoFile = await MongoFile.findById(fileId)
-      .select("-data")
-      .populate("uploadedBy", "employeeName email");
-
-    if (mongoFile) {
-      return res.json({
-        success: true,
-        data: {
-          fileId: mongoFile._id,
-          originalFileName: mongoFile.originalName,
-          fileType: mongoFile.mimeType,
-          fileSize: mongoFile.size,
-          fileSizeReadable: mongoFile.sizeReadable,
-          category: mongoFile.category,
-          uploadedAt: mongoFile.createdAt,
-          uploadedBy: mongoFile.uploadedBy?.employeeName || "Unknown",
-          status: "active",
-        },
-      });
-    }
-
-    // Fallback
-    const oldFile = await FileUpload.findOne({
-      $or: [{ fileId: fileId }, { _id: fileId }],
-      status: { $ne: "deleted" },
-    });
-
-    if (!oldFile) {
-      return res.status(404).json({ success: false, message: "File not found" });
-    }
-
-    res.json({
-      success: true,
-      data: {
-        fileId: oldFile.fileId,
-        originalFileName: oldFile.originalFileName,
-        fileType: oldFile.fileType,
-        fileSize: oldFile.fileSize,
-        category: oldFile.category,
-        uploadedAt: oldFile.createdAt,
-        uploadedBy: oldFile.uploadedByName,
-        status: oldFile.status,
-      },
-    });
+    const data = await getFileMetadataService(fileId);
+    return res.json({ success: true, data });
   } catch (error) {
-    console.error("Get file details error:", error);
-    res.status(500).json({
-      success: false,
-      message: "Failed to retrieve file details",
-      error: error.message,
-    });
+    console.error("[fileController] getFileDetails error:", error);
+    return sendError(res, error);
   }
 };
 
-// ===========================
-// LIST USER FILES
-// ===========================
+// ─────────────────────────────────────────────
+// GET /files/my-files
+// ─────────────────────────────────────────────
 
+/**
+ * List files uploaded by the currently authenticated user.
+ */
 const listUserFiles = async (req, res) => {
   try {
-    const { category, limit = 50, skip = 0 } = req.query;
-    const userId = req.user._id;
+    const { category, limit, skip } = req.query;
 
-    const query = { uploadedBy: userId };
+    const result = await listUserFilesService(req.user._id, {
+      category,
+      limit: limit ? parseInt(limit, 10) : 50,
+      skip: skip ? parseInt(skip, 10) : 0,
+    });
 
-    if (category && CONFIG.CATEGORIES.includes(category.toLowerCase())) {
-      query.category = category.toLowerCase();
-    }
-
-    const files = await MongoFile.find(query)
-      .select("-data")
-      .sort({ createdAt: -1 })
-      .limit(parseInt(limit))
-      .skip(parseInt(skip));
-
-    const total = await MongoFile.countDocuments(query);
-
-    res.json({
+    return res.json({
       success: true,
-      data: files.map((f) => ({
-        fileId: f._id,
-        originalFileName: f.originalName,
-        mimeType: f.mimeType,
-        fileSize: f.size,
-        fileSizeReadable: f.sizeReadable,
-        category: f.category,
-        createdAt: f.createdAt,
-      })),
-      pagination: {
-        total,
-        limit: parseInt(limit),
-        skip: parseInt(skip),
-        pages: Math.ceil(total / parseInt(limit)),
-      },
+      data: result.files,
+      pagination: result.pagination,
     });
   } catch (error) {
-    console.error("List files error:", error);
-    res.status(500).json({
-      success: false,
-      message: "Failed to list files",
-      error: error.message,
-    });
+    console.error("[fileController] listUserFiles error:", error);
+    return sendError(res, error);
   }
 };
 
-// ===========================
-// LIST ALL FILES (HR ADMIN ONLY)
-// ===========================
+// ─────────────────────────────────────────────
+// GET /files/all-files  (HR Admin / System Admin only)
+// ─────────────────────────────────────────────
 
+/**
+ * List all files across all users. Protected by authorizeHRAdmin middleware
+ * in the route layer.
+ */
 const listAllFiles = async (req, res) => {
   try {
-    const { category, limit = 50, skip = 0, uploadedBy } = req.query;
+    const { category, uploadedBy, limit, skip } = req.query;
 
-    const query = {};
+    const result = await listAllFilesService({
+      category,
+      uploadedBy,
+      limit: limit ? parseInt(limit, 10) : 50,
+      skip: skip ? parseInt(skip, 10) : 0,
+    });
 
-    if (category && CONFIG.CATEGORIES.includes(category.toLowerCase())) {
-      query.category = category.toLowerCase();
-    }
-
-    if (uploadedBy) {
-      query.uploadedBy = uploadedBy;
-    }
-
-    const files = await MongoFile.find(query)
-      .select("-data")
-      .populate("uploadedBy", "employeeName email")
-      .sort({ createdAt: -1 })
-      .limit(parseInt(limit))
-      .skip(parseInt(skip));
-
-    const total = await MongoFile.countDocuments(query);
-
-    res.json({
+    return res.json({
       success: true,
-      data: files.map((f) => ({
-        fileId: f._id,
-        originalFileName: f.originalName,
-        mimeType: f.mimeType,
-        fileSize: f.size,
-        fileSizeReadable: f.sizeReadable,
-        category: f.category,
-        uploadedBy: f.uploadedBy,
-        createdAt: f.createdAt,
-      })),
-      pagination: {
-        total,
-        limit: parseInt(limit),
-        skip: parseInt(skip),
-        pages: Math.ceil(total / parseInt(limit)),
-      },
+      data: result.files,
+      pagination: result.pagination,
     });
   } catch (error) {
-    console.error("List all files error:", error);
-    res.status(500).json({
-      success: false,
-      message: "Failed to list files",
-      error: error.message,
-    });
+    console.error("[fileController] listAllFiles error:", error);
+    return sendError(res, error);
   }
 };
 
-// ===========================
-// GET FILE STATISTICS
-// ===========================
+// ─────────────────────────────────────────────
+// GET /files/statistics
+// ─────────────────────────────────────────────
 
+/**
+ * Aggregate file statistics for the authenticated user.
+ */
 const getFileStatistics = async (req, res) => {
   try {
-    const userId = req.user._id;
-
-    const stats = {
-      totalFiles: await MongoFile.countDocuments({ uploadedBy: userId }),
-      byCategory: await MongoFile.aggregate([
-        { $match: { uploadedBy: userId } },
-        { $group: { _id: "$category", count: { $sum: 1 } } },
-      ]),
-      totalSize: await MongoFile.aggregate([
-        { $match: { uploadedBy: userId } },
-        { $group: { _id: null, total: { $sum: "$size" } } },
-      ]),
-      recentFiles: await MongoFile.find({ uploadedBy: userId })
-        .select("-data")
-        .sort({ createdAt: -1 })
-        .limit(5),
-    };
-
-    res.json({ success: true, data: stats });
+    const stats = await getFileStatisticsService(req.user._id.toString());
+    return res.json({ success: true, data: stats });
   } catch (error) {
-    console.error("Get statistics error:", error);
-    res.status(500).json({
-      success: false,
-      message: "Failed to get statistics",
-      error: error.message,
-    });
+    console.error("[fileController] getFileStatistics error:", error);
+    return sendError(res, error);
   }
 };
+
+// ─────────────────────────────────────────────
+// Exports
+// ─────────────────────────────────────────────
 
 module.exports = {
   uploadFile,

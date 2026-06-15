@@ -1,13 +1,33 @@
+/**
+ * multer.js
+ * ─────────────────────────────────────────────────────────────────────────────
+ * Multer configuration + upload helpers.
+ *
+ * Storage:
+ *   memoryStorage() is kept so the file buffer is available in req.file.buffer
+ *   for validation (hash, size) before being streamed into GridFS.
+ *
+ * saveFileToMongo():
+ *   The public API is unchanged so that other controllers (onboarding, profile,
+ *   etc.) that call saveFileToMongo() need NO code changes.
+ *   Internally it now delegates to gridfsUtils + MongoFile metadata save
+ *   instead of storing raw Buffer inside a MongoFile document.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
+"use strict";
+
 const multer = require("multer");
 const path = require("path");
 const crypto = require("crypto");
+const mongoose = require("mongoose");
 const MongoFile = require("../models/MongoFile");
+const { saveBufferToGridFS } = require("../utils/gridfsUtils");
 
-// ===========================
-// FILE UPLOAD CONFIGURATION
-// ===========================
+// ─────────────────────────────────────────────
+// Allowed file types
+// ─────────────────────────────────────────────
 
-// Allowed file types with MIME type validation
 const ALLOWED_FILE_TYPES = {
   pdf: { mimeType: "application/pdf", ext: ".pdf" },
   doc: { mimeType: "application/msword", ext: ".doc" },
@@ -15,6 +35,11 @@ const ALLOWED_FILE_TYPES = {
     mimeType:
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     ext: ".docx",
+  },
+  xlsx: {
+    mimeType:
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ext: ".xlsx",
   },
   jpg: { mimeType: ["image/jpeg"], ext: ".jpg" },
   jpeg: { mimeType: ["image/jpeg"], ext: ".jpeg" },
@@ -29,9 +54,12 @@ const ALLOWED_FILE_TYPES = {
   },
 };
 
+// ─────────────────────────────────────────────
 // Configuration constants
+// ─────────────────────────────────────────────
+
 const CONFIG = {
-  MAX_FILE_SIZE: 10 * 1024 * 1024, // 10MB
+  MAX_FILE_SIZE: 10 * 1024 * 1024, // 10 MB
   ALLOWED_EXTENSIONS: Object.keys(ALLOWED_FILE_TYPES),
   CATEGORIES: [
     "resume",
@@ -46,21 +74,20 @@ const CONFIG = {
   ],
 };
 
-// ===========================
-// MEMORY STORAGE (NO DISK)
-// ===========================
+// ─────────────────────────────────────────────
+// Memory storage — buffer available for GridFS streaming
+// ─────────────────────────────────────────────
 
 const storage = multer.memoryStorage();
 
-// ===========================
-// FILE FILTER VALIDATION
-// ===========================
+// ─────────────────────────────────────────────
+// File filter — extension + MIME + path safety
+// ─────────────────────────────────────────────
 
 const fileFilter = (req, file, cb) => {
   try {
-    // 1. Check file extension
+    // 1. Extension check
     const fileExt = path.extname(file.originalname).toLowerCase().slice(1);
-
     if (!CONFIG.ALLOWED_EXTENSIONS.includes(fileExt)) {
       return cb(
         new Error(
@@ -69,46 +96,40 @@ const fileFilter = (req, file, cb) => {
       );
     }
 
-    // 2. Check MIME type
-    const allowedMimes = ALLOWED_FILE_TYPES[fileExt];
-    if (allowedMimes) {
-      if (typeof allowedMimes.mimeType === "string") {
-        if (file.mimetype !== allowedMimes.mimeType) {
-          return cb(new Error("Invalid file MIME type"));
-        }
-      } else if (Array.isArray(allowedMimes.mimeType)) {
-        if (!allowedMimes.mimeType.includes(file.mimetype)) {
-          return cb(new Error("Invalid file MIME type"));
-        }
+    // 2. MIME type check
+    const allowed = ALLOWED_FILE_TYPES[fileExt];
+    if (allowed) {
+      const mimes = Array.isArray(allowed.mimeType)
+        ? allowed.mimeType
+        : [allowed.mimeType];
+      if (!mimes.includes(file.mimetype)) {
+        return cb(new Error("Invalid file MIME type"));
       }
     }
 
-    // 3. Check filename safety (prevent path traversal)
+    // 3. Path traversal guard
     if (
       file.originalname.includes("..") ||
       file.originalname.includes("/") ||
       file.originalname.includes("\\")
     ) {
-      return cb(new Error("Invalid filename: Path traversal detected"));
+      return cb(new Error("Invalid filename: path traversal detected"));
     }
 
-    // 4. Check for suspicious file content patterns
-    if (
-      file.originalname.match(/\.(exe|bat|cmd|sh|py|rb|jsp|asp|php)$/i)
-    ) {
+    // 4. Executable file guard
+    if (/\.(exe|bat|cmd|sh|py|rb|jsp|asp|php)$/i.test(file.originalname)) {
       return cb(new Error("Executable files are not allowed"));
     }
 
-    // Accept the file
     cb(null, true);
   } catch (error) {
     cb(error);
   }
 };
 
-// ===========================
-// MULTER INSTANCE
-// ===========================
+// ─────────────────────────────────────────────
+// Multer instance
+// ─────────────────────────────────────────────
 
 const upload = multer({
   storage,
@@ -119,67 +140,27 @@ const upload = multer({
   },
 });
 
-// ===========================
-// HELPER: Save file buffer to MongoDB
-// ===========================
+// ─────────────────────────────────────────────
+// Helper: calculate file hash
+// ─────────────────────────────────────────────
 
 /**
- * Save an uploaded file (from req.file or req.files) to MongoDB
- * @param {Object} file - multer file object with .buffer, .originalname, .mimetype, .size
- * @param {Object} options - { category, uploadedBy, relatedEntityType, relatedEntityId, metadata }
- * @returns {Promise<MongoFile>} saved document
- */
-const saveFileToMongo = async (file, options = {}) => {
-  if (!file || !file.buffer) {
-    throw new Error("No file buffer provided");
-  }
-
-  const doc = new MongoFile({
-    originalName: file.originalname,
-    mimeType: file.mimetype,
-    size: file.size,
-    data: file.buffer,
-    category: options.category || "other",
-    uploadedBy: options.uploadedBy || null,
-    relatedEntityType: options.relatedEntityType || "Other",
-    relatedEntityId: options.relatedEntityId || null,
-    metadata: options.metadata || {},
-  });
-
-  return doc.save();
-};
-
-/**
- * Get a file from MongoDB by its _id
- * @param {string} fileId - MongoDB _id
- * @returns {Promise<MongoFile|null>}
- */
-const getFileFromMongo = async (fileId) => {
-  return MongoFile.findById(fileId);
-};
-
-/**
- * Delete a file from MongoDB by its _id
- * @param {string} fileId - MongoDB _id
- * @returns {Promise}
- */
-const deleteFileFromMongo = async (fileId) => {
-  return MongoFile.findByIdAndDelete(fileId);
-};
-
-// ===========================
-// HELPER FUNCTIONS
-// ===========================
-
-/**
- * Calculate SHA256 hash of file buffer
+ * Compute SHA-256 hash of a file buffer.
+ * @param {Buffer} buffer
+ * @returns {string} hex digest
  */
 const calculateFileHash = (buffer) => {
   return crypto.createHash("sha256").update(buffer).digest("hex");
 };
 
+// ─────────────────────────────────────────────
+// Helper: validate uploaded file
+// ─────────────────────────────────────────────
+
 /**
- * Validate uploaded file
+ * Run basic validation on a multer file object.
+ * @param {Object} file - req.file
+ * @returns {string[]} array of error messages (empty = valid)
  */
 const validateUploadedFile = (file) => {
   const errors = [];
@@ -189,8 +170,8 @@ const validateUploadedFile = (file) => {
     return errors;
   }
 
-  if (!file.buffer && !file.path) {
-    errors.push("No file data");
+  if (!file.buffer) {
+    errors.push("No file data (buffer missing)");
   }
 
   if (file.size === 0) {
@@ -199,12 +180,109 @@ const validateUploadedFile = (file) => {
 
   if (file.size > CONFIG.MAX_FILE_SIZE) {
     errors.push(
-      `File size exceeds ${CONFIG.MAX_FILE_SIZE / (1024 * 1024)}MB limit`
+      `File size exceeds the ${CONFIG.MAX_FILE_SIZE / (1024 * 1024)} MB limit`
     );
   }
 
   return errors;
 };
+
+// ─────────────────────────────────────────────
+// saveFileToMongo — GridFS-backed (public API unchanged)
+// ─────────────────────────────────────────────
+
+/**
+ * Save an uploaded file to MongoDB GridFS and persist a metadata document.
+ *
+ * The function signature is intentionally identical to the old version so
+ * that every existing caller (onboarding, profile, etc.) works without
+ * any changes.
+ *
+ * @param {Object} file        - multer file object with .buffer, .originalname, .mimetype, .size
+ * @param {Object} [options]
+ * @param {string}            [options.category]
+ * @param {string|ObjectId}   [options.uploadedBy]
+ * @param {string}            [options.relatedEntityType]
+ * @param {string|ObjectId}   [options.relatedEntityId]
+ * @param {Object}            [options.metadata]
+ * @returns {Promise<import('../models/MongoFile')>} saved MongoFile document
+ */
+const saveFileToMongo = async (file, options = {}) => {
+  if (!file || !file.buffer) {
+    throw new Error("No file buffer provided");
+  }
+
+  const fileHash = calculateFileHash(file.buffer);
+
+  const gridfsMetadata = {
+    originalName: file.originalname,
+    mimeType: file.mimetype,
+    category: options.category || "other",
+    uploadedBy: options.uploadedBy?.toString() || null,
+    fileHash,
+    ...(options.metadata || {}),
+  };
+
+  // Stream buffer into GridFS
+  const gridfsId = await saveBufferToGridFS(
+    file.buffer,
+    file.originalname,
+    gridfsMetadata
+  );
+
+  // Persist metadata document (no binary data)
+  const doc = new MongoFile({
+    originalName: file.originalname,
+    mimeType: file.mimetype,
+    size: file.size,
+    gridfsId,
+    category: options.category || "other",
+    uploadedBy: options.uploadedBy || null,
+    relatedEntityType: options.relatedEntityType || "Other",
+    relatedEntityId: options.relatedEntityId || null,
+    metadata: {
+      fileHash,
+      ...(options.metadata || {}),
+    },
+  });
+
+  return doc.save();
+};
+
+// ─────────────────────────────────────────────
+// getFileFromMongo — fetch metadata only (no binary)
+// ─────────────────────────────────────────────
+
+/**
+ * Get a MongoFile metadata document by its _id.
+ * Does NOT include binary data (gridfsId is just an ObjectId reference).
+ *
+ * @param {string} fileId
+ * @returns {Promise<import('../models/MongoFile')|null>}
+ */
+const getFileFromMongo = async (fileId) => {
+  return MongoFile.findById(fileId);
+};
+
+// ─────────────────────────────────────────────
+// deleteFileFromMongo — delete metadata only
+// (caller should delete GridFS file first via gridfsUtils.deleteFromGridFS)
+// ─────────────────────────────────────────────
+
+/**
+ * Delete a MongoFile metadata document.
+ * ⚠️  Always call gridfsUtils.deleteFromGridFS() BEFORE this function.
+ *
+ * @param {string} fileId
+ * @returns {Promise}
+ */
+const deleteFileFromMongo = async (fileId) => {
+  return MongoFile.findByIdAndDelete(fileId);
+};
+
+// ─────────────────────────────────────────────
+// Exports
+// ─────────────────────────────────────────────
 
 module.exports = {
   upload,
