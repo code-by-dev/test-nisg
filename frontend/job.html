@@ -1,148 +1,577 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NISG Careers</title>
-  <link rel="stylesheet" href="job.css">
   <style>
-    .status-badge {
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --brand: #006db7;
+      --brand-dark: #00508a;
+      --brand-light: #e6f2fb;
+      --brand-mid: #cce4f5;
+      --text-primary: #1a1a2e;
+      --text-secondary: #5a6478;
+      --text-muted: #8e97a8;
+      --bg: #ffffff;
+      --card-bg: #ffffff;
+      --border: #dde6ef;
+      --radius: 14px;
+      --shadow: 0 2px 12px rgba(0, 109, 183, 0.08);
+      --shadow-hover: 0 6px 24px rgba(0, 109, 183, 0.16);
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: #fff;
+      border-bottom: 3px solid var(--brand);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      height: 72px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0, 109, 183, 0.10);
+    }
+
+    header img {
+      height: 52px;
+    }
+
+    .ticker-wrap {
+      flex: 1;
+      overflow: hidden;
+      margin-left: 32px;
+    }
+
+    .ticker-text {
       display: inline-block;
-      padding: 3px 10px;
-      border-radius: 20px;
+      white-space: nowrap;
+      animation: ticker 18s linear infinite;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--brand);
+      letter-spacing: 0.04em;
+    }
+
+    @keyframes ticker {
+      0% {
+        transform: translateX(60vw);
+      }
+
+      100% {
+        transform: translateX(-100%);
+      }
+    }
+
+    /* ── PAGE LAYOUT ── */
+    .page {
+      display: flex;
+      gap: 24px;
+      max-width: 1600px;
+      margin: 0;
+      padding: 24px 16px;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 240px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-card {
+      background: #eaf5ff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px 18px;
+    }
+
+    .sidebar-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--brand);
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--brand-mid);
+    }
+
+    .filter-group {
+      margin-bottom: 20px;
+    }
+
+    .filter-label {
       font-size: 12px;
       font-weight: 600;
-      background: #e8f5e9;
-      color: #2e7d32;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+      display: block;
     }
-    .job-row-link { cursor: pointer; }
-    .job-row-link:hover td { background: #dce8f5; }
-    .no-jobs { text-align: center; padding: 40px; color: #888; font-size: 16px; }
-    .loading-row td { text-align: center; padding: 30px; color: #888; }
+
+    .filter-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-primary);
+      background: #f7fafd;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .filter-input:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(0, 109, 183, 0.10);
+      background: #fff;
+    }
+
+    .filter-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .btn-reset {
+      width: 100%;
+      padding: 9px;
+      border: 1.5px solid var(--brand);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--brand);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+      margin-top: 4px;
+    }
+
+    .btn-reset:hover {
+      background: var(--brand-light);
+    }
+
+    /* ── MAIN CONTENT ── */
+    .main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .main-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .main-header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--brand);
+      color: #fff;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 2px 12px;
+      margin-left: 10px;
+      vertical-align: middle;
+    }
+
+    .sort-label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* ── CARDS GRID ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 22px;
+    }
+
+    .job-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 10px;
+      cursor: pointer;
+      transition: transform 0.18s, box-shadow 0.18s;
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-decoration: none;
+      color: #111;
+      min-height: 190px;
+    }
+
+    /* Pastel card colours cycled via JS */
+    .card-color-0 {
+      background: #fde8d8;
+    }
+
+    .card-color-1 {
+      background: #d8f0e8;
+    }
+
+    .card-color-2 {
+      background: #dde8fb;
+    }
+
+    .card-color-3 {
+      background: #f5e6fb;
+    }
+
+    .card-color-4 {
+      background: #fdf5d8;
+    }
+
+    .card-color-5 {
+      background: #d8f5fb;
+    }
+
+    .job-card:hover {
+      transform: translateY(-4px);
+      box-shadow:
+        -12px 0 18px rgba(173, 216, 230, 1),
+        12px 0 18px rgba(255, 182, 193, 1),
+        0 14px 24px rgb(255, 255, 255, 0.5);
+      border-color: rgba(0, 0, 0, 0.08);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .card-date {
+      font-size: 12px;
+      color: #444;
+      font-weight: 500;
+    }
+
+    .bookmark-icon {
+      color: var(--border);
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .card-project {
+      font-size: 12px;
+      color: #1a4a7a;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .card-desig-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0;
+    }
+
     .desig-pill {
       display: inline-block;
-      background: #e3f0fb;
-      color: #006db7;
-      border-radius: 12px;
-      padding: 2px 10px;
+      background: rgba(255, 255, 255, 0.55);
+      color: #111;
+      border-radius: 20px;
+      padding: 4px 10px;
       font-size: 12px;
-      margin: 2px;
+      font-weight: 600;
+      border: 1px solid rgba(0, 0, 0, 0.09);
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.55);
+      color: #333;
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-size: 10px;
+      font-weight: 500;
+      border: 1px solid rgba(0, 0, 0, 0.07);
+    }
+
+    .meta-pill svg {
+      flex-shrink: 0;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(0, 0, 0, 0.10);
+      padding-top: 10px;
+      margin-top: auto;
+    }
+
+    .exp-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: #111;
+    }
+
+    .exp-label {
+      font-size: 10px;
+      color: #555;
+      font-weight: 500;
+    }
+
+    .btn-details {
+      background: #111;
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s;
+      text-decoration: none;
+    }
+
+    .btn-details:hover {
+      background: #333;
+    }
+
+    /* ── STATES ── */
+    .state-msg {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    .state-msg svg {
+      display: block;
+      margin: 0 auto 14px;
+      opacity: 0.35;
     }
   </style>
 </head>
+
 <body>
 
-  <header style="background-color:#fff;padding:15px 30px;display:flex;align-items:center;position:relative;box-shadow:0 2px 4px #006db7;">
-    <div style="flex:1;">
-      <img src="logo.png" alt="Logo" style="height:60px;">
-    </div>
-    <div class="ticker-container">
-      <h2 class="ticker-text">Open Positions - Open Positions - Open Positions</h2>
+  <header>
+    <img src="logo.png" alt="NISG Logo">
+    <div class="ticker-wrap">
+      <span class="ticker-text">Open Positions &nbsp;·&nbsp; Open Positions &nbsp;·&nbsp; Open Positions</span>
     </div>
   </header>
 
-  <div class="container">
-    <table class="job-table">
-      <thead>
-        <tr>
-          <th>Designation(s)</th>
-          <th>Project</th>
-          <th>Location</th>
-          <th>Experience</th>
-          <th>Posted On</th>
-        </tr>
-        <tr class="filter-row">
-          <th><input type="text" id="filterDesig" placeholder="Designation" oninput="applyFilters()"></th>
-          <th><input type="text" id="filterProject" placeholder="Project" oninput="applyFilters()"></th>
-          <th><input type="text" id="filterLocation" placeholder="Location" oninput="applyFilters()"></th>
-          <th></th>
-          <th>
-            <div class="workmode-group">
-              <button class="filter-btn" onclick="applyFilters()">Filter</button>
-              <button class="reset-btn" onclick="resetFilters()">Reset</button>
-            </div>
-          </th>
-        </tr>
-      </thead>
-      <tbody id="jobTableBody">
-        <tr class="loading-row"><td colspan="5">Loading jobs...</td></tr>
-      </tbody>
-    </table>
+  <div class="page">
+
+    <!-- SIDEBAR FILTERS -->
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-title">Filters</div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="filterDesig">Designation</label>
+          <input class="filter-input" type="text" id="filterDesig" placeholder="e.g. Project Manager"
+            oninput="applyFilters()">
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="filterProject">Project</label>
+          <input class="filter-input" type="text" id="filterProject" placeholder="e.g. Smart City"
+            oninput="applyFilters()">
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="filterLocation">Location</label>
+          <input class="filter-input" type="text" id="filterLocation" placeholder="e.g. Delhi" oninput="applyFilters()">
+        </div>
+
+        <button class="btn-reset" onclick="resetFilters()">Reset Filters</button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <div class="main-header">
+        <div>
+          <h1 style="display:inline;">Open Positions</h1>
+          <span class="count-badge" id="countBadge">—</span>
+        </div>
+        <span class="sort-label">Sorted by latest</span>
+      </div>
+
+      <div class="cards-grid" id="cardsGrid">
+        <div class="state-msg">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#006db7" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 6v6l4 2" />
+          </svg>
+          Loading positions…
+        </div>
+      </div>
+    </main>
+
   </div>
 
   <script>
-    // Auto-detect API base — same logic as your config.js
     const API_BASE_JOB =
-      (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
-        ? "http://localhost:5000/api"
-        : "https://saral.nisg.org/api";
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+        ? 'http://localhost:5000/api'
+        : 'https://saral.nisg.org/api';
 
     let allJobs = [];
 
     async function loadJobs() {
       try {
-        const res  = await fetch(`${API_BASE_JOB}/jobs/public`);
+        const res = await fetch(`${API_BASE_JOB}/jobs/public`);
         const data = await res.json();
-
         if (data.success && data.vacancies.length > 0) {
           allJobs = data.vacancies;
-          renderJobs(allJobs);
+          renderCards(allJobs);
         } else {
-          document.getElementById('jobTableBody').innerHTML =
-            '<tr><td colspan="5" class="no-jobs">Abhi koi open positions nahi hain</td></tr>';
+          showEmpty('No open positions at the moment.');
         }
       } catch (err) {
-        document.getElementById('jobTableBody').innerHTML =
-          '<tr><td colspan="5" class="no-jobs">Jobs load karne mein error aaya. Please refresh karein.</td></tr>';
+        showEmpty('Could not load jobs. Please refresh.');
         console.error(err);
       }
     }
 
-    function renderJobs(jobs) {
-      const tbody = document.getElementById('jobTableBody');
-      if (jobs.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="no-jobs">Koi matching jobs nahi mili</td></tr>';
-        return;
-      }
+    function extractExp(text) {
+      if (!text) return null;
+      const wordMap = {
+        one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+        eleven: 11, twelve: 12, fifteen: 15, twenty: 20
+      };
 
-      tbody.innerHTML = jobs.map(job => {
-        const designations = (job.designations || []).map(d => `<span class="desig-pill">${d}</span>`).join('');
-        const date = new Date(job.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-        const url  = `job-description.html?token=${job.uniqueLink}`;
+      // Range: "3-5 years" or "3–5 years"
+      const rangeMatch = text.match(/(\d+)\s*[-–]\s*(\d+)\s*years?/i);
+      if (rangeMatch) return `${rangeMatch[1]}-${rangeMatch[2]} years`;
+
+      // Digit with plus: "1+ years"
+      const digitPlus = text.match(/(\d+)\s*\+\s*years?/i);
+      if (digitPlus) return `${digitPlus[1]}+ years`;
+
+      // Plain digit: "2 years"
+      const digitOnly = text.match(/(\d+)\s*years?/i);
+      if (digitOnly) return `${digitOnly[1]}+ years`;
+
+      // Word number: "two (02) years", "minimum three years"
+      const words = Object.keys(wordMap).join('|');
+      const wordMatch = text.match(new RegExp(`\\b(${words})\\b(?:\\s*\\(\\d+\\))?\\s*years?`, 'i'));
+      if (wordMatch) return `${wordMap[wordMatch[1].toLowerCase()]}+ years`;
+
+      // Bracketed digit: "(02) years"
+      const bracketMatch = text.match(/\((\d+)\)\s*years?/i);
+      if (bracketMatch) return `${bracketMatch[1]}+ years`;
+
+      return null;
+    }
+
+    function formatDate(iso) {
+      return new Date(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function renderCards(jobs) {
+      const grid = document.getElementById('cardsGrid');
+      document.getElementById('countBadge').textContent = jobs.length;
+
+      if (jobs.length === 0) { showEmpty('No matching positions found.'); return; }
+
+      grid.innerHTML = jobs.map((job, idx) => {
+        const designations = (job.designations || [])
+          .map(d => `<span class="desig-pill">${d}</span>`).join('');
+        const date = formatDate(job.createdAt);
+        const expTag = extractExp(job.experience);
+        const url = `job-description.html?token=${job.uniqueLink}`;
+        const colorClass = `card-color-${idx % 6}`;
+
         return `
-          <tr class="job-row-link" onclick="window.location.href='${url}'">
-            <td>${designations}</td>
-            <td>${job.projectName || '—'}</td>
-            <td>${job.location || '—'}</td>
-            <td>${job.experience || '—'}</td>
-            <td>${date}</td>
-          </tr>`;
+        <a class="job-card ${colorClass}" href="${url}">
+          <div class="card-top">
+            <span class="card-date">${date}</span>
+            <span class="bookmark-icon">&#9645;</span>
+          </div>
+          <div class="card-project">${job.projectName || '—'}</div>
+          <div class="card-desig-list">${designations || '<span style="color:#aaa;font-size:13px;">—</span>'}</div>
+          <div class="card-meta">
+            <span class="meta-pill">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              ${job.location || '—'}
+            </span>
+          </div>
+          <div class="card-footer">
+            <div>
+              <div class="exp-label">Experience</div>
+              <div class="exp-text">${expTag || 'Open'}</div>
+            </div>
+            <span class="btn-details">Details</span>
+          </div>
+        </a>`;
       }).join('');
     }
 
+    function showEmpty(msg) {
+      document.getElementById('countBadge').textContent = '0';
+      document.getElementById('cardsGrid').innerHTML = `
+      <div class="state-msg">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#006db7" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        ${msg}
+      </div>`;
+    }
+
     function applyFilters() {
-      const desig    = document.getElementById('filterDesig').value.toLowerCase();
-      const project  = document.getElementById('filterProject').value.toLowerCase();
+      const desig = document.getElementById('filterDesig').value.toLowerCase();
+      const project = document.getElementById('filterProject').value.toLowerCase();
       const location = document.getElementById('filterLocation').value.toLowerCase();
 
       const filtered = allJobs.filter(job => {
-        const designMatch = (job.designations || []).some(d => d.toLowerCase().includes(desig));
-        const projMatch   = (job.projectName || '').toLowerCase().includes(project);
-        const locMatch    = (job.location || '').toLowerCase().includes(location);
-        return designMatch && projMatch && locMatch;
+        const dMatch = (job.designations || []).some(d => d.toLowerCase().includes(desig));
+        const pMatch = (job.projectName || '').toLowerCase().includes(project);
+        const lMatch = (job.location || '').toLowerCase().includes(location);
+        return dMatch && pMatch && lMatch;
       });
 
-      renderJobs(filtered);
+      renderCards(filtered);
     }
 
     function resetFilters() {
-      document.getElementById('filterDesig').value    = '';
-      document.getElementById('filterProject').value  = '';
-      document.getElementById('filterLocation').value = '';
-      renderJobs(allJobs);
+      ['filterDesig', 'filterProject', 'filterLocation'].forEach(id => document.getElementById(id).value = '');
+      renderCards(allJobs);
     }
 
     loadJobs();
   </script>
 </body>
+
 </html>
