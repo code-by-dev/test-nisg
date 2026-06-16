@@ -3256,6 +3256,14 @@ function autofillOnboardingProjectDetails(project) {
       }
     }
   });
+
+  if (typeof fetchHiredCandidates === 'function') {
+    // After project details are autofilled, fetch hired candidates
+    fetchHiredCandidates(
+      document.getElementById('onboardingProjectCode')?.value,
+      document.getElementById('onboardingProjectName')?.value
+    );
+  }
 }
 
 

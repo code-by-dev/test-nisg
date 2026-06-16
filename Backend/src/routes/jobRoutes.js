@@ -2,6 +2,7 @@ const express = require("express");
 const multer  = require("multer");
 const path    = require("path");
 const { protect } = require("../middleware/auth");
+const Application = require("../models/JobApplication");
 
 const {
   postVacancy,
@@ -56,6 +57,49 @@ router.post("/apply/:token",     upload.fields([{ name: "resume", maxCount: 1 },
 router.post("/post",             protect, postVacancy);              // Post to website button
 router.get("/my-vacancies",      protect, listVacancies);            // HR dashboard vacancies
 router.patch("/:id/toggle",      protect, toggleVacancy);            // Enable/disable toggle
+
+router.get('/applications/by-email/:email', protect, async (req, res) => {
+  try {
+    const application = await Application.findOne({
+      email: req.params.email
+    }).sort({ createdAt: -1 }); // get most recent if multiple
+
+    if (!application) return res.json({ success: false, message: 'No application found' });
+
+    function normalizeDOB(dob) {
+      if (!dob) return '';
+      // Already YYYY-MM-DD
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dob)) return dob;
+      // ISO string e.g. "2000-06-15T00:00:00.000Z"
+      if (dob instanceof Date || dob.toString().includes('T')) {
+        return new Date(dob).toISOString().split('T')[0];
+      }
+      // DD/MM/YYYY
+      if (/^\d{2}\/\d{2}\/\d{4}$/.test(dob)) {
+        const [d, m, y] = dob.split('/');
+        return `${y}-${m}-${d}`;
+      }
+      // DD-MM-YYYY
+      if (/^\d{2}-\d{2}-\d{4}$/.test(dob)) {
+        const [d, m, y] = dob.split('-');
+        return `${y}-${m}-${d}`;
+      }
+      return '';
+    }
+
+    console.log('DOB raw value:', application.dob);
+
+    res.json({
+      success: true,
+      data: {
+        dateOfBirth: normalizeDOB(application.dob),
+        gender: application.gender || '',
+      }
+    });
+  } catch(err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
 router.get("/applications",      protect, listApplications);         // Candidates table
 router.get("/applications/:id",  protect, getApplication);           // Single candidate view
 router.get("/applications/:id/resume/download", protect, downloadResume); // Download resume

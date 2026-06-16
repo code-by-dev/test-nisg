@@ -650,16 +650,24 @@
         const workLocRaw = data.designationWorkLocation || data['designationWorkLocation[]'] || "";
 
         if (desigRaw) {
-          const splitByDelimiter = (str) => {
+          // For short name fields (designation): comma fallback is safe
+          const splitNames = (str) => {
             if (typeof str !== 'string') return Array.isArray(str) ? str : [String(str)];
             if (str.includes('|||')) return str.split('|||').map(s => s.trim());
             return str.split(',').map(s => s.trim()).filter(Boolean);
           };
-          const designations = splitByDelimiter(desigRaw);
-          const jobResps = splitByDelimiter(jobRespRaw);
-          const eduQuals = splitByDelimiter(eduQualRaw);
-          const relExps = splitByDelimiter(relExpRaw);
-          const workLocs = splitByDelimiter(workLocRaw);
+          // For long text fields: NEVER split on comma — text itself contains commas
+          const splitText = (str) => {
+            if (!str) return [''];
+            if (typeof str !== 'string') return Array.isArray(str) ? str : [String(str)];
+            if (str.includes('|||')) return str.split('|||');
+            return [str]; // treat the whole string as one entry
+          };
+          const designations = splitNames(desigRaw);
+          const jobResps = splitText(jobRespRaw);
+          const eduQuals = splitText(eduQualRaw);
+          const relExps = splitText(relExpRaw);
+          const workLocs = splitText(workLocRaw);
 
           // Fill first row
           const firstRow = desigContainer.querySelector('.designation-row');

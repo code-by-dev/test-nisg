@@ -1,5 +1,6 @@
 const Project = require("../models/Project");
 const User = require("../models/User");
+const Vacancy = require("../models/JobVacancy");
 
 // ─── Word-count guard (shared) ────────────────────────────────────────────────
 function wordCount(str) {
@@ -113,6 +114,58 @@ async function updateProject(req, res) {
         message: "Project not found"
       });
     }
+
+    // ── Sync updated fields into linked Vacancy documents ──────────────────────
+    try {
+      let linksMap = {};
+      try { linksMap = JSON.parse(updatedProject.jobPostLink || '{}'); } catch(e) {}
+
+      if (Object.keys(linksMap).length === 0) throw new Error('No job links to sync');
+
+      const designations = (updatedProject.designation || '').split('|||').map(s => s.trim()).filter(Boolean);
+      const jobResps     = (updatedProject.jobResponsibilities || '').split('|||');
+      const eduQuals     = (updatedProject.educationalQualificationRequired || '').split('|||');
+      const relExps      = (updatedProject.relevantExperienceRequired || '').split('|||');
+      const workLocs     = (updatedProject.designationWorkLocation || '').split('|||');
+
+      // Build a clean map: desigName -> its fields, matched by finding desig name in the raw split
+      const rawDesigs = (updatedProject.designation || '').split('|||');
+
+      for (const [desigName, postedUrl] of Object.entries(linksMap)) {
+        // Find the index of this designation in the raw (unfiltered) split array
+        const idx = rawDesigs.findIndex(d => d.trim() === desigName);
+        if (idx === -1) continue; // designation no longer exists in project
+
+        const tokenMatch = postedUrl.match(/token=([^&\s]+)/);
+        if (!tokenMatch) continue;
+        const uniqueLink = tokenMatch[1];
+
+        const updateFields = {
+          projectName:    updatedProject.projectName,
+          location:       workLocs[idx]?.trim() || updatedProject.location || '',
+          jobDescription: jobResps[idx]?.trim() || '',
+          qualifications: eduQuals[idx]?.trim() || '',
+          experience:     relExps[idx]?.trim() || '',
+        };
+
+        console.log(`[vacancySync] Updating vacancy for "${desigName}" (token: ${uniqueLink})`, updateFields);
+
+        const result = await Vacancy.findOneAndUpdate(
+          { uniqueLink },
+          updateFields,
+          { new: true }
+        );
+
+        if (!result) {
+          console.warn(`[vacancySync] No vacancy found for token: ${uniqueLink}`);
+        } else {
+          console.log(`[vacancySync] Updated vacancy: ${result._id}`);
+        }
+      }
+    } catch (syncErr) {
+      console.error('[updateProject] vacancy sync error:', syncErr.message);
+    }
+    // ──────────────────────────────────────────────────────────────────────────
 
     res.json({ success: true, data: updatedProject, message: "Project updated successfully" });
   } catch (err) {

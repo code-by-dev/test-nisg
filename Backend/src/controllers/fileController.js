@@ -1,13 +1,3 @@
-/**
- * fileController.js
- * ─────────────────────────────────────────────────────────────────────────────
- * Thin HTTP controller layer — validates requests, delegates to fileService,
- * and returns structured JSON responses with correct HTTP status codes.
- *
- * All binary I/O (GridFS streaming) lives in fileService / gridfsUtils.
- * ─────────────────────────────────────────────────────────────────────────────
- */
-
 "use strict";
 
 const User = require("../models/User");

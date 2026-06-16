@@ -29,8 +29,15 @@
       background: #f7f9fc !important;
       background-image: none !important;
     }
+
     /* Avoid overriding `.sidebar` or `.main` so the shared layout stays consistent. */
-    .project-cards-grid, .onboarding-table, .profile-panel { max-width: 1200px; margin-left: auto; margin-right: auto; }
+    .project-cards-grid,
+    .onboarding-table,
+    .profile-panel {
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
 
     .project-cards-grid {
       display: grid;
@@ -306,6 +313,8 @@
                   </div>
                 </div>
 
+
+
                 <!-- Auto-filled Project Details -->
                 <div class="grid-2">
                   <div>
@@ -432,7 +441,13 @@
                 <div class="grid-2">
                   <div>
                     <label>Employee Name </label>
-                    <input type="employeeName" name="employeeName">
+                    <div class="autocomplete" style="position:relative;">
+                      <input type="text" name="employeeName" id="employeeNameInput" autocomplete="off"
+                        placeholder="Type candidate name..." oninput="searchHiredCandidates(this.value)">
+                      <div id="employeeNameSuggestions" class="suggestions-list"
+                        style="display:none; position:absolute; z-index:999; background:#fff; border:1px solid #ccc; border-radius:6px; width:100%; max-height:200px; overflow-y:auto;">
+                      </div>
+                    </div>
                   </div>
                   <div>
                     <label>Employee Code</label>
@@ -814,6 +829,133 @@
 
       <script src="form.js"></script>
 
+      <script>
+        // Store hired candidates list for autofill
+        let _hiredCandidates = [];
+
+        // Call this after project name/code is resolved (hook into existing project autofill logic)
+        async function fetchHiredCandidates(projectCode, projectName) {
+          _hiredCandidates = [];
+
+          if (!projectCode && !projectName) { return; }
+
+          try {
+            const token = localStorage.getItem('token');
+            const params = projectCode
+              ? `projectCode=${encodeURIComponent(projectCode)}`
+              : `projectName=${encodeURIComponent(projectName)}`;
+
+            const res = await fetch(`${API_BASE}/interviews/hired?${params}`, {
+              headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+            });
+            const data = await res.json();
+
+            if (data.success && data.hired.length > 0) {
+              _hiredCandidates = data.hired;
+            }
+          } catch (e) {
+            console.error('fetchHiredCandidates error:', e);
+          }
+        }
+
+        function searchHiredCandidates(query) {
+          const suggList = document.getElementById('employeeNameSuggestions');
+          if (!suggList) return;
+          suggList.innerHTML = '';
+          const q = query.trim().toLowerCase();
+
+          if (!q) {
+            suggList.style.display = 'none';
+            return;
+          }
+
+          const matches = _hiredCandidates.filter(c => c.name.toLowerCase().includes(q) || (c.email && c.email.toLowerCase().includes(q)));
+
+          if (matches.length === 0) {
+            suggList.style.display = 'none';
+            return;
+          }
+
+          matches.forEach(c => {
+            const div = document.createElement('div');
+            div.className = 'suggestion-item';
+            div.style.padding = '8px 10px';
+            div.style.cursor = 'pointer';
+            div.style.borderBottom = '1px solid #eee';
+            div.innerHTML = `<strong>${c.name}</strong> <span style="color:#666;font-size:12px;">(${c.designation || 'N/A'})</span>`;
+
+            div.onmouseover = () => div.style.backgroundColor = '#f5f5f5';
+            div.onmouseout = () => div.style.backgroundColor = '#fff';
+
+            div.onclick = () => {
+              autofillHiredCandidateObj(c);
+              suggList.style.display = 'none';
+            };
+            suggList.appendChild(div);
+          });
+
+          suggList.style.display = 'block';
+        }
+
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', function (e) {
+          const input = document.getElementById('employeeNameInput');
+          const suggList = document.getElementById('employeeNameSuggestions');
+          if (input && suggList && e.target !== input && !suggList.contains(e.target)) {
+            suggList.style.display = 'none';
+          }
+        });
+
+        async function autofillHiredCandidateObj(c) {
+          if (!c) return;
+
+          // Autofill name, email, designation, mobile, cityDistrict
+          const nameInput = document.getElementById('employeeNameInput');
+          const emailInput = document.querySelector('input[name="email"]');
+          const mobileInput = document.getElementById('mobileNumberInput');
+          const cityDistrictInput = document.querySelector('input[name="cityDistrict"]');
+          const desigSelect = document.getElementById('employeeDesignation');
+
+          if (nameInput) nameInput.value = c.name || '';
+          if (emailInput) emailInput.value = c.email || '';
+          if (mobileInput) mobileInput.value = c.mobile || '';
+          if (cityDistrictInput) cityDistrictInput.value = c.cityDistrict || '';
+
+          // Set designation dropdown if option exists, else add it
+          if (desigSelect) {
+            let found = false;
+            for (const opt of desigSelect.options) {
+              if (opt.value === c.designation) { desigSelect.value = c.designation; found = true; break; }
+            }
+            if (!found && c.designation) {
+              const opt = document.createElement('option');
+              opt.value = c.designation;
+              opt.textContent = c.designation;
+              desigSelect.appendChild(opt);
+              desigSelect.value = c.designation;
+            }
+          }
+
+          // Fetch DOB + gender from job application by email
+          if (c.email) {
+            try {
+              const token = localStorage.getItem('token');
+              const res = await fetch(`${API_BASE}/jobs/applications/by-email/${encodeURIComponent(c.email)}`, {
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+              });
+              const data = await res.json();
+              if (data.success && data.data) {
+                const dobInput = document.querySelector('input[name="dateOfBirth"]');
+                const genderSelect = document.querySelector('select[name="gender"]');
+                if (dobInput && data.data.dateOfBirth) dobInput.value = data.data.dateOfBirth;
+                if (genderSelect && data.data.gender) genderSelect.value = data.data.gender;
+              }
+            } catch(e) {
+              console.error('Could not fetch application details:', e);
+            }
+          }
+        }
+      </script>
       <script>
         function updateEmployeeOptions() {
           const type = document.getElementById("EmployeeType").value;
