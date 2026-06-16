@@ -799,6 +799,12 @@
 
       try {
         const token = localStorage.getItem('token');
+        if (!token) {
+          alert("You are not logged in. Please refresh and log in again.");
+          btn.textContent = "🌐 Post this Job to Website";
+          btn.disabled = false;
+          return;
+        }
         const res = await fetch(`${API_BASE}/jobs/post`, {
           method: 'POST',
           headers: {

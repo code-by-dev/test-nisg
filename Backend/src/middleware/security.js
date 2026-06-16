@@ -145,11 +145,13 @@ const validateRequest = (req, res, next) => {
   if (["POST", "PUT", "PATCH"].includes(req.method)) {
     const contentType = req.get("content-type");
 
-    // Allow multipart for file uploads, json for others
+    // Allow json, multipart (file uploads), url-encoded forms, and text/plain
     if (
-      !contentType ||
-      (!contentType.includes("application/json") &&
-        !contentType.includes("multipart/form-data"))
+      contentType &&
+      !contentType.includes("application/json") &&
+      !contentType.includes("multipart/form-data") &&
+      !contentType.includes("application/x-www-form-urlencoded") &&
+      !contentType.includes("text/plain")
     ) {
       return res.status(415).json({
         success: false,
