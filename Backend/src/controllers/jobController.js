@@ -1,11 +1,11 @@
-const mongoose    = require("mongoose");
-const crypto      = require("crypto");
-const path        = require("path");
-const fs          = require("fs");
-const JobVacancy  = require("../models/JobVacancy");
+const mongoose = require("mongoose");
+const crypto = require("crypto");
+const path = require("path");
+const fs = require("fs");
+const JobVacancy = require("../models/JobVacancy");
 const JobApplication = require("../models/JobApplication");
-const Project     = require("../models/Project");
-const MongoFile   = require("../models/MongoFile");
+const Project = require("../models/Project");
+const MongoFile = require("../models/MongoFile");
 const { saveFileToMongo } = require("../config/multer");
 const { openDownloadStream } = require("../utils/gridfsUtils");
 
@@ -17,7 +17,7 @@ const postVacancy = async (req, res) => {
     const { projectName, projectCode, hrSpoc, designations, jobDescription, qualifications, location, experience } = req.body;
 
     if (!projectName || !designations || designations.length === 0) {
-      return res.status(400).json({ success: false, message: "Project name aur kam se kam ek designation zaroori hai" });
+      return res.status(400).json({ success: false, message: "Project name and Designation is required" });
     }
 
     // Generate unique token for public link
@@ -25,15 +25,15 @@ const postVacancy = async (req, res) => {
 
     const vacancy = await JobVacancy.create({
       projectName,
-      projectCode:    projectCode || "",
-      hrSpoc:         hrSpoc || "",
-      postedBy:       req.user._id,
-      postedByName:   req.user.fullName || req.user.name || "",
-      designations:   Array.isArray(designations) ? designations : [designations],
+      projectCode: projectCode || "",
+      hrSpoc: hrSpoc || "",
+      postedBy: req.user._id,
+      postedByName: req.user.fullName || req.user.name || "",
+      designations: Array.isArray(designations) ? designations : [designations],
       jobDescription: jobDescription || "",
       qualifications: qualifications || "",
-      location:       location || "",
-      experience:     experience || "",
+      location: location || "",
+      experience: experience || "",
       uniqueLink,
       isEnabled: true,
     });
@@ -59,9 +59,9 @@ const postVacancy = async (req, res) => {
       success: true,
       message: "Job successfully posted to website!",
       vacancy: {
-        _id:        vacancy._id,
+        _id: vacancy._id,
         uniqueLink: vacancy.uniqueLink,
-        publicUrl:  publicPath,
+        publicUrl: publicPath,
       },
     });
   } catch (err) {
@@ -165,7 +165,7 @@ const submitApplication = async (req, res) => {
     const { token } = req.params;
     const vacancy = await JobVacancy.findOne({ uniqueLink: token });
 
-    if (!vacancy)      return res.status(404).json({ success: false, message: "Job not found" });
+    if (!vacancy) return res.status(404).json({ success: false, message: "Job not found" });
     if (!vacancy.isEnabled) return res.status(403).json({ success: false, message: "This vacancy is closed" });
 
     const {
@@ -192,7 +192,7 @@ const submitApplication = async (req, res) => {
         relatedEntityType: "JobApplication",
         metadata: { applicantName: fullName, applicantEmail: email },
       });
-      
+
       // Store the MongoDB file ID as the path
       resumePath = `mongofile:${savedResume._id}`;
       console.log(`[SubmitApplication] Resume saved to MongoDB: ${savedResume._id}`);
@@ -202,8 +202,8 @@ const submitApplication = async (req, res) => {
     const extraDocuments = [];
     if (req.files && req.files.extraDocs) {
       const extraDocsFiles = req.files.extraDocs;
-      const extraDocsNames = Array.isArray(req.body.extraDocsNames) 
-        ? req.body.extraDocsNames 
+      const extraDocsNames = Array.isArray(req.body.extraDocsNames)
+        ? req.body.extraDocsNames
         : [req.body.extraDocsNames].filter(Boolean);
 
       for (let i = 0; i < extraDocsFiles.length; i++) {
@@ -224,11 +224,11 @@ const submitApplication = async (req, res) => {
     }
 
     const application = await JobApplication.create({
-      vacancyId:    vacancy._id,
-      projectName:  vacancy.projectName,
-      hrSpoc:       vacancy.hrSpoc,
+      vacancyId: vacancy._id,
+      projectName: vacancy.projectName,
+      hrSpoc: vacancy.hrSpoc,
       postedByName: vacancy.postedByName,
-      designation:  designation || (vacancy.designations[0] || ""),
+      designation: designation || (vacancy.designations[0] || ""),
       fullName, email, phone, gender, dob, qualification,
       gradFrom, gradTo, gradBranch, gradGpa,
       pgFrom, pgTo, pgBranch, pgGpa,
@@ -299,24 +299,24 @@ const getApplication = async (req, res) => {
   try {
     const app = await JobApplication.findById(req.params.id);
     if (!app) return res.status(404).json({ success: false, message: "Application not found" });
-    
+
     // Verify that the logged-in user can view this application
     const user = req.user;
     const vacancy = await JobVacancy.findById(app.vacancyId);
-    
+
     if (vacancy) {
       const userName = user.fullName || user.name || "";
       const userEmail = (user.email || "").toLowerCase();
       const isOwner = vacancy.postedBy?.toString() === user._id.toString();
-      const isHrSpoc = (vacancy.hrSpoc || "").toLowerCase().includes(userName.toLowerCase()) || 
-                       (vacancy.hrSpoc || "").toLowerCase().includes(userEmail);
+      const isHrSpoc = (vacancy.hrSpoc || "").toLowerCase().includes(userName.toLowerCase()) ||
+        (vacancy.hrSpoc || "").toLowerCase().includes(userEmail);
       const isPostedByName = (vacancy.postedByName || "").toLowerCase() === userName.toLowerCase();
-      
+
       if (!isOwner && !isHrSpoc && !isPostedByName) {
         return res.status(403).json({ success: false, message: "Permission denied" });
       }
     }
-    
+
     res.json({ success: true, application: app });
   } catch (err) {
     console.error("[getApplication] Error:", err);
@@ -329,7 +329,7 @@ const downloadResume = async (req, res) => {
   try {
     const { id } = req.params;
     const app = await JobApplication.findById(id);
-    
+
     if (!app) return res.status(404).json({ success: false, message: "Application not found" });
 
     // Authorization Check: Only allow owners or SPOCs to download
@@ -339,10 +339,10 @@ const downloadResume = async (req, res) => {
       const userName = user.fullName || user.name || user.employeeName || "";
       const userEmail = (user.email || "").toLowerCase();
       const isOwner = vacancy.postedBy?.toString() === user._id.toString();
-      const isHrSpoc = (vacancy.hrSpoc || "").toLowerCase().includes(userName.toLowerCase()) || 
-                       (vacancy.hrSpoc || "").toLowerCase().includes(userEmail);
+      const isHrSpoc = (vacancy.hrSpoc || "").toLowerCase().includes(userName.toLowerCase()) ||
+        (vacancy.hrSpoc || "").toLowerCase().includes(userEmail);
       const isPostedByName = (vacancy.postedByName || "").toLowerCase() === userName.toLowerCase();
-      
+
       if (!isOwner && !isHrSpoc && !isPostedByName && user.employeeType !== 'Admin' && user.employeeType !== 'System Admin') {
         return res.status(403).json({ success: false, message: "Permission denied to download this resume" });
       }
@@ -362,7 +362,7 @@ const downloadResume = async (req, res) => {
         res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(filename)}"`);
         res.setHeader("Content-Type", mongoFile.mimeType);
         res.setHeader("Content-Length", mongoFile.size);
-        
+
         try {
           const downloadStream = openDownloadStream(mongoFile.gridfsId);
           downloadStream.on("error", (error) => {
@@ -383,7 +383,7 @@ const downloadResume = async (req, res) => {
           const filename = app.resumeFileName || mongoFile.originalName || "resume.pdf";
           res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(filename)}"`);
           res.setHeader("Content-Type", mongoFile.mimeType);
-          
+
           // Mongoose buffers in raw documents are often stored as Binary objects. 
           const buffer = Buffer.isBuffer(rawDoc.data) ? rawDoc.data : (rawDoc.data.buffer || rawDoc.data);
           res.setHeader("Content-Length", buffer.length);
@@ -440,8 +440,8 @@ const downloadResume = async (req, res) => {
         extractedFilename,
         possiblePaths
       });
-      return res.status(404).json({ 
-        success: false, 
+      return res.status(404).json({
+        success: false,
         message: "Resume file not found on server. It may have been deleted.",
         debug: {
           storedPath: app.resumePath,
@@ -473,9 +473,9 @@ const downloadExtraDoc = async (req, res) => {
   try {
     const { id, docId } = req.params;
     const app = await JobApplication.findById(id);
-    
+
     if (!app) return res.status(404).json({ success: false, message: "Application not found" });
-    
+
     const doc = app.extraDocuments.id(docId);
     if (!doc) return res.status(404).json({ success: false, message: "Document not found" });
 
@@ -489,7 +489,7 @@ const downloadExtraDoc = async (req, res) => {
         res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(filename)}"`);
         res.setHeader("Content-Type", mongoFile.mimeType);
         res.setHeader("Content-Length", mongoFile.size);
-        
+
         try {
           const downloadStream = openDownloadStream(mongoFile.gridfsId);
           downloadStream.on("error", (error) => {
@@ -509,7 +509,7 @@ const downloadExtraDoc = async (req, res) => {
           const filename = doc.fileName || mongoFile.originalName || "document";
           res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(filename)}"`);
           res.setHeader("Content-Type", mongoFile.mimeType);
-          
+
           const buffer = Buffer.isBuffer(rawDoc.data) ? rawDoc.data : (rawDoc.data.buffer || rawDoc.data);
           res.setHeader("Content-Length", buffer.length);
           return res.send(buffer);
@@ -521,7 +521,7 @@ const downloadExtraDoc = async (req, res) => {
 
     // ─── BACKWARD COMPAT: disk path fallback ───
     const filePath = path.join(__dirname, "..", "..", "uploads", doc.path);
-    
+
     if (!fs.existsSync(filePath)) {
       return res.status(404).json({ success: false, message: "File not found on server" });
     }
@@ -538,7 +538,7 @@ const updateApplicationStatus = async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
-    
+
     if (!["new", "reviewed", "shortlisted", "hired", "rejected"].includes(status)) {
       return res.status(400).json({ success: false, message: "Invalid status" });
     }
@@ -553,10 +553,10 @@ const updateApplicationStatus = async (req, res) => {
       const userName = user.fullName || user.name || user.employeeName || "";
       const userEmail = (user.email || "").toLowerCase();
       const isOwner = vacancy.postedBy?.toString() === user._id.toString();
-      const isHrSpoc = (vacancy.hrSpoc || "").toLowerCase().includes(userName.toLowerCase()) || 
-                       (vacancy.hrSpoc || "").toLowerCase().includes(userEmail);
+      const isHrSpoc = (vacancy.hrSpoc || "").toLowerCase().includes(userName.toLowerCase()) ||
+        (vacancy.hrSpoc || "").toLowerCase().includes(userEmail);
       const isPostedByName = (vacancy.postedByName || "").toLowerCase() === userName.toLowerCase();
-      
+
       if (!isOwner && !isHrSpoc && !isPostedByName && user.employeeType !== 'Admin' && user.employeeType !== 'System Admin') {
         return res.status(403).json({ success: false, message: "Permission denied to update status" });
       }
