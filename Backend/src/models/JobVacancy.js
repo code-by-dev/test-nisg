@@ -8,10 +8,10 @@ const JobVacancySchema = new mongoose.Schema(
     postedBy:     { type: mongoose.Schema.Types.ObjectId, ref: "User" }, // logged-in user who posted
     postedByName: { type: String, trim: true },
     designations: [{ type: String, trim: true }], // selected designations to post
-    jobDescription:   { type: String, trim: true },
-    qualifications:   { type: String, trim: true },
-    location:         { type: String, trim: true },
-    experience:       { type: String, trim: true },
+    jobDescription:   { type: String, trim: true, default: '' },
+    qualifications:   { type: String, trim: true, default: '' },
+    location:         { type: String, trim: true, default: '' },
+    experience:       { type: String, trim: true, default: '' },
     isEnabled:        { type: Boolean, default: true }, // toggle on/off
     uniqueLink:       { type: String, trim: true, unique: true }, // public URL token
     applicationCount: { type: Number, default: 0 },

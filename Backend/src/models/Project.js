@@ -25,7 +25,7 @@ const ProjectSchema = new mongoose.Schema(
     budget: { type: Number, default: 0 },
     status: { type: String, default: "Active" },
     accountManager: { type: String, trim: true },
-    jobPostLink: { type: String, trim: true },
+    jobPostLink: { type: String, trim: true, default: '{}' },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" }
   },
   { timestamps: true }

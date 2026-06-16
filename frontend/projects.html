@@ -839,6 +839,21 @@
           }
 
           alert("Job successfully posted!");
+
+          // Save the posted link back to the project record
+          try {
+            await fetch(`${API_BASE}/projects/${editProjectId}/job-link`, {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+              },
+              body: JSON.stringify({
+                designation: desig,
+                url: data.vacancy.publicUrl
+              })
+            });
+          } catch(e) { console.error('Could not save job link back to project', e); }
         } else {
           alert('Error: ' + (data.message || 'Could not post job.'));
           btn.textContent = "🌐 Post this Job to Website";
