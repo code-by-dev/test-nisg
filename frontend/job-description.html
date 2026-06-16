@@ -92,7 +92,7 @@
           <div class="job-meta">
             <div><span>Project:</span> ${job.projectName || '—'}</div>
             ${job.location   ? `<div><span>Location:</span> ${job.location}</div>` : ''}
-            ${job.experience ? `<div><span>Experience:</span> ${job.experience}</div>` : ''}
+            ${job.experience ? `<div><span>Experience:</span> ${job.experience.replace(/\n/g, '<br>')}</div>` : ''}
             <div><span>Posted:</span> ${date}</div>
           </div>
 

@@ -261,6 +261,10 @@
         });
       });
     }
+    // ─── Word-count helper ────────────────────────────────────────────────
+    function wordCount(str) {
+      return str ? str.trim().split(/\s+/).filter(Boolean).length : 0;
+    }
     let currentFieldInput = null;
     function viewFieldModal(element, title) {
       currentFieldInput = element.tagName === 'INPUT' ? element : element.parentElement.querySelector('input');
@@ -270,6 +274,7 @@
     }
     function saveGenericModal() {
       if (currentFieldInput) {
+        // Take value as-is — do NOT trim() or replace newlines
         currentFieldInput.value = document.getElementById('genericModalTextarea').value;
       }
       closeGenericModal();
@@ -277,6 +282,22 @@
     function closeGenericModal() {
       document.getElementById('genericFieldModal').style.display = 'none';
     }
+
+    // Preserve bullet/newline formatting on paste into the generic modal textarea
+    document.getElementById('genericModalTextarea').addEventListener('paste', function(e) {
+      e.preventDefault();
+      const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+      // Normalize line endings and preserve bullet structure
+      const formatted = text
+        .replace(/\r\n/g, '\n')   // Windows line endings
+        .replace(/\r/g, '\n')     // Old Mac line endings
+        .replace(/\n{3,}/g, '\n\n'); // collapse 3+ blank lines to max 2
+      // Insert at cursor position
+      const start = this.selectionStart;
+      const end = this.selectionEnd;
+      this.value = this.value.substring(0, start) + formatted + this.value.substring(end);
+      this.selectionStart = this.selectionEnd = start + formatted.length;
+    });
     // API is inherited from form.js
 
     // Sidebar & Profile Logic
@@ -794,6 +815,11 @@
         return;
       }
 
+      if (wordCount(jobDesc) > 2000 || wordCount(quals) > 2000 || wordCount(exp) > 2000) {
+        alert("Text fields cannot exceed 2000 words.");
+        return;
+      }
+
       btn.textContent = "Posting...";
       btn.disabled = true;
 
@@ -902,6 +928,13 @@
           workLocs.push(l);
         }
       });
+
+      // Word-count guard
+      const allTextFields = [...jobResps, ...eduQuals, ...relExps];
+      if (allTextFields.some(t => wordCount(t) > 2000)) {
+        alert("Text fields cannot exceed 2000 words.");
+        return;
+      }
 
       const payload = {
         projectCode: document.getElementById("projectCode").value,

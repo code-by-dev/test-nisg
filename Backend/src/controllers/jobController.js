@@ -9,6 +9,22 @@ const MongoFile = require("../models/MongoFile");
 const { saveFileToMongo } = require("../config/multer");
 const { openDownloadStream } = require("../utils/gridfsUtils");
 
+// ─── Word-count guard ────────────────────────────────────────────────────────────
+function wordCount(str) {
+  return str ? str.trim().split(/\s+/).filter(Boolean).length : 0;
+}
+
+const JOB_TEXT_FIELDS = ['jobDescription', 'qualifications', 'experience'];
+
+function checkJobWordLimits(body) {
+  for (const field of JOB_TEXT_FIELDS) {
+    if (body[field] && wordCount(body[field]) > 2000) {
+      return `${field} exceeds 2000 word limit.`;
+    }
+  }
+  return null;
+}
+
 // ─── POST VACANCY ──────────────────────────────────────────────────────────────
 // Called when HR clicks "Post to Website" in onboarding form
 // Body: { projectName, projectCode, hrSpoc, designations[], jobDescription, qualifications, location, experience }
@@ -19,6 +35,10 @@ const postVacancy = async (req, res) => {
     if (!projectName || !designations || designations.length === 0) {
       return res.status(400).json({ success: false, message: "Project name and Designation is required" });
     }
+
+    // Word-count validation
+    const wordErr = checkJobWordLimits(req.body);
+    if (wordErr) return res.status(400).json({ success: false, message: wordErr });
 
     // Generate unique token for public link
     const uniqueLink = crypto.randomBytes(12).toString("hex");

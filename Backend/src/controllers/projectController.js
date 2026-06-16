@@ -1,6 +1,22 @@
 const Project = require("../models/Project");
 const User = require("../models/User");
 
+// ─── Word-count guard (shared) ────────────────────────────────────────────────
+function wordCount(str) {
+  return str ? str.trim().split(/\s+/).filter(Boolean).length : 0;
+}
+
+const TEXT_FIELDS = ['jobResponsibilities', 'educationalQualificationRequired', 'relevantExperienceRequired'];
+
+function checkWordLimits(body) {
+  for (const field of TEXT_FIELDS) {
+    if (body[field] && wordCount(body[field]) > 2000) {
+      return `${field} exceeds 2000 word limit.`;
+    }
+  }
+  return null;
+}
+
 async function createProject(req, res) {
   try {
     const {
@@ -10,6 +26,10 @@ async function createProject(req, res) {
       description, projectManager, startDate, endDate, budget, status, adminId,
       clientName, hrSpoc, accountManager
     } = req.body;
+
+    // Word-count validation
+    const wordErr = checkWordLimits(req.body);
+    if (wordErr) return res.status(400).json({ success: false, message: wordErr });
 
     // Check if project code already exists
     if (projectCode) {
@@ -76,6 +96,10 @@ async function getProjectById(req, res) {
 async function updateProject(req, res) {
   try {
     const { id } = req.params;
+
+    // Word-count validation
+    const wordErr = checkWordLimits(req.body);
+    if (wordErr) return res.status(400).json({ success: false, message: wordErr });
 
     const updatedProject = await Project.findByIdAndUpdate(
       id,
