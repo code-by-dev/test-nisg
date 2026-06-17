@@ -8,6 +8,7 @@ const Project = require("../models/Project");
 const MongoFile = require("../models/MongoFile");
 const { saveFileToMongo } = require("../config/multer");
 const { openDownloadStream } = require("../utils/gridfsUtils");
+const { sendMailAsUser } = require('../utils/mailer');
 
 // ─── Word-count guard ────────────────────────────────────────────────────────────
 function wordCount(str) {
@@ -557,7 +558,7 @@ const downloadExtraDoc = async (req, res) => {
 const updateApplicationStatus = async (req, res) => {
   try {
     const { id } = req.params;
-    const { status } = req.body;
+    const { status, rejectionReason } = req.body;
 
     if (!["new", "reviewed", "shortlisted", "hired", "rejected"].includes(status)) {
       return res.status(400).json({ success: false, message: "Invalid status" });
@@ -584,6 +585,101 @@ const updateApplicationStatus = async (req, res) => {
 
     app.status = status;
     await app.save();
+
+    // Send shortlist confirmation email via the HR user's connected Outlook account (non-blocking)
+    if (status === 'shortlisted') {
+      const toEmail = app.email || app.applicantEmail || '';
+      const toName = app.fullName || app.name || app.applicantName || 'Applicant';
+      const desig = app.designation || app.appliedDesignation || '';
+      const project = app.projectName || (vacancy ? vacancy.projectName : '') || '';
+
+      if (toEmail) {
+        sendMailAsUser(user._id, {
+          to: toEmail,
+          subject: `Your Application has been Shortlisted!`,
+          html: `
+            <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:30px;border:1px solid #e0e0e0;border-radius:8px;">
+              <img src="https://saral.nisg.org/logo.png" alt="NISG Logo" style="height:50px;margin-bottom:20px;display:block;">
+              <h2 style="color:#243447;">Congratulations, ${toName}!</h2>
+              <p style="color:#444;line-height:1.7;">
+                We are pleased to inform you that your application for the position of
+                <strong>${desig || 'the applied role'}</strong>
+                ${project ? `under the project <strong>${project}</strong>` : ''}
+                has been <strong style="color:#006DB7;">shortlisted</strong>.
+              </p>
+              <p style="color:#444;line-height:1.7;">
+                Your profile will now be forwarded to the relevant department for further evaluation.
+                Our team will reach out to you shortly with the next steps.
+              </p>
+              <p style="color:#444;line-height:1.7;">
+                Thank you for your interest in NISG. We appreciate the time and effort you have put into your application.
+              </p>
+              <br>
+              <p style="color:#888;font-size:13px;">Warm regards,<br><strong>HR Team — NISG</strong><br>National Institute for Smart Government</p>
+            </div>
+          `,
+        }).catch(err => console.error('[shortlistEmail] Failed to send via user account:', err.message));
+      }
+    }
+
+
+    // Send rejection email via the HR user's connected Outlook account (non-blocking)
+    if (status === 'rejected') {
+      const toEmail = app.email || app.applicantEmail || '';
+      const toName = app.fullName || app.name || app.applicantName || 'Applicant';
+      const desig = app.designation || app.appliedDesignation || '';
+      const project = app.projectName || (vacancy ? vacancy.projectName : '') || '';
+      const reason = rejectionReason || 'eligibility';
+
+      const reasonTextMap = {
+        skills: 'Required Skills Not Met',
+        qualification: 'Educational Qualification Not Met',
+        experience: 'Insufficient Work Experience',
+        eligibility: 'Eligibility Criteria Not Met',
+      };
+
+      const reasonDetailMap = {
+        skills: 'After a thorough review of your profile, we found that the technical and functional skills required for this role are not sufficient.',
+        qualification: 'Upon careful evaluation, we noted that your educational background does not meet the minimum qualification criteria specified for this position.',
+        experience: 'After reviewing your application, we determined that the relevant work experience required for this role has not been met at this time.',
+        eligibility: 'Following a detailed assessment of your application, we found that one or more of the eligibility conditions specified for this position have not been fulfilled.',
+      };
+
+      const reasonLabel = reasonTextMap[reason] || reasonTextMap.eligibility;
+      const reasonDetail = reasonDetailMap[reason] || reasonDetailMap.eligibility;
+
+      if (toEmail) {
+        sendMailAsUser(user._id, {
+          to: toEmail,
+          subject: `Update on Your Application — ${desig || 'Position'} at NISG`,
+          html: `
+            <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:30px;border:1px solid #e0e0e0;border-radius:8px;">
+              <img src="https://saral.nisg.org/logo.png" alt="NISG Logo" style="height:50px;margin-bottom:20px;display:block;">
+              <h2 style="color:#243447;">Dear ${toName},</h2>
+              <p style="color:#444;line-height:1.7;">
+                Thank you for applying for the position of <strong>${desig || 'the applied role'}</strong>
+                ${project ? `under the project <strong>${project}</strong>` : ''} at NISG.
+              </p>
+              <p style="color:#444;line-height:1.7;">
+                After careful consideration, we regret to inform you that we are unable to move
+                forward with your application at this time.
+              </p>
+              <div style="background:#fff5f5;border-left:4px solid #d32f2f;padding:14px 18px;border-radius:6px;margin:20px 0;">
+                <p style="margin:0;font-size:14px;color:#b71c1c;font-weight:700;">Reason: ${reasonLabel}</p>
+                <p style="margin:8px 0 0;font-size:14px;color:#555;line-height:1.6;">${reasonDetail}</p>
+              </div>
+              <p style="color:#444;line-height:1.7;">
+                We encourage you to continue developing your skills and experience, and to explore
+                future openings at NISG that may be a strong fit for your profile.
+                We wish you the very best in your career journey.
+              </p>
+              <br>
+              <p style="color:#888;font-size:13px;">Warm regards,<br><strong>HR Team — NISG</strong><br>National Institute for Smart Government</p>
+            </div>
+          `,
+        }).catch(err => console.error('[rejectionEmail] Failed to send via user account:', err.message));
+      }
+    }
 
     res.json({ success: true, message: "Application status updated successfully", status: app.status });
   } catch (err) {

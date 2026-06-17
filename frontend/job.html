@@ -204,172 +204,213 @@
       color: var(--text-muted);
     }
 
-    /* ── CARDS GRID ── */
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 22px;
-    }
-
-    .job-card {
-      background: var(--card-bg);
-      border-radius: 12px;
-      box-shadow: var(--shadow);
-      padding: 10px;
-      cursor: pointer;
-      transition: transform 0.18s, box-shadow 0.18s;
-      border: 1px solid transparent;
+    /* ── ACCORDION LIST ── */
+    .accordion-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      text-decoration: none;
-      color: #111;
-      min-height: 190px;
+      gap: 12px;
     }
 
-    /* Pastel card colours cycled via JS */
-    .card-color-0 {
-      background: #fde8d8;
+    /* ── PROJECT GROUP ── */
+    .project-group {
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
     }
 
-    .card-color-1 {
-      background: #d8f0e8;
-    }
-
-    .card-color-2 {
-      background: #dde8fb;
-    }
-
-    .card-color-3 {
-      background: #f5e6fb;
-    }
-
-    .card-color-4 {
-      background: #fdf5d8;
-    }
-
-    .card-color-5 {
-      background: #d8f5fb;
-    }
-
-    .job-card:hover {
-      transform: translateY(-4px);
-      box-shadow:
-        -12px 0 18px rgba(173, 216, 230, 1),
-        12px 0 18px rgba(255, 182, 193, 1),
-        0 -12px 18px rgba(173, 216, 230, 1),
-        0 12px 18px rgba(255, 182, 193, 1);
-      border-color: rgba(0, 0, 0, 0.08);
-    }
-
-    .card-top {
+    .project-header {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-    }
-
-    .card-date {
-      font-size: 12px;
-      color: #444;
-      font-weight: 500;
-    }
-
-    .bookmark-icon {
-      color: var(--border);
-      font-size: 18px;
-      line-height: 1;
-    }
-
-    .card-project {
-      font-size: 12px;
-      color: #1a4a7a;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-    }
-
-    .card-desig-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 0;
-    }
-
-    .desig-pill {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.55);
-      color: #111;
-      border-radius: 20px;
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      border: 1px solid rgba(0, 0, 0, 0.09);
-    }
-
-    .card-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .meta-pill {
-      display: inline-flex;
       align-items: center;
-      gap: 4px;
-      background: rgba(255, 255, 255, 0.55);
-      color: #333;
-      border-radius: 20px;
-      padding: 4px 10px;
-      font-size: 10px;
-      font-weight: 500;
-      border: 1px solid rgba(0, 0, 0, 0.07);
+      justify-content: space-between;
+      padding: 14px 18px;
+      cursor: pointer;
+      user-select: none;
+      transition: filter 0.15s;
+      border-radius: 12px;
     }
 
-    .meta-pill svg {
+    .project-group.open .project-header {
+      border-radius: 12px 12px 0 0;
+    }
+
+    .project-header:hover {
+      filter: brightness(0.96);
+    }
+
+    .project-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .project-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
     }
 
-    .card-footer {
+    .project-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .project-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1a1a2e;
+    }
+
+    .project-header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .openings-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.5);
+      color: #1a1a2e;
+      white-space: nowrap;
+    }
+
+    .chevron {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease;
+      color: #1a1a2e;
+    }
+
+    .project-group.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    /* ── POSITIONS LIST ── */
+    .positions-list {
+      display: none;
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      overflow: hidden;
+    }
+
+    .project-group.open .positions-list {
+      display: block;
+    }
+
+    .position-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-top: 1px solid rgba(0, 0, 0, 0.10);
-      padding-top: 10px;
-      margin-top: auto;
+      padding: 13px 18px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.15s;
+      gap: 12px;
     }
 
-    .exp-text {
+    .position-row:last-child {
+      border-bottom: none;
+    }
+
+    .position-row:hover {
+      background: #f5f9fd;
+    }
+
+    .position-left {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .position-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .position-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pos-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-size: 12px;
-      font-weight: 700;
-      color: #111;
+      color: var(--text-secondary);
     }
 
-    .exp-label {
-      font-size: 10px;
-      color: #555;
-      font-weight: 500;
+    .pos-meta-item svg {
+      flex-shrink: 0;
+      opacity: 0.65;
     }
 
-    .btn-details {
-      background: #111;
+    .position-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .pos-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .btn-view {
+      background: var(--brand);
       color: #fff;
       border: none;
       border-radius: 20px;
-      padding: 4px 12px;
-      font-size: 10px;
+      padding: 5px 14px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.18s;
       text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.18s;
     }
 
-    .btn-details:hover {
-      background: #333;
+    .btn-view:hover {
+      background: var(--brand-dark);
+    }
+
+    /* ── TIP BAR ── */
+    .tip-bar {
+      margin-top: 16px;
+      background: #f5f9fd;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
     }
 
     /* ── STATES ── */
     .state-msg {
-      grid-column: 1 / -1;
       text-align: center;
       padding: 60px 20px;
       color: var(--text-muted);
@@ -380,6 +421,31 @@
       display: block;
       margin: 0 auto 14px;
       opacity: 0.35;
+    }
+
+    /* Pastel header colours */
+    .ph-0 {
+      background: #fde8d8;
+    }
+
+    .ph-1 {
+      background: #d8f0e8;
+    }
+
+    .ph-2 {
+      background: #dde8fb;
+    }
+
+    .ph-3 {
+      background: #f5e6fb;
+    }
+
+    .ph-4 {
+      background: #fdf5d8;
+    }
+
+    .ph-5 {
+      background: #d8f5fb;
     }
   </style>
 </head>
@@ -431,7 +497,7 @@
         <span class="sort-label">Sorted by latest</span>
       </div>
 
-      <div class="cards-grid" id="cardsGrid">
+      <div class="accordion-list" id="accordionList">
         <div class="state-msg">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#006db7" stroke-width="1.5">
             <circle cx="12" cy="12" r="10" />
@@ -439,6 +505,14 @@
           </svg>
           Loading positions…
         </div>
+      </div>
+
+      <div class="tip-bar" id="tipBar" style="display:none;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#006db7" stroke-width="2">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 8v4m0 4h.01" />
+        </svg>
+        Tip: Click on any project to see all available positions
       </div>
     </main>
 
@@ -458,7 +532,7 @@
         const data = await res.json();
         if (data.success && data.vacancies.length > 0) {
           allJobs = data.vacancies;
-          renderCards(allJobs);
+          renderAccordion(allJobs);
         } else {
           showEmpty('No open positions at the moment.');
         }
@@ -474,28 +548,17 @@
         one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
         eleven: 11, twelve: 12, fifteen: 15, twenty: 20
       };
-
-      // Range: "3-5 years" or "3–5 years"
       const rangeMatch = text.match(/(\d+)\s*[-–]\s*(\d+)\s*years?/i);
-      if (rangeMatch) return `${rangeMatch[1]}-${rangeMatch[2]} years`;
-
-      // Digit with plus: "1+ years"
+      if (rangeMatch) return `${rangeMatch[1]}-${rangeMatch[2]} yrs`;
       const digitPlus = text.match(/(\d+)\s*\+\s*years?/i);
-      if (digitPlus) return `${digitPlus[1]}+ years`;
-
-      // Plain digit: "2 years"
+      if (digitPlus) return `${digitPlus[1]}+ yrs`;
       const digitOnly = text.match(/(\d+)\s*years?/i);
-      if (digitOnly) return `${digitOnly[1]}+ years`;
-
-      // Word number: "two (02) years", "minimum three years"
+      if (digitOnly) return `${digitOnly[1]}+ yrs`;
       const words = Object.keys(wordMap).join('|');
       const wordMatch = text.match(new RegExp(`\\b(${words})\\b(?:\\s*\\(\\d+\\))?\\s*years?`, 'i'));
-      if (wordMatch) return `${wordMap[wordMatch[1].toLowerCase()]}+ years`;
-
-      // Bracketed digit: "(02) years"
+      if (wordMatch) return `${wordMap[wordMatch[1].toLowerCase()]}+ yrs`;
       const bracketMatch = text.match(/\((\d+)\)\s*years?/i);
-      if (bracketMatch) return `${bracketMatch[1]}+ years`;
-
+      if (bracketMatch) return `${bracketMatch[1]}+ yrs`;
       return null;
     }
 
@@ -503,52 +566,121 @@
       return new Date(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
     }
 
-    function renderCards(jobs) {
-      const grid = document.getElementById('cardsGrid');
+    // Group jobs by projectName
+    function groupByProject(jobs) {
+      const map = new Map();
+      jobs.forEach(job => {
+        const key = job.projectName || 'General';
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(job);
+      });
+      return map;
+    }
+
+    // SVG icons cycling per project group
+    const projectIcons = [
+      `<svg viewBox="0 0 24 24" fill="none" stroke="#1a4a7a" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>`,
+      `<svg viewBox="0 0 24 24" fill="none" stroke="#1a4a7a" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+      `<svg viewBox="0 0 24 24" fill="none" stroke="#1a4a7a" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+      `<svg viewBox="0 0 24 24" fill="none" stroke="#1a4a7a" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+      `<svg viewBox="0 0 24 24" fill="none" stroke="#1a4a7a" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+      `<svg viewBox="0 0 24 24" fill="none" stroke="#1a4a7a" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+    ];
+
+    function renderAccordion(jobs) {
+      const list = document.getElementById('accordionList');
+      const tipBar = document.getElementById('tipBar');
       document.getElementById('countBadge').textContent = jobs.length;
 
-      if (jobs.length === 0) { showEmpty('No matching positions found.'); return; }
+      if (jobs.length === 0) {
+        showEmpty('No matching positions found.');
+        tipBar.style.display = 'none';
+        return;
+      }
 
-      grid.innerHTML = jobs.map((job, idx) => {
-        const designations = (job.designations || [])
-          .map(d => `<span class="desig-pill">${d}</span>`).join('');
-        const date = formatDate(job.createdAt);
-        const expTag = extractExp(job.experience);
-        const url = `job-description.html?token=${job.uniqueLink}`;
-        const colorClass = `card-color-${idx % 6}`;
+      const grouped = groupByProject(jobs);
+      let colorIdx = 0;
+      let html = '';
 
-        return `
-        <a class="job-card ${colorClass}" href="${url}">
-          <div class="card-top">
-            <span class="card-date">${date}</span>
-            <span class="bookmark-icon">&#9645;</span>
-          </div>
-          <div class="card-project">${job.projectName || '—'}</div>
-          <div class="card-desig-list">${designations || '<span style="color:#aaa;font-size:13px;">—</span>'}</div>
-          <div class="card-meta">
-            <span class="meta-pill">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              ${job.location || '—'}
-            </span>
-          </div>
-          <div class="card-footer">
-            <div>
-              <div class="exp-label">Experience</div>
-              <div class="exp-text">${expTag || 'Open'}</div>
+      grouped.forEach((positions, projectName) => {
+        const color = `ph-${colorIdx % 6}`;
+        const icon = projectIcons[colorIdx % projectIcons.length];
+        const count = positions.length;
+        const openLabel = count === 1 ? '1 Opening' : `${count} Openings`;
+
+        const rowsHtml = positions.map(job => {
+          const desigs = (job.designations || []).join(', ') || '—';
+          const url = `job-description.html?token=${job.uniqueLink}`;
+          const expTag = extractExp(job.experience);
+          const date = formatDate(job.createdAt);
+          const location = job.location || '—';
+
+          return `
+          <a class="position-row" href="${url}">
+            <div class="position-left">
+              <div class="position-title">${desigs}</div>
+              <div class="position-meta">
+                <span class="pos-meta-item">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  ${location}
+                </span>
+                ${expTag ? `<span class="pos-meta-item">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                  ${expTag}
+                </span>` : ''}
+              </div>
             </div>
-            <span class="btn-details">Details</span>
+            <div class="position-right">
+              <span class="pos-date">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                ${date}
+              </span>
+              <span class="btn-view">View</span>
+            </div>
+          </a>`;
+        }).join('');
+
+        html += `
+        <div class="project-group" data-project="${projectName}">
+          <div class="project-header ${color}" onclick="toggleGroup(this)">
+            <div class="project-header-left">
+              <div class="project-icon">${icon}</div>
+              <span class="project-name">${projectName}</span>
+            </div>
+            <div class="project-header-right">
+              <span class="openings-badge">${openLabel}</span>
+              <span class="chevron">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </div>
           </div>
-        </a>`;
-      }).join('');
+          <div class="positions-list">
+            ${rowsHtml}
+          </div>
+        </div>`;
+
+        colorIdx++;
+      });
+
+      list.innerHTML = html;
+      tipBar.style.display = 'flex';
+
+
+    }
+
+    function toggleGroup(headerEl) {
+      const group = headerEl.closest('.project-group');
+      group.classList.toggle('open');
     }
 
     function showEmpty(msg) {
       document.getElementById('countBadge').textContent = '0';
-      document.getElementById('cardsGrid').innerHTML = `
+      document.getElementById('accordionList').innerHTML = `
       <div class="state-msg">
         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#006db7" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         ${msg}
       </div>`;
+      document.getElementById('tipBar').style.display = 'none';
     }
 
     function applyFilters() {
@@ -563,12 +695,12 @@
         return dMatch && pMatch && lMatch;
       });
 
-      renderCards(filtered);
+      renderAccordion(filtered);
     }
 
     function resetFilters() {
       ['filterDesig', 'filterProject', 'filterLocation'].forEach(id => document.getElementById(id).value = '');
-      renderCards(allJobs);
+      renderAccordion(allJobs);
     }
 
     loadJobs();

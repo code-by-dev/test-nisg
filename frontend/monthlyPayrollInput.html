@@ -2408,6 +2408,7 @@
           row6.setAttribute("data-saved", "false");
           row6.setAttribute("data-editing", "false");
           if (saved) row6.setAttribute("data-saved", "true");
+          row6.setAttribute("data-employee-code", emp.employeeCode || "");
           row6.innerHTML = `
             <td style="text-align:center;"><input type="checkbox" class="row-export-cb"></td>
             <td>${emp.employeeCode || ''}</td>
@@ -2840,6 +2841,8 @@
         if (tabId === 'tab1') { enableSelectedRowsEditing(); return; }
         // Tab3 (Salary Revision) uses its own per-row Update buttons — same approach
         if (tabId === 'tab3') { enableSelectedRowsEditing(); return; }
+        // Tab6 (Resigned Details) uses the same per-row checkbox approach
+        if (tabId === 'tab6') { enableSelectedRowsEditing(); return; }
 
         if (_selectedEmployeeCodes.size === 0) {
           alert('No employees are selected. Please go back to Employee Selection and choose employees first.');
