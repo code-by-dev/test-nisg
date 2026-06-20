@@ -8,7 +8,9 @@ const Project = require("../models/Project");
 const MongoFile = require("../models/MongoFile");
 const { saveFileToMongo } = require("../config/multer");
 const { openDownloadStream } = require("../utils/gridfsUtils");
-const { sendMailAsUser } = require('../utils/mailer');
+const { sendMailAsUser, sendMail } = require('../utils/mailer');
+const bcrypt = require("bcryptjs");
+const User = require("../models/User");
 
 // ─── Word-count guard ────────────────────────────────────────────────────────────
 function wordCount(str) {
@@ -27,8 +29,6 @@ function checkJobWordLimits(body) {
 }
 
 // ─── POST VACANCY ──────────────────────────────────────────────────────────────
-// Called when HR clicks "Post to Website" in onboarding form
-// Body: { projectName, projectCode, hrSpoc, designations[], jobDescription, qualifications, location, experience }
 const postVacancy = async (req, res) => {
   try {
     const { projectName, projectCode, hrSpoc, designations, jobDescription, qualifications, location, experience } = req.body;
@@ -37,11 +37,9 @@ const postVacancy = async (req, res) => {
       return res.status(400).json({ success: false, message: "Project name and Designation is required" });
     }
 
-    // Word-count validation
     const wordErr = checkJobWordLimits(req.body);
     if (wordErr) return res.status(400).json({ success: false, message: wordErr });
 
-    // Generate unique token for public link
     const uniqueLink = crypto.randomBytes(12).toString("hex");
 
     const vacancy = await JobVacancy.create({
@@ -59,7 +57,6 @@ const postVacancy = async (req, res) => {
       isEnabled: true,
     });
 
-    // Save the job post link back to the Project record (per designation)
     const publicPath = `/job-description.html?token=${vacancy.uniqueLink}`;
     const postedDesignations = Array.isArray(designations) ? designations : [designations];
     const query = projectCode ? { projectCode } : (projectName ? { projectName } : null);
@@ -67,10 +64,8 @@ const postVacancy = async (req, res) => {
     if (query) {
       const existingProject = await Project.findOne(query);
       if (existingProject) {
-        // Parse existing links map or start fresh
         let linksMap = {};
         try { linksMap = JSON.parse(existingProject.jobPostLink || "{}"); } catch (e) { linksMap = {}; }
-        // Add/update link for each posted designation
         postedDesignations.forEach(d => { linksMap[d] = publicPath; });
         await Project.findOneAndUpdate(query, { jobPostLink: JSON.stringify(linksMap) });
       }
@@ -107,7 +102,6 @@ const listVacancies = async (req, res) => {
     };
 
     const vacancies = await JobVacancy.find(query).sort({ createdAt: -1 });
-
     res.json({ success: true, vacancies });
   } catch (err) {
     console.error("listVacancies error:", err);
@@ -115,7 +109,7 @@ const listVacancies = async (req, res) => {
   }
 };
 
-// ─── PUBLIC: GET VACANCY BY TOKEN (no auth needed) ─────────────────────────────
+// ─── PUBLIC: GET VACANCY BY TOKEN ──────────────────────────────────────────────
 const getVacancyByToken = async (req, res) => {
   try {
     const { token } = req.params;
@@ -134,7 +128,7 @@ const getVacancyByToken = async (req, res) => {
   }
 };
 
-// ─── PUBLIC: LIST ALL ACTIVE VACANCIES (for job.html) ──────────────────────────
+// ─── PUBLIC: LIST ALL ACTIVE VACANCIES ─────────────────────────────────────────
 const listPublicVacancies = async (req, res) => {
   try {
     const vacancies = await JobVacancy.find({ isEnabled: true })
@@ -147,7 +141,7 @@ const listPublicVacancies = async (req, res) => {
   }
 };
 
-// ─── TOGGLE VACANCY (enable / disable) ─────────────────────────────────────────
+// ─── TOGGLE VACANCY ─────────────────────────────────────────────────────────────
 const toggleVacancy = async (req, res) => {
   try {
     const { id } = req.params;
@@ -157,7 +151,6 @@ const toggleVacancy = async (req, res) => {
       return res.status(404).json({ success: false, message: "Vacancy not found" });
     }
 
-    // Only postedBy or hrSpoc user can toggle
     const user = req.user;
     const userName = user.fullName || user.name || "";
     const isOwner = vacancy.postedBy?.toString() === user._id.toString();
@@ -198,7 +191,23 @@ const submitApplication = async (req, res) => {
     } = req.body;
 
     if (!fullName || !email) {
-      return res.status(400).json({ success: false, message: "Full name aur email zaroori hai" });
+      return res.status(400).json({ success: false, message: "Full name & email are mandatory!" });
+    }
+
+    // Check for duplicate application — same email + same designation for this vacancy
+    const appliedDesignation = designation || (vacancy.designations[0] || "");
+    const duplicate = await JobApplication.findOne({
+      vacancyId: vacancy._id,
+      email: email.toLowerCase().trim(),
+      designation: appliedDesignation,
+    });
+
+    if (duplicate) {
+      return res.status(409).json({
+        success: false,
+        duplicate: true,
+        message: `You have already applied for the position of ${appliedDesignation} under ${vacancy.projectName}.`,
+      });
     }
 
     // Handle resume file — save to MongoDB
@@ -214,7 +223,6 @@ const submitApplication = async (req, res) => {
         metadata: { applicantName: fullName, applicantEmail: email },
       });
 
-      // Store the MongoDB file ID as the path
       resumePath = `mongofile:${savedResume._id}`;
       console.log(`[SubmitApplication] Resume saved to MongoDB: ${savedResume._id}`);
     }
@@ -264,6 +272,93 @@ const submitApplication = async (req, res) => {
     // Increment application count
     await JobVacancy.findByIdAndUpdate(vacancy._id, { $inc: { applicationCount: 1 } });
 
+    // ── Auto-create portal account + send email (non-blocking) ────────────────
+    try {
+      const existingUser = await User.findOne({ email: email.toLowerCase().trim() });
+
+      if (!existingUser) {
+        // New user — create account and send credentials
+        const firstName = fullName.trim().split(/\s+/)[0].toLowerCase();
+        const digits = Math.floor(100 + Math.random() * 900); // 100–999
+        const rawPassword = `${firstName}@${digits}`;
+
+        const newUser = new User({
+          employeeName: fullName,
+          email: email.toLowerCase().trim(),
+          password: rawPassword, // pre-save hook will hash it
+          employeeType: "Employee",
+          phone: phone || "",
+          isActive: true,
+        });
+
+        await newUser.save();
+
+        await JobApplication.findByIdAndUpdate(application._id, {
+          portalUserId: newUser._id.toString(),
+        });
+
+        console.log(`[SubmitApplication] Portal account created for ${email} → _id: ${newUser._id}`);
+
+        await sendMail({
+          to: email,
+          subject: "Application Received — Your NISG Portal Credentials",
+          html: `
+            <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:30px;border:1px solid #e0e0e0;border-radius:8px;">
+              <img src="https://saral.nisg.org/logo.png" alt="NISG Logo" style="height:50px;margin-bottom:20px;display:block;">
+              <h2 style="color:#243447;">Welcome, ${fullName}!</h2>
+              <p style="color:#444;line-height:1.7;">
+                Your application has been received. A portal account has been created for you.
+              </p>
+              <div style="background:#f0f7ff;border-left:4px solid #006DB7;padding:14px 18px;border-radius:6px;margin:20px 0;">
+                <p style="margin:0;font-size:14px;color:#004a8f;font-weight:700;">Your Login Credentials</p>
+                <p style="margin:8px 0 0;font-size:14px;color:#333;">
+                  <strong>User ID:</strong> ${email.toLowerCase().trim()}<br>
+                  <strong>Password:</strong> ${rawPassword}
+                </p>
+              </div>
+              <p style="color:#444;line-height:1.7;">Please login with the credentials to check the status of your application and to update your details.</p>
+              <br>
+              <p style="color:#888;font-size:13px;">Warm regards,<br><strong>HR Team — NISG</strong><br>National Institute for Smart Government</p>
+            </div>
+          `,
+        });
+
+        console.log(`[SubmitApplication] Credentials email sent to ${email}`);
+
+      } else {
+        // Existing user — link their _id to this application, send confirmation only (no credentials)
+        await JobApplication.findByIdAndUpdate(application._id, {
+          portalUserId: existingUser._id.toString(),
+        });
+
+        await sendMail({
+          to: email,
+          subject: "Application Received — NISG",
+          html: `
+            <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:30px;border:1px solid #e0e0e0;border-radius:8px;">
+              <img src="https://saral.nisg.org/logo.png" alt="NISG Logo" style="height:50px;margin-bottom:20px;display:block;">
+              <h2 style="color:#243447;">Thank you, ${fullName}!</h2>
+              <p style="color:#444;line-height:1.7;">
+                Your application for <strong>${designation || vacancy.designations[0] || 'the applied role'}</strong>
+                ${vacancy.projectName ? `under the project <strong>${vacancy.projectName}</strong>` : ''}
+                has been received successfully.
+              </p>
+              <p style="color:#444;line-height:1.7;">
+                Our team will review your profile and get back to you with the next steps shortly.
+              </p>
+              <br>
+              <p style="color:#888;font-size:13px;">Warm regards,<br><strong>HR Team — NISG</strong><br>National Institute for Smart Government</p>
+            </div>
+          `,
+        });
+
+        console.log(`[SubmitApplication] Confirmation email sent to existing user ${email}`);
+      }
+    } catch (userErr) {
+      console.error("[SubmitApplication] User account/email error:", userErr.message);
+    }
+    // ─────────────────────────────────────────────────────────────────────────
+
     res.json({ success: true, message: "Application submitted successfully!", applicationId: application._id });
   } catch (err) {
     console.error("submitApplication error:", err);
@@ -284,13 +379,12 @@ const listApplications = async (req, res) => {
 
     console.log(`[listApplications] User: ${userName} (${userEmail}), ID: ${user._id}, Role: ${user.employeeType}`);
 
-    // Get all vacancies this user owns or is hrSpoc of
     const myVacancies = await JobVacancy.find({
       $or: [
-        { postedBy: user._id },  // Vacancies posted by this user
-        { postedByName: { $regex: new RegExp(userName, "i") } },  // Posted by their name
-        { hrSpoc: { $regex: new RegExp(userName, "i") } },        // Named as hrSpoc
-        { hrSpoc: { $regex: new RegExp(userEmail, "i") } },       // Email as hrSpoc
+        { postedBy: user._id },
+        { postedByName: { $regex: new RegExp(userName, "i") } },
+        { hrSpoc: { $regex: new RegExp(userName, "i") } },
+        { hrSpoc: { $regex: new RegExp(userEmail, "i") } },
       ],
     }).select("_id _sid projectName designations");
 
@@ -321,7 +415,6 @@ const getApplication = async (req, res) => {
     const app = await JobApplication.findById(req.params.id);
     if (!app) return res.status(404).json({ success: false, message: "Application not found" });
 
-    // Verify that the logged-in user can view this application
     const user = req.user;
     const vacancy = await JobVacancy.findById(app.vacancyId);
 
@@ -345,7 +438,7 @@ const getApplication = async (req, res) => {
   }
 };
 
-// ─── DOWNLOAD RESUME ──────────────────────────────────────────────────────────────
+// ─── DOWNLOAD RESUME ───────────────────────────────────────────────────────────
 const downloadResume = async (req, res) => {
   try {
     const { id } = req.params;
@@ -353,7 +446,6 @@ const downloadResume = async (req, res) => {
 
     if (!app) return res.status(404).json({ success: false, message: "Application not found" });
 
-    // Authorization Check: Only allow owners or SPOCs to download
     const user = req.user;
     const vacancy = await JobVacancy.findById(app.vacancyId);
     if (vacancy) {
@@ -398,14 +490,12 @@ const downloadResume = async (req, res) => {
           return res.status(500).json({ success: false, message: "Error opening file stream" });
         }
       } else {
-        // Fallback for un-migrated files: fetch raw document from MongoDB to access the removed 'data' field
         const rawDoc = await mongoose.connection.db.collection('mongofiles').findOne({ _id: mongoFile._id });
         if (rawDoc && rawDoc.data) {
           const filename = app.resumeFileName || mongoFile.originalName || "resume.pdf";
           res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(filename)}"`);
           res.setHeader("Content-Type", mongoFile.mimeType);
 
-          // Mongoose buffers in raw documents are often stored as Binary objects. 
           const buffer = Buffer.isBuffer(rawDoc.data) ? rawDoc.data : (rawDoc.data.buffer || rawDoc.data);
           res.setHeader("Content-Length", buffer.length);
           return res.send(buffer);
@@ -420,7 +510,6 @@ const downloadResume = async (req, res) => {
     const possiblePaths = [];
     let extractedFilename = app.resumeFileName || "";
 
-    // Extract filename from old format path like "/var/www/html/node/Backend/uploads/resumes/timestamp-id.pdf"
     if (app.resumePath && app.resumePath.includes("/resumes/")) {
       const match = app.resumePath.match(/\/resumes\/([^\/]+)$/);
       if (match && match[1]) {
@@ -430,23 +519,19 @@ const downloadResume = async (req, res) => {
       extractedFilename = app.resumePath;
     }
 
-    // Path 1: New format - relative path like "resumes/filename.pdf"
     if (app.resumePath && !app.resumePath.includes("/var/www")) {
       const newPath = path.join(__dirname, "..", "..", "uploads", app.resumePath);
       possiblePaths.push(newPath);
     }
 
-    // Path 2: New format with just extracted filename
     if (extractedFilename) {
       possiblePaths.push(path.join(__dirname, "..", "..", "uploads", "resumes", extractedFilename));
     }
 
-    // Path 3: Try old format as-is (in case it works on some systems)
     if (app.resumePath && app.resumePath.includes("/var/www")) {
       possiblePaths.push(app.resumePath);
     }
 
-    // Find the first path that exists
     for (const tryPath of possiblePaths) {
       if (fs.existsSync(tryPath)) {
         filePath = tryPath;
@@ -473,7 +558,6 @@ const downloadResume = async (req, res) => {
       });
     }
 
-    // Use download with proper error handling
     const filename = extractedFilename || path.basename(filePath) || "resume.pdf";
     res.download(filePath, filename, (err) => {
       if (err) {
@@ -500,7 +584,6 @@ const downloadExtraDoc = async (req, res) => {
     const doc = app.extraDocuments.id(docId);
     if (!doc) return res.status(404).json({ success: false, message: "Document not found" });
 
-    // Check if stored in MongoDB (new format: "mongofile:<id>")
     if (doc.path && doc.path.startsWith("mongofile:")) {
       const mongoId = doc.path.replace("mongofile:", "");
       const mongoFile = await MongoFile.findById(mongoId);
@@ -567,7 +650,6 @@ const updateApplicationStatus = async (req, res) => {
     const app = await JobApplication.findById(id);
     if (!app) return res.status(404).json({ success: false, message: "Application not found" });
 
-    // Authorization check
     const user = req.user;
     const vacancy = await JobVacancy.findById(app.vacancyId);
     if (vacancy) {
@@ -586,7 +668,7 @@ const updateApplicationStatus = async (req, res) => {
     app.status = status;
     await app.save();
 
-    // Send shortlist confirmation email via the HR user's connected Outlook account (non-blocking)
+    // Send shortlist email via HR user's Outlook (non-blocking)
     if (status === 'shortlisted') {
       const toEmail = app.email || app.applicantEmail || '';
       const toName = app.fullName || app.name || app.applicantName || 'Applicant';
@@ -622,8 +704,7 @@ const updateApplicationStatus = async (req, res) => {
       }
     }
 
-
-    // Send rejection email via the HR user's connected Outlook account (non-blocking)
+    // Send rejection email via HR user's Outlook (non-blocking)
     if (status === 'rejected') {
       const toEmail = app.email || app.applicantEmail || '';
       const toName = app.fullName || app.name || app.applicantName || 'Applicant';

@@ -445,6 +445,10 @@
         if (data.success) {
           document.getElementById('formArea').style.display = 'none';
           document.getElementById('successBox').style.display = 'block';
+        } else if (data.duplicate) {
+          alert(data.message);
+          btn.textContent = 'Submit Application';
+          btn.disabled = false;
         } else {
           document.getElementById('submitError').textContent = data.message || 'Submission failed. Please try again.';
           document.getElementById('submitError').style.display = 'block';

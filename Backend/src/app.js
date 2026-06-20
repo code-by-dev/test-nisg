@@ -3,6 +3,7 @@ const path = require("path");
 const fs = require("fs");
 const cors = require("cors");
 const jobRoutes = require("./routes/jobRoutes");
+const applicantRoutes = require("./routes/applicantRoutes");
 
 // Routes
 const onboardingRoutes = require("./routes/onboardingRoutes");
@@ -149,6 +150,7 @@ function createApp() {
 
   app.use("/api/dashboard", dashboardRoutes);
   app.use("/api/jobs", jobRoutes);
+  app.use("/api/applicant", applicantRoutes);
   app.use("/api/invoices", invoiceRoutes);
   app.use("/api/invoice-details", invoiceDetailRoutes);
   app.use("/api/bank-details", bankDetailRoutes);
