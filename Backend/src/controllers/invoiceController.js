@@ -1,5 +1,8 @@
+const mongoose = require("mongoose");
 const Invoice = require("../models/Invoice");
-const { saveFileToMongo } = require("../config/multer");
+const { saveFileToMongo, deleteFileFromMongo } = require("../config/multer");
+const { deleteFromGridFS } = require("../utils/gridfsUtils");
+const { updateProjectRevenue } = require("../utils/revenueCalculator");
 
 exports.createInvoice = async (req, res) => {
   try {
@@ -35,41 +38,89 @@ exports.getInvoiceById = async (req, res) => {
 };
 
 exports.updateInvoiceStatus = async (req, res) => {
+  const session = await mongoose.startSession();
   try {
+    session.startTransaction();
+
     const { status, remarks, approvalDocFileId, approvalDocFileName } = req.body;
-    // Record status change in history
     const changer = (req.user && (req.user.employeeName || req.user.email || req.user._id)) || 'system';
     const historyEntry = { status, by: changer, at: new Date(), remark: remarks };
 
-    const invoice = await Invoice.findById(req.params.id);
-    if (!invoice) return res.status(404).json({ success: false, message: "Invoice not found" });
+    let invoice;
+    const isApproving = status === 'Approved';
 
-    invoice.status = status;
-    invoice.remarks = remarks || invoice.remarks;
-    if (approvalDocFileId) invoice.approvalDocFileId = approvalDocFileId;
-    if (approvalDocFileName) invoice.approvalDocFileName = approvalDocFileName;
-    if (status === 'Approved') {
-      invoice.approvedAt = new Date();
-      invoice.approvedBy = changer;
+    if (isApproving) {
+      // Concurrency protection: atomatically find and update only if status is NOT Approved
+      invoice = await Invoice.findOneAndUpdate(
+        { _id: req.params.id, status: { $ne: 'Approved' } },
+        {
+          $set: {
+            status: 'Approved',
+            remarks: remarks,
+            approvedAt: new Date(),
+            approvedBy: changer
+          },
+          $push: { statusHistory: historyEntry }
+        },
+        { new: true, session }
+      );
+
+      // If no document was updated, either the invoice doesn't exist or was already approved
+      if (!invoice) {
+        // Check if it already exists to return the correct error response
+        const existing = await Invoice.findById(req.params.id).session(session);
+        if (!existing) {
+          await session.abortTransaction();
+          session.endSession();
+          return res.status(404).json({ success: false, message: "Invoice not found" });
+        }
+        await session.abortTransaction();
+        session.endSession();
+        return res.status(409).json({ success: false, message: "Invoice is already approved or status transition is invalid." });
+      }
+
+      // If approval succeeded, execute the project revenue update
+      await updateProjectRevenue(invoice._id, changer, session);
+      console.log(`[updateInvoiceStatus] Revenue updated for invoice ${invoice._id}`);
+
+    } else {
+      // For any other status changes (non-Approved)
+      invoice = await Invoice.findById(req.params.id).session(session);
+      if (!invoice) {
+        await session.abortTransaction();
+        session.endSession();
+        return res.status(404).json({ success: false, message: "Invoice not found" });
+      }
+
+      invoice.status = status;
+      invoice.remarks = remarks || invoice.remarks;
+      if (approvalDocFileId) invoice.approvalDocFileId = approvalDocFileId;
+      if (approvalDocFileName) invoice.approvalDocFileName = approvalDocFileName;
+      invoice.statusHistory = invoice.statusHistory || [];
+      invoice.statusHistory.push(historyEntry);
+      await invoice.save({ session });
     }
-    invoice.statusHistory = invoice.statusHistory || [];
-    invoice.statusHistory.push(historyEntry);
-    await invoice.save();
-    if (!invoice) return res.status(404).json({ success: false, message: "Invoice not found" });
+
+    await session.commitTransaction();
+    session.endSession();
     res.status(200).json({ success: true, invoice });
   } catch (error) {
+    await session.abortTransaction();
+    session.endSession();
+    console.error("[updateInvoiceStatus] Transaction failed:", error.message);
     res.status(500).json({ success: false, message: "Server Error", error: error.message });
   }
 };
 
 exports.approveInvoice = async (req, res) => {
+  // File upload happens outside the transaction (GridFS has its own writes)
+  let invoiceFilePath = null;
+  let savedFile = null;
   try {
     const { invoiceNumber } = req.body;
-    let invoiceFilePath = null;
 
-    // Save file to MongoDB instead of disk
     if (req.file) {
-      const savedFile = await saveFileToMongo(req.file, {
+      savedFile = await saveFileToMongo(req.file, {
         category: "invoice",
         relatedEntityType: "Invoice",
         relatedEntityId: req.params.id,
@@ -80,20 +131,83 @@ exports.approveInvoice = async (req, res) => {
     if (!invoiceNumber || !invoiceFilePath) {
       return res.status(400).json({ success: false, message: "Invoice number and file are required" });
     }
+  } catch (fileErr) {
+    console.error("[approveInvoice] File upload failed:", fileErr.message);
+    return res.status(500).json({ success: false, message: "File upload failed", error: fileErr.message });
+  }
 
-    const invoice = await Invoice.findById(req.params.id);
-    if (!invoice) return res.status(404).json({ success: false, message: "Invoice not found" });
+  // Transactional block: invoice status + revenue update
+  const session = await mongoose.startSession();
+  try {
+    session.startTransaction();
 
-    invoice.status = "Approved";
-    invoice.invoiceNumber = invoiceNumber;
-    invoice.invoiceFilePath = invoiceFilePath;
-    invoice.statusHistory = invoice.statusHistory || [];
-    invoice.statusHistory.push({ status: 'Approved', by: (req.user && (req.user.employeeName || req.user.email || req.user._id)) || 'system', at: new Date(), remark: '' });
-    await invoice.save();
+    const { invoiceNumber } = req.body;
+    const changer = (req.user && (req.user.employeeName || req.user.email || req.user._id)) || 'system';
 
-    if (!invoice) return res.status(404).json({ success: false, message: "Invoice not found" });
+    // Concurrency protection: atomically find and update only if status is NOT Approved
+    const invoice = await Invoice.findOneAndUpdate(
+      { _id: req.params.id, status: { $ne: 'Approved' } },
+      {
+        $set: {
+          status: "Approved",
+          invoiceNumber: invoiceNumber,
+          invoiceFilePath: invoiceFilePath,
+          approvedAt: new Date(),
+          approvedBy: changer
+        },
+        $push: {
+          statusHistory: { status: 'Approved', by: changer, at: new Date(), remark: '' }
+        }
+      },
+      { new: true, session }
+    );
+
+    if (!invoice) {
+      // Check if it already exists to return the correct error response
+      const existing = await Invoice.findById(req.params.id).session(session);
+      await session.abortTransaction();
+      session.endSession();
+
+      // Cleanup the uploaded file since the update failed (already approved or not found)
+      if (savedFile) {
+        try {
+          await deleteFromGridFS(savedFile.gridfsId);
+          await deleteFileFromMongo(savedFile._id);
+          console.log(`[approveInvoice] Cleaned up orphaned file ${savedFile._id} due to concurrent approval or not found`);
+        } catch (cleanupErr) {
+          console.error("[approveInvoice] Cleanup failed:", cleanupErr.message);
+        }
+      }
+
+      if (!existing) {
+        return res.status(404).json({ success: false, message: "Invoice not found" });
+      }
+      return res.status(409).json({ success: false, message: "Invoice is already approved or status transition is invalid." });
+    }
+
+    // Revenue update: only runs because findOneAndUpdate succeeded (status was Pending/not Approved)
+    await updateProjectRevenue(invoice._id, changer, session);
+    console.log(`[approveInvoice] Revenue updated for invoice ${invoice._id}`);
+
+    await session.commitTransaction();
+    session.endSession();
     res.status(200).json({ success: true, invoice });
   } catch (error) {
+    await session.abortTransaction();
+    session.endSession();
+    console.error("[approveInvoice] Transaction failed:", error.message);
+
+    // Cleanup the uploaded file to prevent orphan files
+    if (savedFile) {
+      try {
+        await deleteFromGridFS(savedFile.gridfsId);
+        await deleteFileFromMongo(savedFile._id);
+        console.log(`[approveInvoice] Cleaned up orphaned file ${savedFile._id} after transaction failure`);
+      } catch (cleanupErr) {
+        console.error("[approveInvoice] Failed to clean up orphaned file:", cleanupErr.message);
+      }
+    }
+
     res.status(500).json({ success: false, message: "Server Error", error: error.message });
   }
 };

@@ -23,6 +23,10 @@ const ProjectCodeSchema = new mongoose.Schema(
     submittedBy:       { type: String, trim: true }, 
     submittedByEmail:  { type: String, trim: true },
     workOrderPath:     { type: String },
+
+    // Audit and tracking fields
+    approvedInvoiceIds: [{ type: mongoose.Schema.Types.ObjectId, ref: "Invoice" }],
+    updatedBy:          { type: String, trim: true },
   },
   { timestamps: true, strict: false }
 );
