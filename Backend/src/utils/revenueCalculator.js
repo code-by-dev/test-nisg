@@ -145,6 +145,15 @@ async function updateProjectRevenue(invoiceId, changer, session) {
     project.revenueBooked.push({ fy, amount: preGstAmount });
   }
 
+  // Sort revenueBooked array (Oldest -> Latest)
+  project.revenueBooked.sort((a, b) => {
+    const getYear = (fyStr) => {
+      const match = (fyStr || "").match(/^(\d{4})/);
+      return match ? parseInt(match[1], 10) : 0;
+    };
+    return getYear(a.fy) - getYear(b.fy);
+  });
+
   // 8. Append invoice id for de-duplication tracking
   project.approvedInvoiceIds = project.approvedInvoiceIds || [];
   project.approvedInvoiceIds.push(invoice._id);

@@ -4890,6 +4890,7 @@ function generateProjectRowHtml(p, options = {}) {
   let showAction = isFullAccess || !(isVerticalUser && currentTab === 'all');
 
   let revenueTd = "", periodTd = "";
+  let displayRevenue = "";
   if (showFinancials) {
     const revenueBookedArr = Array.isArray(p.revenueBooked) ? p.revenueBooked : [];
     const revenueDataStr = esc(JSON.stringify(revenueBookedArr));
@@ -4898,7 +4899,7 @@ function generateProjectRowHtml(p, options = {}) {
     if (activeRole === "Accounts" && docId && options.inEditMode) {
       const fyOptions = options.fyOptions || [];
       const entry = revenueBookedArr.find(r => r.fy === defaultFy);
-      const displayRevenue = entry ? entry.amount : "";
+      displayRevenue = entry ? entry.amount : "";
 
       const periodDropdown = `<select id="period_${docId}" ${options.inEditMode ? "" : "disabled"} style="padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:12px;width:116px;background:${options.inEditMode ? "#fff" : "#f8fafc"};"
         onchange="const data = ${revenueDataStr.replace(/"/g, '&quot;')}; const fy = this.value; const entry = data.find(r => r.fy === fy); document.getElementById('rev_${docId}').value = entry ? entry.amount : '';">
@@ -4910,7 +4911,6 @@ function generateProjectRowHtml(p, options = {}) {
         placeholder="e.g. 100000" style="width:110px;padding:4px 6px;border:1px solid #ccc;border-radius:4px;font-size:12px;background:${options.inEditMode ? "#fff" : "#f8fafc"};"></td>`;
       periodTd = `<td>${periodDropdown}</td>`;
     } else {
-      let displayRevenue = "";
       let displayPeriod = "—";
       if (window._currentFyFilter && window._currentFyFilter !== "all") {
         const entry = revenueBookedArr.find(r => r.fy === window._currentFyFilter);
@@ -4932,7 +4932,7 @@ function generateProjectRowHtml(p, options = {}) {
   if (isVerticalAdmin && currentTab === "my" && !selectionCompleted) {
     rowContent += `<td><input type="checkbox" class="project-claim-chk" value="${docId}"></td>`;
   } else if (activeRole === "Accounts") {
-    rowContent += `<td><input type="checkbox" class="accounts-sum-chk" data-revenue="${esc(revenueBooked || '0')}" value="${docId}"></td>`;
+    rowContent += `<td><input type="checkbox" class="accounts-sum-chk" data-revenue="${esc(displayRevenue || '0')}" value="${docId}"></td>`;
   }
 
 
@@ -5098,7 +5098,13 @@ async function renderProjectCodeTable(filterTerm = "", fyFilter = "all") {
     
     if (window._currentProjectTab === 'my' && !isOwner) return false;
 
-    const matchesFy = (fySelected === "all" || period === fySelected);
+    const hasRevenue = Array.isArray(p.revenueBooked) && p.revenueBooked.length > 0;
+    const matchesFy = (
+      fySelected === "all" || 
+      !hasRevenue || 
+      period === fySelected || 
+      (Array.isArray(p.revenueBooked) && p.revenueBooked.some(r => r.fy === fySelected))
+    );
     const matchesSearch = (!term || name.includes(term) || code.includes(term) || am.includes(term) || rm.includes(term) || period.toLowerCase().includes(term));
 
     return matchesFy && matchesSearch;

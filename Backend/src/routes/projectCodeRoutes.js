@@ -39,32 +39,46 @@ router.get("/export", protect, async (req, res) => {
   try {
     const { search, fy, tab } = req.query;
     const filter = {};
+    const andConditions = [];
 
     // Role-based visibility filtering
     const adminRoles = ["HR Admin", "HR User", "HR", "Project Admin", "Admin", "System Admin", "Vertical Admin", "Vertical Head", "Accounts", "IT Admin", "Office Admin", "BHR", "BHR User"];
     const isPowerUser = adminRoles.includes(req.userRole);
 
     if (!isPowerUser) {
-      filter.submittedByEmail = { $regex: new RegExp(`^${req.user.email}$`, "i") };
+      andConditions.push({ submittedByEmail: { $regex: new RegExp(`^${req.user.email}$`, "i") } });
     }
 
     if (tab === 'my') {
-      filter.submittedByEmail = { $regex: new RegExp(`^${req.user.email}$`, "i") };
+      andConditions.push({ submittedByEmail: { $regex: new RegExp(`^${req.user.email}$`, "i") } });
     }
 
     if (fy && fy !== 'all') {
-      filter.period = fy;
+      andConditions.push({
+        $or: [
+          { period: fy },
+          { revenueBooked: { $elemMatch: { fy: fy } } },
+          { revenueBooked: { $size: 0 } },
+          { revenueBooked: { $exists: false } }
+        ]
+      });
     }
 
     if (search) {
       const searchRegex = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-      filter.$or = [
-        { projectName: searchRegex },
-        { generatedCode: searchRegex },
-        { accountManager: searchRegex },
-        { reportingManager: searchRegex },
-        { period: searchRegex }
-      ];
+      andConditions.push({
+        $or: [
+          { projectName: searchRegex },
+          { generatedCode: searchRegex },
+          { accountManager: searchRegex },
+          { reportingManager: searchRegex },
+          { period: searchRegex }
+        ]
+      });
+    }
+
+    if (andConditions.length > 0) {
+      filter.$and = andConditions;
     }
 
     // Roles that can see all columns
@@ -117,8 +131,16 @@ router.get("/export", protect, async (req, res) => {
       };
 
       if (showFinancials) {
-        normalizedItem.revenueBooked = item.revenueBooked || "";
-        normalizedItem.period = item.period || "";
+        const revenueBookedArr = Array.isArray(item.revenueBooked) ? item.revenueBooked : [];
+        if (fy && fy !== 'all') {
+          const entry = revenueBookedArr.find(r => r.fy === fy);
+          normalizedItem.revenueBooked = entry ? entry.amount : "";
+          normalizedItem.period = fy;
+        } else {
+          const sum = revenueBookedArr.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+          normalizedItem.revenueBooked = sum > 0 ? sum : "";
+          normalizedItem.period = "Multiple";
+        }
       }
 
       return normalizedItem;
@@ -326,7 +348,12 @@ router.patch("/:id/financials", protect, async (req, res) => {
     let revenueArr = [];
     if (Array.isArray(rawProject.revenueBooked)) {
       revenueArr = rawProject.revenueBooked;
-    } // If it's a string/number, we ignore it and start fresh with []
+    } else if (rawProject.revenueBooked !== undefined && rawProject.revenueBooked !== null) {
+      const legacyAmount = parseFloat(rawProject.revenueBooked);
+      if (!isNaN(legacyAmount) && legacyAmount > 0) {
+        revenueArr = [{ fy: "Legacy", amount: legacyAmount }];
+      }
+    }
 
     if (fy && amount !== undefined && !isNaN(amount)) {
       const existing = revenueArr.find(r => r.fy === fy);
@@ -335,6 +362,15 @@ router.patch("/:id/financials", protect, async (req, res) => {
       } else {
         revenueArr.push({ fy, amount });
       }
+
+      // Sort revenueBooked array (Oldest -> Latest)
+      revenueArr.sort((a, b) => {
+        const getYear = (fyStr) => {
+          const match = (fyStr || "").match(/^(\d{4})/);
+          return match ? parseInt(match[1], 10) : 0;
+        };
+        return getYear(a.fy) - getYear(b.fy);
+      });
       
       await collection.updateOne(
         { _id: new mongoose.Types.ObjectId(docId) },
