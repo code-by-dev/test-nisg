@@ -31,6 +31,7 @@ const invoiceSchema = new mongoose.Schema({
   // New fields
   projectId: String,
   year: String,
+  financialYear: String,
   invoiceNo: String,
   invoiceDate: String,
   invoiceMonth: String,
