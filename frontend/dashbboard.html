@@ -1277,20 +1277,22 @@
                 </div>
                 <div id="body-${idx}" style="max-height:${isExpanded ? '5000px' : '0px'}; overflow:hidden; transition:max-height 0.3s ease;">
                   <div style="padding:0 20px 20px 20px;">
-                    <table style="width:100%; border-collapse:collapse; margin-top:8px;">
-                      <thead>
-                        <tr style="background:rgba(15,24,61,0.03); border-bottom:1px solid rgba(137,156,238,0.18);">
-                          <th style="padding:10px 14px; text-align:left; font-size:13px; font-weight:600; color:#121b45; border-radius:8px 0 0 8px;">#</th>
-                          <th style="padding:10px 14px; text-align:left; font-size:13px; font-weight:600; color:#121b45;">Position Name</th>
-                          <th style="padding:10px 14px; text-align:center; font-size:13px; font-weight:600; color:#121b45;">Status</th>
-                          <th style="padding:10px 14px; text-align:center; font-size:13px; font-weight:600; color:#121b45;">Toggle</th>
-                          <th style="padding:10px 14px; text-align:right; font-size:13px; font-weight:600; color:#121b45; border-radius:0 8px 8px 0;">Action</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        ${tbodyHtml}
-                      </tbody>
-                    </table>
+                    <div style="max-height: 400px; overflow-y: auto; padding-right: 5px;">
+                      <table style="width:100%; border-collapse:collapse; margin-top:8px;">
+                        <thead>
+                          <tr style="background:rgba(15,24,61,0.03); border-bottom:1px solid rgba(137,156,238,0.18);">
+                            <th style="padding:10px 14px; text-align:left; font-size:13px; font-weight:600; color:#121b45; border-radius:8px 0 0 8px;">#</th>
+                            <th style="padding:10px 14px; text-align:left; font-size:13px; font-weight:600; color:#121b45;">Position Name</th>
+                            <th style="padding:10px 14px; text-align:center; font-size:13px; font-weight:600; color:#121b45;">Status</th>
+                            <th style="padding:10px 14px; text-align:center; font-size:13px; font-weight:600; color:#121b45;">Toggle</th>
+                            <th style="padding:10px 14px; text-align:right; font-size:13px; font-weight:600; color:#121b45; border-radius:0 8px 8px 0;">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          ${tbodyHtml}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1537,20 +1539,22 @@
           </div>
           <div id="body-desig-${dId}" style="max-height:${isDExpanded ? '5000px' : '0px'}; overflow:hidden; transition:max-height 0.3s ease;">
             <div style="padding:0 16px 16px;">
-              <table style="width:100%; border-collapse:collapse; margin-top:8px;">
-                <thead>
-                  <tr style="background:rgba(15,24,61,0.03); border-bottom:1px solid rgba(137,156,238,0.18);">
-                    <th style="padding:10px 14px; text-align:left; font-size:13px; font-weight:600; color:#121b45;">#</th>
-                    <th style="padding:10px 14px; text-align:left; font-size:13px; font-weight:600; color:#121b45;">Name</th>
-                    <th style="padding:10px 14px; text-align:left; font-size:13px; font-weight:600; color:#121b45;">Email</th>
-                    <th style="padding:10px 14px; text-align:left; font-size:13px; font-weight:600; color:#121b45;">Phone</th>
-                    <th style="padding:10px 14px; text-align:center; font-size:13px; font-weight:600; color:#121b45;">Applied On</th>
-                    <th style="padding:10px 14px; text-align:center; font-size:13px; font-weight:600; color:#121b45;">Status</th>
-                    <th style="padding:10px 14px; text-align:right; font-size:13px; font-weight:600; color:#121b45;">Action</th>
-                  </tr>
-                </thead>
-                <tbody>${tbodyHtml}</tbody>
-              </table>
+              <div style="max-height: 400px; overflow-y: auto; padding-right: 5px;">
+                <table style="width:100%; border-collapse:collapse; margin-top:8px;">
+                  <thead>
+                    <tr style="background:rgba(15,24,61,0.03); border-bottom:1px solid rgba(137,156,238,0.18);">
+                      <th style="padding:10px 14px; text-align:left; font-size:13px; font-weight:600; color:#121b45;">#</th>
+                      <th style="padding:10px 14px; text-align:left; font-size:13px; font-weight:600; color:#121b45;">Name</th>
+                      <th style="padding:10px 14px; text-align:left; font-size:13px; font-weight:600; color:#121b45;">Email</th>
+                      <th style="padding:10px 14px; text-align:left; font-size:13px; font-weight:600; color:#121b45;">Phone</th>
+                      <th style="padding:10px 14px; text-align:center; font-size:13px; font-weight:600; color:#121b45;">Applied On</th>
+                      <th style="padding:10px 14px; text-align:center; font-size:13px; font-weight:600; color:#121b45;">Status</th>
+                      <th style="padding:10px 14px; text-align:right; font-size:13px; font-weight:600; color:#121b45;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>${tbodyHtml}</tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>`;
@@ -1641,7 +1645,9 @@
         ${row('Current Designation', a.currentDesignation)}
         ${row('Current CTC', a.currentCtc ? '₹' + a.currentCtc + ' L' : '')}
         ${row('Preferred Location', a.preferredLocation)}
+        ${a.gradTo ? row('Graduation Year', a.gradTo) : ''}
         ${a.gradBranch ? row('Graduate Branch', a.gradBranch + (a.gradGpa ? ' | GPA: ' + a.gradGpa : '')) : ''}
+        ${a.pgTo ? row('Post Grad Year', a.pgTo) : ''}
         ${a.pgBranch ? row('Post Grad Branch', a.pgBranch + (a.pgGpa ? ' | GPA: ' + a.pgGpa : '')) : ''}
         ${a.resumeFileName ? row('Resume', `<button onclick="downloadResume('${a._id}', '${a.resumeFileName}')" style="padding:6px 14px; background:#006db7; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:13px;">📄 Download Resume</button>`) : ''}
         ${row('Applied On', new Date(a.createdAt).toLocaleString('en-IN'))}

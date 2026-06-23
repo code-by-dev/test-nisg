@@ -206,7 +206,7 @@
             letter-spacing: 0.06em;
         }
 
-        /* ── APPLICATIONS TABLE CARD ── */
+        /* ── TABLE CARD ── */
         .table-card {
             background: var(--card-bg);
             border-radius: var(--radius);
@@ -249,7 +249,6 @@
             color: var(--brand);
         }
 
-        /* table */
         .app-table {
             width: 100%;
             border-collapse: collapse;
@@ -279,8 +278,13 @@
             border-bottom: none;
         }
 
-        .app-table tr:hover td {
-            background: #f8fafd;
+        .app-table tbody tr {
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .app-table tbody tr:hover td {
+            background: #f0f7ff;
         }
 
         .td-project {
@@ -301,7 +305,6 @@
             white-space: nowrap;
         }
 
-        /* status pills */
         .status-pill {
             display: inline-flex;
             align-items: center;
@@ -347,7 +350,25 @@
             color: #c0392b;
         }
 
-        /* empty state */
+        .btn-open-row {
+            background: var(--brand-light);
+            color: var(--brand);
+            border: none;
+            border-radius: 16px;
+            padding: 4px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s;
+            font-family: inherit;
+        }
+
+        .btn-open-row:hover {
+            background: var(--brand-mid);
+        }
+
+        /* empty + skeleton */
         .empty-state {
             padding: 64px 20px;
             text-align: center;
@@ -395,11 +416,6 @@
             background: var(--brand-dark);
         }
 
-        /* loading skeleton */
-        .skeleton-row td {
-            padding: 14px 22px;
-        }
-
         .skel {
             height: 14px;
             border-radius: 6px;
@@ -410,27 +426,570 @@
 
         @keyframes shimmer {
             0% {
-                background-position: 200% 0;
+                background-position: 200% 0
             }
 
             100% {
-                background-position: -200% 0;
+                background-position: -200% 0
+            }
+        }
+
+        .skeleton-row td {
+            padding: 14px 22px;
+        }
+
+        /* ═══════════════════════════════════════════════
+       APPLICATION DETAIL MODAL
+    ═══════════════════════════════════════════════ */
+        .detail-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 20, 40, 0.55);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 500;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 24px 16px;
+            overflow-y: auto;
+        }
+
+        .detail-overlay.active {
+            display: flex;
+        }
+
+        .detail-modal {
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 20px 60px rgba(0, 109, 183, 0.20);
+            width: 100%;
+            max-width: 780px;
+            margin: auto;
+            overflow: hidden;
+            animation: modalIn 0.22s ease;
+            position: relative;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: translateY(-16px) scale(0.97)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1)
+            }
+        }
+
+        /* modal top bar */
+        .modal-topbar {
+            background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+            padding: 20px 24px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .modal-topbar-info h2 {
+            font-size: 17px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .modal-topbar-info p {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.75);
+        }
+
+        .modal-topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .modal-status-pill {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+
+        .btn-modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+
+        .btn-modal-close:hover {
+            background: rgba(255, 255, 255, 0.32);
+        }
+
+        /* modal action bar */
+        .modal-actionbar {
+            padding: 14px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8fafd;
+            gap: 12px;
+        }
+
+        .modal-actionbar-left {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .modal-actionbar-right {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-edit {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 18px;
+            border-radius: 8px;
+            border: 1.5px solid var(--brand);
+            background: #fff;
+            color: var(--brand);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.15s;
+        }
+
+        .btn-edit:hover {
+            background: var(--brand-light);
+        }
+
+        .btn-save {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 18px;
+            border-radius: 8px;
+            border: none;
+            background: var(--brand);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.15s;
+        }
+
+        .btn-save:hover:not(:disabled) {
+            background: var(--brand-dark);
+        }
+
+        .btn-save:disabled {
+            background: #a0bcd4;
+            cursor: not-allowed;
+        }
+
+        .btn-save.show {
+            display: flex;
+        }
+
+        .btn-cancel {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1.5px solid var(--border);
+            background: #fff;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: border-color 0.15s;
+        }
+
+        .btn-cancel:hover {
+            border-color: #aaa;
+        }
+
+        .btn-cancel.show {
+            display: flex;
+        }
+
+        /* modal body */
+        .modal-body {
+            padding: 24px;
+            max-height: 72vh;
+            overflow-y: auto;
+        }
+
+        /* section */
+        .form-section {
+            margin-bottom: 28px;
+        }
+
+        .form-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: var(--brand);
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--brand-light);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .form-grid.cols-3 {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .form-grid.cols-1 {
+            grid-template-columns: 1fr;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-field label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* read mode */
+        .field-value {
+            font-size: 13px;
+            color: var(--text-primary);
+            font-weight: 500;
+            padding: 9px 12px;
+            background: #f7fafd;
+            border-radius: 7px;
+            border: 1.5px solid transparent;
+            min-height: 38px;
+            word-break: break-word;
+        }
+
+        .field-value.empty {
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* edit mode inputs */
+        .field-input {
+            display: none;
+            font-size: 13px;
+            color: var(--text-primary);
+            font-family: inherit;
+            padding: 9px 12px;
+            background: #fff;
+            border-radius: 7px;
+            border: 1.5px solid var(--border);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .field-input:focus {
+            border-color: var(--brand);
+            box-shadow: 0 0 0 3px rgba(0, 109, 183, 0.10);
+        }
+
+        select.field-input {
+            appearance: none;
+            cursor: pointer;
+        }
+
+        /* in edit mode */
+        .detail-modal.editing .field-value {
+            display: none;
+        }
+
+        .detail-modal.editing .field-input {
+            display: block;
+        }
+
+        /* ── DOCUMENTS ── */
+        .doc-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* existing doc row */
+        .doc-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: #f7fafd;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .doc-icon {
+            flex-shrink: 0;
+            color: var(--brand);
+        }
+
+        .doc-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .doc-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .doc-title-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .btn-doc-download {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 16px;
+            border: 1.5px solid var(--brand);
+            background: #fff;
+            color: var(--brand);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            font-family: inherit;
+            transition: background 0.15s;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .btn-doc-download:hover {
+            background: var(--brand-light);
+        }
+
+        /* replace file — shown in edit mode only */
+        .doc-replace-wrap {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .detail-modal.editing .doc-replace-wrap {
+            display: flex;
+        }
+
+        .replace-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .replace-input-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .replace-file-input {
+            flex: 1;
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-family: inherit;
+        }
+
+        /* new extra doc rows */
+        .new-doc-section {
+            display: none;
+            margin-top: 14px;
+        }
+
+        .detail-modal.editing .new-doc-section {
+            display: block;
+        }
+
+        .new-doc-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 8px;
+        }
+
+        .new-doc-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .new-doc-row input[type="file"] {
+            flex: 1;
+            font-size: 12px;
+            font-family: inherit;
+            color: var(--text-secondary);
+        }
+
+        .new-doc-row input[type="text"] {
+            flex: 1;
+            padding: 8px 10px;
+            border: 1.5px solid var(--border);
+            border-radius: 7px;
+            font-size: 12px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .new-doc-row input[type="text"]:focus {
+            border-color: var(--brand);
+        }
+
+        .btn-rm-doc {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: #fee8e8;
+            color: #c0392b;
+            font-size: 16px;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.15s;
+        }
+
+        .btn-rm-doc:hover {
+            background: #fdd;
+        }
+
+        .btn-add-doc {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 7px;
+            border: 1.5px dashed var(--brand);
+            background: var(--brand-light);
+            color: var(--brand);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.15s;
+        }
+
+        .btn-add-doc:hover {
+            background: var(--brand-mid);
+        }
+
+        /* modal save error */
+        .modal-save-error {
+            display: none;
+            margin: 0 24px 16px;
+            background: #fff0f0;
+            border: 1px solid #fccaca;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: #c0392b;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-save-error.show {
+            display: flex;
+        }
+
+        /* save spinner */
+        .save-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2.5px solid rgba(255, 255, 255, 0.4);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
             }
         }
 
         /* ── RESPONSIVE ── */
-        @media (max-width: 800px) {
+        @media (max-width:800px) {
             .stats-grid {
                 grid-template-columns: repeat(3, 1fr);
             }
 
-            .app-table th:nth-child(4),
-            .app-table td:nth-child(4) {
-                display: none;
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid.cols-3 {
+                grid-template-columns: 1fr 1fr;
             }
         }
 
-        @media (max-width: 560px) {
+        @media (max-width:560px) {
             header {
                 padding: 0 16px;
             }
@@ -444,13 +1003,16 @@
                 grid-template-columns: repeat(2, 1fr);
             }
 
-            .app-table th:nth-child(5),
-            .app-table td:nth-child(5) {
-                display: none;
-            }
-
             .user-name {
                 max-width: 80px;
+            }
+
+            .modal-body {
+                padding: 16px;
+            }
+
+            .form-grid.cols-3 {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -484,7 +1046,6 @@
         <div class="page-title">My Applications</div>
         <div class="page-subtitle" id="pageSubtitle">Loading your applications…</div>
 
-        <!-- STAT CARDS -->
         <div class="stats-grid">
             <div class="stat-card total">
                 <div class="stat-num" id="statTotal">—</div>
@@ -508,7 +1069,6 @@
             </div>
         </div>
 
-        <!-- TABLE CARD -->
         <div class="table-card">
             <div class="table-card-header">
                 <span class="table-card-title">Application History</span>
@@ -521,9 +1081,7 @@
                     Refresh
                 </button>
             </div>
-
             <div id="tableArea">
-                <!-- skeleton -->
                 <table class="app-table">
                     <thead>
                         <tr>
@@ -532,6 +1090,7 @@
                             <th>Applied On</th>
                             <th>Last Updated</th>
                             <th>Status</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody id="tableBody">
@@ -551,6 +1110,7 @@
                             <td>
                                 <div class="skel" style="width:50%"></div>
                             </td>
+                            <td></td>
                         </tr>
                         <tr class="skeleton-row">
                             <td>
@@ -568,23 +1128,7 @@
                             <td>
                                 <div class="skel" style="width:45%"></div>
                             </td>
-                        </tr>
-                        <tr class="skeleton-row">
-                            <td>
-                                <div class="skel" style="width:75%"></div>
-                            </td>
-                            <td>
-                                <div class="skel" style="width:60%"></div>
-                            </td>
-                            <td>
-                                <div class="skel" style="width:60%"></div>
-                            </td>
-                            <td>
-                                <div class="skel" style="width:60%"></div>
-                            </td>
-                            <td>
-                                <div class="skel" style="width:55%"></div>
-                            </td>
+                            <td></td>
                         </tr>
                     </tbody>
                 </table>
@@ -592,35 +1136,81 @@
         </div>
     </div>
 
-    <script>
-        const API_BASE =
-            (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-                ? 'http://localhost:5000/api'
-                : 'https://saral.nisg.org/api';
+    <!-- ═══════════════════════════════════════
+     APPLICATION DETAIL MODAL
+════════════════════════════════════════ -->
+    <div class="detail-overlay" id="detailOverlay" onclick="handleOverlayClick(event)">
+        <div class="detail-modal" id="detailModal">
 
-        // ── AUTH CHECK ─────────────────────────────────────────────────────────────
+            <!-- top bar -->
+            <div class="modal-topbar">
+                <div class="modal-topbar-info">
+                    <h2 id="dTitle">Loading…</h2>
+                    <p id="dProject">—</p>
+                </div>
+                <div class="modal-topbar-right">
+                    <span class="modal-status-pill" id="dStatusPill">—</span>
+                    <button class="btn-modal-close" onclick="closeDetail()">&times;</button>
+                </div>
+            </div>
+
+            <!-- action bar -->
+            <div class="modal-actionbar">
+                <span class="modal-actionbar-left" id="dAppliedDate">—</span>
+                <div class="modal-actionbar-right">
+                    <button class="btn-cancel" id="btnCancel" onclick="cancelEdit()">Cancel</button>
+                    <button class="btn-edit" id="btnEdit" onclick="enableEdit()">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                        </svg>
+                        Edit Application
+                    </button>
+                    <button class="btn-save show" id="btnSave" onclick="saveApplication()"
+                        style="display:none!important">
+                        <div class="save-spinner" id="saveSpinner"></div>
+                        <span id="saveBtnText">Save Changes</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- save error -->
+            <div class="modal-save-error" id="saveError">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="15" y1="9" x2="9" y2="15" />
+                    <line x1="9" y1="9" x2="15" y2="15" />
+                </svg>
+                <span id="saveErrorMsg">Could not save changes.</span>
+            </div>
+
+            <!-- body -->
+            <div class="modal-body" id="modalBody">
+                <!-- populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+            ? 'http://localhost:5000/api' : 'https://saral.nisg.org/api';
+
         const token = sessionStorage.getItem('applicantToken');
-        const userName = sessionStorage.getItem('applicantName') || '';
+        const userNameS = sessionStorage.getItem('applicantName') || '';
         const userEmail = sessionStorage.getItem('applicantEmail') || '';
 
-        if (!token) {
-            window.location.href = 'job.html';
-        }
+        if (!token) window.location.href = 'job.html';
 
-        // Populate header
-        document.getElementById('userName').textContent = userName || userEmail || 'Applicant';
-        document.getElementById('userAvatar').textContent = (userName || userEmail || 'A')[0].toUpperCase();
+        document.getElementById('userName').textContent = userNameS || userEmail || 'Applicant';
+        document.getElementById('userAvatar').textContent = (userNameS || userEmail || 'A')[0].toUpperCase();
 
         function logout() {
-            sessionStorage.removeItem('applicantToken');
-            sessionStorage.removeItem('applicantUserId');
-            sessionStorage.removeItem('applicantName');
-            sessionStorage.removeItem('applicantEmail');
+            ['applicantToken', 'applicantUserId', 'applicantName', 'applicantEmail'].forEach(k => sessionStorage.removeItem(k));
             window.location.href = 'job.html';
         }
 
-        // ── FORMAT ─────────────────────────────────────────────────────────────────
-        function formatDate(iso) {
+        function fmtDate(iso) {
             if (!iso) return '—';
             return new Date(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
         }
@@ -633,44 +1223,27 @@
             rejected: { label: 'Rejected', cls: 's-rejected' },
         };
 
-        function statusPill(status) {
-            const cfg = statusConfig[status] || { label: status, cls: 's-new' };
-            return `<span class="status-pill ${cfg.cls}">${cfg.label}</span>`;
+        function statusPill(s) {
+            const c = statusConfig[s] || { label: s, cls: 's-new' };
+            return `<span class="status-pill ${c.cls}">${c.label}</span>`;
         }
 
-        // ── LOAD APPLICATIONS ──────────────────────────────────────────────────────
+        // ── LOAD LIST ────────────────────────────────────────────────────────────────
         async function loadApplications() {
             try {
-                const res = await fetch(`${API_BASE}/applicant/my-applications`, {
-                    headers: { Authorization: `Bearer ${token}` },
-                });
-
-                if (res.status === 401) {
-                    logout();
-                    return;
-                }
-
+                const res = await fetch(`${API_BASE}/applicant/my-applications`, { headers: { Authorization: `Bearer ${token}` } });
+                if (res.status === 401) { logout(); return; }
                 const data = await res.json();
-
                 if (!data.success) throw new Error(data.message);
-
                 const apps = data.applications || [];
                 renderStats(apps);
                 renderTable(apps);
-
-                const name = userName ? userName.split(' ')[0] : 'Applicant';
-                document.getElementById('pageSubtitle').textContent =
-                    apps.length > 0
-                        ? `Welcome back, ${name}. You have ${apps.length} application${apps.length > 1 ? 's' : ''} on record.`
-                        : `Welcome back, ${name}.`;
-
+                const name = userNameS ? userNameS.split(' ')[0] : 'Applicant';
+                document.getElementById('pageSubtitle').textContent = apps.length > 0
+                    ? `Welcome back, ${name}. You have ${apps.length} application${apps.length > 1 ? 's' : ''} on record.`
+                    : `Welcome back, ${name}.`;
             } catch (err) {
-                console.error('[loadApplications]', err);
                 document.getElementById('pageSubtitle').textContent = 'Could not load applications. Please refresh.';
-                document.getElementById('tableBody').innerHTML = `
-          <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text-muted);font-size:13px;">
-            Failed to load data. Please try refreshing.
-          </td></tr>`;
             }
         }
 
@@ -683,37 +1256,322 @@
         }
 
         function renderTable(apps) {
-            const tbody = document.getElementById('tableBody');
-
             if (apps.length === 0) {
                 document.getElementById('tableArea').innerHTML = `
-          <div class="empty-state">
-            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#006db7" stroke-width="1.2">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-              <line x1="16" y1="13" x2="8" y2="13"/>
-              <line x1="16" y1="17" x2="8" y2="17"/>
-              <polyline points="10 9 9 9 8 9"/>
-            </svg>
-            <h3>No Applications Yet</h3>
-            <p>You haven't applied for any positions. Browse open positions and submit your application.</p>
-            <a class="btn-browse" href="job.html">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-              Browse Open Positions
-            </a>
-          </div>`;
+        <div class="empty-state">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#006db7" stroke-width="1.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <h3>No Applications Yet</h3>
+          <p>You haven't applied for any positions yet.</p>
+          <a class="btn-browse" href="job.html">Browse Open Positions</a>
+        </div>`;
                 return;
             }
+            document.getElementById('tableBody').innerHTML = apps.map(app => `
+      <tr onclick="openDetail('${app._id}')">
+        <td class="td-project">${app.projectName || '—'}</td>
+        <td class="td-position" title="${app.designation || ''}">${app.designation || '—'}</td>
+        <td class="td-date">${fmtDate(app.createdAt)}</td>
+        <td class="td-date">${fmtDate(app.updatedAt)}</td>
+        <td>${statusPill(app.status)}</td>
+        <td><button class="btn-open-row" onclick="event.stopPropagation();openDetail('${app._id}')">View →</button></td>
+      </tr>`).join('');
+        }
 
-            tbody.innerHTML = apps.map(app => `
-        <tr>
-          <td class="td-project">${app.projectName || '—'}</td>
-          <td class="td-position" title="${app.designation || ''}">${app.designation || '—'}</td>
-          <td class="td-date">${formatDate(app.createdAt)}</td>
-          <td class="td-date">${formatDate(app.updatedAt)}</td>
-          <td>${statusPill(app.status)}</td>
-        </tr>
-      `).join('');
+        // ── DETAIL MODAL ─────────────────────────────────────────────────────────────
+        let currentApp = null;
+
+        async function openDetail(id) {
+            document.getElementById('detailOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            document.getElementById('modalBody').innerHTML = `<div style="text-align:center;padding:48px;color:var(--text-muted);">Loading…</div>`;
+            cancelEdit(); // ensure view mode
+
+            try {
+                const res = await fetch(`${API_BASE}/applicant/applications/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+                if (res.status === 401) { logout(); return; }
+                const data = await res.json();
+                if (!data.success) throw new Error(data.message);
+                currentApp = data.application;
+                populateModal(currentApp);
+            } catch (err) {
+                document.getElementById('modalBody').innerHTML = `<div style="text-align:center;padding:48px;color:#c0392b;">Failed to load application details.</div>`;
+            }
+        }
+
+        function closeDetail() {
+            document.getElementById('detailOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+            cancelEdit();
+            currentApp = null;
+        }
+
+        function handleOverlayClick(e) {
+            if (e.target === document.getElementById('detailOverlay')) closeDetail();
+        }
+
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+
+        function val(v) { return v && v.trim() ? v.trim() : null; }
+        function disp(v) { return v && v.trim() ? v.trim() : '<span class="empty">—</span>'; }
+
+        function field(label, readVal, inputHtml) {
+            return `
+      <div class="form-field">
+        <label>${label}</label>
+        <div class="field-value${!readVal ? ` empty` : ``}">${readVal || '—'}</div>
+        ${inputHtml}
+      </div>`;
+        }
+
+        function textField(label, name, readVal, placeholder = '', type = 'text') {
+            return field(label, readVal,
+                `<input class="field-input" type="${type}" name="${name}" value="${readVal || ''}" placeholder="${placeholder}">`);
+        }
+
+        function selectField(label, name, readVal, options) {
+            const opts = options.map(o => `<option value="${o}" ${readVal === o ? 'selected' : ''}>${o}</option>`).join('');
+            return field(label, readVal,
+                `<select class="field-input" name="${name}"><option value="">Select</option>${opts}</select>`);
+        }
+
+        function yearSelectField(label, name, readVal) {
+            const cur = new Date().getFullYear();
+            let opts = '<option value="">Select Year</option>';
+            for (let y = cur; y >= 2000; y--) opts += `<option value="${y}" ${String(readVal) === String(y) ? 'selected' : ''}>${y}</option>`;
+            return field(label, readVal, `<select class="field-input" name="${name}">${opts}</select>`);
+        }
+
+        function populateModal(app) {
+            // topbar
+            document.getElementById('dTitle').textContent = app.designation || 'Application';
+            document.getElementById('dProject').textContent = app.projectName || '—';
+            document.getElementById('dAppliedDate').textContent = `Applied on ${fmtDate(app.createdAt)}`;
+            const sc = statusConfig[app.status] || { label: app.status };
+            document.getElementById('dStatusPill').textContent = sc.label;
+
+            // resume row
+            const resumeRow = app.resumeFileName ? `
+      <div class="doc-row">
+        <div class="doc-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div class="doc-info">
+          <div class="doc-name">${app.resumeFileName}</div>
+          <div class="doc-title-label">Resume / CV</div>
+        </div>
+        <a class="btn-doc-download" href="${API_BASE}/applicant/applications/${app._id}/resume" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download
+        </a>
+        <div class="doc-replace-wrap">
+          <span class="replace-label">Replace resume:</span>
+          <input type="file" name="resumeReplace" accept=".pdf,.doc,.docx" class="replace-file-input">
+        </div>
+      </div>` : `<div style="font-size:13px;color:var(--text-muted);padding:8px 0;">No resume uploaded.</div>`;
+
+            // extra docs
+            const extraRows = (app.extraDocuments || []).map((doc, i) => `
+      <div class="doc-row" data-doc-id="${doc._id}">
+        <div class="doc-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div class="doc-info">
+          <div class="doc-name">${doc.fileName || 'Document'}</div>
+          <div class="doc-title-label">${doc.title || `Document ${i + 1}`}</div>
+        </div>
+        <a class="btn-doc-download" href="${API_BASE}/applicant/applications/${app._id}/extra-doc/${doc._id}" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download
+        </a>
+        <div class="doc-replace-wrap">
+          <span class="replace-label">Replace this document:</span>
+          <input type="file" name="extraDocReplace_${doc._id}" accept=".pdf,.doc,.docx" class="replace-file-input">
+        </div>
+      </div>`).join('');
+
+            document.getElementById('modalBody').innerHTML = `
+      <!-- Personal Info -->
+      <div class="form-section">
+        <div class="form-section-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Personal Information
+        </div>
+        <div class="form-grid">
+          ${textField('Full Name', 'fullName', app.fullName, 'Your full name')}
+          ${textField('Email', 'email', app.email, 'Email address', 'email')}
+          ${textField('Phone', 'phone', app.phone, 'Phone number', 'tel')}
+          ${selectField('Gender', 'gender', app.gender, ['Male', 'Female', 'Other'])}
+          ${textField('Date of Birth', 'dob', app.dob, '', 'date')}
+          ${selectField('Preferred Location', 'preferredLocation', app.preferredLocation, ['Delhi-NCR', 'Hyderabad', 'Mumbai', 'Bangalore', 'Chennai', 'Other'])}
+        </div>
+      </div>
+
+      <!-- Qualification -->
+      <div class="form-section">
+        <div class="form-section-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          Education
+        </div>
+        ${selectField('Highest Qualification', 'qualification', app.qualification, ['12th', 'Graduate', 'Post Graduate'])}
+        <div style="margin-top:14px">
+          <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">Graduate Details</div>
+          <div class="form-grid cols-3">
+            ${yearSelectField('Year of Completion', 'gradTo', app.gradTo)}
+            ${textField('Degree & Specialisation', 'gradBranch', app.gradBranch, 'e.g. B.Tech CSE')}
+            ${textField('CGPA / Percentage', 'gradGpa', app.gradGpa, 'e.g. 8.5 or 85%')}
+          </div>
+        </div>
+        <div style="margin-top:14px">
+          <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">Post Graduate Details</div>
+          <div class="form-grid cols-3">
+            ${yearSelectField('Year of Completion', 'pgTo', app.pgTo)}
+            ${textField('Degree & Specialisation', 'pgBranch', app.pgBranch, 'e.g. M.Tech AI')}
+            ${textField('CGPA / Percentage', 'pgGpa', app.pgGpa, 'e.g. 9.0 or 90%')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Experience -->
+      <div class="form-section">
+        <div class="form-section-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+          Experience
+        </div>
+        <div class="form-grid">
+          ${textField('Years of Experience', 'experience', app.experience, 'e.g. 5', 'number')}
+          ${textField('Current Employer', 'currentEmployer', app.currentEmployer, 'Company name')}
+          ${textField('Current Designation', 'currentDesignation', app.currentDesignation, 'Your current role')}
+          ${textField('Current CTC (Lakhs)', 'currentCtc', app.currentCtc, 'Annual CTC in Lakhs', 'number')}
+        </div>
+      </div>
+
+      <!-- Documents -->
+      <div class="form-section">
+        <div class="form-section-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Documents
+        </div>
+        <div class="doc-list" id="docList">
+          ${resumeRow}
+          ${extraRows}
+        </div>
+
+        <!-- New extra docs (edit mode only) -->
+        <div class="new-doc-section" id="newDocSection">
+          <div class="new-doc-section-title">Add New Documents</div>
+          <div id="newDocRows"></div>
+          <button type="button" class="btn-add-doc" onclick="addNewDocRow()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Document
+          </button>
+        </div>
+      </div>`;
+        }
+
+        function addNewDocRow() {
+            const container = document.getElementById('newDocRows');
+            const row = document.createElement('div');
+            row.className = 'new-doc-row';
+            row.innerHTML = `
+      <input type="file" accept=".pdf,.doc,.docx">
+      <input type="text" placeholder="Document Title (e.g. Certificate)">
+      <button type="button" class="btn-rm-doc" onclick="this.parentElement.remove()">−</button>`;
+            container.appendChild(row);
+        }
+
+        // ── EDIT / CANCEL ─────────────────────────────────────────────────────────────
+        function enableEdit() {
+            document.getElementById('detailModal').classList.add('editing');
+            document.getElementById('btnEdit').style.display = 'none';
+            document.getElementById('btnCancel').style.display = 'flex';
+            document.getElementById('btnSave').style.display = 'flex';
+            document.getElementById('saveError').classList.remove('show');
+        }
+
+        function cancelEdit() {
+            document.getElementById('detailModal').classList.remove('editing');
+            document.getElementById('btnEdit').style.display = '';
+            document.getElementById('btnCancel').style.display = 'none';
+            document.getElementById('btnSave').style.display = 'none';
+            document.getElementById('saveError').classList.remove('show');
+        }
+
+        // ── SAVE ──────────────────────────────────────────────────────────────────────
+        async function saveApplication() {
+            if (!currentApp) return;
+            document.getElementById('saveError').classList.remove('show');
+
+            const modal = document.getElementById('detailModal');
+            const body = document.getElementById('modalBody');
+            const btn = document.getElementById('btnSave');
+            const spinner = document.getElementById('saveSpinner');
+            const btnTxt = document.getElementById('saveBtnText');
+
+            btn.disabled = true;
+            spinner.style.display = 'block';
+            btnTxt.textContent = 'Saving…';
+
+            try {
+                const fd = new FormData();
+
+                // text fields
+                const fields = ['fullName', 'email', 'phone', 'gender', 'dob', 'preferredLocation',
+                    'qualification', 'gradTo', 'gradBranch', 'gradGpa', 'pgTo', 'pgBranch', 'pgGpa',
+                    'experience', 'currentEmployer', 'currentDesignation', 'currentCtc'];
+
+                fields.forEach(name => {
+                    const el = body.querySelector(`[name="${name}"]`);
+                    if (el) fd.append(name, el.value || '');
+                });
+
+                // resume replace
+                const resumeReplace = body.querySelector('[name="resumeReplace"]');
+                if (resumeReplace && resumeReplace.files[0]) {
+                    fd.append('resumeReplace', resumeReplace.files[0]);
+                }
+
+                // extra doc replacements  { docId: file }
+                (currentApp.extraDocuments || []).forEach(doc => {
+                    const inp = body.querySelector(`[name="extraDocReplace_${doc._id}"]`);
+                    if (inp && inp.files[0]) {
+                        fd.append(`extraDocReplace_${doc._id}`, inp.files[0]);
+                        fd.append('extraDocReplaceIds', doc._id);
+                    }
+                });
+
+                // new extra docs
+                const newRows = document.getElementById('newDocRows').querySelectorAll('.new-doc-row');
+                newRows.forEach(row => {
+                    const fileInp = row.querySelector('input[type="file"]');
+                    const titleInp = row.querySelector('input[type="text"]');
+                    if (fileInp && fileInp.files[0]) {
+                        fd.append('newExtraDocs', fileInp.files[0]);
+                        fd.append('newExtraDocTitles', titleInp ? titleInp.value : '');
+                    }
+                });
+
+                const res = await fetch(`${API_BASE}/applicant/applications/${currentApp._id}`, {
+                    method: 'PUT',
+                    headers: { Authorization: `Bearer ${token}` },
+                    body: fd,
+                });
+
+                if (res.status === 401) { logout(); return; }
+                const data = await res.json();
+                if (!data.success) throw new Error(data.message || 'Save failed.');
+
+                // refresh the modal with updated data
+                currentApp = data.application;
+                populateModal(currentApp);
+                cancelEdit();
+
+                // also refresh the table in background
+                loadApplications();
+
+            } catch (err) {
+                document.getElementById('saveErrorMsg').textContent = err.message || 'Could not save changes.';
+                document.getElementById('saveError').classList.add('show');
+            } finally {
+                btn.disabled = false;
+                spinner.style.display = 'none';
+                btnTxt.textContent = 'Save Changes';
+            }
         }
 
         loadApplications();

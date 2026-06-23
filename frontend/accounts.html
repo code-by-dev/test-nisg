@@ -933,7 +933,7 @@
 
         if (annexArray.length === 0) {
           if (monthTabsEl) monthTabsEl.style.display = 'none';
-          annexureTbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">No employee payroll records attached in this invoice.</td></tr>';
+          annexureTbody.innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px; color:#64748b;">No employee payroll records attached in this invoice.</td></tr>';
         } else {
           // Build month list from annexure rows
           const months = Array.from(new Set(annexArray.map(r => normalizeMonth(r.month || r.recordMonth || r.invoiceMonth || inv.month)))).filter(Boolean);
@@ -977,7 +977,7 @@
           const sel = selectedMonth || '';
           const rows = annexArray.filter(r => normalizeMonth(r.month || r.recordMonth || r.invoiceMonth || inv.month) === sel);
           if (!rows || rows.length === 0) {
-            annexureTbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:#64748b;">No records for selected month.</td></tr>';
+            annexureTbody.innerHTML = '<tr><td colspan="13" style="text-align:center; padding:20px; color:#64748b;">No records for selected month.</td></tr>';
             // zero totals
             const totRow = document.getElementById('popAnnexureTotalsRow');
             if (totRow) {
@@ -1011,6 +1011,10 @@
                 <td style="padding:8px; text-align:right;">₹ ${(row.monthlyRate || 0).toLocaleString()}</td>
                 <td style="padding:8px; text-align:right; font-weight:600; color:#006db7;">₹ ${(row.salaryPaid || 0).toLocaleString()}</td>
                 <td style="padding:8px;">${row.remarks || '—'}</td>
+                <td style="padding:8px; text-align:center;">${row.lop || 0}</td>
+                <td style="padding:8px; text-align:right;">₹ ${((row.monthlyRate || 0) * 12).toLocaleString()}</td>
+                <td style="padding:8px; text-align:right;">₹ ${(row.arrear || 0).toLocaleString()}</td>
+                <td style="padding:8px;">${row.dateOfLeaving || '—'}</td>
               </tr>
             `;
           }).join('');
@@ -1875,11 +1879,15 @@
                   <th>Monthly Rate (₹)</th>
                   <th>Salary Paid (₹)</th>
                   <th>Remarks</th>
+                  <th>LOP</th>
+                  <th>Yearly CTC</th>
+                  <th>Arrear</th>
+                  <th>Date of Exit</th>
                 </tr>
               </thead>
               <tbody id="popAnnexureTbody">
                 <tr>
-                  <td colspan="9" style="text-align:center; padding:20px; color:#64748b;">No employee payroll records
+                  <td colspan="13" style="text-align:center; padding:20px; color:#64748b;">No employee payroll records
                     attached.</td>
                 </tr>
               </tbody>
@@ -1888,6 +1896,10 @@
                   <td colspan="6" style="text-align:right; padding-right:12px;">Total:</td>
                   <td class="tot-monthly-rate">₹ 0.00</td>
                   <td class="tot-salary-paid">₹ 0.00</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
                   <td></td>
                 </tr>
               </tfoot>

@@ -68,4 +68,113 @@ router.get("/my-applications", protect, async (req, res) => {
   }
 });
 
+// ── Multer (memory storage) ──────────────────────────────────────────────────
+const multer = require("multer");
+const path = require("path");
+const { saveFileToMongo } = require("../config/multer");
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const allowed = [".pdf", ".doc", ".docx"];
+    if (allowed.includes(path.extname(file.originalname).toLowerCase())) cb(null, true);
+    else cb(new Error("Only PDF, DOC, DOCX allowed"), false);
+  }
+});
+
+const { downloadResume, downloadExtraDoc } = require("../controllers/jobController");
+
+// ── GET single application (applicant can only see their own) ─────────────────
+router.get("/applications/:id", protect, async (req, res) => {
+  try {
+    const app = await JobApplication.findById(req.params.id);
+    if (!app) return res.status(404).json({ success: false, message: "Application not found." });
+    if (app.email !== req.user.email.toLowerCase().trim())
+      return res.status(403).json({ success: false, message: "Access denied." });
+    res.json({ success: true, application: app });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ── Download resume / extra doc for applicant ─────────────────────────────────
+router.get("/applications/:id/resume", protect, downloadResume);
+router.get("/applications/:id/extra-doc/:docId", protect, downloadExtraDoc);
+
+// ── PUT update application (applicant can only update their own) ──────────────
+router.put("/applications/:id", protect, upload.any(), async (req, res) => {
+  try {
+    const app = await JobApplication.findById(req.params.id);
+    if (!app) return res.status(404).json({ success: false, message: "Application not found." });
+    if (app.email !== req.user.email.toLowerCase().trim())
+      return res.status(403).json({ success: false, message: "Access denied." });
+
+    const b = req.body;
+
+    // Update text fields
+    const textFields = [
+      'fullName', 'email', 'phone', 'gender', 'dob', 'preferredLocation',
+      'qualification', 'gradTo', 'gradBranch', 'gradGpa',
+      'pgTo', 'pgBranch', 'pgGpa',
+      'experience', 'currentEmployer', 'currentDesignation', 'currentCtc'
+    ];
+    textFields.forEach(f => { if (b[f] !== undefined) app[f] = b[f]; });
+
+    // Replace resume
+    const resumeFile = (req.files || []).find(f => f.fieldname === 'resumeReplace');
+    if (resumeFile) {
+      const saved = await saveFileToMongo(resumeFile, {
+        category: "resume",
+        relatedEntityType: "JobApplication",
+        metadata: { applicantName: app.fullName, applicantEmail: app.email },
+      });
+      app.resumeFileName = resumeFile.originalname;
+      app.resumePath = `mongofile:${saved._id}`;
+    }
+
+    // Replace existing extra docs (dynamic field names: extraDocReplace_<id>)
+    for (const file of (req.files || [])) {
+      if (file.fieldname.startsWith('extraDocReplace_')) {
+        const docId = file.fieldname.replace('extraDocReplace_', '');
+        const doc = app.extraDocuments.id(docId);
+        if (doc) {
+          const saved = await saveFileToMongo(file, {
+            category: "resume",
+            relatedEntityType: "JobApplication",
+            metadata: { applicantName: app.fullName, docTitle: doc.title },
+          });
+          doc.fileName = file.originalname;
+          doc.path = `mongofile:${saved._id}`;
+        }
+      }
+    }
+
+    // Add new extra docs
+    const newDocFiles = (req.files || []).filter(f => f.fieldname === 'newExtraDocs');
+    const titles = Array.isArray(b.newExtraDocTitles)
+      ? b.newExtraDocTitles
+      : (b.newExtraDocTitles ? [b.newExtraDocTitles] : []);
+    for (let i = 0; i < newDocFiles.length; i++) {
+      const file = newDocFiles[i];
+      const saved = await saveFileToMongo(file, {
+        category: "resume",
+        relatedEntityType: "JobApplication",
+        metadata: { applicantName: app.fullName, docTitle: titles[i] || `Document` },
+      });
+      app.extraDocuments.push({
+        fileName: file.originalname,
+        path: `mongofile:${saved._id}`,
+        title: titles[i] || `Document`,
+      });
+    }
+
+    await app.save();
+    res.json({ success: true, application: app });
+  } catch (err) {
+    console.error("[UpdateApplication]", err.message);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 module.exports = router;

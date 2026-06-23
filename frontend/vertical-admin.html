@@ -4427,7 +4427,8 @@
 
         // Use calculated Monthly CTC directly
         const monthlyRate = calcResult.monthlyRate;
-        const salaryPaid = (recDaysInMonth > 0) ? (monthlyRate / recDaysInMonth) * paydays : 0;
+        const arrear = parseFloat(rec.arrear) || 0;
+        const salaryPaid = ((recDaysInMonth > 0) ? (monthlyRate / recDaysInMonth) * paydays : 0) + arrear;
 
         let displayRemarks = remarks;
         if (calcResult.isProRata) {
@@ -4480,6 +4481,18 @@
                   rows="2"
                   style="width:100%; resize:vertical; border:1px solid #d0d5dd; border-radius:4px; padding:4px 6px; font-size:12px; box-sizing:border-box; background:transparent; font-family:inherit;">${remarks || ''}</textarea>
               </td>
+              <td>${rec.lop || 0}</td>
+              <td>₹ ${(monthlyRate * 12).toFixed(2)}</td>
+              <td>
+                <input type="number" class="modal-arrear-input"
+                  value="${rec.arrear || 0}"
+                  data-employee-code="${rec.employeeCode || ''}"
+                  oninput="calculateModalRowSalary(this)"
+                  disabled
+                  style="width: 70px; text-align: right; border: 1px solid #d0d5dd; border-radius: 4px; padding: 4px; box-sizing: border-box; background: transparent;"
+                >
+              </td>
+              <td>${rec.dateOfLeaving || ''}</td>
             </tr>
           `;
       });
@@ -4496,14 +4509,16 @@
       const tr = inputEl.closest('tr');
       const paydayInput = tr.querySelector('.modal-payday-input');
       const monthlyRateInput = tr.querySelector('.modal-monthly-rate-input');
+      const arrearInput = tr.querySelector('.modal-arrear-input');
 
       const paydays = parseFloat(paydayInput ? paydayInput.value : 0) || 0;
       const monthlyRate = parseFloat(monthlyRateInput ? monthlyRateInput.value : 0) || 0;
+      const arrear = parseFloat(arrearInput ? arrearInput.value : 0) || 0;
       const daysInMonth = parseFloat(inputEl.getAttribute('data-days-in-month')) || 30;
       const isProRata = inputEl.getAttribute('data-is-pro-rata') === 'true';
       const proRataRemarks = inputEl.getAttribute('data-pro-rata-remarks') || '';
 
-      const salaryPaid = daysInMonth > 0 ? (monthlyRate / daysInMonth) * paydays : 0;
+      const salaryPaid = (daysInMonth > 0 ? (monthlyRate / daysInMonth) * paydays : 0) + arrear;
 
       // Update salary cell
       const salaryCell = tr.querySelector('.modal-salary-cell');
@@ -4536,8 +4551,18 @@
         }
       });
 
-      document.getElementById('modalTotalMonthlyRate').textContent = `₹ ${totalMonthlyRate.toFixed(2)}`;
-      document.getElementById('modalTotalSalaryPaid').textContent = `₹ ${totalSalaryPaid.toFixed(2)}`;
+      const rateEl = document.getElementById('modalTotalMonthlyRate');
+      const salaryEl = document.getElementById('modalTotalSalaryPaid');
+      if (rateEl) rateEl.textContent = `₹ ${totalMonthlyRate.toFixed(2)}`;
+      if (salaryEl) salaryEl.textContent = `₹ ${totalSalaryPaid.toFixed(2)}`;
+
+      const totRow = document.getElementById('annexureTotalsRow');
+      if (totRow) {
+        const mCell = totRow.querySelector('.tot-monthly-rate');
+        const sCell = totRow.querySelector('.tot-salary-paid');
+        if (mCell) mCell.textContent = `₹ ${totalMonthlyRate.toFixed(2)}`;
+        if (sCell) sCell.textContent = `₹ ${totalSalaryPaid.toFixed(2)}`;
+      }
 
       // Auto-populate the total calculated salary into the CTC field of the form
       window.currentModalMonthTotalsMap[window.currentModalMonthsList[window.currentModalMonthIndex]] = totalSalaryPaid;
@@ -4559,7 +4584,8 @@
         const backupRate = emp.monthlyCTC || emp.ctc || emp.monthlySalary || 0;
         const calcResult = calculateProRataSalary(rec, month, year, paydays, backupRate);
         const monthlyRate = calcResult.monthlyRate || 0;
-        const salaryPaid = (recDaysInMonth > 0) ? (monthlyRate / recDaysInMonth) * paydays : 0;
+        const arrear = Number(rec.arrear) || 0;
+        const salaryPaid = ((recDaysInMonth > 0) ? (monthlyRate / recDaysInMonth) * paydays : 0) + arrear;
         totalMonthlyRate += Number(monthlyRate) || 0;
         totalSalaryPaid += Number(salaryPaid) || 0;
       });
@@ -4606,6 +4632,15 @@
         input.title = 'Edit Remarks';
       });
 
+      // Enable arrear input fields
+      const arrearInputs = document.querySelectorAll('.modal-arrear-input');
+      arrearInputs.forEach(input => {
+        input.disabled = false;
+        input.style.border = '1px solid #1abc9c';
+        input.style.background = '#e8f8f5';
+        input.title = 'Edit Arrear (will update Salary Paid)';
+      });
+
       // Show Save button, Hide Update button
       document.getElementById('modalUpdateBtn').style.display = 'none';
       document.getElementById('modalSaveBtn').style.display = 'inline-block';
@@ -4639,11 +4674,13 @@
           const input = row.querySelector('.modal-payday-input');
           const rateInput = row.querySelector('.modal-monthly-rate-input');
           const remarkInput = row.querySelector('.modal-remark-input');
+          const arrearInput = row.querySelector('.modal-arrear-input');
           if (input) {
             const employeeCode = input.getAttribute('data-employee-code');
             const payday = parseFloat(input.value) || 0;
             const editedMonthlyRate = rateInput ? (parseFloat(rateInput.value) || 0) : null;
             const editedRemark = remarkInput ? remarkInput.value.trim() : null;
+            const editedArrear = arrearInput ? (parseFloat(arrearInput.value) || 0) : null;
 
             // Find matching saved record to keep other details intact
             const existingRecord = (window.currentModalRecords || []).find(r =>
@@ -4655,6 +4692,7 @@
               employeeName: existingRecord.employeeName || row.querySelectorAll('td')[2]?.textContent || '',
               payday: payday,
               lop: existingRecord.lop || 0,
+              arrear: editedArrear !== null ? editedArrear : (existingRecord.arrear || 0),
               remark: editedRemark !== null ? editedRemark : (existingRecord.remark || ''),
               hrSpoc: existingRecord.hrSpoc || '',
               monthlyCtc: existingRecord.monthlyCtc || existingRecord.monthlyCTC || '',
@@ -4862,6 +4900,10 @@
               <th>Monthly Rate</th>
               <th>Amount to be billed</th>
               <th>Remarks</th>
+              <th>LOP</th>
+              <th>Yearly CTC</th>
+              <th>Arrear</th>
+              <th>Date of Exit</th>
             </tr>
           </thead>
           <tbody id="modalTableBody">
@@ -4872,6 +4914,10 @@
               <td colspan="7" style="text-align:right; padding-right:12px;">Total Salary:</td>
               <td class="tot-monthly-rate">₹ 0.00</td>
               <td class="tot-salary-paid">₹ 0.00</td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
               <td></td>
             </tr>
           </tfoot>
