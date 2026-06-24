@@ -1,0 +1,5 @@
+.env
+.env.backup
+node_modules/
+Backend/node_modules/
+
