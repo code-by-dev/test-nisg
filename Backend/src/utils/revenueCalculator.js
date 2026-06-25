@@ -9,7 +9,6 @@
  *     computing it from invoice.month + invoice.year.
  *   - Pre-GST amount comes from invoice.subTotal.
  *   - De-duplication is enforced via ProjectCode.approvedInvoiceIds.
- *   - All writes happen within a provided Mongoose session (transaction).
  *   - Audit fields (updatedBy, updatedAt) are maintained.
  */
 
@@ -64,15 +63,15 @@ function deriveFinancialYear(invoice) {
 /**
  * updateProjectRevenue
  *
- * Core function called inside a transaction when an invoice is approved.
+ * Called when an invoice is approved. Updates the related ProjectCode's
+ * revenueBooked array and tracks the invoice for de-duplication.
  *
  * @param {ObjectId|string} invoiceId  - The invoice being approved.
  * @param {string}          changer    - Display name / email of the approver.
- * @param {ClientSession}   session    - Mongoose session (transaction).
  */
-async function updateProjectRevenue(invoiceId, changer, session) {
+async function updateProjectRevenue(invoiceId, changer) {
   // 1. Load the invoice
-  const invoice = await Invoice.findById(invoiceId).session(session);
+  const invoice = await Invoice.findById(invoiceId);
   if (!invoice) {
     throw new Error(`Revenue update aborted: Invoice ${invoiceId} not found.`);
   }
@@ -88,12 +87,12 @@ async function updateProjectRevenue(invoiceId, changer, session) {
   // 3. Find the matching ProjectCode document
   let project;
   if (mongoose.Types.ObjectId.isValid(projectCodeValue)) {
-    project = await ProjectCode.findById(projectCodeValue).session(session);
+    project = await ProjectCode.findById(projectCodeValue);
   }
   if (!project) {
     project = await ProjectCode.findOne({
       generatedCode: projectCodeValue,
-    }).session(session);
+    });
   }
 
   if (!project) {
@@ -162,8 +161,8 @@ async function updateProjectRevenue(invoiceId, changer, session) {
   project.updatedBy = changer;
   project.updatedAt = new Date();
 
-  // 10. Persist (within the same session / transaction)
-  await project.save({ session });
+  // 10. Persist
+  await project.save();
 
   console.log(
     `[revenueCalculator] Project "${project.generatedCode}" FY="${fy}" revenueBooked updated (+${preGstAmount}). Approved by "${changer}".`
