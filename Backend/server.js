@@ -1,3 +1,4 @@
+app.set('trust proxy', 1); // trust first proxy (Nginx)
 const fs = require("fs");
 const path = require("path");
 
