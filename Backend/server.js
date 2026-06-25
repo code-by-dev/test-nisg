@@ -1,4 +1,3 @@
-app.set('trust proxy', 1); // trust first proxy (Nginx)
 const fs = require("fs");
 const path = require("path");
 
@@ -44,6 +43,7 @@ async function start() {
   }
 
   const app = createApp();
+  app.set('trust proxy', 1); // trust first proxy (Nginx)
 
   // Health routes
   app.get("/", (req, res) => {
