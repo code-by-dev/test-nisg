@@ -177,4 +177,24 @@ router.put("/applications/:id", protect, upload.any(), async (req, res) => {
   }
 });
 
+// GET /api/applicant
+router.get('/', async (req, res) => {
+  try {
+    const q = {};
+    if (req.query.projectName) {
+      q.projectName = new RegExp(req.query.projectName, 'i');
+    }
+    if (req.query.status) {
+      q.status = new RegExp('^' + req.query.status + '$', 'i');
+    }
+    const applications = await JobApplication.find(q)
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .lean();
+    res.json({ success: true, applications });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 module.exports = router;

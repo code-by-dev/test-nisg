@@ -1058,6 +1058,53 @@
         </div>
       </div>
 
+      <!-- REASSIGN PROJECT MODAL -->
+      <div id="reassignProjectModal"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); z-index:4000; align-items:center; justify-content:center;">
+        <div style="background:#fff; width:460px; max-height:90vh; overflow-y:auto; padding:28px; border-radius:14px; position:relative; box-shadow:0 12px 40px rgba(0,0,0,0.25);">
+          <!-- Close button -->
+          <button onclick="closeReassignModal()" style="position:absolute; top:14px; right:16px; font-size:26px; background:none; border:none; cursor:pointer; color:#888; line-height:1;">&times;</button>
+          
+          <h3 style="color:#121b45; margin:0 0 6px; font-size:17px;">Shortlist Applicant</h3>
+          <p style="color:#666; font-size:13px; margin:0 0 20px;">Do you want to change the project this applicant has applied for?</p>
+
+          <div id="reassignActionButtons" style="display:flex; justify-content:flex-end; gap:10px;">
+            <button onclick="keepCurrentProject()" style="padding:9px 18px; background:#f0f2f5; color:#333; border:none; border-radius:7px; cursor:pointer; font-weight:600; font-size:13px;">No, Keep Current Project</button>
+            <button onclick="changeProject()" style="padding:9px 18px; background:#006db7; color:#fff; border:none; border-radius:7px; cursor:pointer; font-weight:600; font-size:13px;">Yes, Change Project</button>
+          </div>
+          
+          <div id="reassignSearchSection" style="display:none; margin-top:4px;">
+            <div style="margin-bottom:8px;">
+              <label style="display:block; font-size:12px; font-weight:600; color:#666; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Search Project</label>
+              <input type="text" id="projectSearchInput" placeholder="Type project name or code..." autocomplete="off"
+                style="width:100%; padding:10px 12px; border:1.5px solid #d0d5dd; border-radius:7px; font-size:14px; box-sizing:border-box; outline:none; transition:border-color 0.2s;"
+                onfocus="this.style.borderColor='#006db7'" onblur="this.style.borderColor='#d0d5dd'" />
+            </div>
+            <div id="projectSearchDropdown" style="max-height:160px; overflow-y:auto; border:1.5px solid #eee; border-radius:7px; margin-bottom:14px; background:#fff;"></div>
+            
+            <div id="jobSelector" style="display:none; margin-bottom:14px;">
+              <label style="display:block; font-size:12px; font-weight:600; color:#666; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Select Job / Designation</label>
+              <select id="jobSelectDropdown"
+                style="width:100%; padding:10px 12px; border:1.5px solid #d0d5dd; border-radius:7px; font-size:14px; outline:none; transition:border-color 0.2s;"
+                onfocus="this.style.borderColor='#006db7'" onblur="this.style.borderColor='#d0d5dd'">
+                <option value="">-- Select --</option>
+              </select>
+            </div>
+            
+            <div id="reassignConfirmSection" style="display:none;">
+              <div style="border-top:1px solid #eee; padding-top:14px; display:flex; justify-content:flex-end; gap:10px;">
+                <button onclick="closeReassignModal()" style="padding:9px 16px; background:#f0f2f5; color:#333; border:none; border-radius:7px; cursor:pointer; font-weight:600; font-size:13px;">Cancel</button>
+                <button id="confirmReassignBtn" disabled
+                  style="padding:9px 20px; background:#006db7; color:#fff; border:none; border-radius:7px; cursor:pointer; font-weight:600; font-size:13px; opacity:0.5;"
+                  onclick="confirmReassignAndShortlist()">
+                  Confirm &amp; Shortlist
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- CANDIDATE DETAIL MODAL -->
       <div id="candidateDetailModal"
         style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:3000; align-items:center; justify-content:center;">
@@ -1075,6 +1122,166 @@
              yeh functions add karo:
    ===================================================================== -->
       <script>
+        let currentShortlistApplicant = null;
+        let selectedProject = null;
+        let selectedJob = null;
+        let searchTimeout = null;
+
+        function promptShortlistReassign() {
+          // Reset UI state before showing
+          document.getElementById('reassignActionButtons').style.display = 'flex';
+          document.getElementById('reassignSearchSection').style.display = 'none';
+          document.getElementById('projectSearchInput').value = '';
+          document.getElementById('projectSearchDropdown').innerHTML = '';
+          document.getElementById('jobSelector').style.display = 'none';
+          document.getElementById('jobSelectDropdown').innerHTML = '<option value="">-- Select --</option>';
+          document.getElementById('reassignConfirmSection').style.display = 'none';
+          selectedProject = null;
+          selectedJob = null;
+
+          document.getElementById('reassignProjectModal').style.display = 'flex';
+        }
+
+        function keepCurrentProject() {
+          document.getElementById('reassignProjectModal').style.display = 'none';
+          if (currentShortlistApplicant) {
+            updateApplicantStatus(currentShortlistApplicant._id, 'shortlisted');
+          }
+        }
+
+        function changeProject() {
+          document.getElementById('reassignActionButtons').style.display = 'none';
+          document.getElementById('reassignSearchSection').style.display = 'block';
+        }
+
+        document.getElementById('projectSearchInput').addEventListener('input', (e) => {
+          clearTimeout(searchTimeout);
+          const q = e.target.value.trim();
+          if (!q) {
+            document.getElementById('projectSearchDropdown').innerHTML = '';
+            return;
+          }
+          searchTimeout = setTimeout(async () => {
+            try {
+              const res = await fetch(`${API_BASE}/projects/search?q=${encodeURIComponent(q)}`, {
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+              });
+              const data = await res.json();
+              const projects = data.projects || data.data || (Array.isArray(data) ? data : []);
+              const dropdown = document.getElementById('projectSearchDropdown');
+              
+              if (projects.length === 0) {
+                dropdown.innerHTML = '<div style="padding:10px; color:#888;">No projects found</div>';
+                return;
+              }
+
+              dropdown.innerHTML = projects.map(p => `
+                <div style="padding:10px; cursor:pointer; border-bottom:1px solid #f0f0f0; font-size:13px; color:#333;" 
+                  onmouseover="this.style.background='#f0f8ff'" onmouseout="this.style.background='none'"
+                  onclick="selectReassignProject('${(p.projectName||'').replace(/'/g, "\\'")}', '${(p.projectCode||'').replace(/'/g, "\\'")}')">
+                  ${p.projectName} ${p.projectCode ? `(${p.projectCode})` : ''}
+                </div>
+              `).join('');
+            } catch (err) {
+              console.error("Project search error", err);
+            }
+          }, 300);
+        });
+
+        async function selectReassignProject(projectName, projectCode) {
+          selectedProject = { projectName, projectCode };
+          document.getElementById('projectSearchInput').value = `${projectName} ${projectCode ? `(${projectCode})` : ''}`;
+          document.getElementById('projectSearchDropdown').innerHTML = '';
+          
+          document.getElementById('jobSelector').style.display = 'block';
+          const jobDropdown = document.getElementById('jobSelectDropdown');
+          jobDropdown.innerHTML = '<option value="">Loading designations...</option>';
+          
+          try {
+            const res = await fetch(`${API_BASE}/onboarding/get-designations?projectName=${encodeURIComponent(projectName)}`, {
+               headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+            });
+            const data = await res.json();
+            const designations = data.designations || data.data || [];
+            
+            let opts = '<option value="">-- Select --</option>';
+            designations.forEach(d => {
+               opts += `<option value="${d}">${d}</option>`;
+            });
+            jobDropdown.innerHTML = opts;
+          } catch(err) {
+            jobDropdown.innerHTML = '<option value="">Error loading designations</option>';
+            console.error("Designations error", err);
+          }
+        }
+
+        document.getElementById('jobSelectDropdown').addEventListener('change', (e) => {
+          selectedJob = e.target.value;
+          const btn = document.getElementById('confirmReassignBtn');
+          if (selectedJob) {
+            document.getElementById('reassignConfirmSection').style.display = 'block';
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            btn.style.cursor = 'pointer';
+          } else {
+            btn.disabled = true;
+            btn.style.opacity = '0.5';
+            btn.style.cursor = 'not-allowed';
+          }
+        });
+
+        function closeReassignModal() {
+          document.getElementById('reassignProjectModal').style.display = 'none';
+        }
+
+        async function confirmReassignAndShortlist() {
+          if (!currentShortlistApplicant || !selectedProject || !selectedJob) return;
+
+          const btn = document.getElementById('confirmReassignBtn');
+          btn.disabled = true;
+          btn.textContent = 'Saving...';
+          btn.style.opacity = '0.7';
+
+          try {
+            const token = localStorage.getItem('token');
+
+            // PATCH the applicant record with new project + designation
+            const patchRes = await fetch(`${API_BASE}/jobs/applications/${currentShortlistApplicant._id}/reassign`, {
+              method: 'PATCH',
+              headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                projectName: selectedProject.projectName,
+                projectCode: selectedProject.projectCode,
+                designation: selectedJob
+              })
+            });
+            const patchData = await patchRes.json();
+            if (!patchData.success) throw new Error(patchData.message || 'Failed to reassign project');
+
+            // Update local cache so the shortlist logic below reads new values
+            const idx = allCandidates.findIndex(a => a._id === currentShortlistApplicant._id);
+            if (idx !== -1) {
+              allCandidates[idx].projectName = selectedProject.projectName;
+              allCandidates[idx].projectCode = selectedProject.projectCode;
+              allCandidates[idx].designation = selectedJob;
+            }
+
+            closeReassignModal();
+            document.getElementById('candidateDetailModal').style.display = 'none';
+
+            // Shortlist with updated data
+            await updateApplicantStatus(currentShortlistApplicant._id, 'shortlisted');
+
+          } catch (err) {
+            btn.disabled = false;
+            btn.textContent = 'Confirm & Shortlist';
+            btn.style.opacity = '1';
+            alert('Error: ' + err.message);
+          }
+        }
 
         async function downloadResume(applicationId, fileName) {
           try {
@@ -1622,6 +1829,7 @@
 
             if (!data.success) { content.innerHTML = 'Error loading candidate'; return; }
             const a = data.application;
+            currentShortlistApplicant = a;
 
             const row = (label, val) => val
               ? `<div style="display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #f0f0f0;">
@@ -1635,6 +1843,7 @@
         ${row('Full Name', a.fullName)}
         ${row('Email', a.email)}
         ${row('Phone', a.phone)}
+        ${row('Mailing Address', a.mailingAddress)}
         ${row('Gender', a.gender)}
         ${row('Date of Birth', a.dob)}
         ${row('Applying For', a.designation)}
@@ -1664,7 +1873,7 @@
               }
       </div>
       <div style="margin-top:20px; display:flex; gap:12px; justify-content:center; border-top:1px solid #eee; padding-top:20px;">
-        <button onclick="updateApplicantStatus('${a._id}', 'shortlisted')" style="padding:10px 24px; background:#006db7; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px;">Shortlist</button>
+        <button onclick="promptShortlistReassign()" style="padding:10px 24px; background:#006db7; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px;">Shortlist</button>
         <button onclick="openRejectModal('${a._id}')" style="padding:10px 24px; background:#d32f2f; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px;">Reject</button>
       </div>`;
           } catch (err) {

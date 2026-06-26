@@ -50,6 +50,7 @@ const OnboardingSubmissionSchema = new mongoose.Schema(
     password: { type: String, trim: true },
     email: { type: String, trim: true, lowercase: true },
     mobileNumber: { type: String, trim: true },
+    mailingAddress: { type: String, default: "" },
     dateOfBirth: { type: String, trim: true },
     dateOfJoining: { type: String, trim: true },
     gender: { type: String, trim: true },

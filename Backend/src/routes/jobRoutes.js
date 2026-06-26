@@ -106,4 +106,26 @@ router.get("/applications/:id/resume/download", protect, downloadResume); // Dow
 router.get("/applications/:id/extra-doc/:docId", protect, downloadExtraDoc); // Download extra doc
 router.patch("/applications/:id/status", protect, updateApplicationStatus); // Update status
 
+// STEP 7: Reassign applicant to a different project/designation
+router.patch("/applications/:id/reassign", protect, async (req, res) => {
+  try {
+    const { projectName, projectCode, designation } = req.body;
+    const update = {};
+    if (projectName !== undefined) update.projectName = projectName;
+    if (projectCode !== undefined) update.projectCode = projectCode;
+    if (designation !== undefined) update.designation = designation;
+
+    const updated = await Application.findByIdAndUpdate(
+      req.params.id,
+      { $set: update },
+      { new: true, runValidators: true }
+    );
+
+    if (!updated) return res.status(404).json({ success: false, message: "Application not found" });
+    res.json({ success: true, application: updated });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 module.exports = router;

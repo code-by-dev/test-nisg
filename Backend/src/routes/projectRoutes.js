@@ -8,6 +8,20 @@ const router = express.Router();
 
 router.post("/", createProject);
 router.get("/", listProjects);
+
+// STEP 5: Project Search (must be before /:id)
+router.get("/search", protect, async (req, res) => {
+  try {
+    const q = req.query.q || "";
+    const regex = new RegExp(q, "i");
+    const results = await Project.find({
+      $or: [{ projectName: regex }, { projectCode: regex }]
+    }).select("projectName projectCode designation").limit(10).lean();
+    res.json({ success: true, projects: results });
+  } catch(err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
 router.get("/:id", getProjectById);
 router.put("/:id", updateProject);
 router.delete("/:id", deleteProject);

@@ -187,7 +187,7 @@ const submitApplication = async (req, res) => {
       gradFrom, gradTo, gradBranch, gradGpa,
       pgFrom, pgTo, pgBranch, pgGpa,
       experience, currentEmployer, currentDesignation, currentCtc,
-      preferredLocation, designation,
+      preferredLocation, designation, mailingAddress,
     } = req.body;
 
     if (!fullName || !email) {
@@ -264,6 +264,7 @@ const submitApplication = async (req, res) => {
       experience, currentEmployer, currentDesignation,
       currentCtc: currentCtc ? String(currentCtc) : "",
       preferredLocation,
+      mailingAddress,
       resumeFileName,
       resumePath,
       extraDocuments,
@@ -396,7 +397,16 @@ const listApplications = async (req, res) => {
       return res.json({ success: true, applications: [], vacancyCount: 0 });
     }
 
-    const applications = await JobApplication.find({ vacancyId: { $in: vacancyIds } })
+    let query = { vacancyId: { $in: vacancyIds } };
+    
+    // STEP 4 - Filter by status and projectName if provided
+    if (req.query.status) query.status = req.query.status;
+    if (req.query.projectName) {
+      const escapedQuery = req.query.projectName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      query.projectName = new RegExp(`^${escapedQuery}$`, "i");
+    }
+
+    const applications = await JobApplication.find(query)
       .sort({ createdAt: -1 })
       .lean();
 

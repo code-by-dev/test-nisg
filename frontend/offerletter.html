@@ -707,7 +707,7 @@
 
           // Hide own sidebar/cards/preview when running inside bhr.html iframe
           if (window.self !== window.top) {
-            document.addEventListener('DOMContentLoaded', function() {
+            document.addEventListener('DOMContentLoaded', function () {
               var sidebar = document.querySelector('.sidebar');
               var main = document.querySelector('.main');
               var offerSection = document.getElementById('offerSection');
@@ -1008,22 +1008,40 @@
         </div>
 
         <label>Candidate Name</label>
-        <input type="text" name="employeeName">
+        <div style="position: relative; margin-bottom: 15px;">
+          <input type="text" id="candidateName" name="employeeName" placeholder="Type candidate name..."
+            autocomplete="off"
+            style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px; background-color:#fff;" />
+          <div id="candidateDropdown" style="
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border: 1px solid #ccc;
+            border-top: none;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 9999;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+          "></div>
+        </div>
 
         <div class="grid-2">
           <div>
             <label>Personal Email Address</label>
-            <input type="text" name="personalEmail">
+            <input type="text" name="personalEmail" id="offerCandidateEmail">
           </div>
 
           <div>
             <label>Mobile Number</label>
-            <input type="text" name="employeePhone">
+            <input type="text" name="employeePhone" id="offerCandidatePhone">
           </div>
         </div>
 
         <label>Candidate Address</label>
-        <input type="text" name="employeeAddress">
+        <input type="text" name="employeeAddress" id="offerCandidateAddress">
 
         <div class="grid-2">
           <div>
@@ -1076,7 +1094,7 @@
 
           <div>
             <label>Gender</label>
-            <select name="gender">
+            <select name="gender" id="offerCandidateGender">
               <option value="">Select</option>
               <option>Male</option>
               <option>Female</option>
@@ -1085,7 +1103,7 @@
 
           <div>
             <label>Date of Birth</label>
-            <input type="date" name="dateOfBirth">
+            <input type="date" name="dateOfBirth" id="offerCandidateDob">
           </div>
         </div>
         <div>
@@ -1539,6 +1557,243 @@
       setupSpecificField(pcName, pcNameSug, ["projectName", "Project Name"]);
 
       setup(interviewProjectInput, interviewProjectSug, selectInterviewProject);
+
+      const offerProjectInput = document.getElementById("offerProject");
+      const offerProjectSug = document.getElementById("projectSuggestions");
+
+      function selectOfferProject(p) {
+        const pName = p.projectName || p["Project Name"] || p.client || "";
+        const pCodeRaw = p.generatedCode || p["Project Code"] || p.projectCode || p.ministryState || "";
+        const pCode = pCodeRaw ? pCodeRaw.split(" - ")[0] : "";
+        if (offerProjectInput) {
+          offerProjectInput.value = pCode ? `${pName} (${pCode})` : pName;
+        }
+        if (offerProjectSug) offerProjectSug.style.display = "none";
+
+        clearCandidateData(); // STEP 4: clear on project change
+        fetchShortlistedApplicants(pName);
+      }
+      setup(offerProjectInput, offerProjectSug, selectOfferProject);
+
+      // Fallback for manual typing
+      if (offerProjectInput) {
+        ['change', 'blur'].forEach(evt => {
+          offerProjectInput.addEventListener(evt, (e) => {
+            clearCandidateData(); // STEP 4
+            fetchShortlistedApplicants(e.target.value);
+          });
+        });
+      }
+    }
+
+    let shortlistedApplicantsList = [];
+
+    async function fetchShortlistedApplicants(projectQuery) {
+      if (!projectQuery) return;
+
+      let pName = projectQuery;
+      if (pName.includes(' (')) {
+        pName = pName.split(' (')[0].trim();
+      }
+
+      try {
+        const token = localStorage.getItem('token');
+        const res = await fetch(`${API_BASE}/applicant?projectName=${encodeURIComponent(pName)}&status=shortlisted`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        shortlistedApplicantsList = data.applications || data.items || data.data || [];
+
+      } catch (err) {
+        console.error("Error fetching applicants", err);
+      }
+    }
+
+    // STEP 3 - Autofill on Selection via input event
+    const candidateNameInput = document.getElementById('candidateName');
+    const candidateDropdown = document.getElementById('candidateDropdown');
+
+    if (candidateNameInput && candidateDropdown) {
+      candidateNameInput.addEventListener('input', () => {
+        const typed = candidateNameInput.value.trim().toLowerCase();
+
+        if (!typed || shortlistedApplicantsList.length === 0) {
+          candidateDropdown.style.display = 'none';
+          return;
+        }
+
+        const matches = shortlistedApplicantsList.filter(a => {
+          const name = (a.fullName || a.employeeName || a.name || '').toLowerCase();
+          return name.includes(typed);
+        });
+
+        if (matches.length === 0) {
+          candidateDropdown.style.display = 'none';
+          return;
+        }
+
+        candidateDropdown.innerHTML = '';
+        matches.forEach(applicant => {
+          const div = document.createElement('div');
+          div.textContent = applicant.fullName || applicant.employeeName || applicant.name;
+          div.style.cssText = 'padding: 8px 12px; cursor: pointer; font-size: 14px;';
+          div.addEventListener('mouseenter', () => div.style.background = '#f0f4ff');
+          div.addEventListener('mouseleave', () => div.style.background = '#fff');
+          div.addEventListener('mousedown', (e) => {
+            e.preventDefault(); // prevent input blur before click registers
+            selectCandidate(applicant);
+          });
+          candidateDropdown.appendChild(div);
+        });
+
+        candidateDropdown.style.display = 'block';
+      });
+
+      candidateNameInput.addEventListener('focus', () => {
+        if (candidateNameInput.value.trim()) candidateNameInput.dispatchEvent(new Event('input'));
+      });
+
+      candidateNameInput.addEventListener('blur', () => {
+        setTimeout(() => {
+          document.getElementById('candidateDropdown').style.display = 'none';
+        }, 150);
+      });
+    }
+
+    // STEP 4 - AUTOFILL ON SELECTION
+    function selectCandidate(applicant) {
+      const name = applicant.fullName || applicant.employeeName || applicant.name || '';
+      document.getElementById('candidateName').value = name;
+      document.getElementById('candidateDropdown').style.display = 'none';
+
+      setFieldValue('offerCandidateEmail', applicant.email);
+      setFieldValue('offerCandidatePhone', applicant.phone || applicant.mobileNumber);
+      setFieldValue('offerCandidateAddress', applicant.mailingAddress || applicant.currentAddress);
+
+      const desig = applicant.jobTitle || applicant.designation || applicant.employeeDesignation;
+      // Handle the job designation specifically since it's a dynamic select box
+      const typeEl = document.getElementById('EmployeeType');
+      if (typeEl && desig) {
+        let found = false;
+        for (let i = 0; i < typeEl.options.length; i++) {
+          if (typeEl.options[i].text === desig || typeEl.options[i].value === desig) {
+            typeEl.selectedIndex = i;
+            found = true;
+            break;
+          }
+        }
+        if (!found) {
+          const opt = document.createElement('option');
+          opt.value = desig;
+          opt.text = desig;
+          typeEl.appendChild(opt);
+          typeEl.value = desig;
+        }
+        if (typeof updateEmployeeOptions === 'function') updateEmployeeOptions();
+      } else {
+        setFieldValue('EmployeeType', desig);
+      }
+
+      setFieldValue('offerCandidateGender', applicant.gender);
+
+      // Date of birth formatting
+      let dobValue = applicant.dob;
+      if (dobValue) {
+        if (dobValue.includes('/')) {
+          const parts = dobValue.split('/');
+          if (parts.length === 3) dobValue = `${parts[2]}-${parts[1]}-${parts[0]}`;
+        } else if (dobValue.includes('T')) {
+          dobValue = dobValue.split('T')[0];
+        }
+      }
+      setFieldValue('offerCandidateDob', dobValue);
+    }
+
+    function setFieldValue(id, value) {
+      const el = document.getElementById(id);
+      if (!el || value === undefined || value === null) return;
+      el.value = value;
+      el.dispatchEvent(new Event('change'));
+    }
+
+    // STEP 6 - CLEAR ON PROJECT CHANGE
+    function clearCandidateData() {
+      shortlistedApplicantsList = [];
+      if (candidateNameInput) candidateNameInput.value = '';
+      const candidateDropdown = document.getElementById('candidateDropdown');
+      if (candidateDropdown) candidateDropdown.style.display = 'none';
+
+      setFieldValue('offerCandidateEmail', '');
+      setFieldValue('offerCandidatePhone', '');
+      setFieldValue('offerCandidateAddress', '');
+      setFieldValue('EmployeeType', '');
+      setFieldValue('offerCandidateGender', '');
+      setFieldValue('offerCandidateDob', '');
+    }
+
+    function autofillCandidateFields(candidateId) {
+      const emailEl = document.getElementById('offerCandidateEmail');
+      const phoneEl = document.getElementById('offerCandidatePhone');
+      const addrEl = document.getElementById('offerCandidateAddress');
+      const typeEl = document.getElementById('EmployeeType');
+      const genderEl = document.querySelector('select[name="gender"]');
+      const dobEl = document.querySelector('input[name="dateOfBirth"]');
+
+      if (!candidateId) {
+        if (emailEl) emailEl.value = '';
+        if (phoneEl) phoneEl.value = '';
+        if (addrEl) addrEl.value = '';
+        if (genderEl) { genderEl.value = ''; genderEl.dispatchEvent(new Event('change')); }
+        if (dobEl) dobEl.value = '';
+        if (typeEl) { typeEl.value = ''; if (typeof updateEmployeeOptions === 'function') updateEmployeeOptions(); }
+        return;
+      }
+
+      const applicant = shortlistedApplicantsList.find(a => a._id === candidateId);
+      if (applicant) {
+        if (emailEl) emailEl.value = applicant.email || '';
+        if (phoneEl) phoneEl.value = applicant.phone || applicant.mobileNumber || '';
+        if (addrEl) addrEl.value = applicant.mailingAddress || applicant.currentAddress || '';
+
+        if (genderEl && applicant.gender) {
+          genderEl.value = applicant.gender;
+          genderEl.dispatchEvent(new Event('change'));
+        }
+
+        if (dobEl && applicant.dob) {
+          // Ensure format is YYYY-MM-DD for date inputs
+          let d = applicant.dob;
+          if (d.includes('/')) {
+            // assumed DD/MM/YYYY
+            const parts = d.split('/');
+            if (parts.length === 3) d = `${parts[2]}-${parts[1]}-${parts[0]}`;
+          } else if (d.includes('T')) {
+            d = d.split('T')[0];
+          }
+          dobEl.value = d;
+        }
+
+        const desig = applicant.jobTitle || applicant.designation;
+        if (typeEl && desig) {
+          let found = false;
+          for (let i = 0; i < typeEl.options.length; i++) {
+            if (typeEl.options[i].text === desig || typeEl.options[i].value === desig) {
+              typeEl.selectedIndex = i;
+              found = true;
+              break;
+            }
+          }
+          if (!found) {
+            const opt = document.createElement('option');
+            opt.value = desig;
+            opt.text = desig;
+            typeEl.appendChild(opt);
+            typeEl.value = desig;
+          }
+          if (typeof updateEmployeeOptions === 'function') updateEmployeeOptions();
+        }
+      }
     }
 
     function updateEmployeeOptions() {
@@ -1883,6 +2138,5 @@
 
   <script src="form.js"></script>
 </body>
-<!--bg-->
 
 </html>
