@@ -2170,6 +2170,7 @@
           projectName: selectedProjectName,
           month: selectedMonth,
           year: selectedYear,
+          allEmployeeIds: projectEmployees.map(e => e.employeeCode),
           records
         };
 
@@ -2949,6 +2950,7 @@
             projectId: selectedProjectCode,
             projectName: selectedProjectName,
             sheetName: tabNames[tabId],
+            allEmployeeIds: projectEmployees.map(e => e.employeeCode),
             records
           };
 
@@ -3032,6 +3034,7 @@
               projectName: selectedProjectName,
               month: selectedMonth,
               year: selectedYear,
+              allEmployeeIds: projectEmployees.map(e => e.employeeCode),
               records
             })
           });
