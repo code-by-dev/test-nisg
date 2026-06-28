@@ -22,16 +22,27 @@ const JobApplicationSchema = new mongoose.Schema(
     gradTo: { type: String, trim: true },
     gradBranch: { type: String, trim: true },
     gradGpa: { type: String, trim: true },
+    gradUniversity: { type: String, trim: true, default: '' },
     pgFrom: { type: String, trim: true },
     pgTo: { type: String, trim: true },
     pgBranch: { type: String, trim: true },
     pgGpa: { type: String, trim: true },
+    pgUniversity: { type: String, trim: true, default: '' },
 
     // Experience
     experience: { type: String, trim: true },
     currentEmployer: { type: String, trim: true },
     currentDesignation: { type: String, trim: true },
     currentCtc: { type: String, trim: true },
+    jobResponsibilities: { type: String, default: '' },
+    previousEmployment: [
+      {
+        employer:        { type: String, default: '' },
+        designation:     { type: String, default: '' },
+        ctc:             { type: String, default: '' },
+        responsibilities:{ type: String, default: '' },
+      },
+    ],
     preferredLocation: { type: String, trim: true },
 
     // Resume

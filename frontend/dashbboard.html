@@ -1852,15 +1852,18 @@
             gradTo: "Graduation End",
             gradBranch: "Graduation Branch",
             gradGpa: "Graduation GPA/%",
+            gradUniversity: "University/College (Graduation)",
             pgFrom: "Post-Grad Start",
             pgTo: "Post-Grad End",
             pgBranch: "Post-Grad Branch",
             pgGpa: "Post-Grad GPA/%",
+            pgUniversity: "University/College (Post-Graduation)",
             experience: "Experience",
             currentEmployer: "Current Employer",
             currentDesignation: "Current Designation",
             currentCtc: "Current CTC",
             preferredLocation: "Preferred Location",
+            jobResponsibilities: "Job Responsibilities",
             projectCode: "Project Code"
           };
 
@@ -1887,7 +1890,8 @@
               '_id', '__v', 'vacancyId', 'hrSpoc', 'postedByName',
               'resumeFileName', 'resumePath', 'extraDocuments',
               'portalUserId', 'status', 'createdAt', 'updatedAt',
-              'applyingFor', 'project', 'projectName', 'designation'
+              'applyingFor', 'project', 'projectName', 'designation',
+              'jobResponsibilities', 'previousEmployment'
             ]);
 
             const allKeys = new Set();
@@ -1900,19 +1904,28 @@
             });
             const keys = Array.from(allKeys);
 
-            const headers = ["S.No.", ...keys.map(k => fieldLabels[k] || k)];
-            const rows = apps.map((a, idx) => [
-              idx + 1,
-              ...keys.map(k => {
-                let val = a[k];
-                if (typeof val === 'object' && val !== null) return JSON.stringify(val);
-                return val ?? '';
-              })
-            ]);
+            // Extra columns appended after auto-discovered keys
+            const extraHeaders = ['Job Responsibilities', 'Previous Employment'];
+            const headers = ['S.No.', ...keys.map(k => fieldLabels[k] || k), ...extraHeaders];
+
+            const rows = apps.map((a, idx) => {
+              const baseRow = [
+                idx + 1,
+                ...keys.map(k => {
+                  const val = a[k];
+                  if (typeof val === 'object' && val !== null) return JSON.stringify(val);
+                  return val ?? '';
+                })
+              ];
+              const prevEmpText = (a.previousEmployment || [])
+                .map((p, i) => `#${i + 1}: ${p.employer || ''}, ${p.designation || ''}, ${p.ctc || ''} LPA - ${p.responsibilities || ''}`)
+                .join(' | ');
+              return [...baseRow, a.jobResponsibilities || '', prevEmpText];
+            });
 
             const sheetData = [headers, ...rows];
             const ws = XLSX.utils.aoa_to_sheet(sheetData);
-            
+
             if (ws['!ref']) {
               const range = XLSX.utils.decode_range(ws['!ref']);
               for (let C = range.s.c; C <= range.e.c; C++) {
@@ -1922,7 +1935,7 @@
               }
             }
 
-            const snoWidth = Math.max("S.No.".length, rows.length.toString().length) + 2;
+            const snoWidth = Math.max('S.No.'.length, rows.length.toString().length) + 2;
             const colWidths = [
               { wch: snoWidth },
               ...keys.map((k, i) => {
@@ -1932,7 +1945,10 @@
                   ...rows.map(r => (r[i + 1] != null ? String(r[i + 1]).length : 0))
                 );
                 return { wch: maxLen + 2 };
-              })
+              }),
+              // extra column widths
+              { wch: Math.max('Job Responsibilities'.length, ...rows.map(r => String(r[keys.length + 1] || '').length)) + 2 },
+              { wch: Math.max('Previous Employment'.length,  ...rows.map(r => String(r[keys.length + 2] || '').length)) + 2 },
             ];
             ws['!cols'] = colWidths;
 
@@ -1988,11 +2004,24 @@
         ${row('Current Employer', a.currentEmployer)}
         ${row('Current Designation', a.currentDesignation)}
         ${row('Current CTC', a.currentCtc ? '₹' + a.currentCtc + ' L' : '')}
+        ${a.jobResponsibilities ? row('Job Responsibilities', `<span style="white-space:pre-wrap;">${a.jobResponsibilities}</span>`) : ''}
+        ${(() => {
+          if (!a.previousEmployment || a.previousEmployment.length === 0) return '';
+          const header = `<div style="min-width:180px;font-weight:600;color:#006db7;font-size:13px;">Previous Employment</div>`;
+          const cards = a.previousEmployment.map((p, i) => `
+            <div style="margin-bottom:8px;padding:8px 10px;border-left:3px solid #006db7;background:#f0f6fc;border-radius:4px;font-size:13px;">
+              <strong>#${i+1} ${p.employer || '—'}</strong> &nbsp;|&nbsp; ${p.designation || '—'} &nbsp;|&nbsp; ${p.ctc ? p.ctc + ' LPA' : '—'}<br/>
+              <em style="color:#555;">${p.responsibilities || ''}</em>
+            </div>`).join('');
+          return `<div style="display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #f0f0f0;">${header}<div style="color:#333;font-size:13px;flex:1;">${cards}</div></div>`;
+        })()}
         ${row('Preferred Location', a.preferredLocation)}
         ${a.gradTo ? row('Graduation Year', a.gradTo) : ''}
         ${a.gradBranch ? row('Graduate Branch', a.gradBranch + (a.gradGpa ? ' | GPA: ' + a.gradGpa : '')) : ''}
+        ${a.gradUniversity ? row('University/College (Graduation)', a.gradUniversity) : ''}
         ${a.pgTo ? row('Post Grad Year', a.pgTo) : ''}
         ${a.pgBranch ? row('Post Grad Branch', a.pgBranch + (a.pgGpa ? ' | GPA: ' + a.pgGpa : '')) : ''}
+        ${a.pgUniversity ? row('University/College (Post-Graduation)', a.pgUniversity) : ''}
         ${a.resumeFileName ? row('Resume', `<button onclick="downloadResume('${a._id}', '${a.resumeFileName}')" style="padding:6px 14px; background:#006db7; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:13px;">📄 Download Resume</button>`) : ''}
         ${row('Applied On', new Date(a.createdAt).toLocaleString('en-IN'))}
         ${a.extraDocuments && a.extraDocuments.length > 0

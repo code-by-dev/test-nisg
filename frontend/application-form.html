@@ -203,16 +203,53 @@
       animation: fadeIn 0.3s ease;
     }
 
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(-10px);
-      }
+    .form-row .form-group.full-width {
+      flex: 1 1 100%;
+    }
 
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    .prev-emp-block {
+      background: #f0f6fc;
+      border: 1px solid #c8dff5;
+      border-radius: 6px;
+      padding: 14px 16px 10px;
+      margin-bottom: 14px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .prev-emp-block .remove-emp-btn {
+      margin-top: 6px;
+      padding: 5px 14px;
+      background: #dc3545;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .prev-emp-block .remove-emp-btn:hover { background: #b02a37; }
+
+    .add-emp-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      background: #006db7;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .add-emp-btn:hover { background: #005a96; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
@@ -285,7 +322,10 @@
         <div id="graduate-fields" class="education-section" style="display:none;">
           <div class="education-title">Graduate Details</div>
           <div class="form-row">
-            <div class="form-group"><label>Year of Completion</label><select name="gradTo" class="year-select"></select>
+            <div class="form-group"><label>Year of Completion</label><select name="gradTo" class="year-select"></select></div>
+            <div class="form-group" id="gradUniversityGroup">
+              <label>University/College Name <span class="required">*</span></label>
+              <input type="text" id="gradUniversity" name="gradUniversity" placeholder="Enter University/College Name" />
             </div>
           </div>
           <div class="form-row">
@@ -300,7 +340,10 @@
         <div id="postgraduate-fields" class="education-section" style="display:none;">
           <div class="education-title">Post Graduate Details</div>
           <div class="form-row">
-            <div class="form-group"><label>Year of Completion</label><select name="pgTo" class="year-select"></select>
+            <div class="form-group"><label>Year of Completion</label><select name="pgTo" class="year-select"></select></div>
+            <div class="form-group" id="pgUniversityGroup">
+              <label>University/College Name <span class="required">*</span></label>
+              <input type="text" id="pgUniversity" name="pgUniversity" placeholder="Enter University/College Name" />
             </div>
           </div>
           <div class="form-row">
@@ -318,20 +361,44 @@
 
         <div class="form-row">
           <div class="form-group">
-            <label>Current Employer <span class="required">*</span></label>
+            <label>Current/Latest Employer <span class="required">*</span></label>
             <input type="text" name="currentEmployer" placeholder="Your current employer" required>
           </div>
           <div class="form-group">
-            <label>Current Designation <span class="required">*</span></label>
+            <label>Current/Latest Designation <span class="required">*</span></label>
             <input type="text" name="currentDesignation" placeholder="Your current designation" required>
           </div>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label>Current CTC (Annual) <span class="required">*</span></label>
+            <label>Current/Latest CTC (Annual) <span class="required">*</span></label>
             <input type="number" name="currentCtc" placeholder="In Lakhs" required>
           </div>
+        </div>
+
+        <!-- Job Responsibilities -->
+        <div class="form-row">
+          <div class="form-group full-width">
+            <label>Job Responsibilities <span class="required">*</span></label>
+            <textarea id="jobResponsibilities" name="jobResponsibilities" rows="3"
+              placeholder="Describe your current job responsibilities..."></textarea>
+          </div>
+        </div>
+
+        <!-- Previous Employment -->
+        <div class="form-row">
+          <div class="form-group full-width">
+            <button type="button" class="add-emp-btn" id="addPrevEmpBtn" onclick="addPreviousEmployment()">
+              Add Previous Employment Details <span>+</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="previousEmploymentContainer"></div>
+
+        <!-- Preferred Location -->
+        <div class="form-row">
           <div class="form-group">
             <label>Preferred Location <span class="required">*</span></label>
             <select name="preferredLocation" required>
@@ -440,6 +507,19 @@
       const formData = new FormData(this);
       if (designation) formData.append('designation', designation);
 
+      // Collect jobResponsibilities
+      formData.set('jobResponsibilities', document.getElementById('jobResponsibilities').value);
+
+      // Collect previousEmployment as JSON
+      const prevBlocks = document.querySelectorAll('.prev-emp-block');
+      const previousEmployment = Array.from(prevBlocks).map(block => ({
+        employer: block.querySelector('[name="prevEmployer[]"]').value,
+        designation: block.querySelector('[name="prevDesignation[]"]').value,
+        ctc: block.querySelector('[name="prevCtc[]"]').value,
+        responsibilities: block.querySelector('[name="prevResponsibilities[]"]').value,
+      }));
+      formData.append('previousEmployment', JSON.stringify(previousEmployment));
+
       try {
         const res = await fetch(`${API_BASE_JOB}/jobs/apply/${token}`, {
           method: 'POST',
@@ -481,11 +561,40 @@
     }
 
     function removeDocRow(btn) {
-      const container = document.getElementById('additionalDocsContainer');
-      // Keep at least one row or just allow removing all? 
-      // User said "if he wants to remove a document give a '-' button".
-      // I'll allow removing all, but usually it's better to keep the section clean.
       btn.parentElement.remove();
+    }
+
+    let prevEmpIndex = 0;
+    function addPreviousEmployment() {
+      const container = document.getElementById('previousEmploymentContainer');
+      const idx = prevEmpIndex++;
+      const block = document.createElement('div');
+      block.className = 'prev-emp-block';
+      block.dataset.index = idx;
+      block.innerHTML = `
+        <div class="form-row">
+          <div class="form-group">
+            <label>Previous Employer</label>
+            <input type="text" name="prevEmployer[]" placeholder="Previous employer name" />
+          </div>
+          <div class="form-group">
+            <label>Previous Designation</label>
+            <input type="text" name="prevDesignation[]" placeholder="Previous designation" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Previous CTC</label>
+            <input type="text" name="prevCtc[]" placeholder="In Lakhs" />
+          </div>
+          <div class="form-group">
+            <label>Previous Job Responsibilities</label>
+            <textarea name="prevResponsibilities[]" rows="2" placeholder="Describe responsibilities..."></textarea>
+          </div>
+        </div>
+        <button type="button" class="remove-emp-btn" onclick="this.closest('.prev-emp-block').remove()">✕ Remove</button>
+      `;
+      container.appendChild(block);
     }
   </script>
 </body>

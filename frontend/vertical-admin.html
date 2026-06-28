@@ -776,7 +776,7 @@
                 <div>
                   <label style="display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:4px;">Country
                     *</label>
-                  <input type="text" id="req_country" placeholder="India" required
+                  <input type="text" id="req_country" required
                     style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;box-sizing:border-box;">
                 </div>
 
@@ -4440,6 +4440,7 @@
 
         html += `
             <tr>
+              <td style="text-align:center;"><input type="checkbox" class="emp-select-checkbox" data-index="${idx}"></td>
               <td>${idx + 1}</td>
               <td>${rec.employeeCode || '—'}</td>
               <td>${rec.employeeName || emp.employeeName || ''}</td>
@@ -4498,11 +4499,78 @@
       });
 
       tbody.innerHTML = html;
-      // Render totals row and sync overall invoice CTC
-      renderTotals(savedRecords);
-      window.currentModalMonthTotalsMap[month] = (document.querySelector('.tot-salary-paid') ? parseFloat(String(document.querySelector('.tot-salary-paid').textContent).replace(/[₹,\s]/g, '')) : 0) || totalSalaryPaid;
-      updateInvoiceCTCField(window.currentModalMonthTotalsMap[month]);
+
+      // Attach individual checkbox change listeners
+      document.querySelectorAll('.emp-select-checkbox').forEach(cb => {
+        cb.addEventListener('change', recalculateInvoiceTotals);
+      });
+
+      // Default state: all unchecked → totals start at ₹0
+      const selectAllCb = document.getElementById('selectAllEmployees');
+      if (selectAllCb) selectAllCb.checked = false;
+
+      // Drive the full invoice calculation chain from the filtered (empty) selection
+      recalculateInvoiceTotals();
     }
+
+    // ── recalculateInvoiceTotals ─────────────────────────────────────────────
+    // Sums ONLY checked employee rows → updates annexure footer totals,
+    // then feeds the result into the full invoice calculation chain:
+    //   invCTC → calculateInvoice() → GST (18%) → Grand Total
+    function recalculateInvoiceTotals() {
+      let totalMonthlyRate = 0;
+      let totalSalaryPaid = 0;
+
+      document.querySelectorAll('#modalTableBody tr').forEach(row => {
+        const cb = row.querySelector('.emp-select-checkbox');
+        if (!cb || !cb.checked) return; // skip unchecked rows
+
+        const rateInput = row.querySelector('.modal-monthly-rate-input');
+        const sPaidEl = row.querySelector('.modal-salary-cell');
+
+        if (rateInput) {
+          totalMonthlyRate += parseFloat(rateInput.value) || 0;
+        }
+        if (sPaidEl) {
+          // The salary cell may contain a <br>+<small> pro-rata note;
+          // read only the leading text node to avoid parsing the note.
+          const firstNode = sPaidEl.firstChild;
+          const valText = firstNode ? firstNode.textContent : sPaidEl.textContent;
+          totalSalaryPaid += parseFloat(valText.replace(/[₹\s,]/g, '')) || 0;
+        }
+      });
+
+      // 1. Update the Annexure footer totals row
+      const totRow = document.getElementById('annexureTotalsRow');
+      if (totRow) {
+        const mCell = totRow.querySelector('.tot-monthly-rate');
+        const sCell = totRow.querySelector('.tot-salary-paid');
+        if (mCell) mCell.textContent = `₹ ${totalMonthlyRate.toFixed(2)}`;
+        if (sCell) sCell.textContent = `₹ ${totalSalaryPaid.toFixed(2)}`;
+      }
+
+      const modalRateEl = document.getElementById('modalTotalMonthlyRate');
+      const modalSalaryEl = document.getElementById('modalTotalSalaryPaid');
+      if (modalRateEl) modalRateEl.textContent = `₹ ${totalMonthlyRate.toFixed(2)}`;
+      if (modalSalaryEl) modalSalaryEl.textContent = `₹ ${totalSalaryPaid.toFixed(2)}`;
+
+
+      const month = window.currentModalMonthsList
+        ? window.currentModalMonthsList[window.currentModalMonthIndex]
+        : null;
+      if (month) window.currentModalMonthTotalsMap[month] = totalSalaryPaid;
+      updateInvoiceCTCField(totalSalaryPaid);
+    }
+    window.recalculateInvoiceTotals = recalculateInvoiceTotals;
+
+    document.addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'selectAllEmployees') {
+        document.querySelectorAll('.emp-select-checkbox').forEach(cb => {
+          cb.checked = e.target.checked;
+        });
+        recalculateInvoiceTotals();
+      }
+    });
 
     function calculateModalRowSalary(inputEl) {
       // Find the closest row
@@ -4890,6 +4958,8 @@
           style="width:100%; border-collapse:collapse; text-align:center; font-size:13px; border:1px solid #e8edf5;">
           <thead>
             <tr style="background:#f8fbff; color:#003a8f; font-weight:700;">
+              <th style="width:36px; text-align:center;"><input type="checkbox" id="selectAllEmployees"
+                  title="Select All"> All</th>
               <th style="width:50px;">Sl No</th>
               <th style="width:100px;">E.Code</th>
               <th>Name</th>
@@ -4911,7 +4981,7 @@
           </tbody>
           <tfoot>
             <tr id="annexureTotalsRow" style="background:#f8fbff; font-weight:bold; color:#003a8f;">
-              <td colspan="7" style="text-align:right; padding-right:12px;">Total Salary:</td>
+              <td colspan="8" style="text-align:right; padding-right:12px;">Total Salary:</td>
               <td class="tot-monthly-rate">₹ 0.00</td>
               <td class="tot-salary-paid">₹ 0.00</td>
               <td></td>
