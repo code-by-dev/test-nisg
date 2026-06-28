@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="global-ui.css">
   <script src="config.js"></script>
   <script src="form.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
   <script>
     (function () {
@@ -1061,39 +1062,54 @@
       <!-- REASSIGN PROJECT MODAL -->
       <div id="reassignProjectModal"
         style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); z-index:4000; align-items:center; justify-content:center;">
-        <div style="background:#fff; width:460px; max-height:90vh; overflow-y:auto; padding:28px; border-radius:14px; position:relative; box-shadow:0 12px 40px rgba(0,0,0,0.25);">
+        <div
+          style="background:#fff; width:460px; max-height:90vh; overflow-y:auto; padding:28px; border-radius:14px; position:relative; box-shadow:0 12px 40px rgba(0,0,0,0.25);">
           <!-- Close button -->
-          <button onclick="closeReassignModal()" style="position:absolute; top:14px; right:16px; font-size:26px; background:none; border:none; cursor:pointer; color:#888; line-height:1;">&times;</button>
-          
+          <button onclick="closeReassignModal()"
+            style="position:absolute; top:14px; right:16px; font-size:26px; background:none; border:none; cursor:pointer; color:#888; line-height:1;">&times;</button>
+
           <h3 style="color:#121b45; margin:0 0 6px; font-size:17px;">Shortlist Applicant</h3>
-          <p style="color:#666; font-size:13px; margin:0 0 20px;">Do you want to change the project this applicant has applied for?</p>
+          <p style="color:#666; font-size:13px; margin:0 0 20px;">Do you want to change the project this applicant has
+            applied for?</p>
 
           <div id="reassignActionButtons" style="display:flex; justify-content:flex-end; gap:10px;">
-            <button onclick="keepCurrentProject()" style="padding:9px 18px; background:#f0f2f5; color:#333; border:none; border-radius:7px; cursor:pointer; font-weight:600; font-size:13px;">No, Keep Current Project</button>
-            <button onclick="changeProject()" style="padding:9px 18px; background:#006db7; color:#fff; border:none; border-radius:7px; cursor:pointer; font-weight:600; font-size:13px;">Yes, Change Project</button>
+            <button onclick="keepCurrentProject()"
+              style="padding:9px 18px; background:#f0f2f5; color:#333; border:none; border-radius:7px; cursor:pointer; font-weight:600; font-size:13px;">No,
+              Keep Current Project</button>
+            <button onclick="changeProject()"
+              style="padding:9px 18px; background:#006db7; color:#fff; border:none; border-radius:7px; cursor:pointer; font-weight:600; font-size:13px;">Yes,
+              Change Project</button>
           </div>
-          
+
           <div id="reassignSearchSection" style="display:none; margin-top:4px;">
             <div style="margin-bottom:8px;">
-              <label style="display:block; font-size:12px; font-weight:600; color:#666; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Search Project</label>
+              <label
+                style="display:block; font-size:12px; font-weight:600; color:#666; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Search
+                Project</label>
               <input type="text" id="projectSearchInput" placeholder="Type project name or code..." autocomplete="off"
                 style="width:100%; padding:10px 12px; border:1.5px solid #d0d5dd; border-radius:7px; font-size:14px; box-sizing:border-box; outline:none; transition:border-color 0.2s;"
                 onfocus="this.style.borderColor='#006db7'" onblur="this.style.borderColor='#d0d5dd'" />
             </div>
-            <div id="projectSearchDropdown" style="max-height:160px; overflow-y:auto; border:1.5px solid #eee; border-radius:7px; margin-bottom:14px; background:#fff;"></div>
-            
+            <div id="projectSearchDropdown"
+              style="max-height:160px; overflow-y:auto; border:1.5px solid #eee; border-radius:7px; margin-bottom:14px; background:#fff;">
+            </div>
+
             <div id="jobSelector" style="display:none; margin-bottom:14px;">
-              <label style="display:block; font-size:12px; font-weight:600; color:#666; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Select Job / Designation</label>
+              <label
+                style="display:block; font-size:12px; font-weight:600; color:#666; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Select
+                Job / Designation</label>
               <select id="jobSelectDropdown"
                 style="width:100%; padding:10px 12px; border:1.5px solid #d0d5dd; border-radius:7px; font-size:14px; outline:none; transition:border-color 0.2s;"
                 onfocus="this.style.borderColor='#006db7'" onblur="this.style.borderColor='#d0d5dd'">
                 <option value="">-- Select --</option>
               </select>
             </div>
-            
+
             <div id="reassignConfirmSection" style="display:none;">
-              <div style="border-top:1px solid #eee; padding-top:14px; display:flex; justify-content:flex-end; gap:10px;">
-                <button onclick="closeReassignModal()" style="padding:9px 16px; background:#f0f2f5; color:#333; border:none; border-radius:7px; cursor:pointer; font-weight:600; font-size:13px;">Cancel</button>
+              <div
+                style="border-top:1px solid #eee; padding-top:14px; display:flex; justify-content:flex-end; gap:10px;">
+                <button onclick="closeReassignModal()"
+                  style="padding:9px 16px; background:#f0f2f5; color:#333; border:none; border-radius:7px; cursor:pointer; font-weight:600; font-size:13px;">Cancel</button>
                 <button id="confirmReassignBtn" disabled
                   style="padding:9px 20px; background:#006db7; color:#fff; border:none; border-radius:7px; cursor:pointer; font-weight:600; font-size:13px; opacity:0.5;"
                   onclick="confirmReassignAndShortlist()">
@@ -1169,7 +1185,7 @@
               const data = await res.json();
               const projects = data.projects || data.data || (Array.isArray(data) ? data : []);
               const dropdown = document.getElementById('projectSearchDropdown');
-              
+
               if (projects.length === 0) {
                 dropdown.innerHTML = '<div style="padding:10px; color:#888;">No projects found</div>';
                 return;
@@ -1178,7 +1194,7 @@
               dropdown.innerHTML = projects.map(p => `
                 <div style="padding:10px; cursor:pointer; border-bottom:1px solid #f0f0f0; font-size:13px; color:#333;" 
                   onmouseover="this.style.background='#f0f8ff'" onmouseout="this.style.background='none'"
-                  onclick="selectReassignProject('${(p.projectName||'').replace(/'/g, "\\'")}', '${(p.projectCode||'').replace(/'/g, "\\'")}')">
+                  onclick="selectReassignProject('${(p.projectName || '').replace(/'/g, "\\'")}', '${(p.projectCode || '').replace(/'/g, "\\'")}')">
                   ${p.projectName} ${p.projectCode ? `(${p.projectCode})` : ''}
                 </div>
               `).join('');
@@ -1192,24 +1208,24 @@
           selectedProject = { projectName, projectCode };
           document.getElementById('projectSearchInput').value = `${projectName} ${projectCode ? `(${projectCode})` : ''}`;
           document.getElementById('projectSearchDropdown').innerHTML = '';
-          
+
           document.getElementById('jobSelector').style.display = 'block';
           const jobDropdown = document.getElementById('jobSelectDropdown');
           jobDropdown.innerHTML = '<option value="">Loading designations...</option>';
-          
+
           try {
             const res = await fetch(`${API_BASE}/onboarding/get-designations?projectName=${encodeURIComponent(projectName)}`, {
-               headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+              headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
             });
             const data = await res.json();
             const designations = data.designations || data.data || [];
-            
+
             let opts = '<option value="">-- Select --</option>';
             designations.forEach(d => {
-               opts += `<option value="${d}">${d}</option>`;
+              opts += `<option value="${d}">${d}</option>`;
             });
             jobDropdown.innerHTML = opts;
-          } catch(err) {
+          } catch (err) {
             jobDropdown.innerHTML = '<option value="">Error loading designations</option>';
             console.error("Designations error", err);
           }
@@ -1778,7 +1794,12 @@
             <span style="padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700; background:rgba(78,104,255,0.15); color:#4e68ff;">${totalApps} Application${totalApps !== 1 ? 's' : ''}</span>
             <span style="padding:4px 10px; border-radius:20px; font-size:11px; font-weight:600; background:rgba(0,183,100,0.1); color:#007a40;">${Object.keys(designations).length} Position${Object.keys(designations).length !== 1 ? 's' : ''}</span>
           </div>
-          <div id="icon-apps-${pIdx}" style="color:#8fa2d8; font-size:14px; transition:transform 0.3s ease; transform:${isPExpanded ? 'rotate(180deg)' : 'rotate(0deg)'};">▼</div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <button class="btn btn-sm btn-success download-excel-btn" style="padding:4px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;" onclick="event.stopPropagation(); downloadProjectExcel(event, '${safePName}')">
+              ⬇ Download Excel
+            </button>
+            <div id="icon-apps-${pIdx}" style="color:#8fa2d8; font-size:14px; transition:transform 0.3s ease; transform:${isPExpanded ? 'rotate(180deg)' : 'rotate(0deg)'};">▼</div>
+          </div>
         </div>
         <div id="body-apps-${pIdx}" style="max-height:${isPExpanded ? '5000px' : '0px'}; overflow:hidden; transition:max-height 0.3s ease;">
           <div style="padding:0 20px 20px;">
@@ -1809,6 +1830,120 @@
           });
 
           renderCandidates(filtered);
+        }
+
+        function downloadProjectExcel(event, projectName) {
+          event.stopPropagation();
+
+          if (!allCandidates || allCandidates.length === 0) {
+            alert('No candidates data available.');
+            return;
+          }
+
+          const fieldLabels = {
+            fullName: "Full Name",
+            email: "Email",
+            phone: "Phone",
+            mailingAddress: "Mailing Address",
+            gender: "Gender",
+            dob: "Date of Birth",
+            qualification: "Qualification",
+            gradFrom: "Graduation Start",
+            gradTo: "Graduation End",
+            gradBranch: "Graduation Branch",
+            gradGpa: "Graduation GPA/%",
+            pgFrom: "Post-Grad Start",
+            pgTo: "Post-Grad End",
+            pgBranch: "Post-Grad Branch",
+            pgGpa: "Post-Grad GPA/%",
+            experience: "Experience",
+            currentEmployer: "Current Employer",
+            currentDesignation: "Current Designation",
+            currentCtc: "Current CTC",
+            preferredLocation: "Preferred Location",
+            projectCode: "Project Code"
+          };
+
+          const projectApps = allCandidates.filter(a => (a.projectName || 'Uncategorized') === projectName);
+
+          if (projectApps.length === 0) {
+            alert('No candidates found for this project.');
+            return;
+          }
+
+          const byDesignation = {};
+          projectApps.forEach(app => {
+            const desig = app.designation || 'Unspecified Position';
+            if (!byDesignation[desig]) byDesignation[desig] = [];
+            byDesignation[desig].push(app);
+          });
+
+          const wb = XLSX.utils.book_new();
+
+          Object.keys(byDesignation).forEach(desig => {
+            const apps = byDesignation[desig];
+
+            const excludeKeys = new Set([
+              '_id', '__v', 'vacancyId', 'hrSpoc', 'postedByName',
+              'resumeFileName', 'resumePath', 'extraDocuments',
+              'portalUserId', 'status', 'createdAt', 'updatedAt',
+              'applyingFor', 'project', 'projectName', 'designation'
+            ]);
+
+            const allKeys = new Set();
+            apps.forEach(app => {
+              Object.keys(app).forEach(key => {
+                if (!excludeKeys.has(key)) {
+                  allKeys.add(key);
+                }
+              });
+            });
+            const keys = Array.from(allKeys);
+
+            const headers = ["S.No.", ...keys.map(k => fieldLabels[k] || k)];
+            const rows = apps.map((a, idx) => [
+              idx + 1,
+              ...keys.map(k => {
+                let val = a[k];
+                if (typeof val === 'object' && val !== null) return JSON.stringify(val);
+                return val ?? '';
+              })
+            ]);
+
+            const sheetData = [headers, ...rows];
+            const ws = XLSX.utils.aoa_to_sheet(sheetData);
+            
+            if (ws['!ref']) {
+              const range = XLSX.utils.decode_range(ws['!ref']);
+              for (let C = range.s.c; C <= range.e.c; C++) {
+                const cellAddr = XLSX.utils.encode_cell({ r: 0, c: C });
+                if (!ws[cellAddr]) continue;
+                ws[cellAddr].s = { font: { bold: true } };
+              }
+            }
+
+            const snoWidth = Math.max("S.No.".length, rows.length.toString().length) + 2;
+            const colWidths = [
+              { wch: snoWidth },
+              ...keys.map((k, i) => {
+                const h = fieldLabels[k] || k;
+                const maxLen = Math.max(
+                  h.length,
+                  ...rows.map(r => (r[i + 1] != null ? String(r[i + 1]).length : 0))
+                );
+                return { wch: maxLen + 2 };
+              })
+            ];
+            ws['!cols'] = colWidths;
+
+            let safeSheetName = desig.replace(/[\[\]\*\?\/\\\:]/g, '').trim().substring(0, 31);
+            if (!safeSheetName) safeSheetName = 'Candidates';
+
+            XLSX.utils.book_append_sheet(wb, ws, safeSheetName);
+          });
+
+          const safeProjectName = projectName.replace(/[\/\\?%*:|"<>]/g, '-');
+          XLSX.writeFile(wb, `${safeProjectName} Candidates.xlsx`, { bookType: 'xlsx', cellStyles: true });
         }
 
         async function viewCandidate(id) {
