@@ -108,7 +108,7 @@ body {
 
   /* Custom Scrollbar for Menu */
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+  scrollbar-color: rgba(58, 71, 144, 0.3) transparent;
 }
 
 .sidebar ul::-webkit-scrollbar {
