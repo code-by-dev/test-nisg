@@ -214,6 +214,23 @@ router.patch("/:id/approve", protect, async (req, res) => {
     const doc = await ProjectCodeRequest.findById(req.params.id);
     if (!doc) return res.status(404).json({ success: false, message: "Not found" });
 
+    // Duplicate guard — skip only if forceSave passed
+    if (!req.body || (req.body.forceSave !== true && req.body.forceSave !== 'true')) {
+      const dupQuery = { $and: [
+        { $or: [{ client: { $regex: `^${(doc.client || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' } }, { 'Client Name': { $regex: `^${(doc.client || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' } }] },
+        { $or: [{ projectName: { $regex: `^${(doc.projectName || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' } }, { 'Project Name': { $regex: `^${(doc.projectName || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' } }] }
+      ]};
+      const existing = await ProjectCode.findOne(dupQuery);
+      if (existing) {
+        return res.status(409).json({
+          success: false,
+          error: 'duplicate',
+          matchingCode: existing.generatedCode || existing['Project Code'] || '',
+          message: 'A project with the same client and project name already exists.'
+        });
+      }
+    }
+
     // Generate project code on approval if not already set
     if (!doc.generatedCode) {
       const baseLocation = getBaseAbbr(doc.baseLocation);

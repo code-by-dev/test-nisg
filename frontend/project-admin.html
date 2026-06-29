@@ -663,7 +663,8 @@
 
             <!-- Dashboard Section -->
             <div id="sectionDashboard" class="dashboard-main">
-                <div class="home-hero" style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <div class="home-hero"
+                    style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
                     <div>
                         <h1>Dashboard</h1>
                         <p>Welcome back</p>
@@ -959,7 +960,7 @@
                                 <th>Account Manager</th>
                                 <th>Reporting Manager</th>
                                 <th>Action</th>
-                                
+
                             </tr>
                         </thead>
                         <tbody id="approvedCodesBody"></tbody>
@@ -1037,11 +1038,16 @@
         <div id="reqDetailInner" style="transition: max-width 0.3s ease;">
             <button class="modal-close-btn" onclick="closeDetailModal()">×</button>
             <h3>Project Details</h3>
-            
+
             <!-- Dynamic Modal Tab Bar (shown only if authorized) -->
-            <div id="modalTabBar" style="display: none; gap: 15px; border-bottom: 2px solid #e0e5f0; margin-bottom: 15px; margin-top: 10px;">
-                <button class="modal-tab-btn active" id="btnModalTabInfo" onclick="switchModalTab('info')" style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid #006db7; color: #006db7; margin-bottom: -2px; transition: all 0.2s;">ℹ️ Project Info</button>
-                <button class="modal-tab-btn" id="btnModalTabAttendance" onclick="switchModalTab('attendance')" style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; color: #666; margin-bottom: -2px; transition: all 0.2s;">📅 Attendance</button>
+            <div id="modalTabBar"
+                style="display: none; gap: 15px; border-bottom: 2px solid #e0e5f0; margin-bottom: 15px; margin-top: 10px;">
+                <button class="modal-tab-btn active" id="btnModalTabInfo" onclick="switchModalTab('info')"
+                    style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid #006db7; color: #006db7; margin-bottom: -2px; transition: all 0.2s;">ℹ️
+                    Project Info</button>
+                <button class="modal-tab-btn" id="btnModalTabAttendance" onclick="switchModalTab('attendance')"
+                    style="padding: 8px 16px; border: none; background: none; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; color: #666; margin-bottom: -2px; transition: all 0.2s;">📅
+                    Attendance</button>
             </div>
 
             <!-- Tab Content: Info -->
@@ -1053,65 +1059,101 @@
             <!-- Tab Content: Attendance -->
             <div id="modalPanelAttendance" style="display: none;">
                 <!-- Attendance Header & Period Selectors -->
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
                     <div style="display: flex; gap: 10px; align-items: center;">
-                        <label for="modalMonthSelect" style="font-weight: 700; color: #003a8f; font-size: 13px; margin: 0;">Month:</label>
-                        <select id="modalMonthSelect" onchange="loadModalAttendance()" style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; font-size: 13px; font-weight: 600;">
-                          <option value="January">January</option>
-                          <option value="February">February</option>
-                          <option value="March">March</option>
-                          <option value="April">April</option>
-                          <option value="May">May</option>
-                          <option value="June">June</option>
-                          <option value="July">July</option>
-                          <option value="August">August</option>
-                          <option value="September">September</option>
-                          <option value="October">October</option>
-                          <option value="November">November</option>
-                          <option value="December">December</option>
+                        <label for="modalMonthSelect"
+                            style="font-weight: 700; color: #003a8f; font-size: 13px; margin: 0;">Month:</label>
+                        <select id="modalMonthSelect" onchange="loadModalAttendance()"
+                            style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; font-size: 13px; font-weight: 600;">
+                            <option value="January">January</option>
+                            <option value="February">February</option>
+                            <option value="March">March</option>
+                            <option value="April">April</option>
+                            <option value="May">May</option>
+                            <option value="June">June</option>
+                            <option value="July">July</option>
+                            <option value="August">August</option>
+                            <option value="September">September</option>
+                            <option value="October">October</option>
+                            <option value="November">November</option>
+                            <option value="December">December</option>
                         </select>
-                        
-                        <label for="modalYearSelect" style="font-weight: 700; color: #003a8f; font-size: 13px; margin: 0; margin-left: 5px;">Year:</label>
-                        <select id="modalYearSelect" onchange="loadModalAttendance()" style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; font-size: 13px; font-weight: 600;">
-                          <option value="2023">2023</option>
-                          <option value="2024">2024</option>
-                          <option value="2025">2025</option>
-                          <option value="2026">2026</option>
-                          <option value="2027">2027</option>
+
+                        <label for="modalYearSelect"
+                            style="font-weight: 700; color: #003a8f; font-size: 13px; margin: 0; margin-left: 5px;">Year:</label>
+                        <select id="modalYearSelect" onchange="loadModalAttendance()"
+                            style="padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; outline: none; font-size: 13px; font-weight: 600;">
+                            <option value="2023">2023</option>
+                            <option value="2024">2024</option>
+                            <option value="2025">2025</option>
+                            <option value="2026">2026</option>
+                            <option value="2027">2027</option>
                         </select>
                     </div>
-                    <button id="modalSaveAttendanceBtn" onclick="saveModalAttendance()" style="margin: 0; padding: 8px 16px; font-size: 12px; background: #28a745; border: none; color: white; border-radius: 6px; cursor: pointer; font-weight: 700;">
-                      💾 Save All
+                    <button id="modalSaveAttendanceBtn" onclick="saveModalAttendance()"
+                        style="margin: 0; padding: 8px 16px; font-size: 12px; background: #28a745; border: none; color: white; border-radius: 6px; cursor: pointer; font-weight: 700;">
+                        💾 Save All
                     </button>
                 </div>
 
                 <!-- Empty State & Table -->
-                <div id="modalAttendanceEmpty" style="text-align: center; padding: 25px; color: #64748b; font-weight: 600; display: none;">
-                  No attendance data found for this month.
+                <div id="modalAttendanceEmpty"
+                    style="text-align: center; padding: 25px; color: #64748b; font-weight: 600; display: none;">
+                    No attendance data found for this month.
                 </div>
                 <div id="modalAttendanceTableWrapper" style="overflow-x: auto;">
-                  <table border="1" cellpadding="8" style="width:100%; border-collapse:collapse; font-size: 13px; text-align: left;">
-                    <thead>
-                      <tr style="background:#f1f5f9;">
-                        <th style="text-align:center; width: 40px;"><input type="checkbox" id="modalSelectAllCheckbox" checked onchange="toggleModalSelectAll(this.checked)" /></th>
-                        <th>E.Code</th>
-                        <th>Name</th>
-                        <th>Payday</th>
-                        <th>LOP</th>
-                        <th>Month</th>
-                        <th>Project</th>
-                        <th>HR SPOC</th>
-                        <th>Remark</th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody id="modalAttendanceBody"></tbody>
-                  </table>
+                    <table border="1" cellpadding="8"
+                        style="width:100%; border-collapse:collapse; font-size: 13px; text-align: left;">
+                        <thead>
+                            <tr style="background:#f1f5f9;">
+                                <th style="text-align:center; width: 40px;"><input type="checkbox"
+                                        id="modalSelectAllCheckbox" checked
+                                        onchange="toggleModalSelectAll(this.checked)" /></th>
+                                <th>E.Code</th>
+                                <th>Name</th>
+                                <th>Payday</th>
+                                <th>LOP</th>
+                                <th>Month</th>
+                                <th>Project</th>
+                                <th>HR SPOC</th>
+                                <th>Remark</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modalAttendanceBody"></tbody>
+                    </table>
                 </div>
             </div>
         </div>
     </div>
 
+
+    <!-- Duplicate Project Code Modal -->
+    <div id="duplicateModal"
+        style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+        <div
+            style="background:#fff; border-radius:10px; padding:32px; max-width:480px; width:90%; box-shadow:0 8px 32px rgba(0,0,0,0.18);">
+            <h3 style="margin:0 0 12px; color:#b91c1c; font-size:1.1rem;">⚠️ Duplicate Project Detected</h3>
+            <p style="margin:0 0 8px; color:#374151; font-size:0.95rem;">
+                A project with the same details already exists:
+            </p>
+            <p style="margin:0 0 24px; font-weight:700; font-size:1.05rem; color:#1e40af;" id="duplicateModalCode"></p>
+            <p style="margin:0 0 24px; color:#6b7280; font-size:0.88rem;">
+                Would you like to discard the new code, or save it anyway as a separate entry?
+            </p>
+            <div style="display:flex; gap:12px; justify-content:flex-end;">
+                <button id="duplicateRejectBtn"
+                    style="padding:9px 20px; border-radius:6px; border:1px solid #d1d5db; background:#f9fafb; color:#374151; cursor:pointer; font-size:0.9rem;">
+                    ✕ Discard New Code
+                </button>
+                <button id="duplicateSaveBtn"
+                    style="padding:9px 20px; border-radius:6px; border:none; background:#2563eb; color:#fff; cursor:pointer; font-size:0.9rem;">
+                    Save as New Code
+                </button>
+            </div>
+        </div>
+    </div>
 
     <script src="form.js"></script>
     <script>
@@ -1563,6 +1605,47 @@
             el.style.display = 'block';
         }
 
+        function showDuplicateModal(matchingCode, proceedCallback) {
+            const modal = document.getElementById('duplicateModal');
+            document.getElementById('duplicateModalCode').textContent = 'Existing Code: ' + matchingCode;
+            modal.style.display = 'flex';
+
+            // Reject — discard new code, close modal
+            document.getElementById('duplicateRejectBtn').onclick = () => {
+                modal.style.display = 'none';
+                // Optionally reset the form or just leave it open for the user to review
+                const btn = document.getElementById('reqSubmitBtn');
+                btn.textContent = _editingRequestId ? 'Update & Save' : 'Generate Code';
+                btn.disabled = false;
+            };
+
+            // Save anyway — proceed with forceSave flag
+            document.getElementById('duplicateSaveBtn').onclick = () => {
+                modal.style.display = 'none';
+                proceedCallback(true); // true = forceSave
+            };
+        }
+
+        async function checkDuplicateBeforeSave(projectData, proceedCallback) {
+            try {
+                const checkRes = await fetch(`${API_BASE}/project-codes/check-duplicate`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(true),
+                    body: JSON.stringify(projectData)
+                });
+                const checkData = await checkRes.json().catch(() => ({}));
+
+                if (checkRes.ok && checkData.isDuplicate) {
+                    showDuplicateModal(checkData.matchingCode, proceedCallback);
+                } else {
+                    proceedCallback(false); // false = normal save, not forced
+                }
+            } catch (e) {
+                console.error("Duplicate check error:", e);
+                proceedCallback(false);
+            }
+        }
+
         async function submitProjectCodeRequest() {
             const g = (id) => document.getElementById(id)?.value?.trim() || '';
 
@@ -1606,9 +1689,34 @@
             }
 
             const btn = document.getElementById('reqSubmitBtn');
-            const originalText = _editingRequestId ? 'Update & Save' : 'Generate Code';
             btn.disabled = true; btn.textContent = 'Processing…';
 
+            const projectPayload = {
+                ministryState: g('pcMinistryState'),
+                client: g('pcClient'),
+                projectName: g('pcProjectName'),
+                projectShortForm: g('pcProjectShortForm'),
+                baseLocation: g('pcBaseLocation'),
+                country: g('pcCountry'),
+                billingState: g('pcBillingState'),
+                startYear: g('startYear'),
+                buCode: g('pcBUCode'),
+                accountManager: g('pcAccountManager'),
+                reportingManager: g('pcReportingManager')
+            };
+
+            // Pre-check for duplicates using the callback pattern
+            checkDuplicateBeforeSave(projectPayload, async (force) => {
+                if (force) {
+                    formData.append('forceSave', 'true');
+                }
+                await _executeSave(formData);
+            });
+        }
+
+        async function _executeSave(formData) {
+            const btn = document.getElementById('reqSubmitBtn');
+            const originalText = _editingRequestId ? 'Update & Save' : 'Generate Code';
             try {
                 // For Project Admin direct generation, we hit the /project-codes endpoint.
                 const url = `${API_BASE}/project-codes`;
@@ -1622,6 +1730,17 @@
                     body: formData,
                 });
                 const data = await res.json().catch(() => ({}));
+
+                if (res.status === 409 && data.error === 'duplicate') {
+                    showDuplicateModal(data.matchingCode, async (force) => {
+                        if (force) {
+                            formData.append('forceSave', 'true');
+                            await _executeSave(formData);
+                        }
+                    });
+                    return;
+                }
+
                 if (res.ok && data.success) {
                     const finalCode = data.request ? data.request.generatedCode : 'successfully';
                     showReqMessage(`✅ Project Code [${finalCode}] generated and saved successfully!`, 'success');
@@ -1778,14 +1897,21 @@
             tbody.innerHTML = html;
         }
 
-        async function approveRequest(id) {
-            if (!confirm('Approve this project code request? A code will be generated automatically.')) return;
+        async function performApprove(id, forceSave = false) {
             try {
                 const res = await fetch(`${API_BASE}/project-code-requests/${id}/approve`, {
                     method: "PATCH",
-                    headers: getAuthHeaders()
+                    headers: getAuthHeaders(true),
+                    body: JSON.stringify(forceSave ? { forceSave: true } : {})
                 });
                 const data = await res.json();
+
+                // Belt-and-suspenders: backend may also catch a duplicate
+                if (res.status === 409 && data.error === 'duplicate') {
+                    showDuplicateModal(data.matchingCode, (force) => performApprove(id, force));
+                    return;
+                }
+
                 if (data.success) {
                     alert(`✅ Approved! Generated Code: ${data.request.generatedCode}`);
                     loadRequests();
@@ -1793,6 +1919,38 @@
                     alert('Failed: ' + (data.message || 'Unknown error'));
                 }
             } catch (_) { alert('Connection error.'); }
+        }
+
+        async function approveRequest(id) {
+            if (!confirm('Approve this project code request? A code will be generated automatically.')) return;
+
+            // Look up the request data from local state for the duplicate check
+            const reqDoc = _allRequests.find(r => r._id === id);
+            const clientVal = reqDoc?.client || '';
+            const projectNameVal = reqDoc?.projectName || '';
+
+            // 1. Run duplicate check BEFORE doing anything else
+            try {
+                const checkRes = await fetch(`${API_BASE}/project-codes/check-duplicate`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(true),
+                    body: JSON.stringify({ client: clientVal, projectName: projectNameVal })
+                });
+                const checkData = await checkRes.json();
+
+                if (checkData.isDuplicate) {
+                    // 2. Block approval, show modal — user must explicitly choose
+                    showDuplicateModal(checkData.matchingCode, (force) => performApprove(id, force));
+                    return; // ← critical: do not fall through to approve
+                }
+            } catch (err) {
+                console.error('Duplicate check failed:', err);
+                alert('Could not verify for duplicates. Please try again.');
+                return;
+            }
+
+            // 3. No duplicate — proceed with approval normally
+            performApprove(id, false);
         }
 
         async function rejectRequest(id) {
@@ -1824,8 +1982,8 @@
                 // Attempt to parse responses safely
                 let dataReq = {};
                 let dataApp = {};
-                try { dataReq = await resReq.json(); } catch(e) { console.warn('project-code-requests JSON parse failed', e); }
-                try { dataApp = await resApp.json(); } catch(e) { console.warn('project-codes JSON parse failed', e); }
+                try { dataReq = await resReq.json(); } catch (e) { console.warn('project-code-requests JSON parse failed', e); }
+                try { dataApp = await resApp.json(); } catch (e) { console.warn('project-codes JSON parse failed', e); }
 
                 const requests = dataReq.success && Array.isArray(dataReq.requests) ? dataReq.requests : [];
                 const approved = dataApp.success && Array.isArray(dataApp.requests)
@@ -1842,7 +2000,7 @@
                     const cached = JSON.parse(localStorage.getItem('projectCodes') || '[]');
                     if (Array.isArray(cached) && cached.length > 0) {
                         _allCodes = cached.map(r => ({ ...r, status: r.status || 'approved' }));
-                        try { window._allCodes = _allCodes; } catch (e) {}
+                        try { window._allCodes = _allCodes; } catch (e) { }
                     }
                 }
 
@@ -1911,7 +2069,7 @@
             }
 
             tbody.innerHTML = "";
-                list.forEach(p => {
+            list.forEach(p => {
                 const row = document.createElement("tr");
                 row.innerHTML = generateProjectRowHtml(p, {
                     renderActions: (item) => {
@@ -1999,7 +2157,7 @@
             document.getElementById('reqDetailModal').classList.add('open');
         }
 
-        window.switchModalTab = function(tab) {
+        window.switchModalTab = function (tab) {
             const infoBtn = document.getElementById('btnModalTabInfo');
             const attBtn = document.getElementById('btnModalTabAttendance');
             const infoPanel = document.getElementById('modalPanelInfo');
@@ -2034,7 +2192,7 @@
             }
         }
 
-        window.toggleModalSelectAll = function(checked) {
+        window.toggleModalSelectAll = function (checked) {
             const tbody = document.getElementById("modalAttendanceBody");
             if (!tbody) return;
             tbody.querySelectorAll(".modal-row-cb").forEach(cb => {
@@ -2072,7 +2230,7 @@
             const isFileString = (s) => typeof s === 'string' && (s.includes('/api/files/view') || s.includes('/files/view'));
 
             // Known candidate keys to check first
-            const candidates = ['workOrderPath','workOrderUrl','workOrder','workOrderPathFull','work_order_path','work_order'];
+            const candidates = ['workOrderPath', 'workOrderUrl', 'workOrder', 'workOrderPathFull', 'work_order_path', 'work_order'];
             try {
                 for (const k of candidates) {
                     const v = obj[k];
@@ -2113,7 +2271,7 @@
             }
         }
 
-        window.loadModalAttendance = async function() {
+        window.loadModalAttendance = async function () {
             const monthSelect = document.getElementById("modalMonthSelect");
             const yearSelect = document.getElementById("modalYearSelect");
             if (!monthSelect || !yearSelect || !window._selectedModalProject) return;
@@ -2201,7 +2359,7 @@
             }
         }
 
-        window.enableModalRowEditing = function(btn) {
+        window.enableModalRowEditing = function (btn) {
             const row = btn.closest("tr");
             if (!row) return;
 
@@ -2215,7 +2373,7 @@
             btn.style.display = "none";
         }
 
-        window.saveModalAttendance = async function() {
+        window.saveModalAttendance = async function () {
             const tbody = document.getElementById("modalAttendanceBody");
             if (!tbody) return;
 

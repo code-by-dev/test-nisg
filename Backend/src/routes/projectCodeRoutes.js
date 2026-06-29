@@ -283,6 +283,54 @@ router.get("/", protect, async (req, res) => {
   }
 });
 
+// ── Helper: Check for duplicate project code ──
+async function checkIsDuplicate(data) {
+  const fields = ['client', 'projectName'];
+
+  // To implement the exact AND logic across all fields with $or sub-conditions (for legacy keys), we use $and
+  const andQuery = { $and: [] };
+  for (const field of fields) {
+    const val = (data[field] || '').toString().trim();
+    const valRegex = { $regex: `^${val.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' };
+    
+    let fieldOr = [];
+    if (field === 'ministryState') fieldOr = [{ ministryState: valRegex }, { "Ministry/State": valRegex }, { "Ministry / State": valRegex }];
+    else if (field === 'client') fieldOr = [{ client: valRegex }, { "Client Name": valRegex }, { "Client": valRegex }];
+    else if (field === 'projectName') fieldOr = [{ projectName: valRegex }, { "Project Name": valRegex }];
+    else if (field === 'baseLocation') fieldOr = [{ baseLocation: valRegex }, { "Base Location": valRegex }];
+    else if (field === 'country') fieldOr = [{ country: valRegex }, { "Country": valRegex }];
+    else if (field === 'billingState') fieldOr = [{ billingState: valRegex }, { "Billing State": valRegex }];
+    else if (field === 'startYear') fieldOr = [{ startYear: valRegex }, { "Start Year": valRegex }];
+    else if (field === 'buCode') fieldOr = [{ buCode: valRegex }, { "BU Code": valRegex }];
+    else if (field === 'accountManager') fieldOr = [{ accountManager: valRegex }, { "Account Manager": valRegex }];
+    else if (field === 'reportingManager') fieldOr = [{ reportingManager: valRegex }, { "Reporting Manager": valRegex }];
+    else fieldOr = [{ [field]: valRegex }];
+    
+    andQuery.$and.push({ $or: fieldOr });
+  }
+
+  const existing = await ProjectCode.findOne(andQuery);
+
+  if (existing) {
+    const existingCode = existing.generatedCode || existing["Project Code"] || existing.projectCode || "";
+    return { isDuplicate: true, matchingCode: existingCode };
+  }
+  
+  return { isDuplicate: false };
+}
+
+// ── POST /api/project-codes/check-duplicate (Check if a duplicate exists)
+router.post("/check-duplicate", protect, async (req, res) => {
+  try {
+    const data = req.body || {};
+    const result = await checkIsDuplicate(data);
+    res.json(result);
+  } catch (err) {
+    console.error("[Check Duplicate Error]", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 // ── POST /api/project-codes (Directly save an approved project code)
 router.post("/", protect, upload.single("workOrder"), async (req, res) => {
   try {
@@ -311,6 +359,19 @@ router.post("/", protect, upload.single("workOrder"), async (req, res) => {
       const runningNumber = await getNextRunningNumber();
       data.generatedCode = `${baseLocation}${country}${billingState}${year}${bucode}${runningNumber}`;
     }
+
+    if (data.forceSave !== "true" && data.forceSave !== true) {
+      const dupCheck = await checkIsDuplicate(data);
+      if (dupCheck.isDuplicate) {
+        return res.status(409).json({
+          success: false,
+          error: "duplicate",
+          matchingCode: dupCheck.matchingCode,
+          message: "A project with the same details already exists."
+        });
+      }
+    }
+
     const doc = await ProjectCode.create(data);
     if (data.requestId && data.requestId !== 'undefined' && data.requestId !== 'null') {
       try {
