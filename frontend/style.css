@@ -1776,7 +1776,7 @@ th {
 }
 
 .sidebar-menu li a {
-  background: rgba(117, 142, 248, 0.06);
+  background: rgba(253, 253, 255, 0.06);
   border: 1px solid rgba(134, 158, 255, 0.15);
   color: #d5defe;
   border-radius: 12px;
@@ -1938,4 +1938,8 @@ th {
   margin-top: 0;
   border-radius: 6px;
   border: 1px solid #dadce0;
+}
+
+.sidebar-menu li a {
+  color: #ffffff !important;
 }
