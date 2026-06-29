@@ -481,7 +481,7 @@
     }
 
     /* Back button for onboarded list */
-    #onboardedBackBtn {
+    onboardedBackBtn {
       padding: 8px 14px;
       border-radius: 8px;
       background: #006db7;
@@ -489,14 +489,15 @@
       border: none;
       cursor: pointer;
       font-weight: 700;
-      box-shadow: 0 6px 18px rgba(0,109,183,0.12);
+      box-shadow: 0 6px 18px rgba(0, 109, 183, 0.12);
       transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
-      display: none; /* shown via JS for BHR */
+      display: none;
+      /* shown via JS for BHR */
     }
 
-    #onboardedBackBtn:hover {
+    onboardedBackBtn:hover {
       transform: translateY(-2px);
-      box-shadow: 0 10px 28px rgba(0,109,183,0.18);
+      box-shadow: 0 10px 28px rgba(0, 109, 183, 0.18);
     }
   </style>
 </head>
@@ -702,7 +703,7 @@
         <li><a href="#" onclick="showSection('payroll', event)" id="navPayroll"><span class="icon">&#128176;</span>
             Monthly Payroll</a></li>
         <li><a href="#" onclick="showSection('profile', event)" id="navProfile"><span class="icon">👤</span>
-          Profile</a></li>
+            Profile</a></li>
       </ul>
 
       <button class="logout-btn" onclick="logout()">Logout</button>
@@ -845,14 +846,15 @@
       </div>
 
       <!-- Profile Section (BHR) -->
-      <div id="sectionProfile" class="content-section profile-panel vertical-form" style="max-width: 800px; display: none;">
+      <div id="sectionProfile" class="content-section profile-panel vertical-form"
+        style="max-width: 800px; display: none;">
         <div
           style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #006db7; padding-bottom: 10px;">
           <h2 style="margin: 0; color: #006db7; font-size: 28px;">Profile Settings</h2>
         </div>
 
-          <div id="emailConnectionBlock"
-            style="background: #fff; border-radius: 14px; padding: 28px 32px; box-shadow: 0 2px 12px rgba(0,0,0,.08); border: 1px solid #e8edf5;">
+        <div id="emailConnectionBlock"
+          style="background: #fff; border-radius: 14px; padding: 28px 32px; box-shadow: 0 2px 12px rgba(0,0,0,.08); border: 1px solid #e8edf5;">
           <h3 style="margin: 0 0 16px; color: #2c3e50; font-size: 18px;">Email Connection</h3>
           <p style="color: #7f8c8d; font-size: 14px; margin-bottom: 24px;">Connect your Outlook account to enable email
             sending features.</p>
@@ -868,8 +870,10 @@
             </div>
 
             <div id="emailActionButtons">
-              <button id="btnConnectEmail" onclick="vaConnectEmail()" class="btn-primary" style="display: none; background: #0078d4;">Connect Outlook</button>
-              <button id="btnDisconnectEmail" onclick="vaDisconnectEmail()" class="btn-secondary" style="display: none; color: #dc3545; background: #f8d7da; border: 1px solid #f5c6cb;">Disconnect</button>
+              <button id="btnConnectEmail" onclick="vaConnectEmail()" class="btn-primary"
+                style="display: none; background: #0078d4;">Connect Outlook</button>
+              <button id="btnDisconnectEmail" onclick="vaDisconnectEmail()" class="btn-secondary"
+                style="display: none; color: #dc3545; background: #f8d7da; border: 1px solid #f5c6cb;">Disconnect</button>
             </div>
           </div>
         </div>
@@ -884,8 +888,7 @@
             oninput="populateOnboardedTable(this.value)">
 
           <!-- Back button for BHR role (replaces blank box) -->
-          <button id="onboardedBackBtn" onclick="showSection('workspace', event)"
-            style="display:none;">
+          <button id="onboardedBackBtn" onclick="showSection('workspace', event)" style="display:none;">
             ← Back to Workspace
           </button>
         </div>
@@ -1123,9 +1126,9 @@
       if (replaceHistory) { window.history.replaceState(state, "", url); }
       else { window.history.pushState(state, "", url); }
 
-        // Do not immediately hide current section if the target will load an iframe that isn't ready yet.
-        const currentActive = document.querySelector('.content-section.active');
-        document.querySelectorAll(".sidebar-menu a").forEach(a => a.classList.remove("active"));
+      // Do not immediately hide current section if the target will load an iframe that isn't ready yet.
+      const currentActive = document.querySelector('.content-section.active');
+      document.querySelectorAll(".sidebar-menu a").forEach(a => a.classList.remove("active"));
 
       const key = sectionId.charAt(0).toUpperCase() + sectionId.slice(1);
       const target = document.getElementById("section" + key);
