@@ -967,7 +967,7 @@
                     </table>
                 </div><!-- /wsPanelList -->
 
-                <!-- Tab: Pending Requests (New) -->
+                <!-- Tab: Pending Requests -->
                 <div id="wsPanelPending" style="display:none;">
                     <div style="margin-bottom:14px; display:flex; justify-content:flex-end;">
                         <input type="text" id="wsSearchPending" placeholder="Search by Project Name"
@@ -1588,7 +1588,9 @@
                 const data = await res.json();
                 if (data.success) {
                     alert("✅ Request deleted successfully.");
-                    loadApprovedCodes();
+                    await loadRequests();          // refresh _allRequests
+                    renderApprovedCodesTable();    // re-render Rejected Projects tab
+                    loadApprovedCodes();           // also refresh _allCodes in case it was there
                 } else {
                     alert("❌ Failed to delete: " + (data.message || "Unknown error"));
                 }
@@ -1605,24 +1607,52 @@
             el.style.display = 'block';
         }
 
-        function showDuplicateModal(matchingCode, proceedCallback) {
+        let currentMatchingCode = '';
+        let currentRequestId = '';
+
+        function showDuplicateModal(matchingCode, requestId, proceedCallback) {
+            currentMatchingCode = matchingCode;
+            currentRequestId = typeof requestId === 'string' ? requestId : '';
             const modal = document.getElementById('duplicateModal');
             document.getElementById('duplicateModalCode').textContent = 'Existing Code: ' + matchingCode;
             modal.style.display = 'flex';
 
-            // Reject — discard new code, close modal
-            document.getElementById('duplicateRejectBtn').onclick = () => {
+            // Reject — call reject-duplicate API if we have a requestId, otherwise just close
+            document.getElementById('duplicateRejectBtn').onclick = async () => {
                 modal.style.display = 'none';
-                // Optionally reset the form or just leave it open for the user to review
-                const btn = document.getElementById('reqSubmitBtn');
-                btn.textContent = _editingRequestId ? 'Update & Save' : 'Generate Code';
-                btn.disabled = false;
+
+                if (currentRequestId) {
+                    try {
+                        const res = await fetch(`${API_BASE}/project-code-requests/${currentRequestId}/reject-duplicate`, {
+                            method: 'DELETE',
+                            headers: getAuthHeaders(true),
+                            body: JSON.stringify({ matchingCode: currentMatchingCode })
+                        });
+                        const data = await res.json();
+                        if (data.success) {
+                            showReqMessage('Request discarded. Rejection email sent to requester.', 'success');
+                            loadRequests(); // refresh the pending/rejected tables
+                        } else {
+                            showReqMessage('Failed to discard: ' + (data.message || 'Unknown error'), 'error');
+                        }
+                    } catch (err) {
+                        console.error('Failed to discard request:', err);
+                        showReqMessage('Connection error while discarding request.', 'error');
+                    }
+                } else {
+                    // Came from direct Generate Code form — just reset the button
+                    const btn = document.getElementById('reqSubmitBtn');
+                    if (btn) {
+                        btn.textContent = _editingRequestId ? 'Update & Save' : 'Generate Code';
+                        btn.disabled = false;
+                    }
+                }
             };
 
             // Save anyway — proceed with forceSave flag
             document.getElementById('duplicateSaveBtn').onclick = () => {
                 modal.style.display = 'none';
-                proceedCallback(true); // true = forceSave
+                if (typeof proceedCallback === 'function') proceedCallback(true); // true = forceSave
             };
         }
 
@@ -1636,7 +1666,8 @@
                 const checkData = await checkRes.json().catch(() => ({}));
 
                 if (checkRes.ok && checkData.isDuplicate) {
-                    showDuplicateModal(checkData.matchingCode, proceedCallback);
+                    // No requestId for direct Generate Code path — pass empty string
+                    showDuplicateModal(checkData.matchingCode, '', proceedCallback);
                 } else {
                     proceedCallback(false); // false = normal save, not forced
                 }
@@ -1841,6 +1872,8 @@
             }
             updateRequestBadges();
             renderRequestsTable();
+            // If the Rejected Projects tab is currently active, refresh it too
+            if (_currentVaTab === 'rejected') renderApprovedCodesTable();
         }
 
         function updateRequestBadges() {
@@ -1856,6 +1889,7 @@
                 if (dashBadge) dashBadge.style.display = 'none';
             }
         }
+
 
         function renderRequestsTable() {
             const tbody = document.getElementById('pendingRequestsBody');
@@ -1908,7 +1942,7 @@
 
                 // Belt-and-suspenders: backend may also catch a duplicate
                 if (res.status === 409 && data.error === 'duplicate') {
-                    showDuplicateModal(data.matchingCode, (force) => performApprove(id, force));
+                    showDuplicateModal(data.matchingCode, id, (force) => performApprove(id, force));
                     return;
                 }
 
@@ -1940,7 +1974,8 @@
 
                 if (checkData.isDuplicate) {
                     // 2. Block approval, show modal — user must explicitly choose
-                    showDuplicateModal(checkData.matchingCode, (force) => performApprove(id, force));
+                    // Pass the request id so Discard can call reject-duplicate
+                    showDuplicateModal(checkData.matchingCode, id, (force) => performApprove(id, force));
                     return; // ← critical: do not fall through to approve
                 }
             } catch (err) {
@@ -1974,6 +2009,11 @@
 
         async function loadApprovedCodes() {
             try {
+                // Fetch project-code-requests with no status (legacy/pre-status) OR status=approved.
+                // We make two calls and merge: one for legacy (no status field) documents,
+                // one for explicitly approved ones. Then merge with the ProjectCode collection.
+                // The backend already supports ?status= filtering — but to also get legacy docs
+                // (no status field), we fetch all and filter client-side.
                 const [resReq, resApp] = await Promise.all([
                     fetch(`${API_BASE}/project-code-requests`, { headers: getAuthHeaders() }),
                     fetch(`${API_BASE}/project-codes`, { headers: getAuthHeaders() })
@@ -1985,10 +2025,25 @@
                 try { dataReq = await resReq.json(); } catch (e) { console.warn('project-code-requests JSON parse failed', e); }
                 try { dataApp = await resApp.json(); } catch (e) { console.warn('project-codes JSON parse failed', e); }
 
-                const requests = dataReq.success && Array.isArray(dataReq.requests) ? dataReq.requests : [];
+                const allRequests = dataReq.success && Array.isArray(dataReq.requests) ? dataReq.requests : [];
+
+                // For _allCodes (used by All Projects + Rejected tab):
+                // Include only docs that are approved/accepted OR have no status at all (legacy).
+                // Strictly exclude 'pending' and 'rejected' entries — those live in their own tabs.
+                const approvedStatuses = new Set(['approved', 'accepted']);
+                const requests = allRequests.filter(r => {
+                    const s = r.status;
+                    return !s || approvedStatuses.has(s); // no status = legacy doc = include
+                });
+
                 const approved = dataApp.success && Array.isArray(dataApp.requests)
                     ? dataApp.requests.map(r => ({ ...r, status: 'approved' }))
                     : [];
+
+                // Also store ALL requests (including pending/rejected) in _allRequests
+                // so the Pending tab and Rejected tab work correctly
+                _allRequests = allRequests;
+                updateRequestBadges();
 
                 _allCodes = [...requests, ...approved];
                 // Expose to window for debugging and consistency with other pages
@@ -2053,8 +2108,46 @@
 
             const term = (document.getElementById('wsSearchCode')?.value || '').toLowerCase();
 
+            if (_currentVaTab === 'rejected') {
+                // Merge rejected entries from both _allCodes AND _allRequests
+                const rejectedCodes = _allCodes.filter(r => r.status === 'rejected');
+                const rejectedRequests = _allRequests.filter(r => r.status === 'rejected');
+                const allRejected = [...rejectedCodes, ...rejectedRequests]
+                    .filter(r => !term ||
+                        (r.projectName || '').toLowerCase().includes(term) ||
+                        (r.client || '').toLowerCase().includes(term))
+                    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+                if (allRejected.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:#777;">No rejected projects found.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = "";
+                allRejected.forEach(p => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = generateProjectRowHtml(p, {
+                        renderActions: (item) => {
+                            let actions = '';
+                            // Only show View for entries that have full project data
+                            if (item.generatedCode || item.status === 'approved') {
+                                actions += `<button class="act-btn act-view" onclick="viewRequest('${item._id}', '${item.generatedCode || ''}')">👁 View</button>`;
+                            }
+                            actions += `
+                                <button class="act-btn" style="background:#ffc107; color:#111; margin-left:4px;" onclick="editRejectedRequest('${item._id}')">✏ Update</button>
+                                <button class="act-btn" style="background:#ff4d4d; color:#fff; margin-left:4px;" onclick="deleteRejectedRequest('${item._id}')">🗑 Delete</button>
+                            `;
+                            return actions;
+                        }
+                    });
+                    tbody.appendChild(row);
+                });
+
+                syncProjectTableHeaders("projectCodeTable");
+                return;
+            }
+
             const list = _allCodes.filter(r => {
-                if (_currentVaTab === 'rejected' && r.status !== 'rejected') return false;
                 // For 'all' tab, include approved projects OR projects that have an uploaded work order
                 if (_currentVaTab === 'all' && !(r.status === 'approved' || (typeof resolveWorkOrderPath === 'function' && !!resolveWorkOrderPath(r)))) return false;
 
@@ -2073,14 +2166,7 @@
                 const row = document.createElement("tr");
                 row.innerHTML = generateProjectRowHtml(p, {
                     renderActions: (item) => {
-                        let actions = `<button class="act-btn act-view" onclick="viewRequest('${item._id}', '${item.generatedCode || ''}')">👁 View</button>`;
-                        if (_currentVaTab === 'rejected') {
-                            actions += `
-                      <button class="act-btn" style="background:#ffc107; color:#111; margin-left:4px;" onclick="editRejectedRequest('${item._id}')">✏ Update</button>
-                      <button class="act-btn" style="background:#ff4d4d; color:#fff; margin-left:4px;" onclick="deleteRejectedRequest('${item._id}')">🗑 Delete</button>
-                    `;
-                        }
-                        return actions;
+                        return `<button class="act-btn act-view" onclick="viewRequest('${item._id}', '${item.generatedCode || ''}')">👁 View</button>`;
                     }
                 });
                 tbody.appendChild(row);
