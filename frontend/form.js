@@ -1079,7 +1079,7 @@ const fetchOnboardingData = async () => {
   let listAll = [];
   const token = localStorage.getItem('token');
   try {
-    const res = await fetch(`${API_BASE}/onboarding/list`, {
+    const res = await fetch(`${API_BASE}/onboarding/list?filterBySpoc=true`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     const j = await res.json();

@@ -221,18 +221,55 @@ async function listOnboarding(req, res) {
     if (employeeName) q.employeeName = new RegExp(String(employeeName), "i");
     if (status) q.status = String(status);
 
-    const items = await OnboardingSubmission.find(q).sort({ createdAt: -1 }).limit(200).lean();
-
     let includePassword = false;
+    let userId = null;
+    let userEmail = null;
     const token = getBearerToken(req);
     if (token) {
       try {
-        jwt.verify(token, SECRET_KEY);
+        const decoded = jwt.verify(token, SECRET_KEY);
         includePassword = true;
+        userId = decoded.userId;
+        userEmail = decoded.email;
       } catch (_) {
         /* public list: no passwords */
       }
     }
+
+    // Role-based visibility ONLY for Employee Information and Monthly Payroll modules
+    const applySpocFilter = req.query.filterBySpoc === 'true';
+
+    if (applySpocFilter) {
+      if (userId && userEmail) {
+        const Project = require("../models/Project");
+        const escapeRegExp = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const userProjects = await Project.find({
+          $or: [
+            { createdBy: userId },
+            { hrSpoc: { $regex: escapeRegExp(userEmail), $options: "i" } }
+          ]
+        }).select("projectCode projectName").lean();
+
+        const pCodes = userProjects.map(p => p.projectCode).filter(Boolean);
+        const pNames = userProjects.map(p => p.projectName).filter(Boolean);
+
+        if (pCodes.length === 0 && pNames.length === 0) {
+          q._id = null; // Enforce empty results
+        } else {
+          q.$and = q.$and || [];
+          q.$and.push({
+            $or: [
+              { projectCode: { $in: pCodes } },
+              { projectName: { $in: pNames } }
+            ]
+          });
+        }
+      } else {
+        q._id = null; // Block unauthenticated access on these modules to enforce filter
+      }
+    }
+
+    const items = await OnboardingSubmission.find(q).sort({ createdAt: -1 }).limit(200).lean();
 
     const itemsOut = items.map((row) => {
       const o = { ...row };

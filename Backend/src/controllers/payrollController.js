@@ -133,6 +133,54 @@ exports.getPayrollHistory = async (req, res) => {
       }
     }
 
+    const applySpocFilter = req.query.filterBySpoc === 'true';
+    
+    if (applySpocFilter) {
+      let userId = null;
+      let userEmail = null;
+      const authHeader = req.headers.authorization || "";
+      if (authHeader.startsWith("Bearer ")) {
+        const token = authHeader.slice(7);
+        try {
+          const jwt = require("jsonwebtoken");
+          const SECRET_KEY = process.env.JWT_SECRET || "your-secret-key-change-in-production";
+          const decoded = jwt.verify(token, SECRET_KEY);
+          userId = decoded.userId;
+          userEmail = decoded.email;
+        } catch (_) {}
+      }
+
+      if (userId && userEmail) {
+        const Project = require("../models/Project");
+        const escapeRegExp = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const userProjects = await Project.find({
+          $or: [
+            { createdBy: userId },
+            { hrSpoc: { $regex: escapeRegExp(userEmail), $options: "i" } }
+          ]
+        }).select("projectCode projectName").lean();
+
+        const pCodes = userProjects.map(p => p.projectCode).filter(Boolean);
+        const pNames = userProjects.map(p => p.projectName).filter(Boolean);
+
+        if (pCodes.length === 0 && pNames.length === 0) {
+          filter._id = null;
+        } else {
+          filter.$and = filter.$and || [];
+          filter.$and.push({
+            $or: [
+              { project: { $in: pNames } },
+              { project: { $in: pCodes } },
+              { projectName: { $in: pNames } },
+              { projectCode: { $in: pCodes } }
+            ]
+          });
+        }
+      } else {
+        filter._id = null;
+      }
+    }
+
     const pageNumber = Math.max(parseInt(page, 10) || 1, 1);
     const pageSize = Math.min(Math.max(parseInt(limit, 10) || 20, 1), 100);
 

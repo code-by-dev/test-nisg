@@ -185,9 +185,9 @@
     }
 
     .sidebar {
-      background: linear-gradient(180deg, #121b45 0%, #0e1436 55%, #0a102a 100%);
+      background: linear-gradient(180deg, #1d3d8f 0%, #0d57bb 38%, #0b86d8 72%, #1db0e8 100%) !important;
+      box-shadow: 12px 0 26px rgba(0, 68, 140, 1);
       border-right: 1px solid rgba(124, 149, 255, 0.16);
-      box-shadow: 12px 0 32px rgba(4, 8, 23, 0.35);
     }
 
     .admin-name {
@@ -264,22 +264,26 @@
       opacity: 0.95;
     }
 
-    .sidebar-menu a:hover,
-    .sidebar-menu a:focus-visible,
-    .sidebar-menu a.active {
-      background: linear-gradient(90deg, rgba(96, 124, 255, 0.34), rgba(129, 109, 255, 0.24));
-      border-color: rgba(151, 172, 255, 0.44);
-      color: #f7f9ff;
-      box-shadow: 0 10px 20px rgba(27, 42, 100, 0.28);
+    .sidebar-menu li a:hover,
+    .sidebar-menu li a:focus-visible,
+    .sidebar-menu li a.active {
+      background: rgba(165, 176, 222, 0.44) !important;
+      border-color: rgba(151, 172, 255, 0.44) !important;
+      color: #fff !important;
+      box-shadow: 0 10px 20px rgba(27, 42, 100, 0.28) !important;
       transform: translateY(-1px);
       outline: none;
     }
 
+    .sidebar-menu li a.active .icon {
+      background: transparent !important;
+    }
+
     .logout-btn {
-      background: linear-gradient(90deg, #4e68ff, #6f56ff);
-      border: 1px solid rgba(145, 165, 255, 0.38);
-      color: #fff;
-      box-shadow: 0 8px 18px rgba(39, 58, 138, 0.35);
+      background: rgba(165, 176, 222, 0.44) !important;
+      border-color: rgba(151, 172, 255, 0.44) !important;
+      color: #fff !important;
+      box-shadow: 0 8px 18px rgba(39, 58, 138, 0.35) !important;
     }
 
     .logout-btn:hover {
@@ -2410,7 +2414,6 @@
 
   <script>
     // Inherits API from form.js
-
     // Authentication check with backend verification
     async function checkAuth() {
       console.log("checkAuth called, token:", localStorage.getItem("token"), "API_BASE:", typeof API_BASE !== "undefined" ? API_BASE : "UNDEFINED");
