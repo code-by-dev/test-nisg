@@ -398,7 +398,7 @@ const listApplications = async (req, res) => {
     }
 
     let query = { vacancyId: { $in: vacancyIds } };
-    
+
     // STEP 4 - Filter by status and projectName if provided
     if (req.query.status) query.status = req.query.status;
     if (req.query.projectName) {
@@ -715,6 +715,7 @@ const updateApplicationStatus = async (req, res) => {
     }
 
     // Send rejection email via HR user's Outlook (non-blocking)
+    /*
     if (status === 'rejected') {
       const toEmail = app.email || app.applicantEmail || '';
       const toName = app.fullName || app.name || app.applicantName || 'Applicant';
@@ -771,6 +772,7 @@ const updateApplicationStatus = async (req, res) => {
         }).catch(err => console.error('[rejectionEmail] Failed to send via user account:', err.message));
       }
     }
+    */
 
     res.json({ success: true, message: "Application status updated successfully", status: app.status });
   } catch (err) {

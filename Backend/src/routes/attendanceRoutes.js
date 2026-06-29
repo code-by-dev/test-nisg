@@ -108,7 +108,7 @@ const getCtcForEmployee = async (employeeCode, queryMonthName, queryYearStr, lat
 // POST save attendance records for a project+month+year (CTC is NOT saved here - it comes from OnboardingSubmission)
 router.post("/save", async (req, res) => {
   try {
-    const { projectId, projectName, month, year, records } = req.body;
+    const { projectId, projectName, month, year, records, allEmployeeIds } = req.body;
 
     if (!projectId || !month || !year || !records || !Array.isArray(records)) {
       return res.status(400).json({ error: "Missing required fields or records must be an array" });
@@ -149,6 +149,15 @@ router.post("/save", async (req, res) => {
       await doc.save();
     } else {
       // Document exists, update matching records or push new ones
+
+      // Step 1: Wipe records for deselected employees (present in allEmployeeIds but not in selected records)
+      if (allEmployeeIds && Array.isArray(allEmployeeIds)) {
+        const selectedCodes = records.map(r => r.employeeCode).filter(Boolean);
+        const deselectedCodes = allEmployeeIds.filter(code => !selectedCodes.includes(code));
+        
+        doc.records = doc.records.filter(r => !deselectedCodes.includes(r.employeeCode));
+      }
+
       for (const r of records) {
         const existingRecordIndex = doc.records.findIndex(existing => existing.employeeCode === r.employeeCode);
         if (existingRecordIndex !== -1) {
@@ -399,7 +408,7 @@ router.post("/salary-revision", async (req, res) => {
 
 router.post("/tab-data", async (req, res) => {
   try {
-    const { projectId, projectName, sheetName, records } = req.body;
+    const { projectId, projectName, sheetName, records, allEmployeeIds } = req.body;
 
     if (!projectId || !sheetName || !Array.isArray(records) || records.length === 0) {
       return res.status(400).json({ error: "projectId, sheetName and records are required" });
@@ -418,6 +427,14 @@ router.post("/tab-data", async (req, res) => {
         year,
         records: []
       });
+    }
+
+    // Wipe records for deselected employees
+    if (allEmployeeIds && Array.isArray(allEmployeeIds)) {
+      const selectedCodes = records.map(r => r.employeeCode).filter(Boolean);
+      const deselectedCodes = allEmployeeIds.filter(code => !selectedCodes.includes(code));
+      
+      doc.records = doc.records.filter(r => !deselectedCodes.includes(r.employeeCode));
     }
 
     for (const r of records) {

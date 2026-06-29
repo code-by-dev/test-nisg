@@ -44,6 +44,7 @@ const JobApplicationSchema = new mongoose.Schema(
       },
     ],
     preferredLocation: { type: String, trim: true },
+    noticePeriod: { type: String, default: '' },
 
     // Resume
     resumeFileName: { type: String, trim: true },

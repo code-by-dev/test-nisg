@@ -1863,6 +1863,7 @@
             currentDesignation: "Current Designation",
             currentCtc: "Current CTC",
             preferredLocation: "Preferred Location",
+            noticePeriod: "Notice/Joining Period (Days)",
             jobResponsibilities: "Job Responsibilities",
             projectCode: "Project Code"
           };
@@ -1904,7 +1905,6 @@
             });
             const keys = Array.from(allKeys);
 
-            // Extra columns appended after auto-discovered keys
             const extraHeaders = ['Job Responsibilities', 'Previous Employment'];
             const headers = ['S.No.', ...keys.map(k => fieldLabels[k] || k), ...extraHeaders];
 
@@ -2016,6 +2016,7 @@
                 return `<div style="display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #f0f0f0;">${header}<div style="color:#333;font-size:13px;flex:1;">${cards}</div></div>`;
               })()}
         ${row('Preferred Location', a.preferredLocation)}
+        ${row('Notice/Joining Period', a.noticePeriod ? a.noticePeriod + ' days' : '')}
         ${a.gradTo ? row('Graduation Year', a.gradTo) : ''}
         ${a.gradBranch ? row('Graduate Branch', a.gradBranch + (a.gradGpa ? ' | GPA: ' + a.gradGpa : '')) : ''}
         ${a.gradUniversity ? row('University/College (Graduation)', a.gradUniversity) : ''}
@@ -2038,7 +2039,7 @@
       </div>
       <div style="margin-top:20px; display:flex; gap:12px; justify-content:center; border-top:1px solid #eee; padding-top:20px;">
         <button onclick="promptShortlistReassign()" style="padding:10px 24px; background:#006db7; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px;">Shortlist</button>
-        <button onclick="openRejectModal('${a._id}')" style="padding:10px 24px; background:#d32f2f; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px;">Reject</button>
+        <button onclick="updateApplicantStatus('${a._id}', 'rejected')" style="padding:10px 24px; background:#d32f2f; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px;">Reject</button>
       </div>`;
           } catch (err) {
             content.innerHTML = '<div style="color:#c62828;text-align:center;padding:20px;">Error loading details</div>';
@@ -2105,6 +2106,7 @@
         }
 
         // ─── Rejection Reason Modal helpers ──────────────────────────────────
+        /*
         let _rejectTargetId = null;
 
         function openRejectModal(id) {
@@ -2130,6 +2132,7 @@
           closeRejectModal();
           await updateApplicantStatus(id, 'rejected', reasonKey);
         }
+        */
 
 
         async function toggleVacancy(id, element) {
@@ -3251,6 +3254,7 @@
   <script src="global-ui.js"></script>
 
   <!-- Rejection Reason Modal -->
+  <!--
   <div id="rejectReasonModal"
     style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:99999; align-items:center; justify-content:center;">
     <div
@@ -3293,6 +3297,7 @@
       </div>
     </div>
   </div>
+  -->
 
 </body>
 
