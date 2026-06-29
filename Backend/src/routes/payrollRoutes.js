@@ -46,6 +46,41 @@ const getPayrollData = async (req, res) => {
     if (project && project !== "all") {
       filter.project = { $regex: project, $options: "i" };
     }
+
+    const applySpocFilter = req.query.filterBySpoc === 'true';
+
+    if (applySpocFilter) {
+      if (req.user) {
+        const Project = require("../models/Project");
+        const escapeRegExp = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const userProjects = await Project.find({
+          $or: [
+            { createdBy: req.user._id },
+            { hrSpoc: { $regex: escapeRegExp(req.user.email), $options: "i" } }
+          ]
+        }).select("projectCode projectName").lean();
+
+        const pCodes = userProjects.map(p => p.projectCode).filter(Boolean);
+        const pNames = userProjects.map(p => p.projectName).filter(Boolean);
+
+        if (pCodes.length === 0 && pNames.length === 0) {
+          filter._id = null;
+        } else {
+          filter.$and = filter.$and || [];
+          filter.$and.push({
+            $or: [
+              { project: { $in: pNames } },
+              { project: { $in: pCodes } },
+              { projectName: { $in: pNames } },
+              { projectCode: { $in: pCodes } }
+            ]
+          });
+        }
+      } else {
+        filter._id = null; // Enforce auth
+      }
+    }
+
     const data = await Payroll.find(filter).lean();
 
     // Pull monthlyCTC from the base employee document, not the monthly record
@@ -145,13 +180,61 @@ router.patch("/:id", protect, authorizeHR, updatePayrollEntry);
 router.get("/projects", async (req, res) => {
   try {
     const { search } = req.query;
-
-    const projects = await Onboarding.find({
-      $or: [
+    
+    let filter = {};
+    if (search) {
+      filter.$or = [
         { projectName: { $regex: search, $options: "i" } },
         { projectCode: { $regex: search, $options: "i" } }
-      ]
-    }).limit(10);
+      ];
+    }
+
+    const applySpocFilter = req.query.filterBySpoc === 'true';
+    if (applySpocFilter) {
+      let userId = null;
+      let userEmail = null;
+      const authHeader = req.headers.authorization || "";
+      if (authHeader.startsWith("Bearer ")) {
+        const token = authHeader.slice(7);
+        try {
+          const jwt = require("jsonwebtoken");
+          const SECRET_KEY = process.env.JWT_SECRET || "your-secret-key-change-in-production";
+          const decoded = jwt.verify(token, SECRET_KEY);
+          userId = decoded.userId;
+          userEmail = decoded.email;
+        } catch (_) {}
+      }
+
+      if (userId && userEmail) {
+        const Project = require("../models/Project");
+        const escapeRegExp = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const userProjects = await Project.find({
+          $or: [
+            { createdBy: userId },
+            { hrSpoc: { $regex: escapeRegExp(userEmail), $options: "i" } }
+          ]
+        }).select("projectCode projectName").lean();
+
+        const pCodes = userProjects.map(p => p.projectCode).filter(Boolean);
+        const pNames = userProjects.map(p => p.projectName).filter(Boolean);
+
+        if (pCodes.length === 0 && pNames.length === 0) {
+          filter._id = null; // Enforce empty results
+        } else {
+          filter.$and = filter.$and || [];
+          filter.$and.push({
+            $or: [
+              { projectCode: { $in: pCodes } },
+              { projectName: { $in: pNames } }
+            ]
+          });
+        }
+      } else {
+        filter._id = null;
+      }
+    }
+
+    const projects = await Onboarding.find(filter).limit(100);
 
     res.json(projects);
   } catch (err) {

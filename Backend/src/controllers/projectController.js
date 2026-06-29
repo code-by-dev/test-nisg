@@ -84,6 +84,37 @@ async function listProjects(req, res) {
   if (q) {
     query.$or = [{ projectName: new RegExp(String(q), "i") }, { projectCode: new RegExp(String(q), "i") }];
   }
+  
+  const applySpocFilter = req.query.filterBySpoc === 'true';
+  if (applySpocFilter) {
+    let userId = null;
+    let userEmail = null;
+    const authHeader = req.headers.authorization || "";
+    if (authHeader.startsWith("Bearer ")) {
+      const token = authHeader.slice(7);
+      try {
+        const jwt = require("jsonwebtoken");
+        const SECRET_KEY = process.env.JWT_SECRET || "your-secret-key-change-in-production";
+        const decoded = jwt.verify(token, SECRET_KEY);
+        userId = decoded.userId;
+        userEmail = decoded.email;
+      } catch (_) {}
+    }
+
+    if (userId && userEmail) {
+      const escapeRegExp = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      query.$and = query.$and || [];
+      query.$and.push({
+        $or: [
+          { createdBy: userId },
+          { hrSpoc: { $regex: escapeRegExp(userEmail), $options: "i" } }
+        ]
+      });
+    } else {
+      query._id = null; // Enforce auth
+    }
+  }
+
   const items = await Project.find(query).sort({ createdAt: -1 }).limit(200);
   res.json({ success: true, items });
 }
