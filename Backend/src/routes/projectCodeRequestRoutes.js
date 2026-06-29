@@ -480,6 +480,77 @@ router.patch("/:id", protect, upload.single("workOrder"), async (req, res) => {
   }
 });
 
+// ── DELETE /api/project-code-requests/:id/reject-duplicate
+// Marks the request as rejected (duplicate found) and emails the requester.
+router.delete("/:id/reject-duplicate", protect, async (req, res) => {
+  try {
+    const doc = await ProjectCodeRequest.findById(req.params.id);
+    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
+
+    const matchingCode = (req.body && req.body.matchingCode) ? req.body.matchingCode : "N/A";
+    const rejectionRemark = `A project code already exists with the same Client Name and Project Name. Existing Code: ${matchingCode}`;
+
+    // Update status to rejected with remark
+    doc.status = "rejected";
+    doc.rejectionReason = rejectionRemark;
+    await doc.save();
+
+    // Send email to the requester
+    const toEmail = doc.submittedByEmail;
+    const recipientName = doc.submittedBy || toEmail || "Team";
+    const projectName = doc.projectName || "N/A";
+    const clientName = doc.client || "N/A";
+
+    if (toEmail) {
+      try {
+        const emailHtml = `
+        <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;">
+          <h2 style="color:#b91c1c;">⚠️ Project Code Request – Duplicate Found</h2>
+          <p>Dear ${recipientName},</p>
+          <p>Your request for a new project code has been reviewed.</p>
+          <p>A project code already exists with the same <strong>Client Name</strong> and <strong>Project Name</strong>:</p>
+          <table style="width:100%;border-collapse:collapse;margin:16px 0;">
+            <tr>
+              <td style="padding:8px;background:#f5f5f5;font-weight:bold;width:40%;">Client Name</td>
+              <td style="padding:8px;">${clientName}</td>
+            </tr>
+            <tr>
+              <td style="padding:8px;background:#f5f5f5;font-weight:bold;">Project Name</td>
+              <td style="padding:8px;">${projectName}</td>
+            </tr>
+            <tr>
+              <td style="padding:8px;background:#f5f5f5;font-weight:bold;">Existing Code</td>
+              <td style="padding:8px;font-weight:bold;color:#1e40af;">${matchingCode}</td>
+            </tr>
+          </table>
+          <p>As a result, your new code request has been <strong>discarded</strong>.</p>
+          <p>Please use the existing project code mentioned above.</p>
+          <p>If you have any questions, please contact the Project Admin.</p>
+          <br/>
+          <p>Regards,<br/><strong>NISG – Saral Platform</strong></p>
+          <p style="color:#888;font-size:12px;">This is an automated notification from Saral Portal.</p>
+        </div>
+        `;
+
+        await sendMailWithFallback(req.user._id, {
+          to: toEmail,
+          subject: `Project Code Request – Duplicate Found`,
+          html: emailHtml,
+          text: `Dear ${recipientName},\n\nYour request for a new project code has been reviewed.\n\nA project code already exists with the same Client Name and Project Name:\n  Client Name  : ${clientName}\n  Project Name : ${projectName}\n  Existing Code: ${matchingCode}\n\nAs a result, your new code request has been discarded. Please use the existing project code mentioned above.\n\nIf you have any questions, please contact the Project Admin.\n\nRegards,\nNISG – Saral Platform`
+        });
+        console.log(`[reject-duplicate] Email sent to ${toEmail}`);
+      } catch (mailErr) {
+        console.error(`[reject-duplicate] Failed to send email to ${toEmail}:`, mailErr.message);
+      }
+    }
+
+    res.json({ success: true, message: "Request marked as rejected (duplicate)." });
+  } catch (err) {
+    console.error("[reject-duplicate] Error:", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 // ── DELETE /api/project-code-requests/:id
 router.delete("/:id", protect, async (req, res) => {
   try {
