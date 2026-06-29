@@ -156,15 +156,15 @@ function switchRole(newRole) {
   } else if (newRole === "Accounts") {
     window.location.href = "accounts.html";
   } else if (newRole === "HR Admin" || newRole === "HR User" || newRole === "HR") {
-    window.location.href = "dashbboard.html";
+    window.location.href = "/home";
   } else if (newRole === "Project Admin") {
     window.location.href = "project-admin.html";
   } else if (newRole === "Employee") {
-    window.location.href = "dashbboard.html";
+    window.location.href = "/home";
   } else if (newRole === "BHR") {
     window.location.href = "bhr.html";
   } else {
-    window.location.href = "dashbboard.html";
+    window.location.href = "/home";
   }
 }
 
@@ -575,7 +575,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
 
           // On offerletter.html: ask user if they want to post to website
-          if (window.location.pathname.includes('offerletter.html') && typeof showPostToWebsiteConfirm === 'function') {
+          if ((window.location.pathname.includes('offerletter.html') || window.location.pathname.includes('/my-workspace')) && typeof showPostToWebsiteConfirm === 'function') {
             // Store payload for use by the post modal
             window._lastSavedProjectPayload = payload;
             showPostToWebsiteConfirm();
@@ -5548,7 +5548,7 @@ function goToProjects() {
 }
 
 function goToOnboarding() {
-  window.location.href = "onboardingform.html";
+  window.location.href = "/employee-info";
 }
 
 function goToOffers() {
@@ -5689,7 +5689,7 @@ async function applyFilters() {
 }
 
 function goToProfile() {
-  window.location.href = "profile.html";
+  window.location.href = "/profile";
 }
 
 document.addEventListener("DOMContentLoaded", () => {

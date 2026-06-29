@@ -30,44 +30,44 @@
     <!-- Sidebar -->
     <div class="sidebar">
 
-      <div class="admin-profile" onclick="window.location.href='profile.html'">
+      <div class="admin-profile" onclick="window.location.href='/profile'">
         <img src="image.png" alt="Admin" class="admin-img">
         <p class="admin-name">Loading...</p>
       </div>
 
       <ul class="sidebar-menu">
         <li>
-          <a href="dashbboard.html">
+          <a href="/home">
             <span class="icon">🏠</span> Dashboard
           </a>
         </li>
 
         <li>
-          <a href="offerletter.html" class="active">
+          <a href="/my-workspace" class="active">
             <span class="icon">🔒</span> My Work Space
           </a>
         </li>
 
         <li>
-          <a href="onboardingform.html">
+          <a href="/employee-info">
             <span class="icon">➕</span> Employee Information Form
           </a>
         </li>
 
         <li>
-          <a href="monthlyPayrollInput.html">
+          <a href="/payroll">
             <span class="icon">📅</span> Monthly Payroll Input
           </a>
         </li>
 
         <li id="createHrUserMenu" style="display: none;">
-          <a href="dashbboard.html?section=createHrUser">
+          <a href="/home?section=createHrUser">
             <span class="icon">➕</span> Create HR User
           </a>
         </li>
 
         <li>
-          <a href="profile.html">
+          <a href="/profile">
             <span class="icon">👤</span> Profile
           </a>
         </li>
@@ -80,8 +80,7 @@
     <div class="main">
       <h1>Offer Letters Sent</h1>
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-        <!-- LEFT: Back Button -->
-        <button class="back-btn" onclick="window.location.href='offerletter.html'">
+        <button class="back-btn" onclick="window.location.href='/my-workspace'">
           ← Back
         </button>
 

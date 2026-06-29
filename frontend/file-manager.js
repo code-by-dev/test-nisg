@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const role = localStorage.getItem("employeeType");
   if (role !== "Admin" && role !== "System Admin" && role !== "HR Admin" && role !== "HR User") {
     alert("You do not have permission to view the File Manager.");
-    window.location.href = "dashbboard.html";
+    window.location.href = "/home";
     return;
   }
 

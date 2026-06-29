@@ -795,7 +795,7 @@
         </li>
 
         <li class="hr-only">
-          <a href="offerletter.html" data-section="workspace">
+          <a href="/my-workspace" data-section="workspace">
             <span class="icon">🔒</span> My Work Space
           </a>
         </li>
@@ -805,13 +805,13 @@
           </a>
         </li>
         <li>
-          <a href="onboardingform.html" data-section="onboarding">
+          <a href="/employee-info" data-section="onboarding">
             <span class="icon">➕</span> Employee Information Form
           </a>
         </li>
 
         <li class="hr-only">
-          <a href="monthlyPayrollInput.html" data-section="payroll">
+          <a href="/payroll" data-section="payroll">
             <span class="icon">📅</span> Monthly Payroll Input
           </a>
         </li>
@@ -829,7 +829,7 @@
         </li>
 
         <li>
-          <a href="profile.html" data-section="profile">
+          <a href="/profile" data-section="profile">
             <span class="icon">👤</span> Profile
           </a>
         </li>
@@ -838,7 +838,7 @@
       <!-- Email Status Badge -->
       <div id="dashEmailBadge"
         style="margin:8px 12px;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:600;display:none;cursor:pointer;"
-        onclick="window.location.href='profile.html'" title="Click to manage email connection">
+        onclick="window.location.href='/profile'" title="Click to manage email connection">
         <span id="dashEmailIcon"></span>
         <span id="dashEmailLabel"></span>
       </div>
@@ -884,7 +884,7 @@
             <div class="trend">Click to view all projects</div>
           </div>
 
-          <div class="card" id="cardOnboarding" onclick="window.location.href='onboardingform.html'"
+          <div class="card" id="cardOnboarding" onclick="window.location.href='/employee-info'"
             style="cursor:pointer;">
             <h3>-</h3>
             <div class="trend">-</div>
@@ -916,7 +916,7 @@
                 <h3>Recent Employees</h3>
                 <small>Status: Sent to Respective Department</small>
               </div>
-              <a href="onboardingform.html" class="view-link">View All</a>
+              <a href="/employee-info" class="view-link">View All</a>
             </div>
             <div id="recentEmployeesContainer">
               <div style="color:#8fa2d8;font-size:13px;padding:10px 8px;">Loading...</div>
@@ -950,7 +950,7 @@
           <h2 style="color: #121b45; font-size: 24px; margin-bottom: 12px;">Welcome to NISG!</h2>
           <p style="color: #617d98; font-size: 16px; margin-bottom: 24px;">Please complete your onboarding information
             to get started with your journey at NISG.</p>
-          <a href="onboardingform.html"
+          <a href="/employee-info"
             style="display: inline-block; padding: 12px 24px; background: linear-gradient(90deg, #4e68ff, #6f56ff); color: white; text-decoration: none; border-radius: 12px; font-weight: 700; transition: transform 0.2s;">
             Complete Onboarding Form
           </a>
@@ -2719,7 +2719,7 @@
 
     // Make profile area open when user clicks the avatar/name in sidebar
     function goToProfile() {
-      window.location.href = "profile.html";
+      window.location.href = "/profile";
     }
 
     function logout() {

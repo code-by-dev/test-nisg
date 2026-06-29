@@ -171,44 +171,44 @@
     <!-- Sidebar -->
     <div class="sidebar">
 
-      <div class="admin-profile" onclick="window.location.href='profile.html'">
+      <div class="admin-profile" onclick="window.location.href='/profile'">
         <img src="image.png" alt="Admin" class="admin-img">
         <p class="admin-name">Loading...</p>
       </div>
 
       <ul class="sidebar-menu">
         <li>
-          <a href="dashbboard.html">
+          <a href="/home">
             <span class="icon">&#x1F3E0;</span> Dashboard
           </a>
         </li>
 
         <li>
-          <a href="offerletter.html" class="active">
+          <a href="/my-workspace" class="active">
             <span class="icon">&#x1F512;</span> My Work Space
           </a>
         </li>
 
         <li>
-          <a href="onboardingform.html">
+          <a href="/employee-info">
             <span class="icon">&#x2795;</span> Employee Information Form
           </a>
         </li>
 
         <li>
-          <a href="monthlyPayrollInput.html">
+          <a href="/payroll">
             <span class="icon">&#x1F4C5;</span> Monthly Payroll Input
           </a>
         </li>
 
         <li id="createHrUserMenu" style="display: none;">
-          <a href="dashbboard.html?section=createHrUser">
+          <a href="/home?section=createHrUser">
             <span class="icon">&#x2795;</span> Create HR User
           </a>
         </li>
 
         <li>
-          <a href="profile.html">
+          <a href="/profile">
             <span class="icon">&#x1F464;</span> Profile
           </a>
         </li>
@@ -510,7 +510,7 @@
 
       if (!currentProject) {
         // Top level
-        html = `<a href="offerletter.html">&larr; Back</a>
+        html = `<a href="/my-workspace">&larr; Back</a>
                 <span class="sep">|</span>
                 <span class="current">All Projects</span>`;
       } else if (!currentDate) {

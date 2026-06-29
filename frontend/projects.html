@@ -30,50 +30,50 @@
     <!-- Sidebar -->
     <div class="sidebar">
 
-      <div class="admin-profile" onclick="window.location.href='profile.html'">
+      <div class="admin-profile" onclick="window.location.href='/profile'">
         <img src="image.png" alt="Admin" class="admin-img">
         <p class="admin-name">Loading...</p>
       </div>
 
       <ul class="sidebar-menu">
         <li>
-          <a href="dashbboard.html">
+          <a href="/home">
             <span class="icon">🏠</span> Dashboard
           </a>
         </li>
 
         <li>
-          <a href="offerletter.html" class="active">
+          <a href="/my-workspace" class="active">
             <span class="icon">🔒</span> My Work Space
           </a>
         </li>
 
         <li>
-          <a href="dashbboard.html?section=candidates">
+          <a href="/home?section=candidates">
             <span class="icon">👥</span> Applications Received
           </a>
         </li>
 
         <li>
-          <a href="onboardingform.html">
+          <a href="/employee-info">
             <span class="icon">➕</span> Employee Information Form
           </a>
         </li>
 
         <li>
-          <a href="monthlyPayrollInput.html">
+          <a href="/payroll">
             <span class="icon">📅</span> Monthly Payroll Input
           </a>
         </li>
 
         <li id="createHrUserMenu" style="display: none;">
-          <a href="dashbboard.html?section=createHrUser">
+          <a href="/home?section=createHrUser">
             <span class="icon">➕</span> Create HR User
           </a>
         </li>
 
         <li>
-          <a href="profile.html">
+          <a href="/profile">
             <span class="icon">👤</span> Profile
           </a>
         </li>
@@ -91,7 +91,7 @@
         <input type="text" id="searchProject" placeholder="Search by Project Name or Code"
           oninput="updateProjectTable(this.value)"
           style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; width: 300px;">
-        <button class="back-btn" onclick="window.location.href='offerletter.html'" style="margin: 0;"> ← Back </button>
+        <button class="back-btn" onclick="window.location.href='/my-workspace'" style="margin: 0;"> ← Back </button>
       </div>
 
       <table id="projectTable">
